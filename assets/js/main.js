@@ -842,11 +842,11 @@
     const BANNER_HTML = '<div class="term-banner">Windows PowerShell<br>Copyright (C) Microsoft Corporation. All rights reserved.</div>';
 
     const termScript = [
-      { cmd: 'whoami', out: 'madison\\dhruv  [CS + Statistics · UW-Madison]' },
+      { cmd: 'whoami', out: 'madison\\dhruv  [CS + Statistics, UW-Madison]' },
       { cmd: 'Get-ChildItem .\\systems', out: 'Mode   Name:  d----  siris\\   d----  stackscope\\   d----  mindmesh\\   d----  lumina-presenter\\' },
-      { cmd: 'Get-Content .\\siris.stack', out: '-> multi-agent RAG · copilot studio · azure openai · entra id' },
-      { cmd: 'Get-Content .\\research.focus', out: '-> llm psychometrics · medical imaging · speech / asr' },
-      { cmd: '.\\status.ps1', out: '-> building distributed ML systems · open to opportunities' }
+      { cmd: 'Get-Content .\\siris.stack', out: '-> multi-agent RAG, copilot studio, azure openai, entra id' },
+      { cmd: 'Get-Content .\\research.focus', out: '-> llm psychometrics, medical imaging, speech / asr' },
+      { cmd: '.\\status.ps1', out: '-> building distributed ML systems, open to opportunities' }
     ];
 
     function renderTermComplete() {
@@ -1035,323 +1035,323 @@
   if (skillsMatrixRoot) {
     const SKILLS_DATA = {
       'c-cpp': {
-        domain: 'LANGUAGES · CORE SYSTEMS & RUNTIMES',
+        domain: 'LANGUAGES, CORE SYSTEMS & RUNTIMES',
         title: 'C / C++ (ANSI C99 & C++)',
         desc: 'Authored a 45-opcode ANSI C99 bytecode virtual machine (StackScope) with direct-threaded dispatch delivering ~525 MIPS with disassembler and step debugger. Built real-time video processing pipelines in Lumina smart glasses in C++.',
         chips: ['StackScope VM', 'ANSI C99 Runtime', 'Lumina Vision', '~525 MIPS'],
-        linkText: 'Inspect StackScope Case Study →',
+        linkText: 'Inspect StackScope Case Study',
         linkHref: 'stackscope.html'
       },
       'c0': {
-        domain: 'LANGUAGES · FORMAL CONTRACTS & VERIFICATION',
+        domain: 'LANGUAGES, FORMAL CONTRACTS & VERIFICATION',
         title: 'C0 (Algorithmic Verification & Invariants)',
         desc: 'Formally specified and verified algorithmic preconditions, postconditions, and loop invariants in C0 (safe C dialect developed at CMU) in CMU 15-122 (Principles of Imperative Computation), proving pointer safety, dynamic array bounds, and AVL tree balances.',
         chips: ['CMU 15-122', 'Formal Contracts', 'Dynamic Bounds', 'AVL Trees'],
-        linkText: 'View Academic Credentials →',
+        linkText: 'View Academic Credentials',
         linkHref: 'index.html#education'
       },
       'python': {
-        domain: 'LANGUAGES · MACHINE LEARNING & SYSTEMS',
+        domain: 'LANGUAGES, MACHINE LEARNING & SYSTEMS',
         title: 'Python (Scientific & Production ML)',
         desc: 'Built asynchronous speech synthesis pipelines (BubbleMixer) at AEPO Lab, trained 3D UNet and SwinUNETR neuroimaging models at IDiA Lab, engineered psychometric LLM evaluation engines at WISCURDS, and prototyped quantitative FX models at Federated Hermes.',
         chips: ['AEPO Lab', 'IDiA Lab', 'WISCURDS', 'Federated Hermes'],
-        linkText: 'View Experience Deployments →',
+        linkText: 'View Experience Deployments',
         linkHref: 'index.html#experience'
       },
       'java': {
-        domain: 'LANGUAGES · OBJECT-ORIENTED SYSTEMS',
+        domain: 'LANGUAGES, OBJECT-ORIENTED SYSTEMS',
         title: 'Java (Data Structures & Algorithms)',
         desc: 'Engineered core data structures, graph search algorithms, memory-efficient collection abstractions, concurrency primitives, and algorithmic problem-solving in UW–Madison computer science coursework.',
         chips: ['Data Structures', 'Graph Algorithms', 'UW-Madison'],
-        linkText: 'View Academic Credentials →',
+        linkText: 'View Academic Credentials',
         linkHref: 'index.html#education'
       },
       'typescript-js': {
-        domain: 'LANGUAGES · WEB PLATFORMS & RUNTIMES',
+        domain: 'LANGUAGES, WEB PLATFORMS & RUNTIMES',
         title: 'TypeScript & JavaScript (Modern ES6+)',
         desc: 'Engineered the StackScope time-travel bytecode visualizer (zero external frameworks, sub-5ms stepping), responsive psychometric visualization engines at WISCURDS, and accessible, high-density DOM web platforms.',
         chips: ['StackScope Web', 'DOM Performance', 'Sub-5ms Stepping'],
-        linkText: 'Open Live StackScope Tool →',
+        linkText: 'Open Live StackScope Tool',
         linkHref: 'https://dhruvkithany.github.io/StackScope/'
       },
       'r': {
-        domain: 'LANGUAGES · STATISTICAL COMPUTING',
+        domain: 'LANGUAGES, STATISTICAL COMPUTING',
         title: 'R (Statistical Modeling & Biostatistics)',
         desc: 'Fitted linear mixed-effects models (lme4) and built a 10-figure clinical analytical deck for Dr. Gibbs at AEPO Lab across 16 human subjects, demonstrating broad cochlear-implant current spread requires ~3.3x more bubbles/second and cuts d-prime sensitivity by 13.6%.',
         chips: ['AEPO Lab', 'Mixed-Effects Models', 'lme4', 'Cochlear Implants'],
-        linkText: 'View AEPO Lab Research →',
+        linkText: 'View AEPO Lab Research',
         linkHref: 'index.html#experience'
       },
       'sql': {
-        domain: 'LANGUAGES · QUERY ENGINES & STORAGE',
+        domain: 'LANGUAGES, QUERY ENGINES & STORAGE',
         title: 'SQL (Relational Schemas & Window Queries)',
         desc: 'Architected complex relational schemas, indexed analytical tables, wrote multi-table window queries, and optimized query execution plans across MySQL, PostgreSQL, and Dataverse enterprise stores.',
         chips: ['Relational Schemas', 'Query Plans', 'Window Functions', 'ACID Storage'],
-        linkText: 'View Enterprise Experience →',
+        linkText: 'View Enterprise Experience',
         linkHref: 'index.html#experience'
       },
       'assembly': {
-        domain: 'LANGUAGES · COMPUTER ARCHITECTURE & ISA',
+        domain: 'LANGUAGES, COMPUTER ARCHITECTURE & ISA',
         title: 'x86-64 & MIPS Assembly (ISA & Microarchitecture)',
         desc: 'Emulated 8 general-purpose 32-bit registers (R0–R7), program counter, and condition flags in StackScope VM. Studied MIPS/RISC-V pipeline hazards, cache hierarchies, and instruction-level parallelism in UW-Madison computer architecture.',
         chips: ['StackScope VM', 'Register Emulation', 'MIPS Pipelines', 'UW-Madison'],
-        linkText: 'Inspect StackScope Architecture →',
+        linkText: 'Inspect StackScope Architecture',
         linkHref: 'stackscope.html'
       },
       'ruby': {
-        domain: 'LANGUAGES · BACKEND & WEB INFRASTRUCTURE',
+        domain: 'LANGUAGES, BACKEND & WEB INFRASTRUCTURE',
         title: 'Ruby & Ruby on Rails',
         desc: 'Engineered backend infrastructure for Farm 2 Facts open-source platform, supporting 100+ specialty crop farmers across 5 states in an NSF/USDA consortium for automated grant reporting and Wisconsin Mesonet meteorological data ingestion.',
         chips: ['Farm 2 Facts', 'USDA Reporting', 'Mesonet API', 'Open Source'],
-        linkText: 'View Farm 2 Facts Project →',
+        linkText: 'View Farm 2 Facts Project',
         linkHref: 'index.html#experience'
       },
       'html-css': {
-        domain: 'LANGUAGES · ACCESSIBILITY & DESIGN SYSTEMS',
+        domain: 'LANGUAGES, ACCESSIBILITY & DESIGN SYSTEMS',
         title: 'Semantic HTML5 & Modern CSS',
         desc: 'Engineered zero-layout-shift tabular reveals, WCAG 2.1 AA compliant contrast ratios (>= 4.5:1), >= 44px mobile touch targets, responsive fluid typography, and hardware-accelerated canvas backings.',
         chips: ['WCAG 2.1 AA A11y', 'Zero Layout Shift', 'Responsive Grids', 'Hardware Canvas'],
-        linkText: 'View Architecture Case Studies →',
+        linkText: 'View Architecture Case Studies',
         linkHref: 'index.html#projects'
       },
       'pytorch': {
-        domain: 'FRAMEWORKS & ML · DEEP LEARNING',
+        domain: 'FRAMEWORKS & ML, DEEP LEARNING',
         title: 'PyTorch (Custom DataLoaders & Neural Training)',
         desc: 'Engineered custom PyTorch Dataset-compatible speech-masking workers in the AEPO Lab BubbleMixer library; trained SwinUNETR and nnU-Net v2 for stroke-lesion MRI segmentation on open datasets (ISLES 2022, SOOP) with Docker containerized training on the UW CHTC cluster.',
         chips: ['AEPO BubbleMixer', 'IDiA Lab MRI', 'UW CHTC Cluster', 'Custom DataLoaders'],
-        linkText: 'View Research Laboratories →',
+        linkText: 'View Research Laboratories',
         linkHref: 'index.html#experience'
       },
       'monai-cv': {
-        domain: 'FRAMEWORKS & ML · MEDICAL COMPUTER VISION',
+        domain: 'FRAMEWORKS & ML, MEDICAL COMPUTER VISION',
         title: 'MONAI & 3D Medical Vision (3D UNet / SwinUNETR)',
         desc: 'Implemented 3D medical image segmentation pipelines in PyTorch and MONAI at IDiA Lab (UW Radiology) for acute ischemic stroke lesion volumetric analysis; optimized Dice loss and surface distance metrics on multi-parametric MRI sequences.',
         chips: ['IDiA Lab', 'MONAI', '3D UNet', 'Ischemic Stroke MRI'],
-        linkText: 'View IDiA Lab Research →',
+        linkText: 'View IDiA Lab Research',
         linkHref: 'index.html#experience'
       },
       'tensorflow-keras': {
-        domain: 'FRAMEWORKS & ML · PREDICTIVE MODELING',
+        domain: 'FRAMEWORKS & ML, PREDICTIVE MODELING',
         title: 'TensorFlow / Keras (Time-Series & Prediction)',
         desc: 'Built LSTM equity forecasting prototypes and FX carry-trade backtesting simulators at Federated Hermes, evaluating multi-day forward return distributions and risk parity bounds.',
         chips: ['Federated Hermes', 'LSTM Networks', 'Time-Series Modeling', 'FX Carry'],
-        linkText: 'View Quantitative Modeling →',
+        linkText: 'View Quantitative Modeling',
         linkHref: 'index.html#experience'
       },
       'scikit-learn': {
-        domain: 'FRAMEWORKS & ML · STATISTICAL LEARNING',
+        domain: 'FRAMEWORKS & ML, STATISTICAL LEARNING',
         title: 'Scikit-learn (Statistical Machine Learning)',
         desc: 'Trained regularized generalized linear models, random forests, and SVM classifiers; computed cross-validation benchmarks and feature importances for clinical trials and empirical psychometric studies.',
         chips: ['Model Evaluation', 'Feature Pipelines', 'Cross-Validation', 'Statistical ML'],
-        linkText: 'View Experience Overview →',
+        linkText: 'View Experience Overview',
         linkHref: 'index.html#experience'
       },
       'opencv': {
-        domain: 'FRAMEWORKS & ML · REAL-TIME VISION',
+        domain: 'FRAMEWORKS & ML, REAL-TIME VISION',
         title: 'OpenCV (Real-Time Vision & Spatial Transforms)',
         desc: 'Architected decoupled video device IO pipeline in Lumina presentation coach, capturing high-framerate webcam streams and executing real-time image normalization without GUI stutter.',
         chips: ['Lumina HUD', 'Device IO Streaming', 'Camera Calibration', 'Frame Transforms'],
-        linkText: 'Read Lumina HUD Case Study →',
+        linkText: 'Read Lumina HUD Case Study',
         linkHref: 'lumina.html'
       },
       'mediapipe': {
-        domain: 'FRAMEWORKS & ML · FACIAL & POSE GEOMETRY',
+        domain: 'FRAMEWORKS & ML, FACIAL & POSE GEOMETRY',
         title: 'MediaPipe (Facial Geometry & Pose Estimation)',
         desc: 'Constructed real-time landmark extraction pipeline in Lumina, computing 468-point 3D facial mesh, head yaw/pitch, and 33-point upper-body kinesic coordinates for presentation coaching.',
         chips: ['468-pt Face Mesh', 'Kinesic Analysis', 'Affective AI', 'Real-Time 3D'],
-        linkText: 'Explore Lumina Landmark Telemetry →',
+        linkText: 'Explore Lumina Landmark Telemetry',
         linkHref: 'lumina.html'
       },
       'numpy-scipy': {
-        domain: 'FRAMEWORKS & ML · NUMERICAL COMPUTATION',
+        domain: 'FRAMEWORKS & ML, NUMERICAL COMPUTATION',
         title: 'NumPy & SciPy (Numerical & Matrix Computation)',
         desc: 'Vectorized high-throughput audio tensor manipulation in BubbleMixer (12 files/sec throughput) and processed 133,000+ data cells across 66+ datasets for psychometric synthetic human proxy analysis at WISCURDS.',
         chips: ['High-Throughput IO', 'Data Wrangling', '133k+ Data Cells', 'Vectorized Tensors'],
-        linkText: 'View WISCURDS Research →',
+        linkText: 'View WISCURDS Research',
         linkHref: 'index.html#experience'
       },
       'dsp-fft': {
-        domain: 'FRAMEWORKS & ML · DIGITAL SIGNAL PROCESSING',
+        domain: 'FRAMEWORKS & ML, DIGITAL SIGNAL PROCESSING',
         title: 'DSP & Time-Frequency Analysis (FFT / Filtering)',
         desc: 'Implemented discrete Fourier transforms, continuous spectrogram waterfalls, and 4-30 Hz bandpass FIR/IIR filtering in MindMesh EEG processor; designed polyphase resampling and raised-cosine ramps for speech acoustics in AEPO Lab.',
         chips: ['MindMesh EEG', 'FFT Spectrograms', 'Bandpass Filters', 'Polyphase Resampling'],
-        linkText: 'Read MindMesh Architecture →',
+        linkText: 'Read MindMesh Architecture',
         linkHref: 'mindmesh.html'
       },
       'pandas': {
-        domain: 'FRAMEWORKS & ML · DATA PIPELINES',
+        domain: 'FRAMEWORKS & ML, DATA PIPELINES',
         title: 'Pandas (DataFrames & Tabular ETL Pipelines)',
         desc: 'Engineered high-throughput tabular data manipulation, feature extraction, missing-data imputation, and multi-index aggregation pipelines across clinical research datasets and financial market time series.',
         chips: ['ETL Pipelines', 'Multi-Index Groupby', 'Imputation', 'Feature Engineering'],
-        linkText: 'View Research Laboratories →',
+        linkText: 'View Research Laboratories',
         linkHref: 'index.html#experience'
       },
       'react': {
-        domain: 'FRAMEWORKS & ML · APPLICATION PLATFORMS',
+        domain: 'FRAMEWORKS & ML, APPLICATION PLATFORMS',
         title: 'React (Declarative Web Applications)',
         desc: 'Constructed modular component hierarchies, reactive state management trees, and responsive data exploration interfaces for distributed research tools and editorial systems.',
         chips: ['Component Trees', 'State Hooks', 'Virtual DOM', 'Modern Frontend'],
-        linkText: 'View Systems Experience →',
+        linkText: 'View Systems Experience',
         linkHref: 'index.html#projects'
       },
       'nodejs': {
-        domain: 'FRAMEWORKS & ML · SERVER RUNTIMES',
+        domain: 'FRAMEWORKS & ML, SERVER RUNTIMES',
         title: 'Node.js & Express (Asynchronous Backend Services)',
         desc: 'Architected non-blocking REST API gateways, event-driven worker services, and JSON data endpoints with robust error propagation and zero-downtime health probes.',
         chips: ['Event Loop', 'REST Gateways', 'Middleware Pipelines', 'Async Workers'],
-        linkText: 'View Systems Experience →',
+        linkText: 'View Systems Experience',
         linkHref: 'index.html#projects'
       },
       'azure-openai': {
-        domain: 'CLOUD & DATA · ENTERPRISE LLM SYSTEMS',
+        domain: 'CLOUD & DATA, ENTERPRISE LLM SYSTEMS',
         title: 'Azure OpenAI & GPT-4o/5.5 (Enterprise RAG)',
         desc: 'Architected SIRIS company-wide production multi-agent RAG assistant with an intent router directing to 6 independently-grounded specialist agents; evaluated on 165+ rubric cases and 20/20 compliance cases.',
         chips: ['SIRIS Hub', 'GPT-4o Router', 'Enterprise RAG', '165+ Eval Cases'],
-        linkText: 'Read SIRIS Architecture Case Study →',
+        linkText: 'Read SIRIS Architecture Case Study',
         linkHref: 'siris.html'
       },
       'azure': {
-        domain: 'CLOUD & DATA · CLOUD INFRASTRUCTURE',
+        domain: 'CLOUD & DATA, CLOUD INFRASTRUCTURE',
         title: 'Microsoft Azure (Enterprise Cloud Infrastructure)',
         desc: 'Deployed enterprise micro-agent endpoints, API management gateways, Azure Key Vaults, and managed container instances under corporate compliance and governance policies.',
         chips: ['Enterprise Clouds', 'API Gateways', 'Zero-Trust Security', 'Key Vaults'],
-        linkText: 'Read SIRIS Case Study →',
+        linkText: 'Read SIRIS Case Study',
         linkHref: 'siris.html'
       },
       'gcp': {
-        domain: 'CLOUD & DATA · CLOUD PLATFORMS & AI',
+        domain: 'CLOUD & DATA, CLOUD PLATFORMS & AI',
         title: 'Google Cloud Platform (GCP Certification)',
         desc: 'Certified in Digital Transformation with Google Cloud (Credential ID: 21941245). Hands-on knowledge of GCP infrastructure, IAM policies, BigQuery analytical storage, Cloud Storage, and Google Cloud AI services.',
         chips: ['GCP Certified', 'BigQuery', 'Cloud Storage', 'Google Cloud AI'],
-        linkText: 'Verify on Google Skills Registry →',
+        linkText: 'Verify on Google Skills Registry',
         linkHref: 'https://www.skills.google/public_profiles/d308b8e5-ade3-4184-b35d-52d6c4291ad9/badges/21941245'
       },
       'databricks': {
-        domain: 'CLOUD & DATA · LAKEHOUSE PLATFORMS',
+        domain: 'CLOUD & DATA, LAKEHOUSE PLATFORMS',
         title: 'Databricks (Lakehouse Architecture & Spark)',
         desc: 'Engineered OneView governance reporting system at Federated Hermes, creating a semantic model over live Databricks HRView enterprise data and consolidating 2,500+ artifacts across 6 categories.',
         chips: ['OneView HRView', 'Databricks Lakehouse', 'Governance Pipelines', 'Spark ETL'],
-        linkText: 'View Enterprise Architecture →',
+        linkText: 'View Enterprise Architecture',
         linkHref: 'index.html#experience'
       },
       'power-bi': {
-        domain: 'CLOUD & DATA · BUSINESS INTELLIGENCE',
+        domain: 'CLOUD & DATA, BUSINESS INTELLIGENCE',
         title: 'Power BI (Enterprise Semantic Modeling & DAX)',
         desc: 'Built OneView executive report consolidating 2,500+ governance artifacts onto a single page via DAX calculations and tabular data models linked to live Azure data feeds.',
         chips: ['OneView Dashboard', 'DAX Measures', 'Executive Reporting', 'Tabular Models'],
-        linkText: 'View Enterprise Architecture →',
+        linkText: 'View Enterprise Architecture',
         linkHref: 'index.html#experience'
       },
       'power-automate': {
-        domain: 'CLOUD & DATA · IDENTITY & WORKFLOW SYNC',
+        domain: 'CLOUD & DATA, IDENTITY & WORKFLOW SYNC',
         title: 'Power Automate (Enterprise Orchestration)',
         desc: 'Engineered AzureGraphIngest identity-sync pipeline over Microsoft Graph API across ~4,000 employees, ensuring real-time governance attribute updates in enterprise storage.',
         chips: ['AzureGraphIngest', '~4,000 Employees', 'Automated Workflows', 'Scheduled Triggers'],
-        linkText: 'View Enterprise Architecture →',
+        linkText: 'View Enterprise Architecture',
         linkHref: 'index.html#experience'
       },
       'relational-db': {
-        domain: 'CLOUD & DATA · ACID STORAGE & INDEXING',
+        domain: 'CLOUD & DATA, ACID STORAGE & INDEXING',
         title: 'PostgreSQL & MySQL (ACID Relational Storage)',
         desc: 'Designed normalized relational schemas, managed foreign-key constraints, index tuning, and transactional query consistency for full-stack and research data storage.',
         chips: ['Normalized Schemas', 'Index Tuning', 'ACID Compliance', 'Query Optimization'],
-        linkText: 'View Systems Experience →',
+        linkText: 'View Systems Experience',
         linkHref: 'index.html#experience'
       },
       'mongodb-dataverse': {
-        domain: 'CLOUD & DATA · NOSQL & ENTERPRISE ENTITIES',
+        domain: 'CLOUD & DATA, NOSQL & ENTERPRISE ENTITIES',
         title: 'MongoDB & Microsoft Dataverse (NoSQL & Entities)',
         desc: 'Configured flexible document stores in MongoDB and indexed entity tables in Microsoft Dataverse with role-based access control, security trimming, and automated metadata synchronization.',
         chips: ['Dataverse Indexing', 'MongoDB Documents', 'Security Trimming', 'Entity Models'],
-        linkText: 'View Enterprise Systems →',
+        linkText: 'View Enterprise Systems',
         linkHref: 'index.html#experience'
       },
       'graph-api': {
-        domain: 'CLOUD & DATA · IDENTITY & DIRECTORY INGEST',
+        domain: 'CLOUD & DATA, IDENTITY & DIRECTORY INGEST',
         title: 'Microsoft Graph API (Organizational Ingestion)',
         desc: 'Integrated Microsoft Graph REST endpoints to query organizational hierarchies, user delegation claims, and automated directory synchronization across 4,000 corporate seats.',
         chips: ['Graph Ingestion', 'Entra ID Sync', 'Corporate Directories', 'Delegated Claims'],
-        linkText: 'View Enterprise Architecture →',
+        linkText: 'View Enterprise Architecture',
         linkHref: 'index.html#experience'
       },
       'copilot-studio': {
-        domain: 'DEVOPS & TOOLS · MULTI-AGENT ORCHESTRATION',
+        domain: 'DEVOPS & TOOLS, MULTI-AGENT ORCHESTRATION',
         title: 'Copilot Studio (Multi-Agent Orchestration)',
         desc: 'Designed 2-level hub-and-spoke connected agent architecture in SIRIS, resolving 5+ platform defects including chaining ceilings and grounding boundaries, verified with 165+ evaluation cases.',
         chips: ['Connected Agents', 'Hub-and-Spoke', '165+ Rubric Cases', 'SIRIS Platform'],
-        linkText: 'Read SIRIS Multi-Agent Study →',
+        linkText: 'Read SIRIS Multi-Agent Study',
         linkHref: 'siris.html'
       },
       'git-actions': {
-        domain: 'DEVOPS & TOOLS · VERSION CONTROL & CI/CD',
+        domain: 'DEVOPS & TOOLS, VERSION CONTROL & CI/CD',
         title: 'Git & GitHub Actions (Automated Pipelines)',
         desc: 'Authored automated CI/CD validation workflows, Playwright headless regression suites, multi-platform build matrices, branch protection policies, and automated artifact publishing.',
         chips: ['GitHub Actions', 'Automated QA', 'Branch Workflows', 'CI/CD Pipelines'],
-        linkText: 'View Code on GitHub →',
+        linkText: 'View Code on GitHub',
         linkHref: 'https://github.com/dhruvkithany'
       },
       'valgrind-asan': {
-        domain: 'DEVOPS & TOOLS · MEMORY SAFETY & PROFILING',
+        domain: 'DEVOPS & TOOLS, MEMORY SAFETY & PROFILING',
         title: 'Valgrind & AddressSanitizer (Memory Profiling)',
         desc: 'Profiled ANSI C bytecode virtual machine and data structure libraries for memory leaks, invalid heap reads/writes, use-after-free conditions, and memory alignment bugs; verified 0 memory leaks under Valgrind Memcheck.',
         chips: ['Memcheck Zero Leaks', 'AddressSanitizer', 'Heap Bounds', 'StackScope Debug'],
-        linkText: 'Inspect StackScope Virtual Machine →',
+        linkText: 'Inspect StackScope Virtual Machine',
         linkHref: 'stackscope.html'
       },
       'gdb-lldb': {
-        domain: 'DEVOPS & TOOLS · BINARY & INSTRUCTION DEBUGGING',
+        domain: 'DEVOPS & TOOLS, BINARY & INSTRUCTION DEBUGGING',
         title: 'GDB & LLDB (Low-Level Systems Debugging)',
         desc: 'Debugged C programs at the machine level using GNU Debugger: set conditional watchpoints, inspected register states, analyzed core dump backtraces, and stepped through disassembled machine instructions.',
         chips: ['GNU Debugger', 'Register Inspection', 'Core Dumps', 'Disassembly Stepping'],
-        linkText: 'View StackScope Case Study →',
+        linkText: 'View StackScope Case Study',
         linkHref: 'stackscope.html'
       },
       'make-gcc': {
-        domain: 'DEVOPS & TOOLS · COMPILATION TOOLCHAINS',
+        domain: 'DEVOPS & TOOLS, COMPILATION TOOLCHAINS',
         title: 'GNU Make & GCC/Clang (Compilation Toolchains)',
         desc: 'Authored multi-target Makefiles with automatic dependency generation, aggressive compiler optimization flags (-O3, -march=native), strict diagnostic flags (-Wall -Wextra -Werror -pedantic), and automated test targets.',
         chips: ['GNU Make', 'GCC / Clang', 'Optimization -O3', 'Strict Diagnostics'],
-        linkText: 'Inspect StackScope Build System →',
+        linkText: 'Inspect StackScope Build System',
         linkHref: 'stackscope.html'
       },
       'pytest': {
-        domain: 'DEVOPS & TOOLS · AUTOMATED TEST HARNESSES',
+        domain: 'DEVOPS & TOOLS, AUTOMATED TEST HARNESSES',
         title: 'pytest (Automated Test Harnesses)',
         desc: 'Authored comprehensive test fixtures, parameterized regression suites, and memory profiling assertions across machine learning and systems repositories.',
         chips: ['Unit Testing', 'Regression Suites', 'Fixtures & Mocks', 'Parameterized Tests'],
-        linkText: 'View Experience Overview →',
+        linkText: 'View Experience Overview',
         linkHref: 'index.html#experience'
       },
       'docker': {
-        domain: 'DEVOPS & TOOLS · REPRODUCIBLE CONTAINERS',
+        domain: 'DEVOPS & TOOLS, REPRODUCIBLE CONTAINERS',
         title: 'Docker (Containerized ML Environments)',
         desc: 'Containerized deep learning training workflows (nnU-Net, PyTorch) into deterministic Docker containers executed on the UW-Madison Center for High Throughput Computing (CHTC) cluster.',
         chips: ['Docker Containers', 'UW CHTC Cluster', 'Reproducible ML', 'GPU Execution'],
-        linkText: 'View IDiA Lab Research →',
+        linkText: 'View IDiA Lab Research',
         linkHref: 'index.html#experience'
       },
       'linux-cli': {
-        domain: 'DEVOPS & TOOLS · POSIX & SYSTEMS AUTOMATION',
+        domain: 'DEVOPS & TOOLS, POSIX & SYSTEMS AUTOMATION',
         title: 'Linux CLI & Bash (Systems Automation)',
         desc: 'Proficient in Unix/Linux shell scripting, POSIX pipelines, process management, SSH remote server administration, cluster job submission (HTCondor / SLURM), and terminal workflow automation.',
         chips: ['POSIX Shell', 'Cluster Jobs', 'Remote Server Admin', 'Automation'],
-        linkText: 'View Research Laboratories →',
+        linkText: 'View Research Laboratories',
         linkHref: 'index.html#experience'
       },
       'entra-id': {
-        domain: 'DEVOPS & TOOLS · ZERO-TRUST & IDENTITY',
+        domain: 'DEVOPS & TOOLS, ZERO-TRUST & IDENTITY',
         title: 'Microsoft Entra ID & RBAC (Zero-Trust Security)',
         desc: 'Configured conditional access policies, role-based security groups, security trimming, and OAuth2 token scopes to enforce zero-trust boundary isolation across enterprise multi-agent RAG endpoints.',
         chips: ['Zero-Trust Security', 'RBAC Policies', 'Security Trimming', 'Token Scopes'],
-        linkText: 'Read SIRIS Security Specs →',
+        linkText: 'Read SIRIS Security Specs',
         linkHref: 'siris.html'
       },
       'rest-apis': {
-        domain: 'DEVOPS & TOOLS · INTEGRATION PROTOCOLS',
+        domain: 'DEVOPS & TOOLS, INTEGRATION PROTOCOLS',
         title: 'REST APIs & JSON-RPC (Microservices Protocols)',
         desc: 'Designed and consumed stateless RESTful interfaces for Wisconsin Mesonet meteorological data ingestion, LLM inference endpoints, and enterprise webhooks.',
         chips: ['Stateless Endpoints', 'Data Normalization', 'Mesonet REST', 'JSON-RPC'],
-        linkText: 'View Farm 2 Facts Role →',
+        linkText: 'View Farm 2 Facts Role',
         linkHref: 'index.html#experience'
       }
     };
@@ -1446,9 +1446,9 @@
     const CERTS_DATA = {
       'citi-gcp': {
         title: 'GCP – Social and Behavioral Research Best Practices for Clinical Research',
-        issuer: 'CITI Program (Collaborative Institutional Training Initiative) · Sep 2026 – Sep 2029',
+        issuer: 'CITI Program (Collaborative Institutional Training Initiative), Sep 2026 – Sep 2029',
         id: 'CREDENTIAL ID: 79651206',
-        status: 'AUDITED & ACTIVE · HTTP 200 VERIFIED',
+        status: 'AUDITED & ACTIVE, HTTP 200 VERIFIED',
         desc: 'Good Clinical Practice standards for clinical trials and human behavioral research protocols, ensuring research participant protection, informed consent ethics, and data integrity.',
         btnText: 'Verify on Official CITI Registry',
         btnHref: 'https://www.citiprogram.org/verify/?w62825a83-fd00-43e9-80de-ab209a2f8a85-79651206',
@@ -1456,19 +1456,19 @@
       },
       'eagle-scout': {
         title: 'Eagle Scout Rank (National Leadership Honor)',
-        issuer: 'Boy Scouts of America (National Council) · Issued Feb 2025',
+        issuer: 'Boy Scouts of America (National Council), Issued Feb 2025',
         id: 'RANK: EAGLE SCOUT',
         status: 'PERMANENT NATIONAL HONOR',
         desc: 'Highest rank in Scouting. directed 11-person team across 165 hours constructing 10 wildlife rehabilitation shelters for HARP with 70% supply-chain lumber savings.',
         btnText: 'Read Eagle Scout Project Case Study',
         btnHref: 'eagle.html',
-        stamp: 'National Court of Honor · Boy Scouts of America'
+        stamp: 'National Court of Honor, Boy Scouts of America'
       },
       'google-cloud': {
         title: 'Digital Transformation with Google Cloud',
-        issuer: 'Google Cloud Skills Boost · Issued Feb 2026',
+        issuer: 'Google Cloud Skills Boost, Issued Feb 2026',
         id: 'CREDENTIAL ID: 21941245',
-        status: 'AUDITED & ACTIVE · SKILL: ARTIFICIAL INTELLIGENCE',
+        status: 'AUDITED & ACTIVE, SKILL: ARTIFICIAL INTELLIGENCE',
         desc: 'Cloud architecture modernization, distributed computing paradigms, infrastructure scaling, and enterprise artificial intelligence transformation on Google Cloud Platform.',
         btnText: 'Verify on Google Skills Public Profile',
         btnHref: 'https://www.skills.google/public_profiles/d308b8e5-ade3-4184-b35d-52d6c4291ad9/badges/21941245',
@@ -1476,9 +1476,9 @@
       },
       'ibm-ai': {
         title: 'AI Literacy Certification',
-        issuer: 'IBM · Issued Feb 2026',
+        issuer: 'IBM, Issued Feb 2026',
         id: 'ISSUER: IBM CREDLY REGISTRY',
-        status: 'AUDITED & ACTIVE · HTTP 200 VERIFIED',
+        status: 'AUDITED & ACTIVE, HTTP 200 VERIFIED',
         desc: 'Foundational principles of artificial intelligence, machine learning model families, neural representations, generative AI workflows, and ethical safety frameworks.',
         btnText: 'Verify on Credly Official Registry',
         btnHref: 'https://www.credly.com/badges/af00d53f-59e1-471c-98bb-88190e933f55/linked_in_profile',
@@ -1486,9 +1486,9 @@
       },
       'ibm-cyber': {
         title: 'Cybersecurity Fundamentals',
-        issuer: 'IBM · Issued Feb 2026',
+        issuer: 'IBM, Issued Feb 2026',
         id: 'ISSUER: IBM CREDLY REGISTRY',
-        status: 'AUDITED & ACTIVE · HTTP 200 VERIFIED',
+        status: 'AUDITED & ACTIVE, HTTP 200 VERIFIED',
         desc: 'Enterprise security architecture, threat vector modeling, cryptographic primitives, public-key infrastructure, identity governance, and incident defense protocols.',
         btnText: 'Verify on Credly Official Registry',
         btnHref: 'https://www.credly.com/badges/4b36bf4a-98d0-4f52-931c-60f5e6945a82/linked_in_profile',
@@ -1496,9 +1496,9 @@
       },
       'ibm-design': {
         title: 'Enterprise Design Thinking Practitioner',
-        issuer: 'IBM · Issued Feb 2026',
+        issuer: 'IBM, Issued Feb 2026',
         id: 'ISSUER: IBM CREDLY REGISTRY',
-        status: 'AUDITED & ACTIVE · HTTP 200 VERIFIED',
+        status: 'AUDITED & ACTIVE, HTTP 200 VERIFIED',
         desc: 'Human-centered design loops, user persona archetypes, hills and playbacks, stakeholder alignment, and agile cross-functional prototype iteration.',
         btnText: 'Verify on Credly Official Registry',
         btnHref: 'https://www.credly.com/badges/16a66a61-328b-4931-89ec-a8771f467a54/linked_in_profile',
@@ -1506,19 +1506,19 @@
       },
       'citi-records': {
         title: 'UW Internet & Records-Based Research Certificate',
-        issuer: 'CITI Program · University of Wisconsin–Madison · Issued Jan 2026',
+        issuer: 'CITI Program, University of Wisconsin–Madison, Issued Jan 2026',
         id: 'CREDENTIAL ID: 74949261',
-        status: 'AUDITED & ACTIVE · INSTITUTIONAL RECORD',
+        status: 'AUDITED & ACTIVE, INSTITUTIONAL RECORD',
         desc: 'Institutional privacy governance, secure records aggregation, digital dataset de-identification, and compliance with federal research ethics standards at UW–Madison.',
         btnText: 'Verify on Official CITI Registry',
         btnHref: 'https://www.citiprogram.org/verify/?wd56fa2aa-d1cd-4b02-8780-429dc17c7136-74949261',
-        stamp: 'University of Wisconsin–Madison · CITI Protocol'
+        stamp: 'University of Wisconsin–Madison, CITI Protocol'
       },
       'citi-human': {
         title: 'UW Human Subjects Protections (Biomedical & Behavioral IRB)',
-        issuer: 'CITI Program · University of Wisconsin–Madison · Jan 2026 – Jan 2029',
+        issuer: 'CITI Program, University of Wisconsin–Madison, Jan 2026 – Jan 2029',
         id: 'CREDENTIAL ID: 74914430',
-        status: 'AUDITED & ACTIVE · BIOMEDICAL & BEHAVIORAL IRB',
+        status: 'AUDITED & ACTIVE, BIOMEDICAL & BEHAVIORAL IRB',
         desc: 'Ethical principles in human subject experimentation, Belmont Report mandates, risk-benefit minimization, vulnerable population safeguards, and institutional IRB protocol execution.',
         btnText: 'Verify on Official CITI Registry',
         btnHref: 'https://www.citiprogram.org/verify/?wb101862d-33af-40a7-a1cc-e1fa7096f985-74914430',

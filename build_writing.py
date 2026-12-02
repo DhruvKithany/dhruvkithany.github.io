@@ -119,18 +119,18 @@ def build_single_page(entry, all_entries, root_prefix="../"):
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{title} · Reading Journal · Dhruv Kithany</title>
+  <title>{title}, Reading Journal, Dhruv Kithany</title>
   <meta name="description" content="Personal reflections on {title} by {author}.">
   <link rel="canonical" href="https://dhruvkithany.github.io/writing/{slug}/">
 
   <!-- Open Graph -->
   <meta property="og:type" content="article">
-  <meta property="og:title" content="{title} · Reading Journal · Dhruv Kithany">
+  <meta property="og:title" content="{title}, Reading Journal, Dhruv Kithany">
   <meta property="og:description" content="Personal reflections on {title} by {author}.">
   <meta property="og:url" content="https://dhruvkithany.github.io/writing/{slug}/">
   <meta property="og:image" content="https://dhruvkithany.github.io/assets/images/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{title} · Reading Journal · Dhruv Kithany">
+  <meta name="twitter:title" content="{title}, Reading Journal, Dhruv Kithany">
   <meta name="twitter:description" content="Personal reflections on {title} by {author}.">
   <meta name="twitter:image" content="https://dhruvkithany.github.io/assets/images/og-image.png">
 
@@ -282,7 +282,7 @@ def build_single_page(entry, all_entries, root_prefix="../"):
     <a href="{root_prefix}writing.html" class="back-nav">&larr; Back to Writing</a>
 
     <header class="essay-header">
-      <div class="essay-meta-kicker">Reflection &middot; {date_formatted}</div>
+      <div class="essay-meta-kicker">Reflection, {date_formatted}</div>
       <h1 class="essay-title">{title}</h1>
       <div class="essay-author">by {author}</div>
       <div class="essay-telemetry">
@@ -336,7 +336,7 @@ def build_single_page(entry, all_entries, root_prefix="../"):
     <!-- Footer Nav -->
     <div class="essay-footer-nav" style="margin-bottom: var(--space-12);">
       <a href="{root_prefix}writing.html">&larr; Back to Writing</a>
-      <span>{title} &middot; by {author}</span>
+      <span>{title}, by {author}</span>
     </div>
   </main>
 
@@ -379,9 +379,9 @@ def build_index_page(entries, root_prefix=""):
         <article class="writing-row">
           <div class="writing-col-meta" style="white-space: nowrap;">
             <span>{num_str}</span>
-            <span>&middot;</span>
+            <span>, </span>
             <span>{date_formatted}</span>
-            <span>&middot;</span>
+            <span>, </span>
             <span>{rating}</span>
           </div>
 
@@ -396,7 +396,7 @@ def build_index_page(entries, root_prefix=""):
             <div class="writing-passage">
               {resonated_excerpt}
             </div>
-            <a href="{root_prefix}writing/{slug}/" class="writing-read-link">Read reflection &rarr;</a>
+            <a href="{root_prefix}writing/{slug}/" class="writing-read-link">Read reflection</a>
           </div>
         </article>
         """)
@@ -408,18 +408,18 @@ def build_index_page(entries, root_prefix=""):
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Languages That Don't Compile · Reading Journal · Dhruv Kithany</title>
+  <title>The Languages That Don't Compile, Reading Journal, Dhruv Kithany</title>
   <meta name="description" content="Not everything worth reading compiles. A running journal of what's stuck with me over the years, and why it still matters when everything else is a scroll.">
   <link rel="canonical" href="https://dhruvkithany.github.io/writing.html">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="The Languages That Don't Compile · Reading Journal · Dhruv Kithany">
+  <meta property="og:title" content="The Languages That Don't Compile, Reading Journal, Dhruv Kithany">
   <meta property="og:description" content="Not everything worth reading compiles. A running journal of what's stuck with me over the years, and why it still matters when everything else is a scroll.">
   <meta property="og:url" content="https://dhruvkithany.github.io/writing.html">
   <meta property="og:image" content="https://dhruvkithany.github.io/assets/images/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="The Languages That Don't Compile · Reading Journal · Dhruv Kithany">
+  <meta name="twitter:title" content="The Languages That Don't Compile, Reading Journal, Dhruv Kithany">
   <meta name="twitter:description" content="Not everything worth reading compiles. A running journal of what's stuck with me over the years, and why it still matters when everything else is a scroll.">
   <meta name="twitter:image" content="https://dhruvkithany.github.io/assets/images/og-image.png">
 
@@ -476,7 +476,7 @@ def build_index_page(entries, root_prefix=""):
 
   <main id="main-content" class="writing-hub-wrap">
     <header class="hub-header">
-      <div class="hub-kicker">Reading Journal · {len(entries_sorted)} entries</div>
+      <div class="hub-kicker">Reading Journal, {len(entries_sorted)} entries</div>
       <h1 class="hub-title">The Languages That Don't Compile</h1>
       <p class="hub-desc">
         Not everything worth reading compiles. A running journal of what's stuck with me over the years, and why it still matters when everything else is a scroll.
@@ -590,9 +590,9 @@ def update_index_html(entries, root):
         rows_html.append(f"""          <article class="writing-row">
             <div class="writing-col-meta" style="white-space: nowrap;">
               <span>{num_str}</span>
-              <span>&middot;</span>
+              <span>, </span>
               <span>{date_formatted}</span>
-              <span>&middot;</span>
+              <span>, </span>
               <span>{rating}</span>
             </div>
 
@@ -607,7 +607,7 @@ def update_index_html(entries, root):
               <div class="writing-passage">
                 {resonated}
               </div>
-              <a href="writing/{slug}/" class="writing-read-link">Read reflection &rarr;</a>
+              <a href="writing/{slug}/" class="writing-read-link">Read reflection</a>
             </div>
           </article>""")
 
@@ -627,7 +627,7 @@ def update_index_html(entries, root):
           </div>
 
           <div class="all-reflections-row" style="margin-top: var(--space-8);">
-            <a href="writing.html" class="all-reflections-link">All reflections ({len(entries)}) &rarr;</a>
+            <a href="writing.html" class="all-reflections-link">All reflections ({len(entries)})</a>
           </div>
         </section>"""
 

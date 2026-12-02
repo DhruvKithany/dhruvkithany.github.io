@@ -287,8 +287,8 @@ a:hover {
   z-index: 100;
   padding: var(--space-4) 0;
   background-color: rgba(7, 7, 9, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+
+
   border-bottom: 1px solid var(--border-hairline);
   transition: padding 0.2s ease, background-color 0.2s ease;
 }
@@ -842,8 +842,8 @@ a:hover {
   top: 96px;
   z-index: 10;
   background: rgba(7, 7, 9, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+
+
   border-top: 1px solid var(--border-hairline-strong);
   border-bottom: 1px solid var(--border-hairline);
   border-left: none;
@@ -1339,7 +1339,7 @@ a:hover {
   height: 6px;
   border-radius: 50%;
   background: var(--accent-emerald, #10B981);
-  box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
+
   animation: pulse-dot 2.4s ease-in-out infinite;
 }
 
@@ -1351,12 +1351,12 @@ a:hover {
 .hero-terminal {
   border: 1px solid var(--border-hairline-strong);
   background: rgba(10, 10, 14, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+
+
   border-radius: 6px;
   max-width: 680px;
   margin: var(--space-6) 0 var(--space-6) 0;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+
   overflow: hidden;
   cursor: pointer;
   transition: border-color 0.2s ease;
@@ -1708,8 +1708,8 @@ a:hover {
   width: 100%;
   height: 100%;
   background: rgba(7, 7, 9, 0.96);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+
+
   z-index: 25;
   padding: 16px;
   box-sizing: border-box;
@@ -1785,7 +1785,7 @@ a:hover {
 
 .scroll-demo-track.is-static-view .domain-widget-wrap.pinned-demo {
   position: static !important;
-  box-shadow: none !important;
+
 }
 
 
@@ -1799,7 +1799,7 @@ a:hover {
   }
   .domain-widget-wrap.pinned-demo {
     position: static !important;
-    box-shadow: none !important;
+
   }
 
   /* Zero horizontal overflow safeguard */
@@ -2188,11 +2188,11 @@ a:hover {
 }
 
 .flair-box .exp-brain-silhouette {
-  background: radial-gradient(circle at 62% 42%, rgba(255,255,255,0.2) 0%, rgba(20,20,30,0.8) 70%);
+
 }
 
 .dwi-box .exp-brain-silhouette {
-  background: radial-gradient(circle at 62% 42%, rgba(255,255,255,0.4) 0%, rgba(10,10,15,0.9) 65%);
+
 }
 
 .pred-box .exp-brain-silhouette {
@@ -2215,7 +2215,7 @@ a:hover {
 
 .dwi-core {
   background: #fff;
-  box-shadow: 0 0 6px #fff;
+
 }
 
 .pred-core {
@@ -2671,7 +2671,7 @@ a:hover {
 .skill-node.active {
   background: rgba(56, 189, 248, 0.12);
   border-color: #38BDF8;
-  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+
 }
 
 .skill-node-title {
@@ -2853,12 +2853,12 @@ a:hover {
 
 .beacon-active {
   background: #10B981;
-  box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+
 }
 
 .beacon-honor {
   background: #F59E0B;
-  box-shadow: 0 0 6px rgba(245, 158, 11, 0.6);
+
 }
 
 .ledger-issuer-pill {
@@ -2957,7 +2957,7 @@ a:hover {
   height: 6px;
   border-radius: 50%;
   background: #10B981;
-  box-shadow: 0 0 5px rgba(16, 185, 129, 0.7);
+
 }
 
 .audit-id-tag {
@@ -3087,7 +3087,7 @@ a:hover {
   position: absolute;
   inset: 0;
   background: rgba(7, 7, 9, 0.85);
-  backdrop-filter: blur(8px);
+
 }
 
 .index-modal-dialog {
@@ -3100,7 +3100,7 @@ a:hover {
   max-height: 85vh;
   overflow-y: auto;
   padding: 24px 28px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+
   z-index: 1;
 }
 
@@ -3913,8 +3913,8 @@ summary.role-summary:focus-visible {
   position: fixed;
   inset: 0;
   background: rgba(7, 7, 9, 0.85);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+
+
 }
 
 .modal-dialog-panel {
@@ -4425,12 +4425,12 @@ body.reduce-motion * {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
 }
 
 .editorial-project-row:hover .editorial-project-media {
   border-color: #5CE1E6;
-  box-shadow: 0 4px 20px rgba(92, 225, 230, 0.12);
+
 }
 
 .editorial-project-thumb {
@@ -4714,7 +4714,7 @@ body.reduce-motion * {
   height: 10px;
   border-radius: 50%;
   background: var(--pulse-blue, #5CE1E6);
-  box-shadow: 0 0 8px var(--pulse-blue, #5CE1E6);
+
   display: none;
   pointer-events: none;
   z-index: 5;
@@ -5284,8 +5284,8 @@ h1, h2, h3, h4, h5, h6 {
 .site-header,
 .site-header.scrolled {
   background-color: var(--bg-canvas);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+
+
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -5336,7 +5336,7 @@ h1, h2, h3, h4, h5, h6 {
 .hero-btn-primary,
 .hero-btn-secondary {
   border-radius: 2px;
-  box-shadow: none;
+
   transition: none;
 }
 
@@ -5344,7 +5344,7 @@ h1, h2, h3, h4, h5, h6 {
 .hero-btn-primary:hover,
 .hero-btn-secondary:hover {
   transform: none;
-  box-shadow: none;
+
 }
 
 .readout-val {
