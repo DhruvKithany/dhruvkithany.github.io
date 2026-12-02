@@ -21,13 +21,13 @@
   };
 
   const SECTIONS = {
-    hero: { id: 'hero', name: 'Overview', color: '#F4F3EF', rgb: { r: 244, g: 243, b: 239 }, token: '--lobe-overview' },
-    work: { id: 'work', name: 'Projects', color: '#F59E0B', rgb: { r: 245, g: 158, b: 11 }, token: '--lobe-work' },
-    experience: { id: 'experience', name: 'Experience', color: '#38BDF8', rgb: { r: 56, g: 189, b: 248 }, token: '--lobe-experience' },
-    education: { id: 'education', name: 'Education', color: '#10B981', rgb: { r: 16, g: 185, b: 129 }, token: '--lobe-education' },
-    skills: { id: 'skills', name: 'Skills', color: '#38BDF8', rgb: { r: 56, g: 189, b: 248 }, token: '--lobe-skills' },
-    writing: { id: 'writing', name: 'Writing', color: '#A78BFA', rgb: { r: 167, g: 139, b: 250 }, token: '--lobe-writing' },
-    contact: { id: 'contact', name: 'Contact', color: '#5CE1E6', rgb: { r: 92, g: 225, b: 230 }, token: '--lobe-contact' }
+    hero: { id: 'hero', name: 'Overview', color: '#e8e8e6', rgb: { r: 232, g: 232, b: 230 }, token: '--lobe-overview' },
+    work: { id: 'work', name: 'Projects', color: '#d49b4b', rgb: { r: 212, g: 155, b: 75 }, token: '--accent-work' },
+    experience: { id: 'experience', name: 'Experience', color: '#5ca4d6', rgb: { r: 92, g: 164, b: 214 }, token: '--accent-exp' },
+    education: { id: 'education', name: 'Education', color: '#4ea885', rgb: { r: 78, g: 168, b: 133 }, token: '--accent-bg' },
+    skills: { id: 'skills', name: 'Skills', color: '#5ca4d6', rgb: { r: 92, g: 164, b: 214 }, token: '--accent-exp' },
+    writing: { id: 'writing', name: 'Writing', color: '#9b87d4', rgb: { r: 155, g: 135, b: 212 }, token: '--accent-writing' },
+    contact: { id: 'contact', name: 'Contact', color: '#58aeb5', rgb: { r: 88, g: 174, b: 181 }, token: '--accent-contact' }
   };
 
   function normalizeSectionKey(key) {
@@ -374,6 +374,8 @@
     return activations;
   }
 
+  let lastReplacedHash = '';
+
   function updateActivations(scroll) {
     currentActivations = computeSectionActivations(scroll);
     for (let i = 0; i < sectionBounds.length; i++) {
@@ -397,6 +399,14 @@
           val: a.toFixed(3)
         });
       }
+    }
+    const activeKey = getActiveSectionKey();
+    if (activeKey !== lastReplacedHash && window.history && window.history.replaceState) {
+      lastReplacedHash = activeKey;
+      const targetUrl = activeKey === 'hero'
+        ? (window.location.pathname + window.location.search)
+        : ('#' + activeKey);
+      window.history.replaceState(null, '', targetUrl);
     }
   }
 

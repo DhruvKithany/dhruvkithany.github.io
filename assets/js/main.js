@@ -45,6 +45,20 @@
     });
   }
 
+  // Copy email button in compact contact block
+  const copyEmailBtn = document.getElementById('copy-email-btn');
+  if (copyEmailBtn) {
+    copyEmailBtn.addEventListener('click', function () {
+      const email = 'kithany@wisc.edu';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(function () {
+          copyEmailBtn.textContent = 'Copied';
+          setTimeout(function () { copyEmailBtn.textContent = 'Copy'; }, 1600);
+        }).catch(function () {});
+      }
+    });
+  }
+
   // -------------------------------------------------------------
   // 1. STICKY HEADER ELEVATION
   // -------------------------------------------------------------

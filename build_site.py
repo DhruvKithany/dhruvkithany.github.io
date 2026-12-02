@@ -17,34 +17,12 @@ SHARED_FOOTER = shared_components.get_shared_footer()
 def build_home():
     print("Building index.html (Home)...")
     
-    # 1. Hero Terminal Block (fit-content, 5 lines, zero empty space)
-    hero_terminal_html = """            <div class="hero-terminal-container" id="hero-terminal-block">
-              <div class="hero-terminal">
-                <div class="hero-terminal-header">
-                  <div class="terminal-tab-group">
-                    <div class="terminal-tab active">
-                      <span class="terminal-tab-icon">&gt;_</span>
-                      <span class="terminal-tab-title">PowerShell</span>
-                      <span class="terminal-tab-close">&times;</span>
-                    </div>
-                  </div>
-                  <div class="terminal-controls">
-                    <span class="term-win-btn term-min" aria-hidden="true">&#x2212;</span>
-                    <span class="term-win-btn term-max" aria-hidden="true">&#x25A2;</span>
-                    <span class="term-win-btn term-close" aria-hidden="true">&#x2715;</span>
-                  </div>
-                </div>
-                <div class="hero-terminal-body">
-                  <div class="term-line"><span class="term-prompt">PS C:\\Users\\dhruv\\systems&gt;</span> <span class="term-cmd">whoami</span></div>
-                  <div class="term-output">dhruv_kithany [UW-Madison CS &amp; Statistics '28]</div>
-                  <div class="term-line"><span class="term-prompt">PS C:\\Users\\dhruv\\systems&gt;</span> <span class="term-cmd">Get-ResearchStatus</span></div>
-                  <div class="term-output">AEPO Lab: LibriSpeech [12 files/s] | IDiA: Stroke MRI [CHTC] | WISCURDS: LLM proxies</div>
-                  <div class="term-line"><span class="term-prompt">PS C:\\Users\\dhruv\\systems&gt;</span> <span class="term-cursor" aria-hidden="true">_</span></div>
-                </div>
-              </div>
-            </div>"""
+    hero_terminal_html = """            <pre class="hero-trace" aria-label="SIRIS intent routing trace"><code>query("ARB exception status for Q3")
+  -> intent_router   score=0.97   class=governance_exception
+  -> entra_id_scope  oid=delegated_user  perms=zero_new
+  -> arb_specialist  grounded=sharepoint  verified=20/20</code></pre>"""
 
-    # 2. Selected Work (Two levels: title link + one sentence of prose)
+    # 2. Selected Work
     selected_work_html = """        <section id="work" class="section-wrap" data-section="projects">
           <div id="projects" class="anchor-target"></div>
           <div class="section-header">
@@ -57,7 +35,7 @@ def build_home():
               <div class="editorial-project-main">
                 <span class="neural-anchor" data-node-id="proj-siris" data-layer="1" data-section="compute" data-date="2026"></span>
                 <h3 class="editorial-project-title">SIRIS: Production Multi-Agent RAG Assistant</h3>
-                <p class="editorial-project-outcome">Production intent router and multi-agent system automating governance workflows with user-delegated Microsoft Entra ID scoping across 6 specialist agents and 165+ eval cases (20/20 compliance verified).</p>
+                <p class="editorial-project-outcome">Production intent router and multi-agent system automating enterprise governance workflows with user-delegated Microsoft Entra ID scoping.</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/siris_architecture.webp" alt="SIRIS multi-agent router architecture schematic" class="editorial-project-thumb" width="480" height="300" loading="eager">
@@ -68,7 +46,7 @@ def build_home():
               <div class="editorial-project-main">
                 <span class="neural-anchor" data-node-id="proj-stackscope" data-layer="3" data-section="compute" data-date="2024"></span>
                 <h3 class="editorial-project-title">StackScope: C0 Bytecode Virtual Machine &amp; Visualizer</h3>
-                <p class="editorial-project-outcome">ANSI C99 virtual machine executing C0 bytecode across 45 opcodes at ~525 MIPS with 96% core coverage and interactive step-debugging.</p>
+                <p class="editorial-project-outcome">ANSI C99 virtual machine executing C0 bytecode across 45 opcodes with 96% core coverage and interactive step-debugging.</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/stackscope_visualizer.webp" alt="StackScope bytecode runtime visualizer interface" class="editorial-project-thumb" width="480" height="300" loading="eager">
@@ -79,7 +57,7 @@ def build_home():
               <div class="editorial-project-main">
                 <span class="neural-anchor" data-node-id="proj-mindmesh" data-layer="2" data-section="compute" data-date="2024"></span>
                 <h3 class="editorial-project-title">MindMesh: EEG Emotion Decoding Pipeline</h3>
-                <p class="editorial-project-outcome">End-to-end machine learning pipeline decoding 27 fine-grained emotions from EEG signals across 88 subjects and 11,000+ trials at 30.83% Top-1 (8x chance) and 8.8ms inference latency.</p>
+                <p class="editorial-project-outcome">End-to-end machine learning pipeline decoding 27 fine-grained emotions from EEG signals across 88 subjects and 11,000+ trials at 30.83% Top-1 (8x chance).</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/mindmesh_manifold.webp" alt="MindMesh high-dimensional EEG manifold geometry visualization" class="editorial-project-thumb" width="480" height="300" loading="eager">
@@ -90,7 +68,7 @@ def build_home():
               <div class="editorial-project-main">
                 <span class="neural-anchor" data-node-id="proj-lumina" data-layer="4" data-section="compute" data-date="2024"></span>
                 <h3 class="editorial-project-title">Lumina: Real-Time Presentation Coaching HUD</h3>
-                <p class="editorial-project-outcome">Real-time computer vision pipeline tracking 468 3D facial landmarks and 33 skeletal points at 30 FPS with sub-15ms latency for unobtrusive presenter feedback.</p>
+                <p class="editorial-project-outcome">Real-time computer vision pipeline tracking 468 3D facial landmarks and 33 skeletal points at 30 FPS with sub-15ms latency for presenter feedback.</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/lumina_preview.webp" alt="Lumina facial landmark mesh and presenter coaching HUD interface" class="editorial-project-thumb" width="480" height="300" loading="eager">
@@ -99,75 +77,66 @@ def build_home():
           </div>
         </section>"""
 
-    # 3. Compact Experience List (Zero kickers)
-    compact_exp_html = """        <!-- ================================================================
-             SECTION: EXPERIENCE (COMPACT LIST)
-             ================================================================ -->
-        <section id="experience" class="section-wrap" data-section="experience">
+    # 3. Compact Experience List (Org first, reverse-chronological by start date, 1-line desc)
+    compact_exp_html = """        <section id="experience" class="section-wrap" data-section="experience">
           <div class="section-header">
             <h2 class="section-title"><span class="neural-anchor" data-node-id="exp-crossbar" data-layer="1" data-section="executive"></span>Experience</h2>
             <p class="section-desc">Enterprise software engineering and academic machine learning research appointments.</p>
           </div>
 
           <div class="compact-exp-list">
-            <!-- 1. Federated Hermes -->
             <div class="compact-exp-item">
               <div class="compact-exp-header">
-                <div class="compact-exp-role"><span class="neural-anchor" data-node-id="exp-hermes" data-layer="1" data-section="executive" data-date="May 2026 – Aug 2026"></span>Software Developer Intern, Enterprise Architecture</div>
+                <div class="compact-exp-org-head"><span class="neural-anchor" data-node-id="exp-hermes" data-layer="1" data-section="executive" data-date="May 2026 – Aug 2026"></span>Federated Hermes, Pittsburgh, PA</div>
                 <div class="compact-exp-dates">May 2026 – Aug 2026</div>
               </div>
-              <div class="compact-exp-org">Federated Hermes, Pittsburgh, PA</div>
-              <p class="compact-exp-line">Architected and built SIRIS, a production multi-agent RAG assistant with 6 specialist agents and zero net-new permissions.</p>
+              <div class="compact-exp-role-sub">Software Developer Intern, Enterprise Architecture</div>
+              <p class="compact-exp-line">Built SIRIS, a production multi-agent RAG assistant with identity-scoped retrieval and zero net-new permissions.</p>
             </div>
 
-            <!-- 2. AEPO Lab -->
             <div class="compact-exp-item">
               <div class="compact-exp-header">
-                <div class="compact-exp-role"><span class="neural-anchor" data-node-id="exp-aepo" data-layer="2" data-section="executive" data-date="Sept 2026 – Present"></span>Undergraduate ML Researcher</div>
-                <div class="compact-exp-dates">Sept 2026 – Present</div>
+                <div class="compact-exp-org-head">IDiA Lab, Precision Medicine (PI: Dr. Pallavi Tiwari), Madison, WI</div>
+                <div class="compact-exp-dates">Jan 2026 – Present</div>
               </div>
-              <div class="compact-exp-org">Auditory Encoding and Processing Optimization (AEPO) Lab, Waisman Center (PI: Dr. Bobby Gibbs), Madison, WI</div>
-              <p class="compact-exp-line">Built a dual-pipeline speech-masking engine in BubbleMixer with asyncio parallelization raising throughput from 1.5 to 12 files/sec.</p>
+              <div class="compact-exp-role-sub">Undergraduate ML Researcher</div>
+              <p class="compact-exp-line">Developing deep-learning MRI stroke-lesion segmentation pipelines benchmarking nnU-Net v2, SwinUNETR, and SAM on CHTC.</p>
             </div>
 
-            <!-- 3. IDiA Lab -->
             <div class="compact-exp-item">
               <div class="compact-exp-header">
-                <div class="compact-exp-role">Undergraduate ML Researcher</div>
-                <div class="compact-exp-dates">Sept 2026 – Present</div>
+                <div class="compact-exp-org-head"><span class="neural-anchor" data-node-id="exp-wiscurds" data-layer="2" data-section="compute" data-date="Jan 2026 – Present"></span>WISCURDS (Advisor: Dr. Adam Ross Nelson), Madison, WI</div>
+                <div class="compact-exp-dates">Jan 2026 – Present</div>
               </div>
-              <div class="compact-exp-org">Integrated Diagnostics and Analytics (IDiA) Lab for Precision Medicine (PI: Dr. Pallavi Tiwari), Madison, WI</div>
-              <p class="compact-exp-line">Developing deep-learning MRI stroke-lesion segmentation pipelines benchmarking nnU-Net v2, SwinUNETR, and SAM on CHTC cluster.</p>
+              <div class="compact-exp-role-sub">Chief Data Manager &amp; Principal Architect</div>
+              <p class="compact-exp-line">Architected automated cleansing, NaN audit, and inventory pipelines across 133,000+ survey data cells.</p>
             </div>
 
-            <!-- 4. Farm 2 Facts -->
             <div class="compact-exp-item">
               <div class="compact-exp-header">
-                <div class="compact-exp-role">Research Software Engineer</div>
-                <div class="compact-exp-dates">June 2026 – Oct 2026</div>
+                <div class="compact-exp-org-head"><span class="neural-anchor" data-node-id="exp-aepo" data-layer="2" data-section="executive" data-date="Sep 2025 – Present"></span>AEPO Lab, Waisman Center (PI: Dr. Bobby Gibbs), Madison, WI</div>
+                <div class="compact-exp-dates">Sep 2025 – Present</div>
               </div>
-              <div class="compact-exp-org">Farm 2 Facts (Advisor: Dr. Morales), Madison, WI</div>
-              <p class="compact-exp-line">Developed backend infrastructure and Wisconsin Mesonet REST APIs for 100+ specialty crop farmers across 5 states.</p>
+              <div class="compact-exp-role-sub">Undergraduate ML Researcher</div>
+              <p class="compact-exp-line">Built an asyncio dual-pipeline speech-masking engine in BubbleMixer raising synthesis throughput 8x to 12 files/s.</p>
             </div>
 
-            <!-- 5. WISCURDS -->
             <div class="compact-exp-item">
               <div class="compact-exp-header">
-                <div class="compact-exp-role"><span class="neural-anchor" data-node-id="exp-wiscurds" data-layer="2" data-section="compute" data-date="Nov 2025 – Present"></span>Undergraduate Researcher &amp; Chief Data Manager</div>
-                <div class="compact-exp-dates">Nov 2025 – Present</div>
+                <div class="compact-exp-org-head">Farm 2 Facts (Advisor: Dr. Morales), Madison, WI</div>
+                <div class="compact-exp-dates">Sep 2024 – May 2025</div>
               </div>
-              <div class="compact-exp-org">Wisconsin Undergraduate Research in Data Science (WISCURDS, Advisor: Dr. Adam Ross Nelson), Madison, WI</div>
-              <p class="compact-exp-line">Chief Data Manager &amp; Principal Architect of data flows for SurveyResponder; built automated cleansing, NaN audits, and inventory pipelines across 133,000+ data cells.</p>
+              <div class="compact-exp-role-sub">Research Software Engineer</div>
+              <p class="compact-exp-line">Developed Rails backend infrastructure and Wisconsin Mesonet REST APIs for 100+ specialty crop farmers across 5 states.</p>
             </div>
 
-            <!-- 6. Federated Hermes Shadow -->
             <div class="compact-exp-item">
               <div class="compact-exp-header">
-                <div class="compact-exp-role">Shadow Software Developer</div>
+                <div class="compact-exp-org-head">Federated Hermes, Pittsburgh, PA</div>
                 <div class="compact-exp-dates">May 2023 – Aug 2025</div>
               </div>
-              <div class="compact-exp-org">Federated Hermes, Pittsburgh, PA</div>
-              <p class="compact-exp-line">Built Python FX trading simulators and LSTM equity-forecasting prototypes in TensorFlow/Keras for portfolio management.</p>
+              <div class="compact-exp-role-sub">Shadow Software Developer</div>
+              <p class="compact-exp-line">Built Python FX carry-trade simulators and LSTM equity-forecasting prototypes in TensorFlow/Keras.</p>
             </div>
           </div>
 
@@ -176,54 +145,53 @@ def build_home():
           </div>
         </section>"""
 
-    # 4. Education (Zero kickers, Eagle Scout real date range)
-    education_html = """        <!-- ================================================================
-             SECTION: EDUCATION
-             ================================================================ -->
-        <section id="education" class="section-wrap" data-section="education">
+    # 4. Education + Leadership
+    education_html = """        <section id="education" class="section-wrap" data-section="education">
           <div class="section-header">
             <h2 class="section-title"><span class="neural-anchor" data-node-id="edu-crossbar" data-layer="2" data-section="associative"></span>Education</h2>
           </div>
 
           <div class="compact-exp-list">
-            <!-- UW-Madison -->
             <div class="compact-exp-item">
               <div class="compact-exp-header">
-                <div class="compact-exp-role"><span class="neural-anchor" data-node-id="edu-uw" data-layer="2" data-section="associative" data-date="Aug 2025 – May 2028"></span>University of Wisconsin–Madison</div>
+                <div class="compact-exp-org-head"><span class="neural-anchor" data-node-id="edu-uw" data-layer="2" data-section="associative" data-date="Aug 2025 – May 2028"></span>University of Wisconsin–Madison</div>
                 <div class="compact-exp-dates">Aug 2025 – May 2028</div>
               </div>
-              <div class="compact-exp-org">B.S. Computer Science, B.S. Statistics, Madison, WI</div>
+              <div class="compact-exp-role-sub">B.S. Computer Science, B.S. Statistics, Madison, WI</div>
               <p class="compact-exp-line" style="margin-top: 0.35rem;"><strong>Minors/Certificates:</strong> Mathematics, Data Science</p>
               <p class="compact-exp-line" style="margin-top: 0.25rem;"><strong>Relevant Coursework:</strong> Data Structures &amp; Algorithms, Intro to Artificial Intelligence, Data Management for Data Science, Data Science Modeling I &amp; II, Theory of Probability, Discrete Mathematics, Multivariable Calculus &amp; Linear Algebra, R for Statistics I &amp; II, Computer Architecture &amp; Computer Engineering, CMU 15-122, CMU 15-112.</p>
             </div>
 
-            <!-- Carnegie Mellon -->
             <div class="compact-exp-item">
               <div class="compact-exp-header">
-                <div class="compact-exp-role"><span class="neural-anchor" data-node-id="edu-cmu" data-layer="2" data-section="associative" data-date="May 2024 – Aug 2024"></span>Carnegie Mellon University</div>
+                <div class="compact-exp-org-head"><span class="neural-anchor" data-node-id="edu-cmu" data-layer="2" data-section="associative" data-date="May 2024 – Aug 2024"></span>Carnegie Mellon University</div>
                 <div class="compact-exp-dates">May 2024 – Aug 2024</div>
               </div>
-              <div class="compact-exp-org">School of Computer Science Pre-College Program (non-degree), Pittsburgh, PA</div>
+              <div class="compact-exp-role-sub">School of Computer Science Pre-College Program (non-degree), Pittsburgh, PA</div>
               <p class="compact-exp-line" style="margin-top: 0.35rem;">15-122: Principles of Imperative Computation, covering contracts, data structures, and algorithm analysis in C0 and C.</p>
             </div>
 
-            <!-- South Fayette High School -->
             <div class="compact-exp-item">
               <div class="compact-exp-header">
-                <div class="compact-exp-role"><span class="neural-anchor" data-node-id="edu-sf" data-layer="2" data-section="associative" data-date="2021 – 2025"></span>South Fayette Township High School</div>
+                <div class="compact-exp-org-head"><span class="neural-anchor" data-node-id="edu-sf" data-layer="2" data-section="associative" data-date="2021 – 2025"></span>South Fayette Township High School</div>
                 <div class="compact-exp-dates">2021 – 2025</div>
               </div>
-              <div class="compact-exp-org">High School Diploma</div>
+              <div class="compact-exp-role-sub">High School Diploma</div>
             </div>
+          </div>
+        </section>
 
-            <!-- Eagle Scout Honor (Real date range from resume) -->
+        <section id="leadership" class="section-wrap" data-section="education">
+          <div class="section-header">
+            <h2 class="section-title">Leadership</h2>
+          </div>
+          <div class="compact-exp-list">
             <div class="compact-exp-item">
               <div class="compact-exp-header">
-                <div class="compact-exp-role"><span class="neural-anchor" data-node-id="proj-eaglescout" data-layer="4" data-section="associative" data-date="May 2020 – Feb 2025"></span>Eagle Scout</div>
+                <div class="compact-exp-org-head"><span class="neural-anchor" data-node-id="proj-eaglescout" data-layer="4" data-section="associative" data-date="May 2020 – Feb 2025"></span>Boy Scouts of America — Eagle Scout</div>
                 <div class="compact-exp-dates">May 2020 – Feb 2025</div>
               </div>
-              <div class="compact-exp-org">Boy Scouts of America</div>
-              <p class="compact-exp-line" style="margin-top: 0.35rem;">Led 11-person team across 165 hours constructing 10 wildlife rehabilitation shelters for the Humane Animal Rescue of Pittsburgh. <a href="eagle.html" style="color:var(--pulse-blue); text-decoration:none;">Read project case study</a></p>
+              <p class="compact-exp-line" style="margin-top: 0.35rem;">Led 11-person team across 165 hours constructing 10 wildlife rehabilitation shelters for the Humane Animal Rescue of Pittsburgh. <a href="eagle.html">Read project case study</a></p>
             </div>
           </div>
         </section>"""
@@ -387,13 +355,23 @@ def build_home():
           </div>
         </section>"""
 
-    # 7. Contact Section (Plain paragraph, left-aligned)
-    contact_html = """        <section id="contact" class="section-wrap" data-section="contact">
+    # 7. Contact Section (Compact footer-style block with copy button)
+    contact_html = """        <section id="contact" class="section-wrap contact-compact" data-section="contact">
           <div class="section-header">
             <h2 class="section-title">Contact</h2>
           </div>
           <div class="editorial-contact-block">
-            <p>You can reach me at <a href="mailto:kithany@wisc.edu">kithany@wisc.edu</a>, or find my code and background on <a href="https://github.com/dhruvkithany" target="_blank" rel="noopener noreferrer">GitHub</a> and <a href="https://linkedin.com/in/dhruvkithany" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
+            <div class="contact-primary-row">
+              <a href="mailto:kithany@wisc.edu" class="contact-email-primary">kithany@wisc.edu</a>
+              <button type="button" class="header-btn" id="copy-email-btn">Copy</button>
+            </div>
+            <div class="contact-secondary-row">
+              <a href="https://github.com/dhruvkithany" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <span class="meta-sep" aria-hidden="true"></span>
+              <a href="https://linkedin.com/in/dhruvkithany" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <span class="meta-sep" aria-hidden="true"></span>
+              <a href="experience.html">Experience</a>
+            </div>
           </div>
         </section>"""
 
@@ -479,12 +457,12 @@ def build_home():
             <span class="readout-val" aria-hidden="true">0.00</span>
           </a>
           <a href="#experience" class="readout-row" data-section="experience" role="listitem">
-            <span class="readout-label">Experience</span>
+            <span class="readout-label">Exp</span>
             <span class="readout-bar-track" aria-hidden="true"><span class="readout-bar"></span></span>
             <span class="readout-val" aria-hidden="true">0.00</span>
           </a>
           <a href="#education" class="readout-row" data-section="education" role="listitem">
-            <span class="readout-label">Background</span>
+            <span class="readout-label">Edu</span>
             <span class="readout-bar-track" aria-hidden="true"><span class="readout-bar"></span></span>
             <span class="readout-val" aria-hidden="true">0.00</span>
           </a>
@@ -521,11 +499,11 @@ def build_home():
 
           <div class="stat-strip" id="hero-stat-strip">
             <div class="stat-item"><span class="stat-val">165+</span> <span class="stat-lbl">eval cases</span></div>
-            <span class="stat-sep">,</span>
+            <span class="stat-sep" aria-hidden="true"></span>
             <div class="stat-item"><span class="stat-val">6</span> <span class="stat-lbl">specialist agents</span></div>
-            <span class="stat-sep">,</span>
+            <span class="stat-sep" aria-hidden="true"></span>
             <div class="stat-item"><span class="stat-val">20/20</span> <span class="stat-lbl">compliance verified</span></div>
-            <span class="stat-sep">,</span>
+            <span class="stat-sep" aria-hidden="true"></span>
             <div class="stat-item"><span class="stat-val">~525</span> <span class="stat-lbl">MIPS throughput</span></div>
           </div>
 

@@ -376,13 +376,11 @@ def build_index_page(entries, root_prefix=""):
 
         rows_html.append(f"""
         <article class="writing-row">
-          <div class="writing-col-meta" style="white-space: nowrap;">
-            <span>{num_str}</span>
-            <span>, </span>
-            <span>{date_formatted}</span>
-            <span>, </span>
-            <span>{rating}</span>
-          </div>
+          <div class="writing-col-meta">
+              <span>{num_str}</span>
+              <span class="meta-sep" aria-hidden="true"></span>
+              <span>{date_formatted}</span>
+            </div>
 
           <div class="writing-col-title">
             <h2 class="writing-book-title">{title}</h2>
@@ -586,12 +584,10 @@ def update_index_html(entries, root):
         resonated = trim_duplicate_quote(verdict, resonated)
 
         rows_html.append(f"""          <article class="writing-row">
-            <div class="writing-col-meta" style="white-space: nowrap;">
+            <div class="writing-col-meta">
               <span>{num_str}</span>
-              <span>, </span>
+              <span class="meta-sep" aria-hidden="true"></span>
               <span>{date_formatted}</span>
-              <span>, </span>
-              <span>{rating}</span>
             </div>
 
             <div class="writing-col-title">
