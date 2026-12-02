@@ -39,7 +39,7 @@ def get_shared_controls():
 def get_shared_header(prefix=""):
     return f"""  <header class="site-header" id="site-header" role="banner">
     <div class="nav-container">
-      <a href="{prefix}index.html" class="site-logo">Dhruv Kithany</a>
+      <a href="{prefix}index.html" class="site-logo" aria-label="Dhruv Kithany Home">dhruv_kithany</a>
 {get_shared_nav(prefix)}
 {get_shared_controls()}
     </div>

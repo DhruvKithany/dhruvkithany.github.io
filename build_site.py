@@ -462,12 +462,6 @@ def build_home():
   <!-- Fixed Interactive Neural Spine Canvas -->
   <canvas id="neural-canvas" class="neural-spine-canvas" aria-hidden="true"></canvas>
 
-  <!-- Section Anchor Telemetry HUD -->
-  <div id="section-hud" class="section-hud" aria-live="polite" aria-atomic="true">
-    <span class="hud-marker" aria-hidden="true">&#9678;</span>
-    <span id="hud-label" class="hud-label">Origin</span>
-  </div>
-
 {SHARED_HEADER}
 
   <div class="site-wrapper">
