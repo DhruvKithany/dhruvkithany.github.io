@@ -67,6 +67,13 @@
     THEME.bg = isLight ? '#ffffff' : '#0b0d10';
     THEME.coreWhite = isLight ? '#111111' : '#e8e8e6';
     THEME.neutralRgb = isLight ? { r: 95, g: 95, b: 95 } : { r: 142, g: 142, b: 142 };
+    SECTIONS.hero.rgb = isLight ? { r: 17, g: 17, b: 17 } : { r: 232, g: 232, b: 230 };
+    SECTIONS.work.rgb = isLight ? { r: 138, g: 97, b: 36 } : { r: 200, g: 155, b: 92 };
+    SECTIONS.experience.rgb = isLight ? { r: 46, g: 93, b: 136 } : { r: 109, g: 155, b: 195 };
+    SECTIONS.skills.rgb = SECTIONS.experience.rgb;
+    SECTIONS.education.rgb = isLight ? { r: 47, g: 107, b: 75 } : { r: 106, g: 163, b: 131 };
+    SECTIONS.writing.rgb = isLight ? { r: 93, g: 73, b: 130 } : { r: 161, g: 142, b: 194 };
+    SECTIONS.contact.rgb = isLight ? { r: 43, g: 107, b: 110 } : { r: 107, g: 166, b: 168 };
     ctx.fillStyle = THEME.bg;
     ctx.fillRect(0, 0, width, height);
   }
