@@ -3600,13 +3600,26 @@ summary.role-summary:focus-visible {
 }
 
 .compact-exp-item {
-  border-left: 2px solid var(--border-hairline-strong);
-  padding-left: 1.25rem;
-  transition: border-left-color 0.15s ease;
+  border-left: none;
+  padding-left: 0;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-hairline);
+  transition: border-color 0.12s ease;
 }
 
-.compact-exp-item:hover {
-  border-left-color: var(--pulse-blue);
+.compact-exp-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.compact-exp-item:hover .compact-exp-org-head {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.compact-exp-item:hover .compact-exp-dates {
+  color: var(--text-primary);
 }
 
 .compact-exp-header {
