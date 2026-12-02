@@ -36,7 +36,7 @@
    DHRUV KITHANY // OPEN-CANVAS SPATIAL ARCHITECTURE
    Zero-Box / Zero-Cell Editorial Design System
    Palette: Deep Carbon (#070709), Warm Alabaster (#F4F3EF),
-            Muted Zinc (#A1A1AA), Surgical Ice (#E2E8F0), Axon Blue (#93C5FD)
+            Muted Zinc (#A1A1AA), Surgical Ice (#E2E8F0), Axon Blue (var(--accent-exp))
    Standard: Zero emojis, zero em dashes, zero cards, zero box wrappers
    ========================================================================== */
 
@@ -51,18 +51,18 @@
 
   /* Neural Accents & Telemetry */
   --pulse-ice: #E2E8F0;
-  --pulse-blue: #93C5FD;
-  --accent-amber: #F59E0B;
-  --accent-emerald: #10B981;
+  --pulse-blue: #6d9bc3;
+  --accent-amber: #c89b5c;
+  --accent-emerald: #6aa383;
 
   /* Section Lobe Hues (Extracted for Section-Activated Color) */
   --lobe-overview: #F4F3EF;
-  --lobe-work: #F59E0B;
-  --lobe-experience: #38BDF8;
-  --lobe-education: #10B981;
-  --lobe-skills: #38BDF8;
-  --lobe-writing: #A78BFA;
-  --lobe-contact: #5CE1E6;
+  --lobe-work: var(--accent-work);
+  --lobe-experience: var(--accent-exp);
+  --lobe-education: var(--accent-bg);
+  --lobe-skills: var(--accent-exp);
+  --lobe-writing: var(--accent-writing);
+  --lobe-contact: var(--accent-contact);
   --lobe-neutral: rgba(244, 243, 239, 0.28);
   --lobe-neutral-solid: #8E8E93;
 
@@ -1338,7 +1338,7 @@ a:hover {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--accent-emerald, #10B981);
+  background: var(--accent-emerald, var(--accent-bg));
 
   animation: pulse-dot 2.4s ease-in-out infinite;
 }
@@ -1404,7 +1404,7 @@ a:hover {
 }
 
 .win-term-icon {
-  color: #38BDF8;
+  color: var(--accent-exp);
   font-weight: 700;
   font-size: 11px;
 }
@@ -1768,13 +1768,13 @@ a:hover {
 
 .index-badge.real {
   background: rgba(16, 185, 129, 0.2);
-  color: #10B981;
+  color: var(--accent-bg);
   border: 1px solid rgba(16, 185, 129, 0.4);
 }
 
 .index-badge.sim {
   background: rgba(245, 158, 11, 0.2);
-  color: #F59E0B;
+  color: var(--accent-work);
   border: 1px solid rgba(245, 158, 11, 0.4);
 }
 
@@ -1914,7 +1914,7 @@ a:hover {
   font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 500;
-  color: #93c5fd;
+  color: var(--accent-exp);
   letter-spacing: 0.02em;
 }
 
@@ -1996,7 +1996,7 @@ a:hover {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #38bdf8;
+  background: var(--accent-exp);
   display: inline-block;
   flex-shrink: 0;
 }
@@ -2104,7 +2104,7 @@ a:hover {
 }
 
 .target-wave span {
-  background: #38bdf8;
+  background: var(--accent-exp);
 }
 
 .noise-wave span {
@@ -2142,7 +2142,7 @@ a:hover {
   flex: 1;
   height: var(--spread-h, 20%);
   background: rgba(56, 189, 248, 0.25);
-  border-top: 2px solid #38bdf8;
+  border-top: 2px solid var(--accent-exp);
   border-radius: 1px;
 }
 
@@ -2219,7 +2219,7 @@ a:hover {
 }
 
 .pred-core {
-  background: #38bdf8;
+  background: var(--accent-exp);
   border: 1px solid #7dd3fc;
 }
 
@@ -2325,7 +2325,7 @@ a:hover {
 
 .exp-sensor-bar div {
   height: 100%;
-  background: #38bdf8;
+  background: var(--accent-exp);
   border-radius: 2px;
 }
 
@@ -2390,7 +2390,7 @@ a:hover {
 }
 
 .exp-psych-bar.llm-bar {
-  background: #38bdf8;
+  background: var(--accent-exp);
 }
 
 .exp-psych-val {
@@ -2425,7 +2425,7 @@ a:hover {
 }
 
 .legend-color.llm {
-  background: #38bdf8;
+  background: var(--accent-exp);
 }
 
 /* --- Card 6: FX Carry Spread Backtester & LSTM Horizon --- */
@@ -2472,7 +2472,7 @@ a:hover {
 }
 
 .exp-ann-tag.forecast {
-  color: #38bdf8;
+  color: var(--accent-exp);
   background: rgba(56, 189, 248, 0.12);
   border: 1px solid rgba(56, 189, 248, 0.25);
 }
@@ -2528,7 +2528,7 @@ a:hover {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  color: #38bdf8;
+  color: var(--accent-exp);
 }
 
 .exp-pillar-tags {
@@ -2566,7 +2566,7 @@ a:hover {
 }
 
 .exp-contract-step.active-loop .exp-contract-fn {
-  color: #38bdf8;
+  color: var(--accent-exp);
 }
 
 .exp-contract-desc {
@@ -2670,7 +2670,7 @@ a:hover {
 
 .skill-node.active {
   background: rgba(56, 189, 248, 0.12);
-  border-color: #38BDF8;
+  border-color: var(--accent-exp);
 
 }
 
@@ -2694,7 +2694,7 @@ a:hover {
 }
 
 .skill-node.active .skill-node-tag {
-  color: #F59E0B;
+  color: var(--accent-work);
 }
 
 .skill-node.is-hidden {
@@ -2725,7 +2725,7 @@ a:hover {
 .prov-domain-tag {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #38BDF8;
+  color: var(--accent-exp);
   letter-spacing: 0.05em;
   font-weight: 500;
 }
@@ -2733,7 +2733,7 @@ a:hover {
 .prov-status-indicator {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #10B981;
+  color: var(--accent-bg);
   background: rgba(16, 185, 129, 0.12);
   border: 1px solid rgba(16, 185, 129, 0.3);
   padding: 2px 8px;
@@ -2785,7 +2785,7 @@ a:hover {
 .prov-action-link {
   font-family: var(--font-sans);
   font-size: 12px;
-  color: #F59E0B;
+  color: var(--accent-work);
   font-weight: 500;
   text-decoration: none;
   min-height: 44px;
@@ -2833,7 +2833,7 @@ a:hover {
 .ledger-row.active {
   background: rgba(22, 24, 32, 0.95);
   border-color: rgba(245, 158, 11, 0.4);
-  border-left-color: #F59E0B;
+  border-left-color: var(--accent-work);
 }
 
 .ledger-cell-left {
@@ -2852,19 +2852,19 @@ a:hover {
 }
 
 .beacon-active {
-  background: #10B981;
+  background: var(--accent-bg);
 
 }
 
 .beacon-honor {
-  background: #F59E0B;
+  background: var(--accent-work);
 
 }
 
 .ledger-issuer-pill {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #38BDF8;
+  color: var(--accent-exp);
   background: rgba(56, 189, 248, 0.1);
   border: 1px solid rgba(56, 189, 248, 0.25);
   padding: 2px 6px;
@@ -2874,7 +2874,7 @@ a:hover {
 }
 
 .pill-honor {
-  color: #F59E0B;
+  color: var(--accent-work);
   background: rgba(245, 158, 11, 0.12);
   border-color: rgba(245, 158, 11, 0.3);
 }
@@ -2915,11 +2915,11 @@ a:hover {
 
 .ledger-row:hover .ledger-row-arrow {
   transform: translateX(3px);
-  color: #38BDF8;
+  color: var(--accent-exp);
 }
 
 .ledger-row.active .ledger-row-arrow {
-  color: #F59E0B;
+  color: var(--accent-work);
 }
 
 /* --- Right Column: Credential Audit Console --- */
@@ -2949,14 +2949,14 @@ a:hover {
   gap: 6px;
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #10B981;
+  color: var(--accent-bg);
 }
 
 .audit-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #10B981;
+  background: var(--accent-bg);
 
 }
 
@@ -2982,7 +2982,7 @@ a:hover {
 .audit-issuer-info {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #38BDF8;
+  color: var(--accent-exp);
   line-height: 1.4;
   margin-top: 3px;
 }
@@ -4271,7 +4271,7 @@ body.reduce-motion * {
 }
 
 .hero-btn-primary:focus-visible {
-  outline: 2px solid #5CE1E6 !important;
+  outline: 2px solid var(--accent-contact) !important;
   outline-offset: 3px !important;
 }
 
@@ -4282,8 +4282,8 @@ body.reduce-motion * {
 }
 
 .hero-btn-secondary:hover {
-  border-color: #5CE1E6 !important;
-  color: #5CE1E6 !important;
+  border-color: var(--accent-contact) !important;
+  color: var(--accent-contact) !important;
 }
 
 .hero-btn-secondary:active {
@@ -4291,7 +4291,7 @@ body.reduce-motion * {
 }
 
 .hero-btn-secondary:focus-visible {
-  outline: 2px solid #5CE1E6 !important;
+  outline: 2px solid var(--accent-contact) !important;
   outline-offset: 3px !important;
 }
 
@@ -4331,11 +4331,11 @@ body.reduce-motion * {
 }
 
 .editorial-project-row:hover .editorial-project-title {
-  color: #5CE1E6;
+  color: var(--accent-contact);
 }
 
 .editorial-project-row:focus-visible {
-  outline: 2px solid #5CE1E6;
+  outline: 2px solid var(--accent-contact);
   outline-offset: 4px;
 }
 
@@ -4411,8 +4411,8 @@ body.reduce-motion * {
 }
 
 .editorial-project-row:hover .editorial-project-cta {
-  border-bottom-color: #5CE1E6;
-  color: #5CE1E6;
+  border-bottom-color: var(--accent-contact);
+  color: var(--accent-contact);
 }
 
 .editorial-project-media {
@@ -4429,7 +4429,7 @@ body.reduce-motion * {
 }
 
 .editorial-project-row:hover .editorial-project-media {
-  border-color: #5CE1E6;
+  border-color: var(--accent-contact);
 
 }
 
@@ -4497,7 +4497,7 @@ body.reduce-motion * {
 }
 
 .editorial-writing-link:hover {
-  color: #5CE1E6;
+  color: var(--accent-contact);
 }
 
 .editorial-writing-author {
@@ -4540,12 +4540,12 @@ body.reduce-motion * {
 }
 
 .editorial-contact-email:hover {
-  color: #5CE1E6;
-  border-color: #5CE1E6;
+  color: var(--accent-contact);
+  border-color: var(--accent-contact);
 }
 
 .editorial-contact-email:focus-visible {
-  outline: 2px solid #5CE1E6;
+  outline: 2px solid var(--accent-contact);
   outline-offset: 4px;
 }
 
@@ -4658,7 +4658,7 @@ body.reduce-motion * {
 }
 
 .siris-mesh-router.active {
-  border-color: var(--pulse-blue, #5CE1E6) !important;
+  border-color: var(--pulse-blue, var(--accent-contact)) !important;
   background: rgba(92, 225, 230, 0.08) !important;
 }
 
@@ -4678,7 +4678,7 @@ body.reduce-motion * {
 .siris-mesh-status {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--pulse-blue, #5CE1E6);
+  color: var(--pulse-blue, var(--accent-contact));
 }
 
 .siris-mesh-ring {
@@ -4703,7 +4703,7 @@ body.reduce-motion * {
 
 .siris-mesh-node.active-node {
   opacity: 1 !important;
-  border-color: var(--pulse-blue, #5CE1E6) !important;
+  border-color: var(--pulse-blue, var(--accent-contact)) !important;
   color: var(--text-bright, #FFFFFF) !important;
   background: rgba(92, 225, 230, 0.12) !important;
 }
@@ -4713,7 +4713,7 @@ body.reduce-motion * {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--pulse-blue, #5CE1E6);
+  background: var(--pulse-blue, var(--accent-contact));
 
   display: none;
   pointer-events: none;
@@ -4810,7 +4810,7 @@ body.reduce-motion .siris-mesh-node {
 }
 
 .writing-teaser-title-link:hover {
-  color: #A78BFA; /* Purple limbic */
+  color: var(--accent-writing); /* Purple limbic */
 }
 
 .writing-teaser-book-author {
@@ -4957,7 +4957,7 @@ body.reduce-motion .siris-mesh-node {
 }
 
 .readout-row:focus-visible {
-  outline: 2px solid var(--lobe-work, #F59E0B);
+  outline: 2px solid var(--lobe-work, var(--accent-work));
   outline-offset: 2px;
 }
 
@@ -5001,19 +5001,19 @@ body.reduce-motion .siris-mesh-node {
 
 /* Active Section Hue Mapping */
 .readout-row[data-section="work"][data-active="true"] {
-  color: var(--lobe-work, #F59E0B);
+  color: var(--lobe-work, var(--accent-work));
 }
 .readout-row[data-section="experience"][data-active="true"] {
-  color: var(--lobe-experience, #38BDF8);
+  color: var(--lobe-experience, var(--accent-exp));
 }
 .readout-row[data-section="education"][data-active="true"] {
-  color: var(--lobe-education, #10B981);
+  color: var(--lobe-education, var(--accent-bg));
 }
 .readout-row[data-section="writing"][data-active="true"] {
-  color: var(--lobe-writing, #A78BFA);
+  color: var(--lobe-writing, var(--accent-writing));
 }
 .readout-row[data-section="contact"][data-active="true"] {
-  color: var(--lobe-contact, #5CE1E6);
+  color: var(--lobe-contact, var(--accent-contact));
 }
 
 .readout-row[data-active="true"] .readout-label {
@@ -5522,11 +5522,11 @@ h1, h2, h3, h4, h5, h6 {
    REFINEMENT PASS: MUTED ACCENTS, SANS BODY + MONO LABELS, HIERARCHY & FIXES
    ========================================================================== */
 :root {
-  --accent-work: #d49b4b;
-  --accent-exp: #5ca4d6;
-  --accent-bg: #4ea885;
-  --accent-writing: #9b87d4;
-  --accent-contact: #58aeb5;
+  --accent-work: #c89b5c;
+  --accent-exp: #6d9bc3;
+  --accent-bg: #6aa383;
+  --accent-writing: #a18ec2;
+  --accent-contact: #6ba6a8;
 
   --lobe-work: var(--accent-work);
   --lobe-experience: var(--accent-exp);
@@ -5763,4 +5763,15 @@ pre {
 
 html, body {
   overflow-x: clip;
+}
+
+[data-theme="light"] {
+  --accent-work: #8a6124;
+  --accent-exp: #2e5d88;
+  --accent-bg: #2f6b4b;
+  --accent-writing: #5d4982;
+  --accent-contact: #2b6b6e;
+  --pulse-blue: #2e5d88;
+  --accent-amber: #8a6124;
+  --accent-emerald: #2f6b4b;
 }
