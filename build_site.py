@@ -17,11 +17,6 @@ SHARED_FOOTER = shared_components.get_shared_footer()
 def build_home():
     print("Building index.html (Home)...")
     
-    hero_terminal_html = """            <pre class="hero-trace" aria-label="SIRIS intent routing trace"><code>query("ARB exception status for Q3")
-  -> intent_router   score=0.97   class=governance_exception
-  -> entra_id_scope  oid=delegated_user  perms=zero_new
-  -> arb_specialist  grounded=sharepoint  verified=20/20</code></pre>"""
-
     # 2. Selected Work
     selected_work_html = """        <section id="work" class="section-wrap" data-section="projects">
           <div id="projects" class="anchor-target"></div>
@@ -508,8 +503,6 @@ def build_home():
           </div>
 
           <p class="hero-now" id="hero-now-line">Now: ML research at AEPO Lab (cochlear implants), IDiA Lab (stroke MRI), and WISCURDS (LLM proxies).</p>
-
-{hero_terminal_html}
         </section>
 
 {selected_work_html}
