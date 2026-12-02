@@ -37,10 +37,21 @@
   <meta name="twitter:title" content="Experience &amp; Research Appointments · Dhruv Kithany">
   <meta name="twitter:description" content="Professional enterprise software engineering and academic machine learning research appointments by Dhruv Kithany.">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=9.0">
+  <link rel="preload" href="assets/fonts/hack/hack-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css?v=11.0">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          t = 'light';
+        }
+        if (t === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23070709%22 stroke=%22%23F4F3EF%22 stroke-width=%228%22/><text y=%2258%22 x=%2250%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2246%22 fill=%22%23F4F3EF%22>D</text></svg>">
 </head>
 <body class="theme-dark">
@@ -60,6 +71,7 @@
     </nav>
 
     <div class="header-controls">
+      <button type="button" class="header-btn" id="theme-toggle" aria-label="Toggle color theme">light</button>
       <button type="button" class="header-btn" id="global-static-toggle" aria-pressed="false" title="Reduce motion and disable continuous animation loops">Reduce motion</button>
       <button type="button" class="header-btn" id="global-index-toggle" aria-expanded="false" aria-controls="global-index-modal" title="Jump to section or project">Jump to</button>
     </div>
@@ -91,7 +103,7 @@
               <div class="role-header-row">
                 <div class="role-title-group">
                   <h2 class="role-title">Software Developer Intern, Enterprise Architecture</h2>
-                  <span class="role-org">Federated Hermes · Pittsburgh, PA</span>
+                  <span class="role-org">Federated Hermes, Pittsburgh, PA</span>
                 </div>
                 <div class="role-badge">May 2026 – Aug 2026</div>
               </div>
@@ -113,12 +125,12 @@
                       </div>
                     </details>
                     <div style="margin-top:16px;">
-                      <a href="siris.html" class="role-link-out">Explore SIRIS architecture case study →</a>
+                      <a href="siris.html" class="role-link-out">Explore SIRIS architecture case study</a>
                     </div>
                   </div>
                 </div>
                 <div class="role-col-side">
-                  <div class="stat-row"> <strong>165+</strong> eval cases <span>·</span> <strong>6</strong> specialist agents <span>·</span> <strong>20/20</strong> compliance <span>·</span> <strong>2,500+</strong> OneView artifacts <span>·</span> <strong>~4,000</strong> employees </div>
+                  <div class="stat-row"> <strong>165+</strong> eval cases <span>, </span> <strong>6</strong> specialist agents <span>, </span> <strong>20/20</strong> compliance <span>, </span> <strong>2,500+</strong> OneView artifacts <span>, </span> <strong>~4,000</strong> employees </div>
                 </div>
               </div>
             </article>
@@ -129,7 +141,7 @@
               <div class="role-header-row">
                 <div class="role-title-group">
                   <h2 class="role-title">Undergraduate ML Researcher</h2>
-                  <span class="role-org">Auditory Encoding and Processing Optimization (AEPO) Lab, Waisman Center (PI: Dr. Bobby Gibbs) · Madison, WI</span>
+                  <span class="role-org">Auditory Encoding and Processing Optimization (AEPO) Lab, Waisman Center (PI: Dr. Bobby Gibbs), Madison, WI</span>
                 </div>
                 <div class="role-badge">Sept 2026 – Present</div>
               </div>
@@ -153,7 +165,7 @@
                   </div>
                 </div>
                 <div class="role-col-side">
-                  <div class="stat-row"> <strong>12 files/s</strong> synthesis throughput <span>·</span> <strong>8x</strong> speedup <span>·</span> <strong>~17 MB</strong> peak memory <span>·</span> <strong>16</strong> human subjects </div>
+                  <div class="stat-row"> <strong>12 files/s</strong> synthesis throughput <span>, </span> <strong>8x</strong> speedup <span>, </span> <strong>~17 MB</strong> peak memory <span>, </span> <strong>16</strong> human subjects </div>
                 </div>
               </div>
             </article>
@@ -164,7 +176,7 @@
               <div class="role-header-row">
                 <div class="role-title-group">
                   <h2 class="role-title">Undergraduate ML Researcher</h2>
-                  <span class="role-org">Integrated Diagnostics and Analytics (IDiA) Lab for Precision Medicine (PI: Dr. Pallavi Tiwari) · Madison, WI</span>
+                  <span class="role-org">Integrated Diagnostics and Analytics (IDiA) Lab for Precision Medicine (PI: Dr. Pallavi Tiwari), Madison, WI</span>
                 </div>
                 <div class="role-badge">Sept 2026 – Present</div>
               </div>
@@ -180,7 +192,7 @@
                   </div>
                 </div>
                 <div class="role-col-side">
-                  <div class="stat-row"> <strong>nnU-Net v2</strong> &amp; <strong>SwinUNETR</strong> <span>·</span> ISLES 2022 &amp; SOOP <span>·</span> CHTC cluster Docker training <span>·</span> HD95 &amp; Dice </div>
+                  <div class="stat-row"> <strong>nnU-Net v2</strong> &amp; <strong>SwinUNETR</strong> <span>, </span> ISLES 2022 &amp; SOOP <span>, </span> CHTC cluster Docker training <span>, </span> HD95 &amp; Dice </div>
                 </div>
               </div>
             </article>
@@ -191,7 +203,7 @@
               <div class="role-header-row">
                 <div class="role-title-group">
                   <h2 class="role-title">Research Software Engineer</h2>
-                  <span class="role-org">Farm 2 Facts (Advisor: Dr. Morales) · Madison, WI</span>
+                  <span class="role-org">Farm 2 Facts (Advisor: Dr. Morales), Madison, WI</span>
                 </div>
                 <div class="role-badge">June 2026 – Oct 2026</div>
               </div>
@@ -207,7 +219,7 @@
                   </div>
                 </div>
                 <div class="role-col-side">
-                  <div class="stat-row"> <strong>100+</strong> farmers <span>·</span> <strong>5</strong> states <span>·</span> NSF/USDA consortium <span>·</span> Mesonet REST APIs <span>·</span> Ruby on Rails </div>
+                  <div class="stat-row"> <strong>100+</strong> farmers <span>, </span> <strong>5</strong> states <span>, </span> NSF/USDA consortium <span>, </span> Mesonet REST APIs <span>, </span> Ruby on Rails </div>
                 </div>
               </div>
             </article>
@@ -218,7 +230,7 @@
               <div class="role-header-row">
                 <div class="role-title-group">
                   <h2 class="role-title">Undergraduate Researcher &amp; Chief Data Manager</h2>
-                  <span class="role-org">Wisconsin Undergraduate Research in Data Science (WISCURDS), Advisor: Dr. Adam Ross Nelson · Madison, WI</span>
+                  <span class="role-org">Wisconsin Undergraduate Research in Data Science (WISCURDS), Advisor: Dr. Adam Ross Nelson, Madison, WI</span>
                 </div>
                 <div class="role-badge">Nov 2025 – Present</div>
               </div>
@@ -245,7 +257,7 @@
                   </div>
                 </div>
                 <div class="role-col-side">
-                  <div class="stat-row"> <strong>133,000+</strong> data cells <span>·</span> <strong>66+</strong> datasets <span>·</span> <strong>11</strong> Quarto memos <span>·</span> <strong>25+</strong> LLMs evaluated </div>
+                  <div class="stat-row"> <strong>133,000+</strong> data cells <span>, </span> <strong>66+</strong> datasets <span>, </span> <strong>11</strong> Quarto memos <span>, </span> <strong>25+</strong> LLMs evaluated </div>
                 </div>
               </div>
             </article>
@@ -256,7 +268,7 @@
               <div class="role-header-row">
                 <div class="role-title-group">
                   <h2 class="role-title">Shadow Software Developer</h2>
-                  <span class="role-org">Federated Hermes · Pittsburgh, PA</span>
+                  <span class="role-org">Federated Hermes, Pittsburgh, PA</span>
                 </div>
                 <div class="role-badge">May 2023 – Aug 2025</div>
               </div>
@@ -272,7 +284,7 @@
                   </div>
                 </div>
                 <div class="role-col-side">
-                  <div class="stat-row"> <strong>3</strong> consecutive summers <span>·</span> FX carry-trade backtesting <span>·</span> LSTM forecasting <span>·</span> Blockchain research </div>
+                  <div class="stat-row"> <strong>3</strong> consecutive summers <span>, </span> FX carry-trade backtesting <span>, </span> LSTM forecasting <span>, </span> Blockchain research </div>
                 </div>
               </div>
             </article>

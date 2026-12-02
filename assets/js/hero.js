@@ -62,6 +62,14 @@
   const canvas = document.getElementById('neural-canvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d', { alpha: false });
+  function fillCanvasBg() {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    THEME.bg = isLight ? '#ffffff' : '#0b0d10';
+    THEME.coreWhite = isLight ? '#111111' : '#e8e8e6';
+    THEME.neutralRgb = isLight ? { r: 95, g: 95, b: 95 } : { r: 142, g: 142, b: 142 };
+    ctx.fillStyle = THEME.bg;
+    ctx.fillRect(0, 0, width, height);
+  }
 
   let width = 0;
   let height = 0;
@@ -404,134 +412,7 @@
     return bestKey;
   }
 
-  // -------------------------------------------------------------
-  // 4. HERO BRAIN MESH (3D DUAL-HEMISPHERE MESH)
-  // -------------------------------------------------------------
-  const HERO_NODES_COUNT = 120;
-  const heroNodes = [];
-  const heroEdges = [];
 
-  function initHeroBrain() {
-    heroNodes.length = 0;
-    heroEdges.length = 0;
-
-    for (let i = 0; i < HERO_NODES_COUNT; i++) {
-      const u = Math.random();
-      const v = Math.random();
-      const theta = u * 2.0 * Math.PI;
-      const phi = Math.acos(2.0 * v - 1.0);
-      const r = Math.cbrt(Math.random()) * 0.95;
-
-      const hemi = (i % 2 === 0) ? 1 : -1;
-      const x = r * Math.sin(phi) * Math.cos(theta) * 1.25 + (hemi * 0.32);
-      const y = r * Math.cos(phi) * 0.95;
-      const z = r * Math.sin(phi) * Math.sin(theta) * 1.05;
-
-      heroNodes.push({
-        bx: x,
-        by: y,
-        bz: z,
-        hemi,
-        radius: 1.8 + Math.random() * 2.2,
-        color: hemi > 0 ? THEME.axonCyan : THEME.coreWhite,
-        phase: Math.random() * Math.PI * 2
-      });
-    }
-
-    for (let i = 0; i < heroNodes.length; i++) {
-      for (let j = i + 1; j < heroNodes.length; j++) {
-        const dx = heroNodes[i].bx - heroNodes[j].bx;
-        const dy = heroNodes[i].by - heroNodes[j].by;
-        const dz = heroNodes[i].bz - heroNodes[j].bz;
-        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (dist < 0.44 && (heroNodes[i].hemi === heroNodes[j].hemi || Math.random() < 0.18)) {
-          heroEdges.push({ a: i, b: j, dist });
-        }
-      }
-    }
-  }
-
-  function drawHeroMeshHandoff(timeSec) {
-    const heroScreenY = height * 0.34;
-    const heroCenterX = width >= 1024 ? trunkScreenX + 320 : width * 0.5;
-    const trunkTargetY = height * 0.90;
-
-    // Funnel progress: p = clamp(camY / (innerHeight * 0.9), 0, 1)
-    const pullT = Math.max(0, Math.min(1, camY / (window.innerHeight * 0.9)));
-    const rotY = timeSec * 0.28 * (1.0 - pullT * 0.5);
-    const rotX = Math.sin(timeSec * 0.15) * 0.12;
-
-    const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-    const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-
-    const projected = [];
-    for (let i = 0; i < heroNodes.length; i++) {
-      const n = heroNodes[i];
-      let x1 = n.bx * cosY + n.bz * sinY;
-      let z1 = -n.bx * sinY + n.bz * cosY;
-      let y1 = n.by * cosX - z1 * sinX;
-      let z2 = n.by * sinX + z1 * cosX;
-
-      const curScale = 1.0 - pullT * 0.82;
-      const curCenterX = heroCenterX + (trunkScreenX - heroCenterX) * pullT;
-      const curCenterY = heroScreenY + (trunkTargetY - heroScreenY) * pullT;
-
-      const fov = 380;
-      const pScale = fov / (fov + z2 + 80);
-      const px = curCenterX + x1 * pScale * curScale * 140;
-      const py = curCenterY + y1 * pScale * curScale * 140;
-
-      projected.push({ x: px, y: py, z: z2, alpha: 1.0 - pullT * 0.85, color: n.color, r: n.radius });
-    }
-
-    // Draw Edges
-    if (pullT < 0.92) {
-      ctx.lineWidth = 0.8;
-      ctx.strokeStyle = THEME.axonCyan;
-      ctx.globalAlpha = (1.0 - pullT) * 0.22;
-      ctx.beginPath();
-      for (let i = 0; i < heroEdges.length; i++) {
-        const e = heroEdges[i];
-        const p1 = projected[e.a];
-        const p2 = projected[e.b];
-        ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(p2.x, p2.y);
-      }
-      ctx.stroke();
-    }
-
-    // Draw Nodes
-    for (let i = 0; i < projected.length; i++) {
-      const p = projected[i];
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * (1.0 - pullT * 0.4), 0, Math.PI * 2);
-      ctx.fillStyle = p.color;
-      ctx.globalAlpha = p.alpha;
-      ctx.fill();
-    }
-
-    // Funnel tendrils into spine
-    if (pullT > 0.08 && pullT < 0.98) {
-      ctx.lineWidth = 1.2;
-      ctx.strokeStyle = THEME.axonCyan;
-      ctx.globalAlpha = Math.sin(pullT * Math.PI) * 0.45;
-      const offsets = [-36, -18, 0, 18, 36];
-      for (let k = 0; k < offsets.length; k++) {
-        const off = offsets[k];
-        ctx.beginPath();
-        ctx.moveTo(heroCenterX + off * (1 - pullT), heroScreenY + 40);
-        ctx.bezierCurveTo(
-          heroCenterX + off * 0.5,
-          heroScreenY + (trunkTargetY - heroScreenY) * 0.5,
-          trunkScreenX + off * 0.2,
-          trunkTargetY - 20,
-          trunkScreenX,
-          trunkTargetY + 50
-        );
-        ctx.stroke();
-      }
-    }
-  }
 
   // -------------------------------------------------------------
   // 5. PROCEDURAL SPINAL HIGHWAY & DATE STAMPS (NO FIXED ARRAY)
@@ -1362,12 +1243,8 @@
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1.0;
-    ctx.clearRect(0, 0, width, height);
-
-    if (camY < window.innerHeight * 1.3) {
-      safe('heroMeshHandoff', () => drawHeroMeshHandoff(0));
-    }
-    safe('proceduralSpine', () => drawProceduralSpineWithDates(0));
+    fillCanvasBg();
+safe('proceduralSpine', () => drawProceduralSpineWithDates(0));
     safe('scrubbedBranches', () => drawScrubbedBranches(0));
     safe('traceWavefront', () => drawTraceWavefront(0));
     safe('sectionHUD', () => drawSectionHUD());
@@ -1419,14 +1296,10 @@
     // Reset canvas transform & alpha
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1.0;
-    ctx.clearRect(0, 0, width, height);
+    fillCanvasBg();
 
     // 1. HERO MESH HANDOFF (FIRST 100VH)
-    if (camY < window.innerHeight * 1.3) {
-      safe('heroMeshHandoff', () => drawHeroMeshHandoff(timeSec));
-    }
-
-    // 2. PROCEDURAL SPINAL HIGHWAY & RESUME DATE STAMPS
+// 2. PROCEDURAL SPINAL HIGHWAY & RESUME DATE STAMPS
     safe('proceduralSpine', () => drawProceduralSpineWithDates(timeSec));
 
     // 3. SCRUBBED AXON BRANCHES & ARRIVAL REVEALS
@@ -1462,11 +1335,12 @@
   // -------------------------------------------------------------
   // 12. INITIALIZATION & ROBUST RESIZEOBSERVER
   // -------------------------------------------------------------
-  initHeroBrain();
+  window.addEventListener('themechange', () => { if (prefersReducedMotion) renderStaticFrame(); });
   resize();
 
   window.addEventListener('resize', () => {
-    resize();
+    window.addEventListener('themechange', () => { if (prefersReducedMotion) renderStaticFrame(); });
+  resize();
   }, { passive: true });
 
   let remeasureDebounce = null;

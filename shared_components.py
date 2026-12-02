@@ -4,6 +4,23 @@ Single Source of Truth for shared navigation header, jump modal, and footer.
 Used by build_site.py and build_writing.py.
 """
 
+def get_shared_head_assets(prefix="", css_version="11.0"):
+    return f"""  <link rel="preload" href="{prefix}assets/fonts/hack/hack-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{prefix}assets/css/style.css?v={css_version}">
+  <script>
+    (function () {{
+      try {{
+        var t = localStorage.getItem('theme');
+        if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {{
+          t = 'light';
+        }}
+        if (t === 'light') {{
+          document.documentElement.setAttribute('data-theme', 'light');
+        }}
+      }} catch (e) {{}}
+    }})();
+  </script>"""
+
 def get_shared_nav(prefix=""):
     return f"""    <nav class="nav-links" aria-label="Main Navigation">
       <a href="{prefix}index.html#work" class="nav-link">Work</a>
@@ -14,6 +31,7 @@ def get_shared_nav(prefix=""):
 
 def get_shared_controls():
     return """    <div class="header-controls">
+      <button type="button" class="header-btn" id="theme-toggle" aria-label="Toggle color theme">light</button>
       <button type="button" class="header-btn" id="global-static-toggle" aria-pressed="false" title="Reduce motion and disable continuous animation loops">Reduce motion</button>
       <button type="button" class="header-btn" id="global-index-toggle" aria-expanded="false" aria-controls="global-index-modal" title="Jump to section or project">Jump to</button>
     </div>"""

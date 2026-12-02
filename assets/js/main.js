@@ -19,6 +19,32 @@
   let prefersReducedMotion = motionQuery ? motionQuery.matches : false;
   let isGlobalStaticView = false;
 
+  // Theme toggle (dark default / light mode)
+  const themeBtn = document.getElementById('theme-toggle');
+  function syncThemeButton() {
+    if (!themeBtn) return;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    themeBtn.textContent = isLight ? 'dark' : 'light';
+    themeBtn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+  }
+  syncThemeButton();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const next = isLight ? 'dark' : 'light';
+      if (next === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+      try {
+        localStorage.setItem('theme', next);
+      } catch (e) {}
+      syncThemeButton();
+      window.dispatchEvent(new Event('themechange'));
+    });
+  }
+
   // -------------------------------------------------------------
   // 1. STICKY HEADER ELEVATION
   // -------------------------------------------------------------

@@ -496,10 +496,7 @@ def build_home():
   <meta name="twitter:image" content="https://dhruvkithany.github.io/assets/images/og-image.png">
 
   <!-- Typography & Assets -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=9.0">
+{shared_components.get_shared_head_assets()}
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23070709%22 stroke=%22%23F4F3EF%22 stroke-width=%228%22/><text y=%2258%22 x=%2250%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2246%22 fill=%22%23F4F3EF%22>D</text></svg>">
 </head>
 <body class="theme-dark">
@@ -659,10 +656,7 @@ def build_experience_page():
   <meta name="twitter:title" content="Experience &amp; Research Appointments · Dhruv Kithany">
   <meta name="twitter:description" content="Professional enterprise software engineering and academic machine learning research appointments by Dhruv Kithany.">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=9.0">
+{shared_components.get_shared_head_assets()}
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23070709%22 stroke=%22%23F4F3EF%22 stroke-width=%228%22/><text y=%2258%22 x=%2250%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2246%22 fill=%22%23F4F3EF%22>D</text></svg>">
 </head>
 <body class="theme-dark">
@@ -714,6 +708,11 @@ def update_project_pages():
         with open(fpath, 'r', encoding='utf-8') as f:
             content = f.read()
 
+        content = re.sub(r'<link rel="preconnect" href="https://fonts\.googleapis\.com">\s*<link rel="preconnect" href="https://fonts\.gstatic\.com" crossorigin>\s*<link href="https://fonts\.googleapis\.com/css2\?[^"]*" rel="stylesheet">\s*', '', content)
+        if 'hack-regular.woff2' not in content:
+            content = re.sub(r'<link rel="stylesheet" href="assets/css/style\.css[^"]*">', shared_components.get_shared_head_assets(), content, count=1)
+        else:
+            content = re.sub(r'<link rel="stylesheet" href="assets/css/style\.css[^"]*">', '<link rel="stylesheet" href="assets/css/style.css?v=11.0">', content, count=1)
         content = re.sub(r'<header class="site-header"[^>]*>.*?</header>', SHARED_HEADER, content, count=1, flags=re.DOTALL)
         content = re.sub(r'<footer class="site-footer"[^>]*>.*?</footer>', SHARED_FOOTER, content, count=1, flags=re.DOTALL)
         if 'id="global-index-modal"' not in content:

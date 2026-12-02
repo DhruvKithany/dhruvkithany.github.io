@@ -16,26 +16,45 @@
 
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%2307080A%22 stroke=%22%23F59E0B%22 stroke-width=%228%22/><text y=%2258%22 x=%2250%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2244%22 fill=%22%23F59E0B%22>E</text></svg>">
 
-  <link rel="stylesheet" href="../assets/css/style.css?v=7.0">
+    <link rel="preload" href="../assets/fonts/hack/hack-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/style.css?v=11.0">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          t = 'light';
+        }
+        if (t === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <div id="reading-progress" class="reading-progress-bar" aria-hidden="true"></div>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- Header -->
-  <header class="site-header" role="banner">
+    <header class="site-header" id="site-header" role="banner">
     <div class="nav-container">
-      <a href="index.html" class="site-logo">
-        dhruv_kithany <span>/</span> eagle
+      <a href="../index.html" class="site-logo" aria-label="Dhruv Kithany Home">
+        dhruv_kithany
       </a>
 
-      <nav class="nav-links">
-        <a href="../index.html#experience" class="nav-link">Experience</a>
-        <a href="../index.html#research" class="nav-link">Research</a>
-        <a href="../index.html#projects" class="nav-link">Projects</a>
-        <a href="../writing.html" class="nav-link">Writing</a>
-        <a href="../experience.html" target="_blank" class="nav-resume">Resume (PDF) ↗</a>
-      </nav>
+    <nav class="nav-links" aria-label="Main Navigation">
+      <a href="../index.html#work" class="nav-link">Work</a>
+      <a href="../experience.html" class="nav-link">Experience</a>
+      <a href="../writing.html" class="nav-link">Writing</a>
+      <a href="../Dhruv_Kithany_Resume__Website.pdf" class="nav-resume" target="_blank" rel="noopener noreferrer">Resume ↗</a>
+    </nav>
+
+    <div class="header-controls">
+      <button type="button" class="header-btn" id="theme-toggle" aria-label="Toggle color theme">light</button>
+      <button type="button" class="header-btn" id="global-static-toggle" aria-pressed="false" title="Reduce motion and disable continuous animation loops">Reduce motion</button>
+      <button type="button" class="header-btn" id="global-index-toggle" aria-expanded="false" aria-controls="global-index-modal" title="Jump to section or project">Jump to</button>
+    </div>
     </div>
   </header>
 

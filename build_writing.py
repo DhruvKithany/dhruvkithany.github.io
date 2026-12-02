@@ -134,7 +134,7 @@ def build_single_page(entry, all_entries, root_prefix="../"):
   <meta name="twitter:description" content="Personal reflections on {title} by {author}.">
   <meta name="twitter:image" content="https://dhruvkithany.github.io/assets/images/og-image.png">
 
-  <link rel="stylesheet" href="{root_prefix}assets/css/style.css?v=7.0">
+  {shared_components.get_shared_head_assets(root_prefix)}
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23070709%22 stroke=%22%23F4F3EF%22 stroke-width=%228%22/><text y=%2258%22 x=%2250%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2246%22 fill=%22%23F4F3EF%22>D</text></svg>">
   <style>
     .essay-container {{
@@ -423,7 +423,7 @@ def build_index_page(entries, root_prefix=""):
   <meta name="twitter:description" content="Not everything worth reading compiles. A running journal of what's stuck with me over the years, and why it still matters when everything else is a scroll.">
   <meta name="twitter:image" content="https://dhruvkithany.github.io/assets/images/og-image.png">
 
-  <link rel="stylesheet" href="{root_prefix}assets/css/style.css?v=7.0">
+  {shared_components.get_shared_head_assets(root_prefix)}
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23070709%22 stroke=%22%23F4F3EF%22 stroke-width=%228%22/><text y=%2258%22 x=%2250%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2246%22 fill=%22%23F4F3EF%22>D</text></svg>">
   <style>
     .writing-hub-wrap {{

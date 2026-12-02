@@ -1,3 +1,37 @@
+@font-face {
+  font-family: "Hack";
+  src: url("../fonts/hack/hack-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Hack";
+  src: url("../fonts/hack/hack-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Optional Meslo LG S (Apache 2.0) - uncomment and set --font-mono primary to "Meslo LG S"
+@font-face {
+  font-family: "Meslo LG S";
+  src: url("../fonts/meslo/meslo-lg-s-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Meslo LG S";
+  src: url("../fonts/meslo/meslo-lg-s-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+*/
+
 /* ==========================================================================
    DHRUV KITHANY // OPEN-CANVAS SPATIAL ARCHITECTURE
    Zero-Box / Zero-Cell Editorial Design System
@@ -6,15 +40,14 @@
    Standard: Zero emojis, zero em dashes, zero cards, zero box wrappers
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
-
 :root {
   /* Surfaces & Structural Palette (High Contrast >= 7:1 vs #070709) */
-  --bg-canvas: #070709;
-  --text-primary: #F4F3EF;     /* 18.5:1 ratio */
-  --text-secondary: #D4D4D8;   /* 13.7:1 ratio */
-  --text-muted: #A1A1AA;       /* 9.8:1 ratio */
-  --text-faint: #8E8E93;       /* 5.2:1 ratio for non-text lines */
+  --bg-canvas: #0b0d10;
+  --bg-surface: #12151a;
+  --text-primary: #e8e8e6;     /* 18.5:1 ratio */
+  --text-secondary: #c0c4cc;   /* 13.7:1 ratio */
+  --text-muted: #8b929c;       /* 9.8:1 ratio */
+  --text-faint: #8b929c;       /* 5.2:1 ratio for non-text lines */
 
   /* Neural Accents & Telemetry */
   --pulse-ice: #E2E8F0;
@@ -34,13 +67,13 @@
   --lobe-neutral-solid: #8E8E93;
 
   /* Hairlines */
-  --border-hairline: rgba(244, 243, 239, 0.12);
-  --border-hairline-strong: rgba(244, 243, 239, 0.22);
+  --border-hairline: #272b33;
+  --border-hairline-strong: #3c424d;
 
   /* Typography Stack */
-  --font-serif: 'Instrument Serif', Georgia, serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', SF Mono, Menlo, Monaco, Consolas, monospace;
+  --font-mono: "Hack", ui-monospace, "SF Mono", SFMono-Regular, Menlo, "Meslo LG S", Consolas, monospace;
+  --font-sans: var(--font-mono);
+  --font-serif: var(--font-mono);
 
   /* Typographic Scale */
   --text-xs: 0.75rem;
@@ -5171,4 +5204,76 @@ body.reduce-motion .siris-mesh-node {
   .experience-page-wrap .stat-row {
     margin-top: var(--space-2);
   }
+}
+
+/* ==========================================================================
+   LIGHT THEME PALETTE & SURFACE OVERRIDES
+   ========================================================================== */
+[data-theme="light"] {
+  --bg-canvas: #ffffff;
+  --bg-surface: #f5f5f5;
+  --text-primary: #111111;
+  --text-secondary: #333333;
+  --text-muted: #595959;
+  --text-faint: #595959;
+  --lobe-overview: #111111;
+  --lobe-neutral: rgba(17, 17, 17, 0.22);
+  --lobe-neutral-solid: #595959;
+  --border-hairline: #d4d4d4;
+  --border-hairline-strong: #888888;
+}
+
+body,
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="light"] body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .site-header.scrolled {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom-color: var(--border-hairline);
+}
+
+[data-theme="light"] .hero-terminal,
+[data-theme="light"] .domain-widget-wrap,
+[data-theme="light"] .domain-widget-wrap.pinned-demo,
+[data-theme="light"] .modal-dialog-panel,
+[data-theme="light"] .writing-entry-card,
+[data-theme="light"] .demo-panel,
+[data-theme="light"] .section-readout {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border-hairline);
+}
+
+[data-theme="light"] .hero-terminal-header {
+  background: #eaeaea;
+  border-bottom-color: var(--border-hairline);
+}
+
+[data-theme="light"] .term-cmd,
+[data-theme="light"] .term-output,
+[data-theme="light"] .editorial-project-title,
+[data-theme="light"] .hero-headline,
+[data-theme="light"] .section-title,
+[data-theme="light"] .site-logo,
+[data-theme="light"] .nav-link,
+[data-theme="light"] .header-btn {
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .hero-btn-primary {
+  background: #111111;
+  color: #ffffff;
+  border-color: #111111;
+}
+
+[data-theme="light"] .hero-btn-secondary {
+  color: #111111;
+  border-color: var(--border-hairline-strong);
 }
