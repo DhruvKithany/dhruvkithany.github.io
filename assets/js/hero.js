@@ -22,12 +22,12 @@
 
   const SECTIONS = {
     hero: { id: 'hero', name: 'Overview', color: '#e8e8e6', rgb: { r: 232, g: 232, b: 230 }, token: '--lobe-overview' },
-    work: { id: 'work', name: 'Projects', color: '#d49b4b', rgb: { r: 212, g: 155, b: 75 }, token: '--accent-work' },
-    experience: { id: 'experience', name: 'Experience', color: '#5ca4d6', rgb: { r: 92, g: 164, b: 214 }, token: '--accent-exp' },
-    education: { id: 'education', name: 'Education', color: '#4ea885', rgb: { r: 78, g: 168, b: 133 }, token: '--accent-bg' },
-    skills: { id: 'skills', name: 'Skills', color: '#5ca4d6', rgb: { r: 92, g: 164, b: 214 }, token: '--accent-exp' },
-    writing: { id: 'writing', name: 'Writing', color: '#9b87d4', rgb: { r: 155, g: 135, b: 212 }, token: '--accent-writing' },
-    contact: { id: 'contact', name: 'Contact', color: '#58aeb5', rgb: { r: 88, g: 174, b: 181 }, token: '--accent-contact' }
+    work: { id: 'work', name: 'Projects', color: '#c89b5c', rgb: { r: 200, g: 155, b: 92 }, token: '--accent-work' },
+    experience: { id: 'experience', name: 'Experience', color: '#6d9bc3', rgb: { r: 109, g: 155, b: 195 }, token: '--accent-exp' },
+    education: { id: 'education', name: 'Education', color: '#6aa383', rgb: { r: 106, g: 163, b: 131 }, token: '--accent-bg' },
+    skills: { id: 'skills', name: 'Skills', color: '#6d9bc3', rgb: { r: 109, g: 155, b: 195 }, token: '--accent-exp' },
+    writing: { id: 'writing', name: 'Writing', color: '#a18ec2', rgb: { r: 161, g: 142, b: 194 }, token: '--accent-writing' },
+    contact: { id: 'contact', name: 'Contact', color: '#6ba6a8', rgb: { r: 107, g: 166, b: 168 }, token: '--accent-contact' }
   };
 
   function normalizeSectionKey(key) {
