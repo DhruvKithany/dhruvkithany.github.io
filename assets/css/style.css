@@ -5351,3 +5351,77 @@ h1, h2, h3, h4, h5, h6 {
   white-space: nowrap;
   min-width: 3.5ch;
 }
+
+/* ==========================================================================
+   STATIC MINIMAL HEADER, PLAIN FOOTER, AND PLAIN CONTACT
+   ========================================================================== */
+.site-header,
+.site-header.scrolled {
+  position: static;
+  border-bottom: none;
+  padding: 28px 0 16px;
+}
+
+.nav-container {
+  justify-content: flex-start;
+  gap: 12px 24px;
+}
+
+.site-logo {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: none;
+  margin-right: auto;
+}
+
+.nav-links {
+  font-size: 0.9375rem;
+  gap: 8px 18px;
+}
+
+.nav-link {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.site-footer {
+  border-top: none;
+  padding: 36px 0 48px;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.footer-inner {
+  display: block;
+}
+
+.footer-line {
+  margin-bottom: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.footer-link {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.editorial-contact-block {
+  text-align: left;
+  max-width: 68ch;
+}
+
+.editorial-contact-block p {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.editorial-contact-block a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

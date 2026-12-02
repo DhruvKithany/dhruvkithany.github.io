@@ -44,11 +44,8 @@ def build_home():
               </div>
             </div>"""
 
-    # 2. Selected Work (Editorial rows with real thumbnails, zero bordered boxes)
-    selected_work_html = """        <!-- ================================================================
-             SECTION: SELECTED WORK (EDITORIAL ROWS)
-             ================================================================ -->
-        <section id="work" class="section-wrap" data-section="projects">
+    # 2. Selected Work (Two levels: title link + one sentence of prose)
+    selected_work_html = """        <section id="work" class="section-wrap" data-section="projects">
           <div id="projects" class="anchor-target"></div>
           <div class="section-header">
             <h2 class="section-title"><span class="neural-anchor" data-node-id="proj-crossbar" data-layer="3" data-section="compute"></span>Selected Work</h2>
@@ -56,72 +53,44 @@ def build_home():
           </div>
 
           <div class="editorial-project-list">
-            <!-- 01: SIRIS -->
             <a href="siris.html" class="editorial-project-row" aria-label="SIRIS: Production Multi-Agent RAG Assistant case study">
               <div class="editorial-project-main">
-                <div class="editorial-project-top">
-                  <span class="neural-anchor" data-node-id="proj-siris" data-layer="1" data-section="compute" data-date="2026"></span><span class="editorial-project-num">01</span>
-                  <h3 class="editorial-project-title">SIRIS: Production Multi-Agent RAG Assistant</h3>
-                  <span class="editorial-project-meta">Federated Hermes, 2026</span>
-                </div>
-                <p class="editorial-project-outcome">Production intent router and multi-agent system automating governance workflows with user-delegated Microsoft Entra ID scoping.</p>
-                <div class="editorial-project-stats">165+ eval cases, 6 specialist agents, 20/20 compliance verified, sub-second classification</div>
-                <div class="editorial-project-stack">Python, Azure OpenAI, LangGraph, Microsoft Graph API, Entra ID, FAISS</div>
-                <div class="editorial-project-cta">Read case study</div>
+                <span class="neural-anchor" data-node-id="proj-siris" data-layer="1" data-section="compute" data-date="2026"></span>
+                <h3 class="editorial-project-title">SIRIS: Production Multi-Agent RAG Assistant</h3>
+                <p class="editorial-project-outcome">Production intent router and multi-agent system automating governance workflows with user-delegated Microsoft Entra ID scoping across 6 specialist agents and 165+ eval cases (20/20 compliance verified).</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/siris_architecture.webp" alt="SIRIS multi-agent router architecture schematic" class="editorial-project-thumb" width="480" height="300" loading="eager">
               </div>
             </a>
 
-            <!-- 02: StackScope -->
             <a href="stackscope.html" class="editorial-project-row" aria-label="StackScope: C0 Bytecode Virtual Machine & Visualizer case study">
               <div class="editorial-project-main">
-                <div class="editorial-project-top">
-                  <span class="neural-anchor" data-node-id="proj-stackscope" data-layer="3" data-section="compute" data-date="2024"></span><span class="editorial-project-num">02</span>
-                  <h3 class="editorial-project-title">StackScope: C0 Bytecode Virtual Machine &amp; Visualizer</h3>
-                  <span class="editorial-project-meta">Systems Project, 2024</span>
-                </div>
-                <p class="editorial-project-outcome">ANSI C99 virtual machine executing C0 bytecode at ~525 MIPS with interactive step-debugging and operand stack visualization.</p>
-                <div class="editorial-project-stats">~525 MIPS throughput, 45 opcodes, 96% core coverage, sub-5ms stepping</div>
-                <div class="editorial-project-stack">C, Python, JavaScript, ISA Design, Automated Testing, Web Standards</div>
-                <div class="editorial-project-cta">Read case study</div>
+                <span class="neural-anchor" data-node-id="proj-stackscope" data-layer="3" data-section="compute" data-date="2024"></span>
+                <h3 class="editorial-project-title">StackScope: C0 Bytecode Virtual Machine &amp; Visualizer</h3>
+                <p class="editorial-project-outcome">ANSI C99 virtual machine executing C0 bytecode across 45 opcodes at ~525 MIPS with 96% core coverage and interactive step-debugging.</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/stackscope_visualizer.webp" alt="StackScope bytecode runtime visualizer interface" class="editorial-project-thumb" width="480" height="300" loading="eager">
               </div>
             </a>
 
-            <!-- 03: MindMesh -->
             <a href="mindmesh.html" class="editorial-project-row" aria-label="MindMesh: EEG Emotion Decoding Pipeline case study">
               <div class="editorial-project-main">
-                <div class="editorial-project-top">
-                  <span class="neural-anchor" data-node-id="proj-mindmesh" data-layer="2" data-section="compute" data-date="2024"></span><span class="editorial-project-num">03</span>
-                  <h3 class="editorial-project-title">MindMesh: EEG Emotion Decoding Pipeline</h3>
-                  <span class="editorial-project-meta">Computational Neuroengineering, 2024</span>
-                </div>
-                <p class="editorial-project-outcome">End-to-end machine learning pipeline decoding 27 fine-grained emotions from EEG signals across 88 subjects and 11,000+ trials.</p>
-                <div class="editorial-project-stats">30.83% Top-1 (8x chance), 80%+ Top-5 accuracy, 8.8ms inference latency</div>
-                <div class="editorial-project-stack">Python, PyTorch, Scikit-learn, Signal Processing, Manifold Geometry</div>
-                <div class="editorial-project-cta">Read case study</div>
+                <span class="neural-anchor" data-node-id="proj-mindmesh" data-layer="2" data-section="compute" data-date="2024"></span>
+                <h3 class="editorial-project-title">MindMesh: EEG Emotion Decoding Pipeline</h3>
+                <p class="editorial-project-outcome">End-to-end machine learning pipeline decoding 27 fine-grained emotions from EEG signals across 88 subjects and 11,000+ trials at 30.83% Top-1 (8x chance) and 8.8ms inference latency.</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/mindmesh_manifold.webp" alt="MindMesh high-dimensional EEG manifold geometry visualization" class="editorial-project-thumb" width="480" height="300" loading="eager">
               </div>
             </a>
 
-            <!-- 04: Lumina -->
             <a href="lumina.html" class="editorial-project-row" aria-label="Lumina: Real-Time Presentation Coaching HUD case study">
               <div class="editorial-project-main">
-                <div class="editorial-project-top">
-                  <span class="neural-anchor" data-node-id="proj-lumina" data-layer="4" data-section="compute" data-date="2024"></span><span class="editorial-project-num">04</span>
-                  <h3 class="editorial-project-title">Lumina: Real-Time Presentation Coaching HUD</h3>
-                  <span class="editorial-project-meta">Computer Vision, 2024</span>
-                </div>
-                <p class="editorial-project-outcome">Real-time computer vision pipeline tracking 468 3D facial landmarks and 33 skeletal points delivering unobtrusive HUD feedback.</p>
-                <div class="editorial-project-stats">468 face mesh landmarks, 33 skeletal points, 30 FPS transparent HUD, sub-15ms latency</div>
-                <div class="editorial-project-stack">Python, OpenCV, MediaPipe, WebRTC, Speech-to-Text, HUD Telemetry</div>
-                <div class="editorial-project-cta">Read case study</div>
+                <span class="neural-anchor" data-node-id="proj-lumina" data-layer="4" data-section="compute" data-date="2024"></span>
+                <h3 class="editorial-project-title">Lumina: Real-Time Presentation Coaching HUD</h3>
+                <p class="editorial-project-outcome">Real-time computer vision pipeline tracking 468 3D facial landmarks and 33 skeletal points at 30 FPS with sub-15ms latency for unobtrusive presenter feedback.</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/lumina_preview.webp" alt="Lumina facial landmark mesh and presenter coaching HUD interface" class="editorial-project-thumb" width="480" height="300" loading="eager">
@@ -418,25 +387,13 @@ def build_home():
           </div>
         </section>"""
 
-    # 7. Contact Section (Plain text + large email link, zero bordered pills, zero kickers)
-    contact_html = """        <!-- ================================================================
-             SECTION: CONTACT (EDITORIAL PLAIN TEXT)
-             ================================================================ -->
-        <section id="contact" class="section-wrap" data-section="contact">
+    # 7. Contact Section (Plain paragraph, left-aligned)
+    contact_html = """        <section id="contact" class="section-wrap" data-section="contact">
           <div class="section-header">
             <h2 class="section-title">Contact</h2>
-            <p class="section-desc">Open to conversations on distributed multi-agent systems, biomedical ML pipelines, and systems engineering.</p>
           </div>
-
           <div class="editorial-contact-block">
-            <a href="mailto:kithany@wisc.edu" class="editorial-contact-email">kithany@wisc.edu</a>
-            <div class="editorial-contact-links">
-              <a href="https://github.com/dhruvkithany" target="_blank" rel="noopener noreferrer" class="editorial-contact-link">GitHub</a>
-              <span class="contact-sep">,</span>
-              <a href="https://linkedin.com/in/dhruvkithany" target="_blank" rel="noopener noreferrer" class="editorial-contact-link">LinkedIn</a>
-              <span class="contact-sep">,</span>
-              <a href="experience.html" class="editorial-contact-link">Experience</a>
-            </div>
+            <p>You can reach me at <a href="mailto:kithany@wisc.edu">kithany@wisc.edu</a>, or find my code and background on <a href="https://github.com/dhruvkithany" target="_blank" rel="noopener noreferrer">GitHub</a> and <a href="https://linkedin.com/in/dhruvkithany" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
           </div>
         </section>"""
 
@@ -666,7 +623,6 @@ def build_experience_page():
 
   <main id="main-content" class="experience-page-wrap">
     <header class="experience-page-header">
-      <div class="experience-page-kicker">Professional Appointments &amp; Labs</div>
       <h1 class="experience-page-title">Experience &amp; Research</h1>
       <p class="experience-page-desc">Complete technical breakdowns, quantitative telemetry, and architectural schematics across enterprise roles and machine learning research labs.</p>
       <div class="experience-page-meta-bar">

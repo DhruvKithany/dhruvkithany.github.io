@@ -282,7 +282,6 @@ def build_single_page(entry, all_entries, root_prefix="../"):
     <a href="{root_prefix}writing.html" class="back-nav">&larr; Back to Writing</a>
 
     <header class="essay-header">
-      <div class="essay-meta-kicker">Reflection, {date_formatted}</div>
       <h1 class="essay-title">{title}</h1>
       <div class="essay-author">by {author}</div>
       <div class="essay-telemetry">
@@ -476,7 +475,6 @@ def build_index_page(entries, root_prefix=""):
 
   <main id="main-content" class="writing-hub-wrap">
     <header class="hub-header">
-      <div class="hub-kicker">Reading Journal, {len(entries_sorted)} entries</div>
       <h1 class="hub-title">The Languages That Don't Compile</h1>
       <p class="hub-desc">
         Not everything worth reading compiles. A running journal of what's stuck with me over the years, and why it still matters when everything else is a scroll.
