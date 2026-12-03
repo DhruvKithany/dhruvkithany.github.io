@@ -6655,3 +6655,25 @@ pre {
 [data-theme="light"] .siris-lbl--hdr {
   opacity: 0.72;
 }
+
+/* ==========================================================================
+   CASE-STUDY DEMO PROPORTIONS (CONTAINED TO SITE CONTAINER WIDTH)
+   ========================================================================== */
+.case-study-section {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 48px clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.case-study-section .section-desc {
+  margin-bottom: 20px;
+}
+
+.flagship-demo-card {
+  max-width: 780px;
+}
+
+.lumina-cv-canvas {
+  max-width: 520px;
+  height: 210px !important;
+}
