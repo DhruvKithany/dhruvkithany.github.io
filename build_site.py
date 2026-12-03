@@ -32,48 +32,39 @@ def build_home():
                 <h3 class="editorial-project-title">SIRIS: Production Multi-Agent RAG Assistant</h3>
                 <p class="editorial-project-outcome">Production intent router and multi-agent system automating enterprise governance workflows with user-delegated Microsoft Entra ID scoping.</p>
               </div>
-              <div class="editorial-project-media">
-                <svg class="siris-thumb-svg" viewBox="0 0 560 350" width="560" height="350" role="img" aria-label="SIRIS two-level hub-and-spoke architecture diagram">
-                  <rect x="0.5" y="0.5" width="559" height="349" fill="var(--bg-surface)" stroke="var(--border-hairline)" />
-                  <text x="20" y="28" fill="var(--accent-work)" font-family="var(--font-mono)" font-size="11" font-weight="700">SIRIS / TWO-LEVEL HUB-AND-SPOKE TOPOLOGY</text>
-                  <line x1="0" y1="42" x2="560" y2="42" stroke="var(--border-hairline)" />
+              <div class="editorial-project-media editorial-project-media--diagram">
+                <svg class="siris-thumb-svg" viewBox="0 0 560 280" width="560" height="280" role="img" aria-label="SIRIS two-level hub-and-spoke architecture diagram">
+                  <rect x="140" y="16" width="280" height="44" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="280" y="36" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="12" font-weight="700" text-anchor="middle">Query + Entra ID Token</text>
+                  <text x="280" y="51" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">User.Delegated scope</text>
 
-                  <rect x="20" y="58" width="240" height="44" fill="var(--bg-canvas)" stroke="var(--border-hairline)" />
-                  <text x="34" y="77" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" font-weight="700">1. User Query</text>
-                  <text x="34" y="93" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Governance / ARB intent</text>
+                  <line x1="280" y1="60" x2="280" y2="86" stroke="var(--border-hairline-strong)" />
 
-                  <line x1="260" y1="80" x2="300" y2="80" stroke="var(--border-hairline-strong)" />
+                  <rect x="120" y="86" width="320" height="46" fill="none" stroke="var(--accent-work)" />
+                  <text x="280" y="107" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="12" font-weight="700" text-anchor="middle">ARB Intent Router</text>
+                  <text x="280" y="123" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Classification only, 0 knowledge sources</text>
 
-                  <rect x="300" y="58" width="240" height="44" fill="var(--bg-canvas)" stroke="var(--border-hairline)" />
-                  <text x="314" y="77" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" font-weight="700">2. Entra ID Scope</text>
-                  <text x="314" y="93" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">User.Delegated (0 new perms)</text>
+                  <line x1="280" y1="132" x2="280" y2="152" stroke="var(--border-hairline-strong)" />
+                  <line x1="95" y1="152" x2="465" y2="152" stroke="var(--border-hairline-strong)" />
+                  <line x1="95" y1="152" x2="95" y2="168" stroke="var(--border-hairline-strong)" />
+                  <line x1="280" y1="152" x2="280" y2="168" stroke="var(--border-hairline-strong)" />
+                  <line x1="465" y1="152" x2="465" y2="168" stroke="var(--border-hairline-strong)" />
 
-                  <line x1="280" y1="102" x2="280" y2="122" stroke="var(--border-hairline-strong)" />
+                  <rect x="16" y="168" width="158" height="36" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="95" y="190" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Standards / Principles</text>
 
-                  <rect x="130" y="122" width="300" height="46" fill="var(--bg-canvas)" stroke="var(--accent-work)" />
-                  <text x="280" y="142" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="12" font-weight="700" text-anchor="middle">ARB Intent Router (Hub)</text>
-                  <text x="280" y="158" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Parser only · 0 knowledge sources</text>
+                  <rect x="201" y="168" width="158" height="36" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="280" y="190" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Exceptions / PtBs</text>
 
-                  <line x1="280" y1="168" x2="280" y2="188" stroke="var(--border-hairline-strong)" />
-                  <line x1="65" y1="188" x2="495" y2="188" stroke="var(--border-hairline-strong)" />
-                  <line x1="65" y1="188" x2="65" y2="202" stroke="var(--border-hairline-strong)" />
-                  <line x1="208" y1="188" x2="208" y2="202" stroke="var(--border-hairline-strong)" />
-                  <line x1="352" y1="188" x2="352" y2="202" stroke="var(--border-hairline-strong)" />
-                  <line x1="495" y1="188" x2="495" y2="202" stroke="var(--border-hairline-strong)" />
+                  <rect x="386" y="168" width="158" height="36" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="465" y="190" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Roadmaps / PPDs</text>
 
-                  <rect x="20" y="202" width="168" height="36" fill="var(--bg-canvas)" stroke="var(--border-hairline)" />
-                  <text x="104" y="224" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Standards / Principles</text>
+                  <line x1="95" y1="204" x2="95" y2="224" stroke="var(--border-hairline-strong)" />
+                  <line x1="280" y1="204" x2="280" y2="224" stroke="var(--border-hairline-strong)" />
+                  <line x1="465" y1="204" x2="465" y2="224" stroke="var(--border-hairline-strong)" />
 
-                  <rect x="196" y="202" width="168" height="36" fill="var(--bg-canvas)" stroke="var(--border-hairline)" />
-                  <text x="280" y="224" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Exceptions / PtBs</text>
-
-                  <rect x="372" y="202" width="168" height="36" fill="var(--bg-canvas)" stroke="var(--border-hairline)" />
-                  <text x="456" y="224" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Roadmaps / PPDs</text>
-
-                  <rect x="20" y="258" width="520" height="68" fill="var(--bg-canvas)" stroke="var(--border-hairline)" />
-                  <text x="34" y="280" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" font-weight="700">6 Isolated SharePoint Repositories</text>
-                  <text x="34" y="298" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">No blended index · Strict RBAC boundary per user</text>
-                  <text x="34" y="314" fill="var(--accent-work)" font-family="var(--font-mono)" font-size="10">165+ eval cases · 20/20 compliance verified</text>
+                  <rect x="16" y="224" width="528" height="38" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="280" y="247" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">6 Isolated SharePoint Indexes (per-user RBAC)</text>
                 </svg>
               </div>
             </a>
