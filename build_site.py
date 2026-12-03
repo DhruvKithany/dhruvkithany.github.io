@@ -305,6 +305,40 @@ def build_home():
                 </svg>
               </div>
             </a>
+
+            <a href="https://github.com/DhruvKithany/NFLDefensivePredictor" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="NFL Pre-Snap Defensive Predictor">
+              <div class="editorial-project-main">
+                <h3 class="editorial-project-title">NFL Pre-Snap Defensive Predictor</h3>
+                <p class="editorial-project-outcome">End-to-end YOLOv8n + homography + LightGBM pipeline on 16,124 Big Data Bowl plays (370,852 tracking rows), reaching 80.90% dropback man/zone accuracy, 77.05% run/pass accuracy, and 0.9624 mAP@0.5 player detection.</p>
+              </div>
+              <div class="editorial-project-media editorial-project-media--diagram">
+                <svg class="siris-thumb-svg" viewBox="0 0 520 220" width="520" height="220" role="img" aria-label="NFL Pre-Snap Defensive Predictor pipeline metrics">
+                  <rect x="16" y="20" width="140" height="44" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="86" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">YOLOv8n + RANSAC</text>
+                  <text x="86" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">0.9624 mAP@0.5</text>
+
+                  <line x1="156" y1="42" x2="192" y2="42" stroke="var(--border-hairline-strong)" />
+
+                  <rect x="192" y="20" width="164" height="44" fill="none" stroke="var(--accent-work)" />
+                  <text x="274" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">LightGBM (Phase 1+2)</text>
+                  <text x="274" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">80.90% Man/Zone</text>
+
+                  <line x1="356" y1="42" x2="392" y2="42" stroke="var(--border-hairline-strong)" />
+
+                  <rect x="392" y="20" width="112" height="44" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="448" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">Expected EPA</text>
+                  <text x="448" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Play Ranking</text>
+
+                  <line x1="274" y1="64" x2="274" y2="104" stroke="var(--border-hairline-strong)" />
+
+                  <rect x="120" y="104" width="312" height="92" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="136" y="128" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">Held-Out Game Split (136 games, 16,124 plays)</text>
+                  <text x="136" y="148" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Run vs Pass: 77.05% acc (0.4809 vs 0.6706 base)</text>
+                  <text x="136" y="166" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">7-Class Coverage: 51.69% (vs 39.18% situation)</text>
+                  <text x="136" y="184" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Tracking rows: 370,852 snap positions</text>
+                </svg>
+              </div>
+            </a>
           </div>
         </section>"""
 
