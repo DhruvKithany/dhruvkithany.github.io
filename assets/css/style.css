@@ -6598,3 +6598,23 @@ html, body {
     display: inline-block;
   }
 }
+
+/* ==========================================================================
+   CASE-STUDY CODE BOX WRAP & FLAT DEMO CARD FIX (LUMINA, ETC.)
+   ========================================================================== */
+.tech-code-box,
+.tech-code-box pre,
+.case-section pre,
+pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: visible;
+  max-width: 100%;
+  border-radius: 0 !important;
+}
+
+.flagship-demo-card {
+  border-radius: 0 !important;
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-hairline) !important;
+}

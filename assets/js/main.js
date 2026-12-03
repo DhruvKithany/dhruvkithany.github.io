@@ -744,12 +744,26 @@
 
     function drawLuminaStaticFrame() {
       if (!canvas || !ctx) return;
-      const w = canvas.width;
-      const h = canvas.height;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width || canvas.width));
+      const h = Math.max(1, Math.round(rect.height || canvas.height));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cs = getComputedStyle(document.documentElement);
+      const bgCol = cs.getPropertyValue('--bg-canvas').trim() || '#0b0d10';
+      const txtCol = cs.getPropertyValue('--text-primary').trim() || '#e8e8e6';
+      const expCol = cs.getPropertyValue('--accent-exp').trim() || '#6d9bc3';
+      const workCol = cs.getPropertyValue('--accent-work').trim() || '#c89b5c';
+
       const cx = w * 0.5;
       const cy = h * 0.5;
 
-      ctx.fillStyle = '#0B0B0E';
+      ctx.fillStyle = bgCol;
       ctx.fillRect(0, 0, w, h);
 
       const rotY = (curYawDeg * Math.PI) / 180;
@@ -775,7 +789,7 @@
             ctx.beginPath();
             ctx.moveTo(proj[i].x, proj[i].y);
             ctx.lineTo(proj[j].x, proj[j].y);
-            ctx.strokeStyle = '#38BDF8';
+            ctx.strokeStyle = expCol;
             ctx.lineWidth = 0.9;
             ctx.globalAlpha = Math.max(0.15, 0.7 - d / 40);
             ctx.stroke();
@@ -784,13 +798,13 @@
         // Vertex points
         ctx.beginPath();
         ctx.arc(proj[i].x, proj[i].y, 1.8, 0, Math.PI * 2);
-        ctx.fillStyle = '#FFFFFF';
+        ctx.fillStyle = txtCol;
         ctx.globalAlpha = 0.85;
         ctx.fill();
       }
 
       // HUD Reticle & Crosshairs
-      ctx.strokeStyle = '#F59E0B';
+      ctx.strokeStyle = workCol;
       ctx.lineWidth = 1;
       ctx.globalAlpha = 0.5;
       ctx.strokeRect(cx - 75, cy - 55, 150, 110);
@@ -800,8 +814,8 @@
       ctx.moveTo(cx, cy - 8); ctx.lineTo(cx, cy + 8);
       ctx.stroke();
 
-      ctx.font = '9px "JetBrains Mono", monospace';
-      ctx.fillStyle = '#38BDF8';
+      ctx.font = '10px "Hack", monospace';
+      ctx.fillStyle = expCol;
       ctx.globalAlpha = 0.9;
       ctx.fillText(`YAW: ${curYawDeg}°`, cx - 70, cy - 42);
       const curCfg = angleConfigs[curYawDeg] || angleConfigs[0];
