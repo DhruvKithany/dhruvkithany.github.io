@@ -5873,3 +5873,25 @@ html, body {
 #siris-router-status {
   color: var(--text-primary) !important;
 }
+
+/* SIRIS Topology Diagram Theme Alignment */
+.diagram-container,
+.architecture-diagram {
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.arch-agent-node {
+  cursor: pointer;
+}
+
+.arch-agent-node:hover rect,
+.arch-agent-node.active rect,
+.arch-agent-node[aria-pressed="true"] rect {
+  stroke: var(--accent-work) !important;
+  stroke-width: 1.5 !important;
+}
+
+.arch-link.active {
+  stroke: var(--accent-work) !important;
+}
