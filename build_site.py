@@ -1033,13 +1033,13 @@ def build_projects_page():
               </div>
             </a>
 
-            <a href="defensivepredictor.html" class="editorial-project-row" aria-label="NFL Pre-Snap Defensive Predictor case study">
+            <a href="defensivepredictor.html" class="editorial-project-row" aria-label="Football Pre-Snap Defensive Predictor case study">
               <div class="editorial-project-main">
-                <h3 class="editorial-project-title">NFL Pre-Snap Defensive Predictor</h3>
+                <h3 class="editorial-project-title">Football Pre-Snap Defensive Predictor</h3>
                 <p class="editorial-project-outcome">End-to-end YOLOv8n + homography + LightGBM pipeline on 16,124 Big Data Bowl plays (370,852 tracking rows), reaching 80.90% dropback man/zone accuracy, 77.05% run/pass accuracy, and 0.9624 mAP@0.5 player detection.</p>
               </div>
               <div class="editorial-project-media">
-                <img src="assets/images/defensive_predictor.png" alt="NFL Pre-Snap Defensive Predictor application" class="editorial-project-thumb" width="480" height="300" loading="lazy">
+                <img src="assets/images/defensive_predictor.png" alt="Football Pre-Snap Defensive Predictor application" class="editorial-project-thumb" width="480" height="300" loading="lazy">
               </div>
             </a>"""
     page_html = f"""<!DOCTYPE html>
