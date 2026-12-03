@@ -5788,3 +5788,88 @@ html, body {
   --accent-amber: #8a6124;
   --accent-emerald: #2f6b4b;
 }
+
+/* ==========================================================================
+   CLEAN INSTRUMENT STYLING FOR CASE-STUDY DEMO WIDGETS (SIRIS, ETC.)
+   ========================================================================== */
+.scroll-demo-track {
+  min-height: auto;
+}
+
+.domain-widget-wrap,
+.domain-widget-wrap.pinned-demo {
+  position: static;
+  border: 1px solid var(--border-hairline);
+  border-radius: 0;
+  background: var(--bg-surface);
+  padding: 16px;
+}
+
+.siris-scene-wrapper,
+.siris-query-buffer,
+.siris-verdict-box,
+.siris-mesh-router,
+.siris-mesh-node {
+  border-radius: 0 !important;
+  background: transparent !important;
+  border-color: var(--border-hairline) !important;
+}
+
+.siris-scene-wrapper {
+  border-left: none !important;
+  border-right: none !important;
+  padding: 16px 0 !important;
+}
+
+.siris-mesh-ring {
+  gap: 0 !important;
+  border-top: 1px solid var(--border-hairline);
+  border-left: 1px solid var(--border-hairline);
+}
+
+.siris-mesh-node {
+  border-top: none !important;
+  border-left: none !important;
+  border-right: 1px solid var(--border-hairline) !important;
+  border-bottom: 1px solid var(--border-hairline) !important;
+  padding: 8px 6px !important;
+  opacity: 0.45;
+}
+
+.siris-mesh-node.active-node {
+  opacity: 1 !important;
+  background: var(--text-primary) !important;
+  color: var(--bg-canvas) !important;
+  border-color: var(--text-primary) !important;
+  font-weight: 700;
+}
+
+.demo-btn,
+.siris-btn {
+  border-radius: 2px !important;
+  border: 1px solid var(--border-hairline-strong) !important;
+  background: transparent !important;
+  color: var(--text-primary) !important;
+  padding: 5px 10px !important;
+  transition: none !important;
+}
+
+.demo-btn.active,
+.siris-btn.active,
+.demo-btn:hover,
+.siris-btn:hover {
+  background: var(--text-primary) !important;
+  color: var(--bg-canvas) !important;
+  border-color: var(--text-primary) !important;
+}
+
+.demo-badge {
+  color: var(--text-muted) !important;
+}
+
+.siris-val-agent,
+.siris-val-scope,
+#siris-phase-indicator,
+#siris-router-status {
+  color: var(--text-primary) !important;
+}
