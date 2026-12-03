@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NanoInfer — GPT-2 124M Logit &amp; Entropy Trace Inspector</title>
+  <style>
+    :root {
+      --bg: #0a0c0f;
+      --panel: #0f1216;
+      --line: #1f242c;
+      --text: #e6e5e1;
+      --muted: #7f8792;
+      --accent: #38bdf8;
+      --amber: #d4a362;
+      --green: #4ade80;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+    *::-webkit-scrollbar { width: 5px; height: 5px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: var(--line); }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; line-height: 1.45; }
+    body { overflow: hidden; }
+    @media (max-width: 960px) { body { overflow: auto; } }
+
+    .app { display: flex; flex-direction: column; height: 100vh; background: var(--bg); }
+    @media (max-width: 960px) { .app { height: auto; min-height: 100vh; } }
+
+    /* Clean typographic header bar — no boxed buttons */
+    .topbar {
+      height: 40px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 18px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .wordmark { font-weight: 600; color: var(--text); letter-spacing: -0.02em; }
+    .descriptor { color: var(--muted); }
+    .nav-actions { display: flex; gap: 14px; margin-left: 8px; }
+    .text-action {
+      background: none; border: none; padding: 0; height: auto;
+      font-family: var(--mono); font-size: 11px; color: var(--muted); cursor: pointer;
+    }
+    .text-action:hover { color: var(--text); }
+    #file-input { display: none; }
+    .status-text {
+      margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .status-text strong { color: var(--text); font-weight: 500; }
+
+    /* 3-Region Hairline Layout */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 250px 1fr 340px;
+    }
+    @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .panel-left { border-right: 1px solid var(--line); }
+    .panel-right { border-left: 1px solid var(--line); }
+
+    .sec { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+    .sec:last-child { border-bottom: none; }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    /* Left: Step Table */
+    .step-hdr {
+      display: grid;
+      grid-template-columns: 28px 1fr 54px 44px;
+      gap: 6px;
+      padding: 6px 14px;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .step-list {
+      flex: 1;
+      overflow-y: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .step-row {
+      display: grid;
+      grid-template-columns: 28px 1fr 54px 44px;
+      gap: 6px;
+      align-items: center;
+      padding: 5px 14px;
+      cursor: pointer;
+    }
+    .step-row:hover { background: rgba(255,255,255,0.02); }
+    .step-row.is-active {
+      background: rgba(56, 189, 248, 0.08);
+      box-shadow: inset 2px 0 0 var(--accent);
+    }
+    .step-idx { color: var(--muted); font-size: 11px; }
+    .step-tok { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .step-ent { text-align: right; color: var(--amber); font-size: 11px; }
+    .step-p1 { text-align: right; color: var(--muted); font-size: 11px; }
+
+    /* Center: Prose Stream + Full-Bleed Chart */
+    .center {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg);
+    }
+    .center-sec {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .center-sec.chart-area {
+      flex: 1;
+      border-bottom: none;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .prompt-line {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .prompt-line strong { color: var(--text); font-weight: 500; }
+
+    /* Flowing inline text — NOT boxed button chips */
+    .tok-stream {
+      font-family: var(--mono);
+      font-size: 14px;
+      line-height: 1.85;
+      color: var(--text);
+    }
+    .tok {
+      cursor: pointer;
+      padding: 1px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 100ms ease, background-color 100ms ease;
+    }
+    .tok:hover { color: #ffffff; border-bottom-color: var(--muted); }
+    .tok.is-active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #ffffff;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .chart-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .legend-items { display: flex; gap: 16px; }
+    .legend-dot { display: inline-block; width: 10px; height: 2px; vertical-align: middle; margin-right: 6px; }
+    #entropy-svg { width: 100%; flex: 1; min-height: 180px; display: block; }
+
+    .arch-bar {
+      padding: 8px 22px;
+      border-top: 1px solid var(--line);
+      background: var(--panel);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Right: Flat Typographic Telemetry */
+    .stat-pair-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 16px;
+    }
+    .stat-lbl {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .stat-val {
+      font-family: var(--mono);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-list { display: flex; flex-direction: column; gap: 9px; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .bar-tok {
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bar-tok.is-chosen { color: var(--accent); font-weight: 600; }
+    .bar-track { height: 6px; background: #161a20; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); }
+    .bar-pct { text-align: right; color: var(--text); font-size: 11px; }
+
+    .tel-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .tel-table td { padding: 4px 0; }
+    .tel-table td:first-child { color: var(--muted); }
+    .tel-table td:last-child { text-align: right; color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <span class="wordmark">NanoInfer</span>
+      <span class="descriptor">GPT-2 124M · C++20 AVX2 + INT8</span>
+      <div class="nav-actions">
+        <label class="text-action" for="file-input">[load trace.json]</label>
+        <input type="file" id="file-input" accept=".json">
+        <button type="button" class="text-action" id="btn-prev">[prev]</button>
+        <button type="button" class="text-action" id="btn-next">[next]</button>
+        <button type="button" class="text-action" id="btn-max-ent">[peak entropy]</button>
+      </div>
+      <div class="status-text" id="trace-meta">Loading trace.json...</div>
+    </header>
+
+    <div class="workspace">
+      <aside class="panel panel-left">
+        <div class="sec" style="padding:10px 14px;">
+          <div class="sec-head" style="margin-bottom:0;">
+            <span>Decode Steps</span>
+            <span id="step-count">—</span>
+          </div>
+        </div>
+        <div class="step-hdr">
+          <span>#</span>
+          <span>Token</span>
+          <span style="text-align:right">H(bits)</span>
+          <span style="text-align:right">Top-1</span>
+        </div>
+        <div class="step-list" id="step-list"></div>
+      </aside>
+
+      <main class="center">
+        <div class="center-sec">
+          <div class="sec-head">
+            <span>Generated Sequence</span>
+            <span id="prompt-meta">—</span>
+          </div>
+          <div class="prompt-line">Prompt: <strong id="prompt-text">—</strong></div>
+          <div class="tok-stream" id="tok-stream">Loading trace.json...</div>
+        </div>
+
+        <div class="center-sec chart-area">
+          <div class="sec-head">
+            <span>Shannon Entropy &amp; Top-1 Confidence</span>
+            <span id="chart-cursor-label">—</span>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-items">
+              <span><span class="legend-dot" style="background:var(--amber);"></span>Entropy (bits, 0–8)</span>
+              <span><span class="legend-dot" style="background:var(--accent);"></span>Top-1 Prob (%)</span>
+            </div>
+            <span id="chart-summary">—</span>
+          </div>
+          <svg id="entropy-svg" viewBox="0 0 720 200" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="arch-bar">
+          <span>GPT-2 Small (124M) · 12L × 12H · d_head=64</span>
+          <span>50,257 Byte-Level BPE · KV [layer][head][max_T][d_head]</span>
+        </div>
+      </main>
+
+      <aside class="panel panel-right">
+        <div class="sec">
+          <div class="sec-head">
+            <span>Step Telemetry</span>
+            <span id="sel-step-badge" style="color:var(--accent);">STEP —</span>
+          </div>
+          <div class="stat-pair-row">
+            <div>
+              <div class="stat-lbl">Sampled Token</div>
+              <div class="stat-val" id="m-tok">—</div>
+            </div>
+            <div>
+              <div class="stat-lbl">Shannon Entropy</div>
+              <div class="stat-val" id="m-ent" style="color:var(--amber);">—</div>
+            </div>
+            <div>
+              <div class="stat-lbl">Top-1 Prob</div>
+              <div class="stat-val" id="m-top1" style="color:var(--accent);">—</div>
+            </div>
+            <div>
+              <div class="stat-lbl">Tail Mass (&gt;Top-5)</div>
+              <div class="stat-val" id="m-tail">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <span>Top-5 Candidate Distribution</span>
+            <span>Softmax(z / T)</span>
+          </div>
+          <div class="bar-list" id="bars"></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <span>Trace Metadata</span>
+            <span>trace.json</span>
+          </div>
+          <table class="tel-table">
+            <tr><td>Prefill Throughput</td><td id="cfg-prefill">—</td></tr>
+            <tr><td>Decode Throughput</td><td id="cfg-decode">—</td></tr>
+            <tr><td>Temperature</td><td id="cfg-temp">—</td></tr>
+            <tr><td>Top-K / Top-P</td><td id="cfg-topk-p">—</td></tr>
+            <tr><td>Min-P Threshold</td><td id="cfg-minp">—</td></tr>
+            <tr><td>Mean Step Entropy</td><td id="cfg-mean-ent">—</td></tr>
+          </table>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    let traceData = null;
+    let currentIdx = 0;
+
+    function drawChart(activeIdx) {
+      if (!traceData || !traceData.steps.length) return;
+      const svg = document.getElementById('entropy-svg');
+      const steps = traceData.steps;
+      const W = 720, H = 200;
+      const padL = 24, padR = 10, padT = 10, padB = 18;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxH = 8.0;
+
+      const xFor = i => padL + (steps.length === 1 ? plotW / 2 : (i / (steps.length - 1)) * plotW);
+      const yEnt = h => padT + plotH - Math.min(1, h / maxH) * plotH;
+      const yProb = p => padT + plotH - Math.min(1, p) * plotH;
+
+      let grid = '';
+      for (const hTick of [0, 2, 4, 6, 8]) {
+        const y = yEnt(hTick).toFixed(1);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1c2128" stroke-width="1"/>`;
+        grid += `<text x="2" y="${Number(y) + 3}" fill="#6e7681" font-family="monospace" font-size="9">${hTick}</text>`;
+      }
+
+      const entPts = steps.map((s, i) => `${xFor(i).toFixed(1)},${yEnt(s.entropy).toFixed(1)}`).join(' ');
+      const probPts = steps.map((s, i) => `${xFor(i).toFixed(1)},${yProb(s.top1).toFixed(1)}`).join(' ');
+      const ax = xFor(activeIdx).toFixed(1);
+      const ayEnt = yEnt(steps[activeIdx].entropy).toFixed(1);
+      const ayProb = yProb(steps[activeIdx].top1).toFixed(1);
+
+      svg.innerHTML = `
+        ${grid}
+        <line x1="${ax}" y1="${padT}" x2="${ax}" y2="${H - padB}" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.45"/>
+        <polyline fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-opacity="0.85" points="${probPts}"/>
+        <polyline fill="none" stroke="#d4a362" stroke-width="1.8" points="${entPts}"/>
+        <circle cx="${ax}" cy="${ayEnt}" r="4" fill="#d4a362" stroke="#0a0c0f" stroke-width="1.5"/>
+        <circle cx="${ax}" cy="${ayProb}" r="3.5" fill="#38bdf8" stroke="#0a0c0f" stroke-width="1.5"/>
+      `;
+    }
+
+    function selectStep(idx) {
+      if (!traceData || !traceData.steps[idx]) return;
+      currentIdx = idx;
+      document.querySelectorAll('.tok').forEach((el, i) => el.classList.toggle('is-active', i === idx));
+      const rows = document.querySelectorAll('.step-row');
+      rows.forEach((el, i) => el.classList.toggle('is-active', i === idx));
+      if (rows[idx]) rows[idx].scrollIntoView({ block: 'nearest' });
+
+      const st = traceData.steps[idx];
+      const top5Sum = st.top5.reduce((acc, x) => acc + x.p, 0);
+      const tailMass = Math.max(0, 1 - top5Sum);
+
+      document.getElementById('sel-step-badge').textContent = `STEP ${String(idx + 1).padStart(2, '0')} / ${traceData.steps.length}`;
+      document.getElementById('chart-cursor-label').textContent = `Step ${idx + 1}: ${JSON.stringify(st.token)} · H=${st.entropy.toFixed(2)} bits`;
+      document.getElementById('m-tok').textContent = JSON.stringify(st.token.replace(/\n/g, '\\n'));
+      document.getElementById('m-ent').textContent = `${st.entropy.toFixed(3)} bits`;
+      document.getElementById('m-top1').textContent = `${(st.top1 * 100).toFixed(1)}%`;
+      document.getElementById('m-tail').textContent = `${(tailMass * 100).toFixed(1)}%`;
+
+      const bars = document.getElementById('bars');
+      bars.innerHTML = '';
+      st.top5.forEach(item => {
+        const isChosen = item.tok === st.token;
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        row.innerHTML = `
+          <span class="bar-tok ${isChosen ? 'is-chosen' : ''}">${JSON.stringify(item.tok)}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.max(2, item.p * 100).toFixed(1)}%"></div></div>
+          <span class="bar-pct">${(item.p * 100).toFixed(1)}%</span>
+        `;
+        bars.appendChild(row);
+      });
+      drawChart(idx);
+    }
+
+    function renderTrace(data) {
+      traceData = data;
+      const steps = data.steps || [];
+      const meanEnt = steps.length ? steps.reduce((a, s) => a + s.entropy, 0) / steps.length : 0;
+
+      document.getElementById('trace-meta').innerHTML =
+        `Prefill <strong>${data.prefill_tok_s.toFixed(1)} tok/s</strong> · Decode <strong>${data.decode_tok_s.toFixed(1)} tok/s</strong> · T=${data.temp}`;
+      document.getElementById('prompt-text').textContent = `"${data.prompt}"`;
+      document.getElementById('prompt-meta').textContent = `${steps.length} steps`;
+      document.getElementById('step-count').textContent = `${steps.length}`;
+      document.getElementById('chart-summary').textContent = `Mean H: ${meanEnt.toFixed(2)} bits`;
+
+      document.getElementById('cfg-prefill').textContent = `${data.prefill_tok_s.toFixed(2)} tok/s`;
+      document.getElementById('cfg-decode').textContent = `${data.decode_tok_s.toFixed(2)} tok/s`;
+      document.getElementById('cfg-temp').textContent = `${data.temp}`;
+      document.getElementById('cfg-topk-p').textContent = `k=${data.top_k} / p=${data.top_p}`;
+      document.getElementById('cfg-minp').textContent = `${data.min_p}`;
+      document.getElementById('cfg-mean-ent').textContent = `${meanEnt.toFixed(3)} bits`;
+
+      const stream = document.getElementById('tok-stream');
+      const stepList = document.getElementById('step-list');
+      stream.innerHTML = '';
+      stepList.innerHTML = '';
+
+      steps.forEach((st, idx) => {
+        const span = document.createElement('span');
+        span.className = 'tok';
+        span.textContent = st.token.replace(/\n/g, '\\n');
+        span.onclick = () => selectStep(idx);
+        stream.appendChild(span);
+
+        const row = document.createElement('div');
+        row.className = 'step-row';
+        row.innerHTML = `
+          <span class="step-idx">${String(idx + 1).padStart(2, '0')}</span>
+          <span class="step-tok">${st.token.replace(/\n/g, '\\n')}</span>
+          <span class="step-ent">${st.entropy.toFixed(2)}</span>
+          <span class="step-p1">${(st.top1 * 100).toFixed(0)}%</span>
+        `;
+        row.onclick = () => selectStep(idx);
+        stepList.appendChild(row);
+      });
+
+      if (steps.length > 0) selectStep(Math.min(10, steps.length - 1));
+    }
+
+    document.getElementById('btn-prev').onclick = () => { if (traceData && currentIdx > 0) selectStep(currentIdx - 1); };
+    document.getElementById('btn-next').onclick = () => { if (traceData && currentIdx < traceData.steps.length - 1) selectStep(currentIdx + 1); };
+    document.getElementById('btn-max-ent').onclick = () => {
+      if (!traceData || !traceData.steps.length) return;
+      let best = 0;
+      traceData.steps.forEach((s, i) => { if (s.entropy > traceData.steps[best].entropy) best = i; });
+      selectStep(best);
+    };
+    document.getElementById('file-input').addEventListener('change', e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => renderTrace(JSON.parse(r.result));
+      r.readAsText(f);
+    });
+
+    fetch('trace.json').then(r => r.ok ? r.json() : null).then(d => {
+      if (d) renderTrace(d);
+    });
+  </script>
+</body>
+</html>
