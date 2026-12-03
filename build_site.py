@@ -26,7 +26,7 @@ def build_home():
           </div>
 
           <div class="editorial-project-list">
-            <a href="siris.html" class="editorial-project-row" aria-label="SIRIS: Production Multi-Agent RAG Assistant case study">
+<a href="siris.html" class="editorial-project-row" aria-label="SIRIS: Production Multi-Agent RAG Assistant case study">
               <div class="editorial-project-main">
                 <span class="neural-anchor" data-node-id="proj-siris" data-layer="1" data-section="compute" data-date="2026"></span>
                 <h3 class="editorial-project-title">SIRIS: Production Multi-Agent RAG Assistant</h3>
@@ -171,39 +171,6 @@ def build_home():
               </div>
             </a>
 
-            <a href="stackscope.html" class="editorial-project-row" aria-label="StackScope: C0 Bytecode Virtual Machine & Visualizer case study">
-              <div class="editorial-project-main">
-                <span class="neural-anchor" data-node-id="proj-stackscope" data-layer="3" data-section="compute" data-date="2024"></span>
-                <h3 class="editorial-project-title">StackScope: C0 Bytecode Virtual Machine &amp; Visualizer</h3>
-                <p class="editorial-project-outcome">ANSI C99 virtual machine executing C0 bytecode across 45 opcodes with 96% core coverage and interactive step-debugging.</p>
-              </div>
-              <div class="editorial-project-media">
-                <img src="assets/images/stackscope_visualizer.png" alt="StackScope C0 bytecode VM debugger showing disassembly, operand stack, and call stack" class="editorial-project-thumb" width="480" height="300" loading="eager">
-              </div>
-            </a>
-
-            <a href="mindmesh.html" class="editorial-project-row" aria-label="MindMesh: EEG Emotion Decoding Pipeline case study">
-              <div class="editorial-project-main">
-                <span class="neural-anchor" data-node-id="proj-mindmesh" data-layer="2" data-section="compute" data-date="2024"></span>
-                <h3 class="editorial-project-title">MindMesh: EEG Emotion Decoding Pipeline</h3>
-                <p class="editorial-project-outcome">End-to-end machine learning pipeline decoding 27 fine-grained emotions from EEG signals across 88 subjects and 11,000+ trials at 30.83% Top-1 (8x chance).</p>
-              </div>
-              <div class="editorial-project-media">
-                <img src="assets/images/mindmesh_manifold.webp" alt="MindMesh high-dimensional EEG manifold geometry visualization" class="editorial-project-thumb" width="480" height="300" loading="eager">
-              </div>
-            </a>
-
-            <a href="lumina.html" class="editorial-project-row" aria-label="Lumina: Real-Time Presentation Coaching HUD case study">
-              <div class="editorial-project-main">
-                <span class="neural-anchor" data-node-id="proj-lumina" data-layer="4" data-section="compute" data-date="2024"></span>
-                <h3 class="editorial-project-title">Lumina: Real-Time Presentation Coaching HUD</h3>
-                <p class="editorial-project-outcome">Real-time computer vision pipeline tracking 468 3D facial landmarks and 33 skeletal points at 30 FPS with sub-15ms latency for presenter feedback.</p>
-              </div>
-              <div class="editorial-project-media">
-                <img src="assets/images/lumina_preview.webp" alt="Lumina facial landmark mesh and presenter coaching HUD interface" class="editorial-project-thumb" width="480" height="300" loading="eager">
-              </div>
-            </a>
-
             <a href="https://github.com/DhruvKithany/LobSim" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="LobSim: Zero-Allocation Rust Limit Order Book & Backtester">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">LobSim: Rust Limit Order Book &amp; WASM Backtester</h3>
@@ -272,73 +239,20 @@ def build_home():
               </div>
             </a>
 
-            <a href="https://github.com/DhruvKithany/BitCheckers" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="BitCheckers: 32-Square Bitboard PVS Engine">
+            <a href="stackscope.html" class="editorial-project-row" aria-label="StackScope: C0 Bytecode Virtual Machine & Visualizer case study">
               <div class="editorial-project-main">
-                <h3 class="editorial-project-title">BitCheckers: 32-Square Bitboard PVS Engine</h3>
-                <p class="editorial-project-outcome">C++20 English Draughts engine packing all 32 playable squares into uint32_t bitmasks with Iterative Deepening PVS, capture Quiescence Search, and a 1M-entry Zobrist TT at 4.14M nodes/sec aggregate (5.21M nodes/sec endgame).</p>
+                <span class="neural-anchor" data-node-id="proj-stackscope" data-layer="3" data-section="compute" data-date="2024"></span>
+                <h3 class="editorial-project-title">StackScope: C0 Bytecode Virtual Machine &amp; Visualizer</h3>
+                <p class="editorial-project-outcome">ANSI C99 virtual machine executing C0 bytecode across 45 opcodes with 96% core coverage and interactive step-debugging.</p>
               </div>
-              <div class="editorial-project-media editorial-project-media--diagram">
-                <svg class="siris-thumb-svg" viewBox="0 0 520 220" width="520" height="220" role="img" aria-label="BitCheckers 32-square bitboard engine metrics">
-                  <rect x="16" y="20" width="144" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="88" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">uint32_t Bitboards</text>
-                  <text x="88" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">bp, rp, kings (32 sq)</text>
-
-                  <line x1="160" y1="42" x2="196" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="196" y="20" width="160" height="44" fill="none" stroke="var(--accent-work)" />
-                  <text x="276" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">ID Negamax + PVS</text>
-                  <text x="276" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">4.14M nodes/sec</text>
-
-                  <line x1="356" y1="42" x2="392" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="392" y="20" width="112" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="448" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">Zobrist TT</text>
-                  <text x="448" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">1M entries, 64-bit</text>
-
-                  <line x1="276" y1="64" x2="276" y2="104" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="120" y="104" width="312" height="92" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="136" y="128" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">Measured Search Benchmarks (g++ -O3)</text>
-                  <text x="136" y="148" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Opening (d=8): 41,151 nodes in 9.670 ms (4.26M/s)</text>
-                  <text x="136" y="166" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Midgame (d=9): 69,771 nodes in 17.588 ms (3.97M/s)</text>
-                  <text x="136" y="184" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Endgame (d=12): 9,143 nodes in 1.756 ms (5.21M/s)</text>
-                </svg>
+              <div class="editorial-project-media">
+                <img src="assets/images/stackscope_visualizer.png" alt="StackScope C0 bytecode VM debugger showing disassembly, operand stack, and call stack" class="editorial-project-thumb" width="480" height="300" loading="eager">
               </div>
             </a>
+          </div>
 
-            <a href="https://github.com/DhruvKithany/NFLDefensivePredictor" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="NFL Pre-Snap Defensive Predictor">
-              <div class="editorial-project-main">
-                <h3 class="editorial-project-title">NFL Pre-Snap Defensive Predictor</h3>
-                <p class="editorial-project-outcome">End-to-end YOLOv8n + homography + LightGBM pipeline on 16,124 Big Data Bowl plays (370,852 tracking rows), reaching 80.90% dropback man/zone accuracy, 77.05% run/pass accuracy, and 0.9624 mAP@0.5 player detection.</p>
-              </div>
-              <div class="editorial-project-media editorial-project-media--diagram">
-                <svg class="siris-thumb-svg" viewBox="0 0 520 220" width="520" height="220" role="img" aria-label="NFL Pre-Snap Defensive Predictor pipeline metrics">
-                  <rect x="16" y="20" width="140" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="86" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">YOLOv8n + RANSAC</text>
-                  <text x="86" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">0.9624 mAP@0.5</text>
-
-                  <line x1="156" y1="42" x2="192" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="192" y="20" width="164" height="44" fill="none" stroke="var(--accent-work)" />
-                  <text x="274" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">LightGBM (Phase 1+2)</text>
-                  <text x="274" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">80.90% Man/Zone</text>
-
-                  <line x1="356" y1="42" x2="392" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="392" y="20" width="112" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="448" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">Expected EPA</text>
-                  <text x="448" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Play Ranking</text>
-
-                  <line x1="274" y1="64" x2="274" y2="104" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="120" y="104" width="312" height="92" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="136" y="128" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">Held-Out Game Split (136 games, 16,124 plays)</text>
-                  <text x="136" y="148" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Run vs Pass: 77.05% acc (0.4809 vs 0.6706 base)</text>
-                  <text x="136" y="166" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">7-Class Coverage: 51.69% (vs 39.18% situation)</text>
-                  <text x="136" y="184" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Tracking rows: 370,852 snap positions</text>
-                </svg>
-              </div>
-            </a>
+          <div class="full-exp-link-row">
+            <a href="projects.html" class="full-exp-link">All projects (8)</a>
           </div>
         </section>"""
 
@@ -965,7 +879,360 @@ def update_writing_hub():
             f.write(w_content)
         print("Updated writing.html!")
 
+
+def build_projects_page():
+    print("Building projects.html...")
+    all_rows_html = """<a href="siris.html" class="editorial-project-row" aria-label="SIRIS: Production Multi-Agent RAG Assistant case study">
+              <div class="editorial-project-main">
+                <span class="neural-anchor" data-node-id="proj-siris" data-layer="1" data-section="compute" data-date="2026"></span>
+                <h3 class="editorial-project-title">SIRIS: Production Multi-Agent RAG Assistant</h3>
+                <p class="editorial-project-outcome">Production intent router and multi-agent system automating enterprise governance workflows with user-delegated Microsoft Entra ID scoping.</p>
+              </div>
+              <div class="editorial-project-media editorial-project-media--diagram">
+                <div class="siris-arch-diagram" id="siris-arch-diagram">
+                  <svg class="siris-svg siris-svg--desktop" viewBox="0 0 520 280" width="520" height="280" role="img" aria-label="SIRIS architecture: Query and Entra ID token cross the user-scoped trust boundary into the Intent Router, fanning out to six specialists (Standards, Principles, Exceptions, PtBs, Roadmaps, PPDs), each connected one-to-one to its own data source.">
+                    <defs>
+                      <marker id="siris-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
+                        <path d="M 0 0.5 L 5.5 3 L 0 5.5 z" fill="currentColor" />
+                      </marker>
+                    </defs>
+
+                    <!-- Trust Boundary (broken top border around user-scoped legend) -->
+                    <path class="siris-boundary" d="M 146 16 L 138 16 L 138 272 L 512 272 L 512 16 L 234 16" fill="none" stroke-dasharray="4 4" />
+                    <text class="siris-lbl siris-lbl--hdr" x="152" y="20">user-scoped</text>
+
+                    <!-- Column Headers -->
+                    <text class="siris-lbl siris-lbl--hdr" x="320" y="40">specialists</text>
+                    <text class="siris-lbl siris-lbl--hdr" x="426" y="40">data sources</text>
+
+                    <!-- Col 1: Entry -->
+                    <g class="siris-node">
+                      <text class="siris-lbl siris-lbl--node" x="8" y="160">Query + Entra ID</text>
+                      <line class="siris-underline" x1="8" y1="165" x2="114" y2="165" />
+                    </g>
+
+                    <!-- Entry -> Router (with 3px boundary crossing tick) -->
+                    <g class="siris-entry-arrow">
+                      <path class="siris-conn" d="M 118 160 L 161 160" marker-end="url(#siris-arrow)" />
+                      <line class="siris-tick" x1="138" y1="157" x2="138" y2="163" />
+                    </g>
+
+                    <!-- Col 2: Router (only gold element, L-brackets = text + 12px pad) -->
+                    <g class="siris-node">
+                      <path class="siris-bracket" d="M 166 152 L 166 144 L 174 144" />
+                      <path class="siris-bracket" d="M 268 144 L 276 144 L 276 152" />
+                      <path class="siris-bracket" d="M 166 168 L 166 176 L 174 176" />
+                      <path class="siris-bracket" d="M 268 176 L 276 176 L 276 168" />
+                      <text class="siris-lbl siris-lbl--node" x="221" y="164" text-anchor="middle">Intent Router</text>
+                    </g>
+
+                    <!-- Router -> 6 Specialists (vertical spine + 3px rounded branches) -->
+                    <path class="siris-conn" d="M 280 160 L 296 160" />
+                    <path class="siris-conn" d="M 296 160 L 296 63 Q 296 60 299 60 L 314 60" marker-end="url(#siris-arrow)" />
+                    <path class="siris-conn" d="M 296 160 L 296 103 Q 296 100 299 100 L 314 100" marker-end="url(#siris-arrow)" />
+                    <path class="siris-conn" d="M 296 160 L 296 143 Q 296 140 299 140 L 314 140" marker-end="url(#siris-arrow)" />
+                    <path class="siris-conn" d="M 296 160 L 296 177 Q 296 180 299 180 L 314 180" marker-end="url(#siris-arrow)" />
+                    <path class="siris-conn" d="M 296 160 L 296 217 Q 296 220 299 220 L 314 220" marker-end="url(#siris-arrow)" />
+                    <path class="siris-conn" d="M 296 160 L 296 257 Q 296 260 299 260 L 314 260" marker-end="url(#siris-arrow)" />
+
+                    <!-- Col 3 & Col 4: Six Specialists -> Six 12px Data Source Squares (1-to-1) -->
+                    <g class="siris-node">
+                      <text class="siris-lbl siris-lbl--node" x="320" y="64">Standards</text>
+                      <line class="siris-underline" x1="320" y1="68" x2="380" y2="68" />
+                      <line class="siris-conn" x1="396" y1="60" x2="440" y2="60" />
+                      <rect class="siris-slot" x="444" y="54" width="12" height="12" />
+                    </g>
+                    <g class="siris-node">
+                      <text class="siris-lbl siris-lbl--node" x="320" y="104">Principles</text>
+                      <line class="siris-underline" x1="320" y1="108" x2="386" y2="108" />
+                      <line class="siris-conn" x1="396" y1="100" x2="440" y2="100" />
+                      <rect class="siris-slot" x="444" y="94" width="12" height="12" />
+                    </g>
+                    <g class="siris-node">
+                      <text class="siris-lbl siris-lbl--node" x="320" y="144">Exceptions</text>
+                      <line class="siris-underline" x1="320" y1="148" x2="386" y2="148" />
+                      <line class="siris-conn" x1="396" y1="140" x2="440" y2="140" />
+                      <rect class="siris-slot" x="444" y="134" width="12" height="12" />
+                    </g>
+                    <g class="siris-node">
+                      <text class="siris-lbl siris-lbl--node" x="320" y="184">PtBs</text>
+                      <line class="siris-underline" x1="320" y1="188" x2="348" y2="188" />
+                      <line class="siris-conn" x1="396" y1="180" x2="440" y2="180" />
+                      <rect class="siris-slot" x="444" y="174" width="12" height="12" />
+                    </g>
+                    <g class="siris-node">
+                      <text class="siris-lbl siris-lbl--node" x="320" y="224">Roadmaps</text>
+                      <line class="siris-underline" x1="320" y1="228" x2="374" y2="228" />
+                      <line class="siris-conn" x1="396" y1="220" x2="440" y2="220" />
+                      <rect class="siris-slot" x="444" y="214" width="12" height="12" />
+                    </g>
+                    <g class="siris-node">
+                      <text class="siris-lbl siris-lbl--node" x="320" y="264">PPDs</text>
+                      <line class="siris-underline" x1="320" y1="268" x2="348" y2="268" />
+                      <line class="siris-conn" x1="396" y1="260" x2="440" y2="260" />
+                      <rect class="siris-slot" x="444" y="254" width="12" height="12" />
+                    </g>
+                  </svg>
+
+                  <!-- Mobile Vertical SVG (<768px) -->
+                  <svg class="siris-svg siris-svg--mobile" viewBox="0 0 300 340" width="300" height="340" aria-hidden="true">
+                    <defs>
+                      <marker id="siris-arrow-m" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
+                        <path d="M 0 0.5 L 5.5 3 L 0 5.5 z" fill="currentColor" />
+                      </marker>
+                    </defs>
+
+                    <g class="siris-node">
+                      <text class="siris-lbl siris-lbl--node" x="150" y="22" text-anchor="middle">Query + Entra ID</text>
+                      <line class="siris-underline" x1="97" y1="27" x2="203" y2="27" />
+                    </g>
+
+                    <g class="siris-entry-arrow">
+                      <path class="siris-conn" d="M 150 30 L 150 74" marker-end="url(#siris-arrow-m)" />
+                      <line class="siris-tick" x1="147" y1="54" x2="153" y2="54" />
+                    </g>
+
+                    <path class="siris-boundary" d="M 24 54 L 16 54 L 16 330 L 284 330 L 284 54 L 106 54" fill="none" stroke-dasharray="4 4" />
+                    <text class="siris-lbl siris-lbl--hdr" x="30" y="58">user-scoped</text>
+
+                    <g class="siris-node">
+                      <path class="siris-bracket" d="M 95 88 L 95 80 L 103 80" />
+                      <path class="siris-bracket" d="M 197 80 L 205 80 L 205 88" />
+                      <path class="siris-bracket" d="M 95 104 L 95 112 L 103 112" />
+                      <path class="siris-bracket" d="M 197 112 L 205 112 L 205 104" />
+                      <text class="siris-lbl siris-lbl--node" x="150" y="100" text-anchor="middle">Intent Router</text>
+                    </g>
+
+                    <text class="siris-lbl siris-lbl--hdr" x="76" y="138">specialists</text>
+                    <text class="siris-lbl siris-lbl--hdr" x="198" y="138">data sources</text>
+
+                    <path class="siris-conn" d="M 150 116 L 150 128 L 48 128 L 48 310" />
+                    <path class="siris-conn" d="M 48 160 L 70 160" marker-end="url(#siris-arrow-m)" />
+                    <path class="siris-conn" d="M 48 190 L 70 190" marker-end="url(#siris-arrow-m)" />
+                    <path class="siris-conn" d="M 48 220 L 70 220" marker-end="url(#siris-arrow-m)" />
+                    <path class="siris-conn" d="M 48 250 L 70 250" marker-end="url(#siris-arrow-m)" />
+                    <path class="siris-conn" d="M 48 280 L 70 280" marker-end="url(#siris-arrow-m)" />
+                    <path class="siris-conn" d="M 48 310 L 70 310" marker-end="url(#siris-arrow-m)" />
+
+                    <g class="siris-node"><text class="siris-lbl siris-lbl--node" x="76" y="164">Standards</text><line class="siris-conn" x1="158" y1="160" x2="210" y2="160" /><rect class="siris-slot" x="214" y="154" width="12" height="12" /></g>
+                    <g class="siris-node"><text class="siris-lbl siris-lbl--node" x="76" y="194">Principles</text><line class="siris-conn" x1="158" y1="190" x2="210" y2="190" /><rect class="siris-slot" x="214" y="184" width="12" height="12" /></g>
+                    <g class="siris-node"><text class="siris-lbl siris-lbl--node" x="76" y="224">Exceptions</text><line class="siris-conn" x1="158" y1="220" x2="210" y2="220" /><rect class="siris-slot" x="214" y="214" width="12" height="12" /></g>
+                    <g class="siris-node"><text class="siris-lbl siris-lbl--node" x="76" y="254">PtBs</text><line class="siris-conn" x1="158" y1="250" x2="210" y2="250" /><rect class="siris-slot" x="214" y="244" width="12" height="12" /></g>
+                    <g class="siris-node"><text class="siris-lbl siris-lbl--node" x="76" y="284">Roadmaps</text><line class="siris-conn" x1="158" y1="280" x2="210" y2="280" /><rect class="siris-slot" x="214" y="274" width="12" height="12" /></g>
+                    <g class="siris-node"><text class="siris-lbl siris-lbl--node" x="76" y="314">PPDs</text><line class="siris-conn" x1="158" y1="310" x2="210" y2="310" /><rect class="siris-slot" x="214" y="304" width="12" height="12" /></g>
+                  </svg>
+
+                  <span class="sr-only">SIRIS architecture: Query and Entra ID token sit outside the user-scoped trust boundary, crossing into the Intent Router which fans out to six specialists (Standards, Principles, Exceptions, PtBs, Roadmaps, PPDs), each connected one-to-one to its own data source.</span>
+                </div>
+              </div>
+            </a>
+
+            <a href="https://github.com/DhruvKithany/LobSim" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="LobSim: Zero-Allocation Rust Limit Order Book & Backtester">
+              <div class="editorial-project-main">
+                <h3 class="editorial-project-title">LobSim: Rust Limit Order Book &amp; WASM Backtester</h3>
+                <p class="editorial-project-outcome">Zero-allocation Rust matching engine (arena + u64 bitmap + intrusive FIFO) and event-driven backtester compiled to a 98.4 KB WASM Web Worker, measured at 10.6M msgs/s native (p50 = 100 ns, p99 = 200 ns) and 310,540 steps/s in WASM.</p>
+              </div>
+              <div class="editorial-project-media editorial-project-media--diagram">
+                <svg class="siris-thumb-svg" viewBox="0 0 520 220" width="520" height="220" role="img" aria-label="LobSim zero-allocation matching engine architecture">
+                  <rect x="16" y="20" width="140" height="44" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="86" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">Order Flow</text>
+                  <text x="86" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Seeded / LOBSTER</text>
+
+                  <line x1="156" y1="42" x2="196" y2="42" stroke="var(--border-hairline-strong)" />
+
+                  <rect x="196" y="20" width="160" height="44" fill="none" stroke="var(--accent-work)" />
+                  <text x="276" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">OrderBook (0 alloc)</text>
+                  <text x="276" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">10.6M msgs/s, 56B node</text>
+
+                  <line x1="356" y1="42" x2="396" y2="42" stroke="var(--border-hairline-strong)" />
+
+                  <rect x="396" y="20" width="108" height="44" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="450" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">WASM Worker</text>
+                  <text x="450" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">98.4 KB, 310k/s</text>
+
+                  <line x1="276" y1="64" x2="276" y2="104" stroke="var(--border-hairline-strong)" />
+
+                  <rect x="120" y="104" width="312" height="92" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="136" y="128" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">Backtester + Stationary Bootstrap</text>
+                  <text x="136" y="148" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">AS Market Maker: +2497.34 PnL, Sharpe 1.624</text>
+                  <text x="136" y="166" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Differential oracle: 5,000 msgs exact hash match</text>
+                  <text x="136" y="184" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">p50 = 100 ns, p99 = 200 ns, p99.9 = 300 ns</text>
+                </svg>
+              </div>
+            </a>
+
+            <a href="https://github.com/DhruvKithany/NanoInfer" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="NanoInfer: C++20 GPT-2 124M Inference Engine">
+              <div class="editorial-project-main">
+                <h3 class="editorial-project-title">NanoInfer: C++20 GPT-2 124M Inference Engine</h3>
+                <p class="editorial-project-outcome">Zero-dependency C++20 GPT-2 runtime with a 50,257-token BPE tokenizer, contiguous KV-cache, and AVX2 FMA + INT8 GEMM achieving 62.09 tok/s decode (5.23x speedup vs scalar) and 5.26e-04 max logit diff against HuggingFace.</p>
+              </div>
+              <div class="editorial-project-media editorial-project-media--diagram">
+                <svg class="siris-thumb-svg" viewBox="0 0 520 220" width="520" height="220" role="img" aria-label="NanoInfer C++20 GPT-2 inference pipeline">
+                  <rect x="16" y="20" width="136" height="44" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="84" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">BPE Tokenizer</text>
+                  <text x="84" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">50,257 vocab, 100%</text>
+
+                  <line x1="152" y1="42" x2="188" y2="42" stroke="var(--border-hairline-strong)" />
+
+                  <rect x="188" y="20" width="164" height="44" fill="none" stroke="var(--accent-work)" />
+                  <text x="270" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">AVX2 + INT8 GEMM</text>
+                  <text x="270" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">62.09 tok/s (5.23x)</text>
+
+                  <line x1="352" y1="42" x2="388" y2="42" stroke="var(--border-hairline-strong)" />
+
+                  <rect x="388" y="20" width="116" height="44" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="446" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">KV-Cache INT8</text>
+                  <text x="446" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">19.5 KB/tok</text>
+
+                  <line x1="270" y1="64" x2="270" y2="104" stroke="var(--border-hairline-strong)" />
+
+                  <rect x="120" y="104" width="312" height="92" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="136" y="128" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">HuggingFace Verification (GPT-2 124M)</text>
+                  <text x="136" y="148" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Max logit diff: 5.26e-04 (3/3 greedy match)</text>
+                  <text x="136" y="166" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Footprint: 474.70 MB FP32 -> 232.02 MB INT8</text>
+                  <text x="136" y="184" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Peak RSS: 626.7 MB with KV-INT8</text>
+                </svg>
+              </div>
+            </a>
+
+            <a href="stackscope.html" class="editorial-project-row" aria-label="StackScope: C0 Bytecode Virtual Machine & Visualizer case study">
+              <div class="editorial-project-main">
+                <span class="neural-anchor" data-node-id="proj-stackscope" data-layer="3" data-section="compute" data-date="2024"></span>
+                <h3 class="editorial-project-title">StackScope: C0 Bytecode Virtual Machine &amp; Visualizer</h3>
+                <p class="editorial-project-outcome">ANSI C99 virtual machine executing C0 bytecode across 45 opcodes with 96% core coverage and interactive step-debugging.</p>
+              </div>
+              <div class="editorial-project-media">
+                <img src="assets/images/stackscope_visualizer.png" alt="StackScope C0 bytecode VM debugger showing disassembly, operand stack, and call stack" class="editorial-project-thumb" width="480" height="300" loading="eager">
+              </div>
+            </a>
+
+            <a href="mindmesh.html" class="editorial-project-row" aria-label="MindMesh: EEG Emotion Decoding Pipeline case study">
+              <div class="editorial-project-main">
+                <span class="neural-anchor" data-node-id="proj-mindmesh" data-layer="2" data-section="compute" data-date="2024"></span>
+                <h3 class="editorial-project-title">MindMesh: EEG Emotion Decoding Pipeline</h3>
+                <p class="editorial-project-outcome">End-to-end machine learning pipeline decoding 27 fine-grained emotions from EEG signals across 88 subjects and 11,000+ trials at 30.83% Top-1 (8x chance).</p>
+              </div>
+              <div class="editorial-project-media">
+                <img src="assets/images/mindmesh_manifold.webp" alt="MindMesh high-dimensional EEG manifold geometry visualization" class="editorial-project-thumb" width="480" height="300" loading="eager">
+              </div>
+            </a>
+
+            <a href="lumina.html" class="editorial-project-row" aria-label="Lumina: Real-Time Presentation Coaching HUD case study">
+              <div class="editorial-project-main">
+                <span class="neural-anchor" data-node-id="proj-lumina" data-layer="4" data-section="compute" data-date="2024"></span>
+                <h3 class="editorial-project-title">Lumina: Real-Time Presentation Coaching HUD</h3>
+                <p class="editorial-project-outcome">Real-time computer vision pipeline tracking 468 3D facial landmarks and 33 skeletal points at 30 FPS with sub-15ms latency for presenter feedback.</p>
+              </div>
+              <div class="editorial-project-media">
+                <img src="assets/images/lumina_preview.webp" alt="Lumina facial landmark mesh and presenter coaching HUD interface" class="editorial-project-thumb" width="480" height="300" loading="eager">
+              </div>
+            </a>
+
+            <a href="https://github.com/DhruvKithany/BitCheckers" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="BitCheckers: 32-Square Bitboard PVS Engine">
+              <div class="editorial-project-main">
+                <h3 class="editorial-project-title">BitCheckers: 32-Square Bitboard PVS Engine</h3>
+                <p class="editorial-project-outcome">C++20 English Draughts engine packing all 32 playable squares into uint32_t bitmasks with Iterative Deepening PVS, capture Quiescence Search, and a 1M-entry Zobrist TT at 4.14M nodes/sec aggregate (5.21M nodes/sec endgame).</p>
+              </div>
+              <div class="editorial-project-media editorial-project-media--diagram">
+                <svg class="siris-thumb-svg" viewBox="0 0 520 220" width="520" height="220" role="img" aria-label="BitCheckers 32-square bitboard engine metrics">
+                  <rect x="16" y="20" width="144" height="44" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="88" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">uint32_t Bitboards</text>
+                  <text x="88" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">bp, rp, kings (32 sq)</text>
+
+                  <line x1="160" y1="42" x2="196" y2="42" stroke="var(--border-hairline-strong)" />
+
+                  <rect x="196" y="20" width="160" height="44" fill="none" stroke="var(--accent-work)" />
+                  <text x="276" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">ID Negamax + PVS</text>
+                  <text x="276" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">4.14M nodes/sec</text>
+
+                  <line x1="356" y1="42" x2="392" y2="42" stroke="var(--border-hairline-strong)" />
+
+                  <rect x="392" y="20" width="112" height="44" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="448" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">Zobrist TT</text>
+                  <text x="448" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">1M entries, 64-bit</text>
+
+                  <line x1="276" y1="64" x2="276" y2="104" stroke="var(--border-hairline-strong)" />
+
+                  <rect x="120" y="104" width="312" height="92" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="136" y="128" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">Measured Search Benchmarks (g++ -O3)</text>
+                  <text x="136" y="148" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Opening (d=8): 41,151 nodes in 9.670 ms (4.26M/s)</text>
+                  <text x="136" y="166" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Midgame (d=9): 69,771 nodes in 17.588 ms (3.97M/s)</text>
+                  <text x="136" y="184" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Endgame (d=12): 9,143 nodes in 1.756 ms (5.21M/s)</text>
+                </svg>
+              </div>
+            </a>
+
+            <a href="https://github.com/DhruvKithany/NFLDefensivePredictor" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="NFL Pre-Snap Defensive Predictor">
+              <div class="editorial-project-main">
+                <h3 class="editorial-project-title">NFL Pre-Snap Defensive Predictor</h3>
+                <p class="editorial-project-outcome">End-to-end YOLOv8n + homography + LightGBM pipeline on 16,124 Big Data Bowl plays (370,852 tracking rows), reaching 80.90% dropback man/zone accuracy, 77.05% run/pass accuracy, and 0.9624 mAP@0.5 player detection.</p>
+              </div>
+              <div class="editorial-project-media editorial-project-media--diagram">
+                <svg class="siris-thumb-svg" viewBox="0 0 520 220" width="520" height="220" role="img" aria-label="NFL Pre-Snap Defensive Predictor pipeline metrics">
+                  <rect x="16" y="20" width="140" height="44" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="86" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">YOLOv8n + RANSAC</text>
+                  <text x="86" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">0.9624 mAP@0.5</text>
+
+                  <line x1="156" y1="42" x2="192" y2="42" stroke="var(--border-hairline-strong)" />
+
+                  <rect x="192" y="20" width="164" height="44" fill="none" stroke="var(--accent-work)" />
+                  <text x="274" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">LightGBM (Phase 1+2)</text>
+                  <text x="274" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">80.90% Man/Zone</text>
+
+                  <line x1="356" y1="42" x2="392" y2="42" stroke="var(--border-hairline-strong)" />
+
+                  <rect x="392" y="20" width="112" height="44" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="448" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">Expected EPA</text>
+                  <text x="448" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Play Ranking</text>
+
+                  <line x1="274" y1="64" x2="274" y2="104" stroke="var(--border-hairline-strong)" />
+
+                  <rect x="120" y="104" width="312" height="92" fill="none" stroke="var(--border-hairline-strong)" />
+                  <text x="136" y="128" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">Held-Out Game Split (136 games, 16,124 plays)</text>
+                  <text x="136" y="148" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Run vs Pass: 77.05% acc (0.4809 vs 0.6706 base)</text>
+                  <text x="136" y="166" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">7-Class Coverage: 51.69% (vs 39.18% situation)</text>
+                  <text x="136" y="184" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Tracking rows: 370,852 snap positions</text>
+                </svg>
+              </div>
+            </a>"""
+    page_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Projects, Dhruv Kithany</title>
+  <meta name="description" content="Complete engineering projects by Dhruv Kithany across multi-agent systems, Rust matching engines, C++ inference, and computer vision.">
+  <link rel="canonical" href="https://dhruvkithany.github.io/projects.html">
+{shared_components.get_shared_head_assets()}
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23070709%22 stroke=%22%23F4F3EF%22 stroke-width=%228%22/><text y=%2258%22 x=%2250%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2246%22 fill=%22%23F4F3EF%22>D</text></svg>">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+{SHARED_HEADER}
+
+  <main id="main-content" class="experience-page-wrap">
+    <header class="experience-page-header">
+      <h1 class="experience-page-title">All Projects</h1>
+      <p class="experience-page-desc">Production multi-agent architectures, zero-allocation Rust and C++ engines, and applied machine learning pipelines.</p>
+    </header>
+
+    <div class="editorial-project-list">
+      {all_rows_html}
+    </div>
+  </main>
+
+{SHARED_FOOTER}
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>"""
+    with open(os.path.join(ROOT, 'projects.html'), 'w', encoding='utf-8') as f:
+        f.write(page_html)
+    print("Generated projects.html!")
+
 if __name__ == '__main__':
+    build_projects_page()
     build_home()
     build_experience_page()
     update_project_pages()

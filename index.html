@@ -201,7 +201,7 @@
           </div>
 
           <div class="editorial-project-list">
-            <a href="siris.html" class="editorial-project-row" aria-label="SIRIS: Production Multi-Agent RAG Assistant case study">
+<a href="siris.html" class="editorial-project-row" aria-label="SIRIS: Production Multi-Agent RAG Assistant case study">
               <div class="editorial-project-main">
                 <span class="neural-anchor" data-node-id="proj-siris" data-layer="1" data-section="compute" data-date="2026"></span>
                 <h3 class="editorial-project-title">SIRIS: Production Multi-Agent RAG Assistant</h3>
@@ -346,39 +346,6 @@
               </div>
             </a>
 
-            <a href="stackscope.html" class="editorial-project-row" aria-label="StackScope: C0 Bytecode Virtual Machine & Visualizer case study">
-              <div class="editorial-project-main">
-                <span class="neural-anchor" data-node-id="proj-stackscope" data-layer="3" data-section="compute" data-date="2024"></span>
-                <h3 class="editorial-project-title">StackScope: C0 Bytecode Virtual Machine &amp; Visualizer</h3>
-                <p class="editorial-project-outcome">ANSI C99 virtual machine executing C0 bytecode across 45 opcodes with 96% core coverage and interactive step-debugging.</p>
-              </div>
-              <div class="editorial-project-media">
-                <img src="assets/images/stackscope_visualizer.png" alt="StackScope C0 bytecode VM debugger showing disassembly, operand stack, and call stack" class="editorial-project-thumb" width="480" height="300" loading="eager">
-              </div>
-            </a>
-
-            <a href="mindmesh.html" class="editorial-project-row" aria-label="MindMesh: EEG Emotion Decoding Pipeline case study">
-              <div class="editorial-project-main">
-                <span class="neural-anchor" data-node-id="proj-mindmesh" data-layer="2" data-section="compute" data-date="2024"></span>
-                <h3 class="editorial-project-title">MindMesh: EEG Emotion Decoding Pipeline</h3>
-                <p class="editorial-project-outcome">End-to-end machine learning pipeline decoding 27 fine-grained emotions from EEG signals across 88 subjects and 11,000+ trials at 30.83% Top-1 (8x chance).</p>
-              </div>
-              <div class="editorial-project-media">
-                <img src="assets/images/mindmesh_manifold.webp" alt="MindMesh high-dimensional EEG manifold geometry visualization" class="editorial-project-thumb" width="480" height="300" loading="eager">
-              </div>
-            </a>
-
-            <a href="lumina.html" class="editorial-project-row" aria-label="Lumina: Real-Time Presentation Coaching HUD case study">
-              <div class="editorial-project-main">
-                <span class="neural-anchor" data-node-id="proj-lumina" data-layer="4" data-section="compute" data-date="2024"></span>
-                <h3 class="editorial-project-title">Lumina: Real-Time Presentation Coaching HUD</h3>
-                <p class="editorial-project-outcome">Real-time computer vision pipeline tracking 468 3D facial landmarks and 33 skeletal points at 30 FPS with sub-15ms latency for presenter feedback.</p>
-              </div>
-              <div class="editorial-project-media">
-                <img src="assets/images/lumina_preview.webp" alt="Lumina facial landmark mesh and presenter coaching HUD interface" class="editorial-project-thumb" width="480" height="300" loading="eager">
-              </div>
-            </a>
-
             <a href="https://github.com/DhruvKithany/LobSim" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="LobSim: Zero-Allocation Rust Limit Order Book & Backtester">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">LobSim: Rust Limit Order Book &amp; WASM Backtester</h3>
@@ -447,73 +414,20 @@
               </div>
             </a>
 
-            <a href="https://github.com/DhruvKithany/BitCheckers" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="BitCheckers: 32-Square Bitboard PVS Engine">
+            <a href="stackscope.html" class="editorial-project-row" aria-label="StackScope: C0 Bytecode Virtual Machine & Visualizer case study">
               <div class="editorial-project-main">
-                <h3 class="editorial-project-title">BitCheckers: 32-Square Bitboard PVS Engine</h3>
-                <p class="editorial-project-outcome">C++20 English Draughts engine packing all 32 playable squares into uint32_t bitmasks with Iterative Deepening PVS, capture Quiescence Search, and a 1M-entry Zobrist TT at 4.14M nodes/sec aggregate (5.21M nodes/sec endgame).</p>
+                <span class="neural-anchor" data-node-id="proj-stackscope" data-layer="3" data-section="compute" data-date="2024"></span>
+                <h3 class="editorial-project-title">StackScope: C0 Bytecode Virtual Machine &amp; Visualizer</h3>
+                <p class="editorial-project-outcome">ANSI C99 virtual machine executing C0 bytecode across 45 opcodes with 96% core coverage and interactive step-debugging.</p>
               </div>
-              <div class="editorial-project-media editorial-project-media--diagram">
-                <svg class="siris-thumb-svg" viewBox="0 0 520 220" width="520" height="220" role="img" aria-label="BitCheckers 32-square bitboard engine metrics">
-                  <rect x="16" y="20" width="144" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="88" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">uint32_t Bitboards</text>
-                  <text x="88" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">bp, rp, kings (32 sq)</text>
-
-                  <line x1="160" y1="42" x2="196" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="196" y="20" width="160" height="44" fill="none" stroke="var(--accent-work)" />
-                  <text x="276" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">ID Negamax + PVS</text>
-                  <text x="276" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">4.14M nodes/sec</text>
-
-                  <line x1="356" y1="42" x2="392" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="392" y="20" width="112" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="448" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">Zobrist TT</text>
-                  <text x="448" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">1M entries, 64-bit</text>
-
-                  <line x1="276" y1="64" x2="276" y2="104" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="120" y="104" width="312" height="92" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="136" y="128" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">Measured Search Benchmarks (g++ -O3)</text>
-                  <text x="136" y="148" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Opening (d=8): 41,151 nodes in 9.670 ms (4.26M/s)</text>
-                  <text x="136" y="166" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Midgame (d=9): 69,771 nodes in 17.588 ms (3.97M/s)</text>
-                  <text x="136" y="184" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Endgame (d=12): 9,143 nodes in 1.756 ms (5.21M/s)</text>
-                </svg>
+              <div class="editorial-project-media">
+                <img src="assets/images/stackscope_visualizer.png" alt="StackScope C0 bytecode VM debugger showing disassembly, operand stack, and call stack" class="editorial-project-thumb" width="480" height="300" loading="eager">
               </div>
             </a>
+          </div>
 
-            <a href="https://github.com/DhruvKithany/NFLDefensivePredictor" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="NFL Pre-Snap Defensive Predictor">
-              <div class="editorial-project-main">
-                <h3 class="editorial-project-title">NFL Pre-Snap Defensive Predictor</h3>
-                <p class="editorial-project-outcome">End-to-end YOLOv8n + homography + LightGBM pipeline on 16,124 Big Data Bowl plays (370,852 tracking rows), reaching 80.90% dropback man/zone accuracy, 77.05% run/pass accuracy, and 0.9624 mAP@0.5 player detection.</p>
-              </div>
-              <div class="editorial-project-media editorial-project-media--diagram">
-                <svg class="siris-thumb-svg" viewBox="0 0 520 220" width="520" height="220" role="img" aria-label="NFL Pre-Snap Defensive Predictor pipeline metrics">
-                  <rect x="16" y="20" width="140" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="86" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">YOLOv8n + RANSAC</text>
-                  <text x="86" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">0.9624 mAP@0.5</text>
-
-                  <line x1="156" y1="42" x2="192" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="192" y="20" width="164" height="44" fill="none" stroke="var(--accent-work)" />
-                  <text x="274" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">LightGBM (Phase 1+2)</text>
-                  <text x="274" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">80.90% Man/Zone</text>
-
-                  <line x1="356" y1="42" x2="392" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="392" y="20" width="112" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="448" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">Expected EPA</text>
-                  <text x="448" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Play Ranking</text>
-
-                  <line x1="274" y1="64" x2="274" y2="104" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="120" y="104" width="312" height="92" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="136" y="128" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">Held-Out Game Split (136 games, 16,124 plays)</text>
-                  <text x="136" y="148" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Run vs Pass: 77.05% acc (0.4809 vs 0.6706 base)</text>
-                  <text x="136" y="166" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">7-Class Coverage: 51.69% (vs 39.18% situation)</text>
-                  <text x="136" y="184" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Tracking rows: 370,852 snap positions</text>
-                </svg>
-              </div>
-            </a>
+          <div class="full-exp-link-row">
+            <a href="projects.html" class="full-exp-link">All projects (8)</a>
           </div>
         </section>
 
