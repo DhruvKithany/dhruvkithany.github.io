@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LobSim: Rust Limit Order Book &amp; WASM Backtester (In Development), Dhruv Kithany</title>
+  <meta name="description" content="Zero-allocation Rust matching engine (#![forbid(unsafe_code)], arena + u64 bitmap + intrusive FIFO) and event-driven backtester compiled to a 98.4 KB WebAssembly Web Worker. Simulation only: no brokerages, no real orders.">
+  <link rel="canonical" href="https://dhruvkithany.github.io/lobsim.html">
+  <link rel="preload" href="assets/fonts/hack/hack-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css?v=11.0">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          t = 'light';
+        }
+        if (t === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23070709%22 stroke=%22%23F4F3EF%22 stroke-width=%228%22/><text y=%2258%22 x=%2250%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2246%22 fill=%22%23F4F3EF%22>D</text></svg>">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="site-header" id="site-header" role="banner">
+    <div class="nav-container">
+      <a href="index.html" class="site-logo" aria-label="Dhruv Kithany Home">dhruv_kithany</a>
+    <nav class="nav-links" aria-label="Main Navigation">
+      <a href="index.html#work" class="nav-link">Work</a>
+      <a href="experience.html" class="nav-link">Experience</a>
+      <a href="writing.html" class="nav-link">Writing</a>
+      <a href="Dhruv_Kithany_Resume__Website.pdf" class="nav-link" target="_blank" rel="noopener noreferrer">Resume</a>
+    </nav>
+    <button type="button" class="header-btn" id="theme-toggle" aria-label="Toggle color theme">light</button>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="siris-hero">
+      <div class="container">
+        <div class="siris-hero-content">
+          <h1 class="siris-hero-title">LobSim: Rust Limit Order Book &amp; WASM Backtester (In Development)</h1>
+          <p class="siris-hero-subtitle">Zero-allocation Rust matching engine (#![forbid(unsafe_code)], arena + u64 bitmap + intrusive FIFO) and event-driven backtester compiled to a 98.4 KB WebAssembly Web Worker. Simulation only: no brokerages, no real orders.</p>
+          <div class="project-links" style="margin-top:var(--space-3);">
+            <a href="https://github.com/DhruvKithany/LobSim" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub Repository</a>
+            <a href="projects.html" class="btn-secondary">All Projects</a>
+          </div>
+        </div>
+
+        <div class="siris-stats" style="margin-top: var(--space-8);">
+          <div class="stat-card">
+            <span class="stat-value">10.6M</span>
+            <span class="stat-label">msgs/sec Native</span>
+            <span class="stat-sub">p50 = 100 ns, p99 = 200 ns</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">310,540</span>
+            <span class="stat-label">steps/sec WASM</span>
+            <span class="stat-sub">98.4 KB binary in Web Worker</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">0</span>
+            <span class="stat-label">Hot-Path Allocs</span>
+            <span class="stat-sub">Proven via CountingAlloc over 5,000 ops</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">1.624</span>
+            <span class="stat-label">AS-MM Sharpe</span>
+            <span class="stat-sub">CI [0.658, 3.521], +2497.34 PnL</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">01 // ARCHITECTURE</span><h2 class="section-title">Matching Engine &amp; ABI</h2></div></aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <p><code>crates/lob</code> implements price-time FIFO matching using a contiguous preallocated <code>OrderNode</code> arena (56 bytes/node), a <code>u64</code> bitset ladder for O(1) best-bid/ask lookup, and an open-addressed <code>OrderIdMap</code> with integer-only money types (<code>Price(i64)</code>, <code>Qty(u64)</code>).</p>
+          <p><code>crates/backtest</code> runs Avellaneda-Stoikov market making, OFI momentum, and TWAP strategies with stationary-bootstrap Sharpe confidence intervals, walk-forward splits, and fee x latency sensitivity grids.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">02 // VERIFICATION</span><h2 class="section-title">Differential &amp; Allocator Proofs</h2></div></aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <p>A 5,000-command differential test verifies exact event-by-event equality and identical 64-bit FNV-1a state hashes against a naive <code>BTreeMap</code> + <code>VecDeque</code> reference oracle. A custom <code>#[global_allocator]</code> test asserts <code>ALLOC_COUNT == 0</code> across 5,000 matching and cancellation operations.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">03 // STATUS</span><h2 class="section-title">In Development</h2></div></aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <p>LobSim is actively in development. Current work covers multi-symbol cross-margining in <code>crates/backtest</code>, binary <code>LOB1</code> frame streaming into the WASM Web Worker, and automated browser E2E checks.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">04 // PREVIEW</span>
+            <h2 class="section-title">System View</h2>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
+          <figure class="case-study-figure">
+            <img src="assets/images/lobsim_preview.png" alt="LobSim live WebAssembly limit order book terminal" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
+            <figcaption class="case-study-figure-caption">LobSim browser terminal running live WASM order book simulation in a Web Worker.</figcaption>
+          </figure>
+          <div class="project-links" style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline);">
+            <a href="https://github.com/DhruvKithany/LobSim" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub Repository</a>
+            <a href="projects.html" class="btn-secondary">All Projects</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-inner">
+      <p class="footer-line">Dhruv Kithany, 2026 <span class="meta-sep" aria-hidden="true"></span> <a href="https://github.com/dhruvkithany/dhruvkithany.github.io" class="footer-link" target="_blank" rel="noopener noreferrer">Source</a></p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

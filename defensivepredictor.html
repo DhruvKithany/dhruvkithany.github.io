@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NFL Pre-Snap Defensive Predictor, Dhruv Kithany</title>
+  <meta name="description" content="End-to-end computer vision and gradient-boosted tabular pipeline on 16,124 Big Data Bowl 2025 plays (370,852 snap-frame tracking rows), predicting defensive shell, coverage, run/pass, and expected EPA play rankings.">
+  <link rel="canonical" href="https://dhruvkithany.github.io/defensivepredictor.html">
+  <link rel="preload" href="assets/fonts/hack/hack-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css?v=11.0">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          t = 'light';
+        }
+        if (t === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23070709%22 stroke=%22%23F4F3EF%22 stroke-width=%228%22/><text y=%2258%22 x=%2250%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2246%22 fill=%22%23F4F3EF%22>D</text></svg>">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="site-header" id="site-header" role="banner">
+    <div class="nav-container">
+      <a href="index.html" class="site-logo" aria-label="Dhruv Kithany Home">dhruv_kithany</a>
+    <nav class="nav-links" aria-label="Main Navigation">
+      <a href="index.html#work" class="nav-link">Work</a>
+      <a href="experience.html" class="nav-link">Experience</a>
+      <a href="writing.html" class="nav-link">Writing</a>
+      <a href="Dhruv_Kithany_Resume__Website.pdf" class="nav-link" target="_blank" rel="noopener noreferrer">Resume</a>
+    </nav>
+    <button type="button" class="header-btn" id="theme-toggle" aria-label="Toggle color theme">light</button>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="siris-hero">
+      <div class="container">
+        <div class="siris-hero-content">
+          <h1 class="siris-hero-title">NFL Pre-Snap Defensive Predictor</h1>
+          <p class="siris-hero-subtitle">End-to-end computer vision and gradient-boosted tabular pipeline on 16,124 Big Data Bowl 2025 plays (370,852 snap-frame tracking rows), predicting defensive shell, coverage, run/pass, and expected EPA play rankings.</p>
+          <div class="project-links" style="margin-top:var(--space-3);">
+            <a href="https://github.com/DhruvKithany/NFLDefensivePredictor" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub Repository</a>
+            <a href="projects.html" class="btn-secondary">All Projects</a>
+          </div>
+        </div>
+
+        <div class="siris-stats" style="margin-top: var(--space-8);">
+          <div class="stat-card">
+            <span class="stat-value">80.90%</span>
+            <span class="stat-label">Man / Zone Acc</span>
+            <span class="stat-sub">Up from 73.79% situation-only</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">77.05%</span>
+            <span class="stat-label">Run vs Pass Acc</span>
+            <span class="stat-sub">0.4809 log loss vs 0.6706 baseline</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">51.69%</span>
+            <span class="stat-label">7-Class Coverage</span>
+            <span class="stat-sub">Up from 39.18% situation-only</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">0.9624</span>
+            <span class="stat-label">Set A mAP@0.5</span>
+            <span class="stat-sub">YOLOv8n detector (0.9399 precision)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">01 // DATA &amp; SPLITS</span><h2 class="section-title">Leakage-Free Game Splits</h2></div></aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <p>Extracted 370,852 snap-frame player tracking coordinates across 136 games (16,124 plays) from Big Data Bowl 2025 and nflverse play-by-play data. All models use strict <code>gameId</code>-level 70%/15%/15% train/val/test splits with empirical Bayes shrinkage (<code>m = 30.0</code>) fit only on training games.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">02 // MODELS</span><h2 class="section-title">Phase 1–3 Pipeline</h2></div></aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <p>Phase 1 trains situation LightGBM models for run/pass, dropback coverage, blitz, and expected EPA. Phase 2 adds canonical ball-centered player-geometry features with Gaussian position noise (std = 0.6 yd) and far-field dropout (p = 0.15), lifting Man/Zone accuracy to 80.90% and 7-class Coverage to 51.69%.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">03 // VISION</span><h2 class="section-title">YOLOv8n &amp; Homography</h2></div></aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <p>Phase 3 detects yard lines via HSV masking + HoughLinesP, estimates RANSAC homography to field coordinates, and detects offense/defense players with YOLOv8n (0.9624 mAP@0.5 on Set A rendered held-out games; real broadcast TV fine-tuning remains future work).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">04 // PREVIEW</span>
+            <h2 class="section-title">System View</h2>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
+          <figure class="case-study-figure">
+            <img src="assets/images/defensive_predictor.png" alt="NFL Pre-Snap Defensive Predictor UI" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
+            <figcaption class="case-study-figure-caption">NFL Pre-Snap Defensive Predictor interface showing field coordinates, coverage probabilities, and play rankings.</figcaption>
+          </figure>
+          <div class="project-links" style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline);">
+            <a href="https://github.com/DhruvKithany/NFLDefensivePredictor" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub Repository</a>
+            <a href="projects.html" class="btn-secondary">All Projects</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-inner">
+      <p class="footer-line">Dhruv Kithany, 2026 <span class="meta-sep" aria-hidden="true"></span> <a href="https://github.com/dhruvkithany/dhruvkithany.github.io" class="footer-link" target="_blank" rel="noopener noreferrer">Source</a></p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

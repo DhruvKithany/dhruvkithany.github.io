@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NanoInfer: C++20 GPT-2 124M Inference Engine, Dhruv Kithany</title>
+  <meta name="description" content="Zero-dependency C++20 runtime for GPT-2 small (124M) featuring a 50,257-token byte-level BPE tokenizer, contiguous [layer][head][max_T][d_head] KV-cache, AVX2 FMA + OpenMP kernels, and INT8 weight/KV quantization.">
+  <link rel="canonical" href="https://dhruvkithany.github.io/nanoinfer.html">
+  <link rel="preload" href="assets/fonts/hack/hack-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css?v=11.0">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          t = 'light';
+        }
+        if (t === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23070709%22 stroke=%22%23F4F3EF%22 stroke-width=%228%22/><text y=%2258%22 x=%2250%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2246%22 fill=%22%23F4F3EF%22>D</text></svg>">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="site-header" id="site-header" role="banner">
+    <div class="nav-container">
+      <a href="index.html" class="site-logo" aria-label="Dhruv Kithany Home">dhruv_kithany</a>
+    <nav class="nav-links" aria-label="Main Navigation">
+      <a href="index.html#work" class="nav-link">Work</a>
+      <a href="experience.html" class="nav-link">Experience</a>
+      <a href="writing.html" class="nav-link">Writing</a>
+      <a href="Dhruv_Kithany_Resume__Website.pdf" class="nav-link" target="_blank" rel="noopener noreferrer">Resume</a>
+    </nav>
+    <button type="button" class="header-btn" id="theme-toggle" aria-label="Toggle color theme">light</button>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="siris-hero">
+      <div class="container">
+        <div class="siris-hero-content">
+          <h1 class="siris-hero-title">NanoInfer: C++20 GPT-2 124M Inference Engine</h1>
+          <p class="siris-hero-subtitle">Zero-dependency C++20 runtime for GPT-2 small (124M) featuring a 50,257-token byte-level BPE tokenizer, contiguous [layer][head][max_T][d_head] KV-cache, AVX2 FMA + OpenMP kernels, and INT8 weight/KV quantization.</p>
+          <div class="project-links" style="margin-top:var(--space-3);">
+            <a href="https://github.com/DhruvKithany/NanoInfer" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub Repository</a>
+            <a href="projects.html" class="btn-secondary">All Projects</a>
+          </div>
+        </div>
+
+        <div class="siris-stats" style="margin-top: var(--space-8);">
+          <div class="stat-card">
+            <span class="stat-value">62.09</span>
+            <span class="stat-label">tok/s Decode</span>
+            <span class="stat-sub">5.23x speedup vs scalar FP32</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">77.36</span>
+            <span class="stat-label">tok/s Prefill</span>
+            <span class="stat-sub">AVX2 + OpenMP INT8 GEMM</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">5.26e-04</span>
+            <span class="stat-label">Max Logit Diff</span>
+            <span class="stat-sub">3/3 exact 20-token greedy match vs HF</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">626.7 MB</span>
+            <span class="stat-label">Peak RSS</span>
+            <span class="stat-sub">KV-cache reduced 73,728 to 19,584 B/tok</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">01 // ARCHITECTURE</span><h2 class="section-title">Zero-Dependency Runtime</h2></div></aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <p>Weights and BPE merges are exported directly from HuggingFace <code>gpt2</code> (474.70 MB FP32, 232.02 MB INT8 per-channel) into flat binary files. Prefill runs a batched prompt pass into a preallocated contiguous KV-cache, followed by a zero-allocation decode loop.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">02 // BENCHMARKS</span><h2 class="section-title">SIMD &amp; Quantization</h2></div></aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <p>Measured on an Intel Core i9-12900H (24-token prefill + 24-token greedy decode): scalar FP32 ran at 11.88 tok/s decode, AVX2 FMA reached 25.89 tok/s (2.18x), AVX2 + OpenMP reached 33.48 tok/s (2.82x), and INT8 GEMM + KV-INT8 reached 62.09 tok/s (5.23x).</p>
+        </div>
+      </div>
+    </section>
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">03 // VERIFICATION</span><h2 class="section-title">HuggingFace Parity</h2></div></aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <p>Verified against <code>transformers.GPT2LMHeadModel</code> across prose, historical, and Python prompts: 100% BPE token-ID match, 3/3 Top-1 agreement, and max absolute logit diff of <code>5.80e-04</code>, <code>5.42e-04</code>, and <code>5.26e-04</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">04 // PREVIEW</span>
+            <h2 class="section-title">System View</h2>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
+          <figure class="case-study-figure">
+            <img src="assets/images/nanoinfer_preview.png" alt="NanoInfer GPT-2 logit and entropy trace visualizer" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
+            <figcaption class="case-study-figure-caption">NanoInfer real-trace logit and token entropy visualizer.</figcaption>
+          </figure>
+          <div class="project-links" style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline);">
+            <a href="https://github.com/DhruvKithany/NanoInfer" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub Repository</a>
+            <a href="projects.html" class="btn-secondary">All Projects</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-inner">
+      <p class="footer-line">Dhruv Kithany, 2026 <span class="meta-sep" aria-hidden="true"></span> <a href="https://github.com/dhruvkithany/dhruvkithany.github.io" class="footer-link" target="_blank" rel="noopener noreferrer">Source</a></p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

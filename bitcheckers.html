@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BitCheckers: 32-Square Bitboard PVS Engine, Dhruv Kithany</title>
+  <meta name="description" content="Chinook-style C++20 bitboard engine and interactive browser arena for English Draughts, packing all 32 playable dark squares into uint32_t bitmasks with Iterative Deepening Negamax + PVS and a 1M-entry Zobrist TT.">
+  <link rel="canonical" href="https://dhruvkithany.github.io/bitcheckers.html">
+  <link rel="preload" href="assets/fonts/hack/hack-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css?v=11.0">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          t = 'light';
+        }
+        if (t === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23070709%22 stroke=%22%23F4F3EF%22 stroke-width=%228%22/><text y=%2258%22 x=%2250%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2246%22 fill=%22%23F4F3EF%22>D</text></svg>">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="site-header" id="site-header" role="banner">
+    <div class="nav-container">
+      <a href="index.html" class="site-logo" aria-label="Dhruv Kithany Home">dhruv_kithany</a>
+    <nav class="nav-links" aria-label="Main Navigation">
+      <a href="index.html#work" class="nav-link">Work</a>
+      <a href="experience.html" class="nav-link">Experience</a>
+      <a href="writing.html" class="nav-link">Writing</a>
+      <a href="Dhruv_Kithany_Resume__Website.pdf" class="nav-link" target="_blank" rel="noopener noreferrer">Resume</a>
+    </nav>
+    <button type="button" class="header-btn" id="theme-toggle" aria-label="Toggle color theme">light</button>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="siris-hero">
+      <div class="container">
+        <div class="siris-hero-content">
+          <h1 class="siris-hero-title">BitCheckers: 32-Square Bitboard PVS Engine</h1>
+          <p class="siris-hero-subtitle">Chinook-style C++20 bitboard engine and interactive browser arena for English Draughts, packing all 32 playable dark squares into uint32_t bitmasks with Iterative Deepening Negamax + PVS and a 1M-entry Zobrist TT.</p>
+          <div class="project-links" style="margin-top:var(--space-3);">
+            <a href="https://github.com/DhruvKithany/BitCheckers" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub Repository</a>
+            <a href="projects.html" class="btn-secondary">All Projects</a>
+          </div>
+        </div>
+
+        <div class="siris-stats" style="margin-top: var(--space-8);">
+          <div class="stat-card">
+            <span class="stat-value">4.14M</span>
+            <span class="stat-label">nodes/sec Avg</span>
+            <span class="stat-sub">40,227 beta cutoffs in 29.0 ms</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">5.21M</span>
+            <span class="stat-label">nodes/sec Endgame</span>
+            <span class="stat-sub">9,143 nodes at Depth 12 (1.756 ms)</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">4.26M</span>
+            <span class="stat-label">nodes/sec Opening</span>
+            <span class="stat-sub">41,151 nodes at Depth 8 (9.670 ms)</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">1M</span>
+            <span class="stat-label">Zobrist TT Slots</span>
+            <span class="stat-sub">15,745 TT hits across bench suite</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">01 // REPRESENTATION</span><h2 class="section-title">32-Bit Bitboards</h2></div></aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <p>All 32 dark squares fit inside three <code>uint32_t</code> masks (<code>bp</code>, <code>rp</code>, <code>kings</code>), allowing parallel bitwise shift move generation for single steps, mandatory captures, recursive multi-jump chains, and back-rank king promotion.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">02 // SEARCH</span><h2 class="section-title">PVS, Quiescence &amp; TT</h2></div></aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <p>The search core combines Iterative Deepening Negamax with Principal Variation Search (PVS), capture Quiescence Search to eliminate horizon tactical blunders, 64-bit Zobrist hashing into a 1M-entry Transposition Table, and Killer/History move ordering.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">03 // BENCHMARKS</span><h2 class="section-title">Measured Search Throughput</h2></div></aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <p>Compiled with <code>g++ -O3 -std=c++20</code>: Opening (Depth 8) searched 41,151 nodes in 9.670 ms (4.26M/s), Midgame (Depth 9) searched 69,771 nodes in 17.588 ms (3.97M/s), and Endgame (Depth 12) searched 9,143 nodes in 1.756 ms (5.21M/s).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">04 // PREVIEW</span>
+            <h2 class="section-title">System View</h2>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
+          <figure class="case-study-figure">
+            <img src="assets/images/bitcheckers_preview.png" alt="BitCheckers 8x8 browser arena mid-game" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
+            <figcaption class="case-study-figure-caption">BitCheckers 32-square bitboard browser arena with live move list and telemetry.</figcaption>
+          </figure>
+          <div class="project-links" style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline);">
+            <a href="https://github.com/DhruvKithany/BitCheckers" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub Repository</a>
+            <a href="projects.html" class="btn-secondary">All Projects</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-inner">
+      <p class="footer-line">Dhruv Kithany, 2026 <span class="meta-sep" aria-hidden="true"></span> <a href="https://github.com/dhruvkithany/dhruvkithany.github.io" class="footer-link" target="_blank" rel="noopener noreferrer">Source</a></p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

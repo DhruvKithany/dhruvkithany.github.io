@@ -784,9 +784,9 @@ def build_experience_page():
     print("Generated clean experience.html!")
 
 def update_project_pages():
-    print("Updating project pages (siris, stackscope, mindmesh, lumina, eagle)...")
+    print("Updating project pages (siris, stackscope, mindmesh, lumina, eagle, lobsim, nanoinfer, bitcheckers, defensivepredictor)...")
     # Project pages update
-    for page_name in ['siris', 'stackscope', 'mindmesh', 'lumina', 'eagle']:
+    for page_name in ['siris', 'stackscope', 'mindmesh', 'lumina', 'eagle', 'lobsim', 'nanoinfer', 'bitcheckers', 'defensivepredictor']:
         fpath = os.path.join(ROOT, f'{page_name}.html')
         if not os.path.exists(fpath): continue
         with open(fpath, 'r', encoding='utf-8') as f:
@@ -1003,7 +1003,7 @@ def build_projects_page():
               </div>
             </a>
 
-            <a href="https://github.com/DhruvKithany/LobSim" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="LobSim: Rust Limit Order Book & WASM Backtester (In Development)">
+            <a href="lobsim.html" class="editorial-project-row" aria-label="LobSim: Rust Limit Order Book & WASM Backtester (In Development) case study">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">LobSim: Rust Limit Order Book &amp; WASM Backtester (In Development)</h3>
                 <p class="editorial-project-outcome">Zero-allocation Rust matching engine (arena + u64 bitmap + intrusive FIFO) and event-driven backtester compiled to a 98.4 KB WASM Web Worker, measured at 10.6M msgs/s native (p50 = 100 ns, p99 = 200 ns) and 310,540 steps/s in WASM.</p>
@@ -1013,7 +1013,7 @@ def build_projects_page():
               </div>
             </a>
 
-            <a href="https://github.com/DhruvKithany/NanoInfer" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="NanoInfer: C++20 GPT-2 124M Inference Engine">
+            <a href="nanoinfer.html" class="editorial-project-row" aria-label="NanoInfer: C++20 GPT-2 124M Inference Engine case study">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">NanoInfer: C++20 GPT-2 124M Inference Engine</h3>
                 <p class="editorial-project-outcome">Zero-dependency C++20 GPT-2 runtime with a 50,257-token BPE tokenizer, contiguous KV-cache, and AVX2 FMA + INT8 GEMM achieving 62.09 tok/s decode (5.23x speedup vs scalar) and 5.26e-04 max logit diff against HuggingFace.</p>
@@ -1023,7 +1023,7 @@ def build_projects_page():
               </div>
             </a>
 
-            <a href="https://github.com/DhruvKithany/BitCheckers" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="BitCheckers: 32-Square Bitboard PVS Engine">
+            <a href="bitcheckers.html" class="editorial-project-row" aria-label="BitCheckers: 32-Square Bitboard PVS Engine case study">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">BitCheckers: 32-Square Bitboard PVS Engine</h3>
                 <p class="editorial-project-outcome">C++20 English Draughts engine packing all 32 playable squares into uint32_t bitmasks with Iterative Deepening PVS, capture Quiescence Search, and a 1M-entry Zobrist TT at 4.14M nodes/sec aggregate (5.21M nodes/sec endgame).</p>
@@ -1033,7 +1033,7 @@ def build_projects_page():
               </div>
             </a>
 
-            <a href="https://github.com/DhruvKithany/NFLDefensivePredictor" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="NFL Pre-Snap Defensive Predictor">
+            <a href="defensivepredictor.html" class="editorial-project-row" aria-label="NFL Pre-Snap Defensive Predictor case study">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">NFL Pre-Snap Defensive Predictor</h3>
                 <p class="editorial-project-outcome">End-to-end YOLOv8n + homography + LightGBM pipeline on 16,124 Big Data Bowl plays (370,852 tracking rows), reaching 80.90% dropback man/zone accuracy, 77.05% run/pass accuracy, and 0.9624 mAP@0.5 player detection.</p>
