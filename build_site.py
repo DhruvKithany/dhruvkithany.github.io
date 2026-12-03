@@ -222,7 +222,7 @@ def build_home():
                 <p class="editorial-project-outcome">ANSI C99 virtual machine executing C0 bytecode across 45 opcodes with 96% core coverage and interactive step-debugging.</p>
               </div>
               <div class="editorial-project-media">
-                <img src="assets/images/stackscope_visualizer.webp" alt="StackScope bytecode runtime visualizer interface" class="editorial-project-thumb" width="480" height="300" loading="eager">
+                <img src="assets/images/stackscope_visualizer.png" alt="StackScope C0 bytecode VM debugger showing disassembly, operand stack, and call stack" class="editorial-project-thumb" width="480" height="300" loading="eager">
               </div>
             </a>
 
