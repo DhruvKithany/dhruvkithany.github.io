@@ -130,79 +130,62 @@
           </p>
 
           <!-- Master Architecture SVG -->
-          <div class="arch-diagram-container">
-            <svg class="arch-svg" viewBox="0 0 760 360" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Security Boundary -->
-              <rect x="15" y="15" width="730" height="330" rx="0" stroke="var(--border-hairline)" fill="var(--bg-surface)" />
-              <text x="35" y="42" fill="var(--accent-work)" font-family="var(--font-mono)" font-size="11" font-weight="600">ENTRA ID SECURITY LAYER  -  USER IDENTITY SCOPING (0 STANDING AI PRIVILEGES)</text>
+                    <div class="diagram-container">
+            <div class="siris-arch-panel">
+              <div class="siris-arch-bar">
+                <span>Entra ID Security Layer</span>
+                <span class="siris-arch-muted">User Identity Scoping (0 standing AI privileges)</span>
+              </div>
 
-              <!-- Router -->
-              <rect x="250" y="65" width="260" height="60" rx="2" fill="var(--bg-canvas)" stroke="var(--accent-work)" stroke-width="1.5" />
-              <text x="380" y="90" fill="var(--text-primary)" font-family="var(--font-sans)" font-size="14" font-weight="600" text-anchor="middle">ARB Routing Agent (Hub)</text>
-              <text x="380" y="108" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Generative Intent Parser, Zero Knowledge Sources</text>
+              <div class="siris-arch-hub">
+                <div class="siris-arch-hub-title">ARB Routing Agent (Hub)</div>
+                <div class="siris-arch-muted">Generative Intent Parser, Zero Knowledge Sources</div>
+              </div>
 
-              <!-- Connection Lines with Interactive Beam Lighting -->
-              <path d="M 380 125 L 90 185" class="arch-link arch-link-standards" stroke="var(--border-hairline-strong)" stroke-width="1.2" />
-              <path d="M 380 125 L 205 185" class="arch-link arch-link-principles" stroke="var(--border-hairline-strong)" stroke-width="1.2" />
-              <path d="M 380 125 L 320 185" class="arch-link arch-link-exceptions" stroke="var(--border-hairline-strong)" stroke-width="1.2" />
-              <path d="M 380 125 L 440 185" class="arch-link arch-link-ptbs" stroke="var(--border-hairline-strong)" stroke-width="1.2" />
-              <path d="M 380 125 L 555 185" class="arch-link arch-link-roadmaps" stroke="var(--border-hairline-strong)" stroke-width="1.2" />
-              <path d="M 380 125 L 670 185" class="arch-link arch-link-ppds" stroke="var(--border-hairline-strong)" stroke-width="1.2" />
+              <div class="siris-arch-grid" role="group" aria-label="SIRIS Specialist Agents">
+                <button type="button" class="arch-agent-node active" data-agent="standards" aria-pressed="true">
+                  <span class="arch-node-name">ARB-Standards</span>
+                  <span class="arch-node-sub">Mandatory Rules</span>
+                </button>
+                <button type="button" class="arch-agent-node" data-agent="principles" aria-pressed="false">
+                  <span class="arch-node-name">ARB-Principles</span>
+                  <span class="arch-node-sub">Guiding Direction</span>
+                </button>
+                <button type="button" class="arch-agent-node" data-agent="exceptions" aria-pressed="false">
+                  <span class="arch-node-name">ARB-Exceptions</span>
+                  <span class="arch-node-sub">Waivers &amp; Expiry</span>
+                </button>
+                <button type="button" class="arch-agent-node" data-agent="ptbs" aria-pressed="false">
+                  <span class="arch-node-name">ARB-PtBs</span>
+                  <span class="arch-node-sub">Permit to Build</span>
+                </button>
+                <button type="button" class="arch-agent-node" data-agent="roadmaps" aria-pressed="false">
+                  <span class="arch-node-name">ARB-Roadmaps</span>
+                  <span class="arch-node-sub">Sunset Timelines</span>
+                </button>
+                <button type="button" class="arch-agent-node" data-agent="ppds" aria-pressed="false">
+                  <span class="arch-node-name">ARB-PPDs</span>
+                  <span class="arch-node-sub">Position Matrix</span>
+                </button>
+              </div>
 
-              <!-- 6 Specialists with Interactive Hover & Beam Illumination -->
-              <g class="arch-agent-node" data-agent="standards" tabindex="0" role="button" data-noop-ok="Default active specialist node at initial load" aria-label="Specialist: ARB Standards" transform="translate(35, 185)">
-                <rect width="105" height="60" rx="2" fill="var(--bg-canvas)" stroke="var(--border-hairline)" />
-                <text x="52" y="24" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" font-weight="600" text-anchor="middle">ARB-Standards</text>
-                <text x="52" y="44" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9" text-anchor="middle">Mandatory Rules</text>
-              </g>
+              <div class="siris-arch-grounding">
+                <span class="siris-arch-ground-label">Dedicated SharePoint Repositories (no blended index):</span>
+                <span class="siris-arch-muted">Approved Standards, Principles, Exceptions, PtBs, Roadmaps, PPD Library</span>
+              </div>
 
-              <g class="arch-agent-node" data-agent="principles" tabindex="0" role="button" aria-label="Specialist: ARB Principles" transform="translate(150, 185)">
-                <rect width="105" height="60" rx="2" fill="var(--bg-canvas)" stroke="var(--border-hairline)" />
-                <text x="52" y="24" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" font-weight="600" text-anchor="middle">ARB-Principles</text>
-                <text x="52" y="44" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9" text-anchor="middle">Guiding Direction</text>
-              </g>
-
-              <g class="arch-agent-node" data-agent="exceptions" tabindex="0" role="button" aria-label="Specialist: ARB Exceptions" transform="translate(265, 185)">
-                <rect width="105" height="60" rx="2" fill="var(--bg-canvas)" stroke="var(--border-hairline)" />
-                <text x="52" y="24" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" font-weight="600" text-anchor="middle">ARB-Exceptions</text>
-                <text x="52" y="44" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9" text-anchor="middle">Waivers & Expiry</text>
-              </g>
-
-              <g class="arch-agent-node" data-agent="ptbs" tabindex="0" role="button" aria-label="Specialist: ARB PtBs" transform="translate(380, 185)">
-                <rect width="105" height="60" rx="2" fill="var(--bg-canvas)" stroke="var(--border-hairline)" />
-                <text x="52" y="24" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" font-weight="600" text-anchor="middle">ARB-PtBs</text>
-                <text x="52" y="44" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9" text-anchor="middle">Permit to Build</text>
-              </g>
-
-              <g class="arch-agent-node" data-agent="roadmaps" tabindex="0" role="button" aria-label="Specialist: ARB Roadmaps" transform="translate(495, 185)">
-                <rect width="105" height="60" rx="2" fill="var(--bg-canvas)" stroke="var(--border-hairline)" />
-                <text x="52" y="24" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" font-weight="600" text-anchor="middle">ARB-Roadmaps</text>
-                <text x="52" y="44" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9" text-anchor="middle">Sunset Timelines</text>
-              </g>
-
-              <g class="arch-agent-node" data-agent="ppds" tabindex="0" role="button" aria-label="Specialist: ARB PPDs" transform="translate(610, 185)">
-                <rect width="115" height="60" rx="2" fill="var(--bg-canvas)" stroke="var(--border-hairline)" />
-                <text x="57" y="24" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" font-weight="600" text-anchor="middle">ARB-PPDs</text>
-                <text x="57" y="44" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9" text-anchor="middle">Position Matrix</text>
-              </g>
-
-              <!-- Storage Grounding -->
-              <rect x="35" y="270" width="690" height="48" rx="2" fill="var(--bg-canvas)" stroke="var(--border-hairline)" />
-              <text x="380" y="294" fill="var(--accent-work)" font-family="var(--font-mono)" font-size="10" font-weight="600" text-anchor="middle">DEDICATED SHAREPOINT REPOSITORIES (NO BLENDED INDEX)</text>
-              <text x="380" y="308" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9" text-anchor="middle">Approved Standards, Principles, Exceptions, PtBs, Roadmaps, PPD Library</text>
-            </svg>
-            <div class="diagram-caption">
-              <span>Figure 2: Complete SIRIS Hub & Specialist Architecture</span>
-              <span>1 Router + 6 Specialists, Entra ID-Scoped</span>
+              <div class="agent-inspector-box" id="agent-inspector" role="region" aria-live="polite">
+                <div class="inspector-row">
+                  <span class="inspector-label">Selected Specialist:</span>
+                  <strong class="inspector-name" id="inspector-name">ARB-Standards</strong>
+                </div>
+                <p class="inspector-desc" id="inspector-desc">Evaluates cloud encryption, egress protocols, and enterprise infrastructure baselines against certified standards.</p>
+              </div>
             </div>
 
-            <!-- Interactive Specialist Agent Inspector (Phase A) -->
-            <div class="agent-inspector-box" id="agent-inspector" role="region" aria-live="polite" style="margin-top: 14px; padding: 12px 16px; background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: 0;">
-              <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px;">
-                <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Selected Specialist:</span>
-                <strong class="inspector-name" id="inspector-name" style="color: var(--accent-amber); font-family: var(--font-mono); font-size: 13px;">ARB-Standards</strong>
-              </div>
-              <p class="inspector-desc" id="inspector-desc" style="font-size: 13px; color: var(--text-secondary); margin: 0; line-height: 1.5;">Evaluates cloud encryption, egress protocols, and enterprise infrastructure baselines against certified standards.</p>
+            <div class="diagram-caption">
+              <span>Figure 2: Complete SIRIS Hub &amp; Specialist Architecture</span>
+              <span>1 Router + 6 Specialists, Entra ID-Scoped</span>
             </div>
           </div>
         </div>
