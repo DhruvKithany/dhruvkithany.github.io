@@ -6677,3 +6677,61 @@ pre {
   max-width: 520px;
   height: 210px !important;
 }
+
+/* ==========================================================================
+   SITE-WIDE QUIET BUTTONS & BOUNDED CASE-STUDY FIGURES
+   ========================================================================== */
+.demo-btn,
+.demo-btn:hover,
+.demo-btn.active,
+.demo-btn[aria-pressed="true"],
+.siris-btn,
+.siris-btn.active,
+.header-btn,
+.header-btn:hover,
+button.demo-btn {
+  background: transparent !important;
+  border-radius: 0 !important;
+  font-family: var(--font-mono) !important;
+  font-size: 0.8125rem !important;
+  padding: 5px 10px !important;
+  min-height: auto !important;
+  transition: none !important;
+}
+
+.demo-btn,
+.header-btn {
+  color: var(--text-muted) !important;
+  border: 1px solid var(--border-hairline) !important;
+}
+
+.demo-btn:hover,
+.header-btn:hover {
+  color: var(--text-primary) !important;
+  border-color: var(--border-hairline-strong) !important;
+}
+
+.demo-btn.active,
+.demo-btn[aria-pressed="true"],
+.siris-btn.active,
+.siris-btn[aria-pressed="true"] {
+  color: var(--text-primary) !important;
+  border-color: var(--accent-work) !important;
+  font-weight: 700 !important;
+}
+
+/* Bound huge case-study figures (MindMesh, Lumina, StackScope, Eagle) */
+.figure-card,
+.figure-grid,
+.case-study-section img,
+.section img {
+  max-width: 780px;
+}
+
+.figure-card img {
+  width: 100%;
+  max-width: 780px;
+  height: auto;
+  display: block;
+  border: 1px solid var(--border-hairline);
+}
