@@ -6077,3 +6077,141 @@ html, body {
   height: auto;
   display: block;
 }
+
+/* ==========================================================================
+   ATTENTION ARCS SCROLL MAP (NO CARD, NO CONTAINER)
+   ========================================================================== */
+.attention-hud {
+  position: fixed;
+  bottom: 20px;
+  left: 16px;
+  width: 220px;
+  z-index: 90;
+  pointer-events: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.attn-stage {
+  display: flex;
+  align-items: center;
+  height: 130px;
+}
+
+.attn-svg {
+  width: 132px;
+  height: 130px;
+  flex-shrink: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.attn-stub {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.attn-query-dot {
+  fill: var(--accent-live, var(--text-primary));
+}
+
+.attn-scroll-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--text-muted);
+  opacity: 0.55;
+}
+
+.attn-arc {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.attn-boundary-link {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+}
+
+.attn-tokens {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 118px;
+  padding-left: 6px;
+  pointer-events: auto;
+}
+
+.attn-token {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.attn-token:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.attn-p {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity 150ms ease;
+  color: var(--text-muted);
+}
+
+.attention-hud:hover .attn-p,
+.attention-hud:focus-within .attn-p {
+  opacity: 0.85;
+}
+
+.attn-temp {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  opacity: 0.35;
+  margin-top: 2px;
+  padding-left: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 767px) {
+  .attention-hud {
+    width: 140px;
+    bottom: 10px;
+    left: 10px;
+  }
+  .attn-svg {
+    width: 82px;
+  }
+  .attn-tokens {
+    justify-content: center;
+  }
+  .attn-token:not([data-active="true"]) {
+    display: none;
+  }
+  .attn-temp {
+    display: none;
+  }
+}

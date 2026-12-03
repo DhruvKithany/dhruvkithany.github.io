@@ -474,36 +474,32 @@ def build_home():
       <!-- Left 16% Cerebral Spine Flow Lane on Desktop -->
       <aside class="neural-trunk-lane" aria-hidden="true"></aside>
 
-      <!-- Live Section Readout (Output Layer) - Desktop >=1280px -->
-      <nav aria-label="Section readout" id="section-readout" class="section-readout">
-        <div class="readout-header" aria-hidden="true">p(section | scroll)</div>
-        <div class="readout-rows" role="list">
-          <a href="#work" class="readout-row" data-section="work" role="listitem">
-            <span class="readout-label">Work</span>
-            <span class="readout-bar-track" aria-hidden="true"><span class="readout-bar"></span></span>
-            <span class="readout-val" aria-hidden="true">0.00</span>
-          </a>
-          <a href="#experience" class="readout-row" data-section="experience" role="listitem">
-            <span class="readout-label">Exp</span>
-            <span class="readout-bar-track" aria-hidden="true"><span class="readout-bar"></span></span>
-            <span class="readout-val" aria-hidden="true">0.00</span>
-          </a>
-          <a href="#education" class="readout-row" data-section="education" role="listitem">
-            <span class="readout-label">Edu</span>
-            <span class="readout-bar-track" aria-hidden="true"><span class="readout-bar"></span></span>
-            <span class="readout-val" aria-hidden="true">0.00</span>
-          </a>
-          <a href="#writing" class="readout-row" data-section="writing" role="listitem">
-            <span class="readout-label">Writing</span>
-            <span class="readout-bar-track" aria-hidden="true"><span class="readout-bar"></span></span>
-            <span class="readout-val" aria-hidden="true">0.00</span>
-          </a>
-          <a href="#contact" class="readout-row" data-section="contact" role="listitem">
-            <span class="readout-label">Contact</span>
-            <span class="readout-bar-track" aria-hidden="true"><span class="readout-bar"></span></span>
-            <span class="readout-val" aria-hidden="true">0.00</span>
-          </a>
+      <!-- Attention Arcs Scroll Map -->
+      <nav aria-label="Section attention map" id="section-readout" class="attention-hud">
+        <div class="attn-stage">
+          <svg class="attn-svg" viewBox="0 0 132 130" width="132" height="130" aria-hidden="true">
+            <line x1="18" y1="65" x2="48" y2="65" class="attn-stub" />
+            <circle cx="48" cy="65" r="2.5" class="attn-query-dot" />
+            <text x="14" y="61" class="attn-scroll-label">scroll</text>
+            <g class="attn-arcs">
+              <path class="attn-arc" data-idx="0" d="M 48 65 C 84 65, 92 15, 128 15" />
+              <path class="attn-arc" data-idx="1" d="M 48 65 C 84 65, 92 40, 128 40" />
+              <path class="attn-arc" data-idx="2" d="M 48 65 C 84 65, 92 65, 128 65" />
+              <path class="attn-arc" data-idx="3" d="M 48 65 C 84 65, 92 90, 128 90" />
+              <path class="attn-arc" data-idx="4" d="M 48 65 C 84 65, 92 115, 128 115" />
+            </g>
+            <line class="attn-boundary-link" id="attn-boundary-link" x1="128" y1="15" x2="128" y2="40" stroke-dasharray="2 3" style="display:none;" />
+          </svg>
+          <div class="attn-tokens" role="list">
+            <a href="#work" class="attn-token" data-section="work" role="listitem" aria-label="Jump to Work section"><span class="attn-name">work</span><span class="attn-p">0.00</span></a>
+            <a href="#experience" class="attn-token" data-section="experience" role="listitem" aria-label="Jump to Experience section"><span class="attn-name">exp</span><span class="attn-p">0.00</span></a>
+            <a href="#education" class="attn-token" data-section="education" role="listitem" aria-label="Jump to Education section"><span class="attn-name">edu</span><span class="attn-p">0.00</span></a>
+            <a href="#writing" class="attn-token" data-section="writing" role="listitem" aria-label="Jump to Writing section"><span class="attn-name">writing</span><span class="attn-p">0.00</span></a>
+            <a href="#contact" class="attn-token" data-section="contact" role="listitem" aria-label="Jump to Contact section"><span class="attn-name">contact</span><span class="attn-p">0.00</span></a>
+          </div>
         </div>
+        <div class="attn-temp" id="attn-temp">T=0.35</div>
+        <span class="sr-only" id="attn-live-region" aria-live="polite"></span>
       </nav>
 
       <!-- Right 84% Editorial Canvas -->

@@ -1039,142 +1039,258 @@
 
 
   // -------------------------------------------------------------
-  // 9B. LIVE SECTION READOUT (PHASE 5)
+  // -------------------------------------------------------------
+  // 9B. ATTENTION ARCS SCROLL MAP (SOFTMAX + SPRING PHYSICS)
   // -------------------------------------------------------------
   const readoutNav = typeof document !== 'undefined' ? document.getElementById('section-readout') : null;
-  const readoutRows = readoutNav ? Array.from(readoutNav.querySelectorAll('.readout-row')) : [];
-  let lastReadoutTime = 0;
+  const attnTokens = readoutNav ? Array.from(readoutNav.querySelectorAll('.attn-token')) : [];
+  const attnArcs = readoutNav ? Array.from(readoutNav.querySelectorAll('.attn-arc')) : [];
+  const attnBoundary = document.getElementById('attn-boundary-link');
+  const attnTempEl = document.getElementById('attn-temp');
+  const attnLiveEl = document.getElementById('attn-live-region');
 
   const READOUT_SECTIONS = [
-    { key: 'work', selector: '#work', targetId: 'work' },
-    { key: 'experience', selector: '#experience', targetId: 'experience' },
-    { key: 'education', selector: '#education', fallbackSelector: '#skills', targetId: 'education' },
-    { key: 'writing', selector: '#writing', targetId: 'writing' },
-    { key: 'contact', selector: '#contact', targetId: 'contact' }
+    { key: 'work', selector: '#work', targetId: 'work', cssVar: '--accent-work', label: 'Work' },
+    { key: 'experience', selector: '#experience', targetId: 'experience', cssVar: '--accent-exp', label: 'Experience' },
+    { key: 'education', selector: '#education', fallbackSelector: '#skills', targetId: 'education', cssVar: '--accent-bg', label: 'Education' },
+    { key: 'writing', selector: '#writing', targetId: 'writing', cssVar: '--accent-writing', label: 'Writing' },
+    { key: 'contact', selector: '#contact', targetId: 'contact', cssVar: '--accent-contact', label: 'Contact' }
   ];
+
+  const TOKEN_Y = [15, 40, 65, 90, 115];
+  const DARK_RGB = [[200, 155, 92], [109, 155, 195], [106, 163, 131], [161, 142, 194], [107, 166, 168]];
+  const LIGHT_RGB = [[138, 97, 36], [46, 93, 136], [47, 107, 75], [93, 73, 130], [43, 107, 110]];
+
+  function srgbToLin(c) {
+    const x = c / 255;
+    return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+  }
+  function linToSrgb(x) {
+    const c = x <= 0.0031308 ? x * 12.92 : 1.055 * Math.pow(Math.max(0, x), 1 / 2.4) - 0.055;
+    return Math.round(Math.max(0, Math.min(1, c)) * 255);
+  }
+
+  let targetP = [1, 0, 0, 0, 0];
+  let dispP = [1, 0, 0, 0, 0];
+  let velP = [0, 0, 0, 0, 0];
+  let prevScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+  let prevScrollTs = performance.now();
+  let velEma = 0;
+  let currentTemp = 0.35;
+  let lastTempTextTs = 0;
+  let attnRafId = null;
+  let lastSpringTs = 0;
+  let lastArgmaxIdx = -1;
 
   function getSectionCenter(secDef) {
     const el = document.querySelector(secDef.selector);
     if (!el) return null;
     const r = el.getBoundingClientRect();
     const scroll = window.scrollY;
-    let top = r.top + scroll;
+    const top = r.top + scroll;
     let bottom = r.bottom + scroll;
 
-    // For background (education + skills), span through skills if present
     if (secDef.key === 'education') {
       const skillsEl = document.querySelector('#skills');
       if (skillsEl) {
-        const sr = skillsEl.getBoundingClientRect();
-        bottom = sr.bottom + scroll;
+        bottom = skillsEl.getBoundingClientRect().bottom + scroll;
       }
     }
     return (top + bottom) * 0.5;
   }
 
-  function updateLiveReadout(scrollYNow, force = false) {
+  function computeSoftmaxTarget(scrollYNow) {
+    const H = Math.max(1, window.innerHeight);
+    const focusY = scrollYNow + H * 0.45;
+    const sigma = 0.48;
+    const logits = READOUT_SECTIONS.map(s => {
+      const c = getSectionCenter(s);
+      if (c === null) return -1e6;
+      const d = (focusY - c) / H;
+      return -(d * d) / (2 * sigma * sigma);
+    });
+
+    const T = Math.max(0.35, Math.min(1.4, 0.35 + velEma * 0.9));
+    currentTemp = T;
+    const scaled = logits.map(l => l / T);
+    const maxL = Math.max(...scaled);
+    const exps = scaled.map(v => Math.exp(v - maxL));
+    const sumExp = exps.reduce((a, b) => a + b, 0) || 1;
+    targetP = exps.map(v => v / sumExp);
+  }
+
+  function renderAttentionFrame() {
     if (!readoutNav) return;
-    
-    if (window.innerWidth < 1280) {
-      readoutNav.style.display = 'none';
-      return;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const palette = isLight ? LIGHT_RGB : DARK_RGB;
+
+    let maxIdx = 0;
+    let secondIdx = 1;
+    if (dispP[1] > dispP[0]) { maxIdx = 1; secondIdx = 0; }
+    for (let i = 2; i < dispP.length; i++) {
+      if (dispP[i] > dispP[maxIdx]) {
+        secondIdx = maxIdx;
+        maxIdx = i;
+      } else if (dispP[i] > dispP[secondIdx]) {
+        secondIdx = i;
+      }
     }
 
-    const lane = document.querySelector('.neural-trunk-lane');
-    const mainCanvas = document.querySelector('.editorial-canvas');
-    const gutterW = mainCanvas ? mainCanvas.getBoundingClientRect().left : (lane ? lane.getBoundingClientRect().right : 0);
-    if (gutterW < 220) {
-      readoutNav.style.display = 'none';
-      return;
-    } else {
-      readoutNav.style.display = '';
+    // Linear RGB accent blending -> --accent-live
+    let linR = 0, linG = 0, linB = 0;
+    for (let i = 0; i < dispP.length; i++) {
+      const w = Math.max(0, dispP[i]);
+      linR += w * srgbToLin(palette[i][0]);
+      linG += w * srgbToLin(palette[i][1]);
+      linB += w * srgbToLin(palette[i][2]);
+    }
+    const blended = `rgb(${linToSrgb(linR)}, ${linToSrgb(linG)}, ${linToSrgb(linB)})`;
+    document.documentElement.style.setProperty('--accent-live', blended);
+
+    for (let i = 0; i < attnArcs.length; i++) {
+      const p = Math.max(0, Math.min(1, dispP[i]));
+      const arc = attnArcs[i];
+      if (p < 0.02) {
+        arc.style.display = 'none';
+      } else {
+        arc.style.display = '';
+        arc.setAttribute('stroke-width', (0.5 + 2.5 * p).toFixed(2));
+        const op = isLight ? Math.min(1, Math.pow(p, 0.6) * 1.15) : Math.pow(p, 0.6);
+        arc.style.opacity = op.toFixed(3);
+        arc.style.stroke = `var(${READOUT_SECTIONS[i].cssVar})`;
+      }
+    }
+
+    if (attnBoundary) {
+      const p1 = dispP[maxIdx];
+      const p2 = dispP[secondIdx];
+      if (p1 > 0.25 && p2 > 0.25) {
+        attnBoundary.style.display = '';
+        attnBoundary.setAttribute('y1', String(TOKEN_Y[maxIdx]));
+        attnBoundary.setAttribute('y2', String(TOKEN_Y[secondIdx]));
+        attnBoundary.style.opacity = Math.min(0.85, Math.min(p1, p2) * 1.4).toFixed(3);
+      } else {
+        attnBoundary.style.display = 'none';
+      }
+    }
+
+    for (let i = 0; i < attnTokens.length; i++) {
+      const tok = attnTokens[i];
+      const p = Math.max(0, Math.min(1, dispP[i]));
+      const isActive = i === maxIdx;
+      tok.setAttribute('data-active', isActive ? 'true' : 'false');
+      if (isActive) {
+        tok.setAttribute('aria-current', 'true');
+        tok.style.color = `var(${READOUT_SECTIONS[i].cssVar})`;
+        tok.style.opacity = '1';
+      } else {
+        tok.removeAttribute('aria-current');
+        tok.style.color = 'var(--text-muted)';
+        tok.style.opacity = (0.4 + 0.6 * p).toFixed(3);
+      }
+      const pEl = tok.querySelector('.attn-p');
+      if (pEl) pEl.textContent = p.toFixed(2);
+    }
+
+    if (maxIdx !== lastArgmaxIdx) {
+      lastArgmaxIdx = maxIdx;
+      if (attnLiveEl) attnLiveEl.textContent = `Current section: ${READOUT_SECTIONS[maxIdx].label}`;
     }
 
     const now = performance.now();
-    if (!force && (now - lastReadoutTime < 50)) { // 20 times per second max (50ms interval)
-      return;
-    }
-    lastReadoutTime = now;
-
-    const H = window.innerHeight;
-    const focusY = scrollYNow + H * 0.45;
-
-    // Compute centers
-    const centers = READOUT_SECTIONS.map(s => getSectionCenter(s));
-    
-    // Normalize distances: d_i = |focusY - center_i| / H
-    const tau = 0.38;
-    const d = centers.map(c => c !== null ? Math.abs(focusY - c) / H : 999);
-    const z = d.map(dist => -dist / tau);
-    const maxZ = Math.max(...z);
-    const exp = z.map(val => Math.exp(val - maxZ));
-    const sumExp = exp.reduce((a, b) => a + b, 0);
-    const p = exp.map(v => v / sumExp);
-
-    // Format to 2 decimals, ensure sum is exactly 1.00
-    let rounded = p.map(v => Math.round(v * 100) / 100);
-    let rSum = rounded.reduce((a, b) => a + b, 0);
-    let diff = Math.round((1.00 - rSum) * 100) / 100;
-    if (diff !== 0) {
-      let maxIdx = 0;
-      for (let i = 1; i < rounded.length; i++) {
-        if (rounded[i] > rounded[maxIdx]) maxIdx = i;
-      }
-      rounded[maxIdx] = Math.round((rounded[maxIdx] + diff) * 100) / 100;
-    }
-
-    // Identify active row (max value)
-    let maxIdx = 0;
-    for (let i = 1; i < rounded.length; i++) {
-      if (rounded[i] > rounded[maxIdx]) maxIdx = i;
-    }
-
-    for (let i = 0; i < readoutRows.length; i++) {
-      const row = readoutRows[i];
-      const valEl = row.querySelector('.readout-val');
-      const barEl = row.querySelector('.readout-bar');
-      const isActive = (i === maxIdx);
-
-      const valStr = rounded[i].toFixed(2);
-      if (valEl && valEl.textContent !== valStr) {
-        valEl.textContent = valStr;
-      }
-      if (barEl) {
-        barEl.style.width = Math.min(100, Math.round(rounded[i] * 100)) + '%';
-      }
-
-      if (isActive) {
-        row.setAttribute('data-active', 'true');
-        row.setAttribute('aria-current', 'true');
-      } else {
-        row.setAttribute('data-active', 'false');
-        row.removeAttribute('aria-current');
-      }
+    if (attnTempEl && now - lastTempTextTs >= 100) {
+      lastTempTextTs = now;
+      attnTempEl.textContent = `T=${currentTemp.toFixed(2)}`;
     }
   }
 
-  // Smooth scroll handler on readout click
+  function stepAttentionSprings(ts) {
+    attnRafId = null;
+    const dt = lastSpringTs ? Math.min(0.05, Math.max(0.001, (ts - lastSpringTs) / 1000)) : 0.016;
+    lastSpringTs = ts;
+
+    // Decay scroll velocity EMA when idle so T tightens back down within ~400ms
+    if (ts - prevScrollTs > 40) {
+      velEma *= Math.exp(-dt * 8);
+      if (velEma < 0.002) velEma = 0;
+      computeSoftmaxTarget(window.scrollY);
+    }
+
+    const isReduced = prefersReducedMotion || document.documentElement.getAttribute('data-reduce-motion') === 'true';
+    let moving = velEma > 0.002;
+    const k = 170;
+    const c = 18;
+
+    for (let i = 0; i < 5; i++) {
+      if (isReduced) {
+        dispP[i] = targetP[i];
+        velP[i] = 0;
+      } else {
+        const force = k * (targetP[i] - dispP[i]) - c * velP[i];
+        velP[i] += force * dt;
+        dispP[i] += velP[i] * dt;
+        if (Math.abs(targetP[i] - dispP[i]) > 0.0008 || Math.abs(velP[i]) > 0.0008) {
+          moving = true;
+        } else {
+          dispP[i] = targetP[i];
+          velP[i] = 0;
+        }
+      }
+    }
+
+    renderAttentionFrame();
+
+    if (moving && !isReduced) {
+      attnRafId = requestAnimationFrame(stepAttentionSprings);
+    } else {
+      lastSpringTs = 0;
+      if (attnTempEl) attnTempEl.textContent = `T=${currentTemp.toFixed(2)}`;
+    }
+  }
+
+  function updateLiveReadout(scrollYNow, force = false) {
+    if (!readoutNav) return;
+    const now = performance.now();
+    const dt = Math.max(0.008, (now - prevScrollTs) / 1000);
+    const velPx = Math.abs(scrollYNow - prevScrollY) / dt;
+    const velNorm = Math.min(1, velPx / 2200);
+    velEma = force ? 0 : (velEma * 0.78 + velNorm * 0.22);
+    prevScrollY = scrollYNow;
+    prevScrollTs = now;
+
+    computeSoftmaxTarget(scrollYNow);
+
+    const isReduced = prefersReducedMotion || document.documentElement.getAttribute('data-reduce-motion') === 'true';
+    if (isReduced || force) {
+      dispP = targetP.slice();
+      velP = [0, 0, 0, 0, 0];
+      renderAttentionFrame();
+      if (attnTempEl) attnTempEl.textContent = `T=${currentTemp.toFixed(2)}`;
+      return;
+    }
+
+    if (!attnRafId) {
+      lastSpringTs = now;
+      attnRafId = requestAnimationFrame(stepAttentionSprings);
+    }
+  }
+
+  // Smooth scroll handler on token click
   if (readoutNav) {
-    readoutRows.forEach(row => {
-      row.addEventListener('click', (e) => {
+    attnTokens.forEach(tok => {
+      tok.addEventListener('click', (e) => {
         e.preventDefault();
-        const targetId = row.getAttribute('href').replace('#', '');
+        const targetId = tok.getAttribute('href').replace('#', '');
         const targetEl = document.getElementById(targetId);
         if (!targetEl) return;
         const isReduced = prefersReducedMotion || document.documentElement.getAttribute('data-reduce-motion') === 'true';
         targetEl.scrollIntoView({ behavior: isReduced ? 'instant' : 'smooth' });
-
-        readoutRows.forEach(r => {
-          r.setAttribute('data-active', 'false');
-          r.removeAttribute('aria-current');
-          r.removeAttribute('data-clicked');
-        });
-        row.setAttribute('data-active', 'true');
-        row.setAttribute('aria-current', 'true');
-        row.setAttribute('data-clicked', String(Date.now()));
-        window.location.hash = '#' + targetId;
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', '#' + targetId);
+        }
       });
     });
+    window.addEventListener('themechange', () => renderAttentionFrame());
   }
 
   // -------------------------------------------------------------
