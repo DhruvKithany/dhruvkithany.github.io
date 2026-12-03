@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BitCheckers: 32-Square Bitboard PVS Engine, Dhruv Kithany</title>
-  <meta name="description" content="Chinook-style C++20 bitboard engine and interactive browser arena for English Draughts, packing all 32 playable dark squares into uint32_t bitmasks with Iterative Deepening Negamax + PVS and a 1M-entry Zobrist TT.">
+  <title>BitCheckers, Dhruv Kithany</title>
+  <meta name="description" content="Chinook-style C++20 32-square bitboard engine for English Draughts with Iterative Deepening PVS, Quiescence Search, and 1M-entry Zobrist TT.">
   <link rel="canonical" href="https://dhruvkithany.github.io/bitcheckers.html">
   <link rel="preload" href="assets/fonts/hack/hack-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css?v=11.0">
@@ -21,12 +21,21 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23070709%22 stroke=%22%23F4F3EF%22 stroke-width=%228%22/><text y=%2258%22 x=%2250%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2246%22 fill=%22%23F4F3EF%22>D</text></svg>">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          t = 'light';
+        }
+        if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
-
-      <header class="site-header" id="site-header" role="banner">
+    <header class="site-header" id="site-header" role="banner">
     <div class="nav-container">
       <a href="index.html" class="site-logo" aria-label="Dhruv Kithany Home">dhruv_kithany</a>
     <nav class="nav-links" aria-label="Main Navigation">
@@ -42,60 +51,42 @@
   <main id="main-content">
     <section class="siris-hero">
       <div class="container">
+        <div class="siris-back-link">
+          <a href="projects.html" class="back-link">
+            <span aria-hidden="true">&larr;</span>
+            <span>Back to All Projects</span>
+          </a>
+        </div>
+
         <div class="siris-hero-content">
-          <h1 class="siris-hero-title">BitCheckers: 32-Square Bitboard PVS Engine</h1>
-          <p class="siris-hero-subtitle">Chinook-style C++20 bitboard engine and interactive browser arena for English Draughts, packing all 32 playable dark squares into uint32_t bitmasks with Iterative Deepening Negamax + PVS and a 1M-entry Zobrist TT.</p>
-          <div class="project-links" style="margin-top:var(--space-3);">
-            <a href="projects.html" class="btn-secondary">All Projects</a>
+          <div class="siris-meta-pill">
+            <span class="mono-label">GAME ENGINE & SEARCH // C++20 // 32-BIT BITBOARDS // PVS + ZOBRIST TT</span>
           </div>
+          <h1 class="siris-hero-title">BitCheckers: 32-Square Bitboard PVS Engine</h1>
+          <p class="siris-hero-subtitle">Chinook-style C++20 bitboard engine and interactive browser arena for English Draughts, packing all 32 playable dark squares into <code>uint32_t</code> bitmasks with Iterative Deepening Negamax + Principal Variation Search and a 1M-entry Zobrist transposition table.</p>
         </div>
 
         <div class="siris-stats" style="margin-top: var(--space-8);">
           <div class="stat-card">
             <span class="stat-value">4.14M</span>
-            <span class="stat-label">nodes/sec Avg</span>
-            <span class="stat-sub">40,227 beta cutoffs in 29.0 ms</span>
+            <span class="stat-label">Aggregate Nodes / Sec</span>
+            <span class="stat-sub">120,065 nodes in 29.0 ms</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">5.21M</span>
-            <span class="stat-label">nodes/sec Endgame</span>
-            <span class="stat-sub">9,143 nodes at Depth 12 (1.756 ms)</span>
+            <span class="stat-label">Endgame Nodes / Sec</span>
+            <span class="stat-sub">Depth 12 in 1.756 ms</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">4.26M</span>
-            <span class="stat-label">nodes/sec Opening</span>
-            <span class="stat-sub">41,151 nodes at Depth 8 (9.670 ms)</span>
+            <span class="stat-value">40,227</span>
+            <span class="stat-label">Beta Cutoffs</span>
+            <span class="stat-sub">PVS + Killer/History ordering</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">1M</span>
-            <span class="stat-label">Zobrist TT Slots</span>
-            <span class="stat-sub">15,745 TT hits across bench suite</span>
+            <span class="stat-value">15,745</span>
+            <span class="stat-label">Zobrist TT Hits</span>
+            <span class="stat-sub">1M-entry direct-mapped cache</span>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section reveal-on-scroll">
-      <div class="container editorial-layout">
-        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">01 // REPRESENTATION</span><h2 class="section-title">32-Bit Bitboards</h2></div></aside>
-        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
-          <p>All 32 dark squares fit inside three <code>uint32_t</code> masks (<code>bp</code>, <code>rp</code>, <code>kings</code>), allowing parallel bitwise shift move generation for single steps, mandatory captures, recursive multi-jump chains, and back-rank king promotion.</p>
-        </div>
-      </div>
-    </section>
-    <section class="section reveal-on-scroll">
-      <div class="container editorial-layout">
-        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">02 // SEARCH</span><h2 class="section-title">PVS, Quiescence &amp; TT</h2></div></aside>
-        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
-          <p>The search core combines Iterative Deepening Negamax with Principal Variation Search (PVS), capture Quiescence Search to eliminate horizon tactical blunders, 64-bit Zobrist hashing into a 1M-entry Transposition Table, and Killer/History move ordering.</p>
-        </div>
-      </div>
-    </section>
-    <section class="section reveal-on-scroll">
-      <div class="container editorial-layout">
-        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">03 // BENCHMARKS</span><h2 class="section-title">Measured Search Throughput</h2></div></aside>
-        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
-          <p>Compiled with <code>g++ -O3 -std=c++20</code>: Opening (Depth 8) searched 41,151 nodes in 9.670 ms (4.26M/s), Midgame (Depth 9) searched 69,771 nodes in 17.588 ms (3.97M/s), and Endgame (Depth 12) searched 9,143 nodes in 1.756 ms (5.21M/s).</p>
         </div>
       </div>
     </section>
@@ -104,17 +95,118 @@
       <div class="container editorial-layout">
         <aside class="rail-left">
           <div class="sticky-rail">
-            <span class="section-index">04 // PREVIEW</span>
-            <h2 class="section-title">System View</h2>
+            <span class="section-index">01 // CONTEXT</span>
+            <h2 class="section-title">Context &amp; Design Target</h2>
+            <p class="rail-desc">Mapping 8x8 English Draughts onto 32-bit register arithmetic for branchless move generation.</p>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <p style="font-size: var(--text-md); color: var(--text-primary); line-height: 1.7;">Because English Draughts uses only the 32 dark squares of an 8x8 board, the entire board state fits inside three <code>uint32_t</code> words: black men/kings, red men/kings, and a king mask. <strong>BitCheckers</strong> exploits this compact representation so directional shifts and capture masks execute in single CPU instructions.</p>
+          <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">Both the native C++20 search binary and the interactive Web Worker arena enforce strict tournament rules: mandatory captures, recursive multi-jump chain resolution, and immediate back-rank king promotion, verified by <code>tests/test_checkers.py</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">02 // ARCHITECTURE</span>
+            <h2 class="section-title">System Design &amp; Layout</h2>
+            <p class="rail-desc">32-bit bitmask board state, PVS zero-window pruning, and capture quiescence.</p>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <div class="tech-code-box">
+<pre>struct BoardState {
+    uint32_t bp;     // Black pieces on 32 playable dark squares (bits 0..31)
+    uint32_t rp;     // Red pieces on 32 playable dark squares
+    uint32_t kings;  // Crowned king bitmask (bp | rp subset)
+    uint64_t hash;   // Incremental 64-bit Zobrist key
+};
+// Search: Iterative Deepening -> PVS (zero-window) -> Capture Quiescence
+// Move Ordering: TT Best Move -> Multi-Jump Captures -> Killer -> History</pre>
+          </div>
+          <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr; margin-top: var(--space-2);">
+            <div class="point-card">
+              <span class="point-title">Zero-Window PVS &amp; Quiescence</span>
+              <p class="point-desc">After searching the principal variation with a full <code>(alpha, beta)</code> window, sibling moves are probed with <code>(-alpha-1, -alpha)</code> and re-searched only on fail-high, paired with capture-only Quiescence Search to prevent tactical horizon blunders.</p>
+            </div>
+            <div class="point-card">
+              <span class="point-title">Live 8x4 Bitboard Inspector</span>
+              <p class="point-desc">The browser arena exposes the underlying <code>uint32_t</code> masks (`Black`, `Red`, `Kings`) in real time alongside Iterative Deepening depth/PV rows, node throughput, TT hits, and eval history.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">03 // RESULTS</span>
+            <h2 class="section-title">Measured Benchmarks</h2>
+            <p class="rail-desc">Measured on native C++20 binary compiled with g++ -O3 -std=c++20 -static.</p>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-5);">
+          <div class="bench-table-wrap">
+            <table class="bench-table">
+              <thead><tr><th>Phase / Benchmark</th><th>Search Depth</th><th>Nodes Searched</th><th>Elapsed Time</th><th>Throughput</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Opening Position</strong></td><td>Depth 8</td><td>41,151</td><td>9.670 ms</td><td class='highlight'>4.26M nodes/s</td></tr>
+                <tr><td><strong>Midgame Tactical</strong></td><td>Depth 9</td><td>69,771</td><td>17.588 ms</td><td>3.97M nodes/s</td></tr>
+                <tr><td><strong>Endgame</strong></td><td>Depth 12</td><td>9,143</td><td>1.756 ms</td><td class='highlight'>5.21M nodes/s</td></tr>
+                <tr><td><strong><strong>Aggregate Suite</strong></strong></td><td>D8–D12</td><td>120,065</td><td>29.0 ms</td><td class='highlight'>4.14M nodes/s</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">04 // SYSTEM VIEW</span>
+            <h2 class="section-title">Live Interface Capture</h2>
+            <p class="rail-desc">Direct capture from the local application.</p>
           </div>
         </aside>
         <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
           <figure class="case-study-figure">
             <img src="assets/images/bitcheckers_preview.png" alt="BitCheckers 8x8 browser arena mid-game" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
-            <figcaption class="case-study-figure-caption">BitCheckers 32-square bitboard browser arena with live move list and telemetry.</figcaption>
+            <figcaption class="case-study-figure-caption">BitCheckers 32-square bitboard browser arena mid-game showing live moves, Iterative Deepening PVs, telemetry, and 8x4 bitboard masks.</figcaption>
           </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">05 // TRADEOFFS</span>
+            <h2 class="section-title">Limitations &amp; Next Steps</h2>
+            <p class="rail-desc">Strengths of register-width bitboards and natural next extensions.</p>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="point-card">
+              <span class="point-title">Why Bitboards Excel Here</span>
+              <p class="point-desc">Packing position state into 12 bytes of bitmasks keeps nodes tiny in L1 cache and eliminates board-array scanning loops during capture generation.</p>
+            </div>
+            <div class="point-card">
+              <span class="point-title">Endgame Tablebases</span>
+              <p class="point-desc">With 5.21M nodes/sec already achieved at depth 12, integrating 4-to-6 piece compressed endgame databases would yield mathematically exact endgame play.</p>
+            </div>
+          </div>
           <div class="project-links" style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline);">
-            <a href="projects.html" class="btn-secondary">All Projects</a>
+            <a href="projects.html" class="btn-secondary">Back to All Projects</a>
           </div>
         </div>
       </div>
@@ -123,14 +215,11 @@
 
   
 
-  
-
   <footer class="site-footer" role="contentinfo">
     <div class="footer-inner">
       <p class="footer-line">Dhruv Kithany, 2026 <span class="meta-sep" aria-hidden="true"></span> <a href="https://github.com/dhruvkithany/dhruvkithany.github.io" class="footer-link" target="_blank" rel="noopener noreferrer">Source</a></p>
     </div>
   </footer>
-
   <script src="assets/js/main.js"></script>
 </body>
 </html>

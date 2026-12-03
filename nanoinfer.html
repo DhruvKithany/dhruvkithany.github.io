@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NanoInfer: C++20 GPT-2 124M Inference Engine, Dhruv Kithany</title>
-  <meta name="description" content="Zero-dependency C++20 runtime for GPT-2 small (124M) featuring a 50,257-token byte-level BPE tokenizer, contiguous [layer][head][max_T][d_head] KV-cache, AVX2 FMA + OpenMP kernels, and INT8 weight/KV quantization.">
+  <title>NanoInfer, Dhruv Kithany</title>
+  <meta name="description" content="Zero-dependency C++20 GPT-2 124M inference engine with AVX2 FMA + INT8 GEMM, contiguous KV-cache, and real-trace logit inspector.">
   <link rel="canonical" href="https://dhruvkithany.github.io/nanoinfer.html">
   <link rel="preload" href="assets/fonts/hack/hack-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css?v=11.0">
@@ -21,12 +21,21 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23070709%22 stroke=%22%23F4F3EF%22 stroke-width=%228%22/><text y=%2258%22 x=%2250%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2246%22 fill=%22%23F4F3EF%22>D</text></svg>">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          t = 'light';
+        }
+        if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
-
-      <header class="site-header" id="site-header" role="banner">
+    <header class="site-header" id="site-header" role="banner">
     <div class="nav-container">
       <a href="index.html" class="site-logo" aria-label="Dhruv Kithany Home">dhruv_kithany</a>
     <nav class="nav-links" aria-label="Main Navigation">
@@ -42,60 +51,42 @@
   <main id="main-content">
     <section class="siris-hero">
       <div class="container">
+        <div class="siris-back-link">
+          <a href="projects.html" class="back-link">
+            <span aria-hidden="true">&larr;</span>
+            <span>Back to All Projects</span>
+          </a>
+        </div>
+
         <div class="siris-hero-content">
-          <h1 class="siris-hero-title">NanoInfer: C++20 GPT-2 124M Inference Engine</h1>
-          <p class="siris-hero-subtitle">Zero-dependency C++20 runtime for GPT-2 small (124M) featuring a 50,257-token byte-level BPE tokenizer, contiguous [layer][head][max_T][d_head] KV-cache, AVX2 FMA + OpenMP kernels, and INT8 weight/KV quantization.</p>
-          <div class="project-links" style="margin-top:var(--space-3);">
-            <a href="projects.html" class="btn-secondary">All Projects</a>
+          <div class="siris-meta-pill">
+            <span class="mono-label">SYSTEMS & ML RUNTIME // C++20 // AVX2 FMA // INT8 QUANTIZATION</span>
           </div>
+          <h1 class="siris-hero-title">NanoInfer: C++20 GPT-2 124M Inference Engine</h1>
+          <p class="siris-hero-subtitle">Zero-dependency C++20 runtime for GPT-2 small (124M) featuring a 50,257-token byte-level BPE tokenizer, contiguous <code>[layer][head][max_T][d_head]</code> KV-cache, AVX2 FMA + OpenMP kernels, and INT8 weight/KV quantization.</p>
         </div>
 
         <div class="siris-stats" style="margin-top: var(--space-8);">
           <div class="stat-card">
             <span class="stat-value">62.09</span>
-            <span class="stat-label">tok/s Decode</span>
+            <span class="stat-label">Decode Tok / Sec</span>
             <span class="stat-sub">5.23x speedup vs scalar FP32</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">77.36</span>
-            <span class="stat-label">tok/s Prefill</span>
+            <span class="stat-label">Prefill Tok / Sec</span>
             <span class="stat-sub">AVX2 + OpenMP INT8 GEMM</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">5.26e-04</span>
-            <span class="stat-label">Max Logit Diff</span>
-            <span class="stat-sub">3/3 exact 20-token greedy match vs HF</span>
+            <span class="stat-label">Max Logit Diff vs HF</span>
+            <span class="stat-sub">3 / 3 greedy 20-tok exact match</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">626.7 MB</span>
-            <span class="stat-label">Peak RSS</span>
-            <span class="stat-sub">KV-cache reduced 73,728 to 19,584 B/tok</span>
+            <span class="stat-value">19.6 KB</span>
+            <span class="stat-label">KV-Cache / Token</span>
+            <span class="stat-sub">INT8 KV vs 73,728 B/tok FP32</span>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section reveal-on-scroll">
-      <div class="container editorial-layout">
-        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">01 // ARCHITECTURE</span><h2 class="section-title">Zero-Dependency Runtime</h2></div></aside>
-        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
-          <p>Weights and BPE merges are exported directly from HuggingFace <code>gpt2</code> (474.70 MB FP32, 232.02 MB INT8 per-channel) into flat binary files. Prefill runs a batched prompt pass into a preallocated contiguous KV-cache, followed by a zero-allocation decode loop.</p>
-        </div>
-      </div>
-    </section>
-    <section class="section reveal-on-scroll">
-      <div class="container editorial-layout">
-        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">02 // BENCHMARKS</span><h2 class="section-title">SIMD &amp; Quantization</h2></div></aside>
-        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
-          <p>Measured on an Intel Core i9-12900H (24-token prefill + 24-token greedy decode): scalar FP32 ran at 11.88 tok/s decode, AVX2 FMA reached 25.89 tok/s (2.18x), AVX2 + OpenMP reached 33.48 tok/s (2.82x), and INT8 GEMM + KV-INT8 reached 62.09 tok/s (5.23x).</p>
-        </div>
-      </div>
-    </section>
-    <section class="section reveal-on-scroll">
-      <div class="container editorial-layout">
-        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">03 // VERIFICATION</span><h2 class="section-title">HuggingFace Parity</h2></div></aside>
-        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
-          <p>Verified against <code>transformers.GPT2LMHeadModel</code> across prose, historical, and Python prompts: 100% BPE token-ID match, 3/3 Top-1 agreement, and max absolute logit diff of <code>5.80e-04</code>, <code>5.42e-04</code>, and <code>5.26e-04</code>.</p>
         </div>
       </div>
     </section>
@@ -104,17 +95,130 @@
       <div class="container editorial-layout">
         <aside class="rail-left">
           <div class="sticky-rail">
-            <span class="section-index">04 // PREVIEW</span>
-            <h2 class="section-title">System View</h2>
+            <span class="section-index">01 // CONTEXT</span>
+            <h2 class="section-title">Context &amp; Design Target</h2>
+            <p class="rail-desc">Eliminating framework overhead to understand exact Transformer memory layout, SIMD kernels, and quantization error.</p>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <p style="font-size: var(--text-md); color: var(--text-primary); line-height: 1.7;">Modern LLM runtimes abstract away the memory hierarchy and numerical tolerances that actually govern CPU decode speed. <strong>NanoInfer</strong> implements GPT-2 124M from scratch in pure C++20 with zero external tensor or tokenizer libraries.</p>
+          <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">Weights and the 50,257-token byte-level BPE vocabulary (50,000 merges) export directly from HuggingFace into flat binary blobs (<code>gpt2_fp32.bin</code>, 474.70 MB), verified bit-for-bit on token IDs and within <code>5.80e-04</code> max logit diff across prose, historical, and Python prompts.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">02 // ARCHITECTURE</span>
+            <h2 class="section-title">System Design &amp; Layout</h2>
+            <p class="rail-desc">Preallocated KV-cache layout, AVX2 FMA dot-product kernels, and symmetric INT8 GEMM.</p>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <div class="tech-code-box">
+<pre>HuggingFace GPT-2 (124M) ──► export_gpt2.py ──► gpt2_fp32.bin (474.70 MB)
+                                              └── gpt2_tokenizer.bin (50,257 BPE)
+Prompt ──► GPT2Tokenizer::encode() ──► prefill() [Batched Prompt Pass]
+                                               │
+                                               ▼  Contiguous KVCache [12][12][1024][64]
+                                       decode_step() [Zero-Alloc Loop]
+                                               │  AVX2 FMA / INT8 GEMM + OpenMP
+                                               ▼
+                             sample_logits() (Temp/Top-K/Top-P/Min-P) ──► trace.json</pre>
+          </div>
+          <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr; margin-top: var(--space-2);">
+            <div class="point-card">
+              <span class="point-title">Contiguous KV-Cache &amp; KV-INT8</span>
+              <p class="point-desc">Allocating <code>[12][12][max_T][64]</code> contiguously keeps per-head attention sequential in L2/L3 cache. KV-INT8 quantizes keys/values on store and dequantizes on read, cutting cache memory from <code>73,728 B/tok</code> to <code>19,584 B/tok</code> (<code>626.7 MB</code> peak RSS).</p>
+            </div>
+            <div class="point-card">
+              <span class="point-title">Unit-Tested Numerical Kernels</span>
+              <p class="point-desc"><code>tests/test_ops.cpp</code> validates LayerNorm, numerically stable Softmax, GELU, INT8 round-trip bounds, INT8 GEMM cosine similarity (&gt;0.998), and causal mask equivalence under Release, Debug, and ASan+UBSan CI.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">03 // RESULTS</span>
+            <h2 class="section-title">Measured Benchmarks</h2>
+            <p class="rail-desc">Measured on Intel Core i9-12900H (14C/20T, 15.7 GB RAM), 24-token prefill + 24-token greedy decode.</p>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-5);">
+          <div class="bench-table-wrap">
+            <table class="bench-table">
+              <thead><tr><th>Configuration</th><th>Prefill (tok/s)</th><th>Decode (tok/s)</th><th>Speedup vs Scalar</th><th>Peak RSS</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Scalar FP32 (<code>--opt 0</code>)</strong></td><td>21.92</td><td>11.88</td><td>1.00x</td><td>679.4 MB</td></tr>
+                <tr><td><strong>AVX2 FMA FP32 (<code>--opt 1</code>)</strong></td><td>40.20</td><td>25.89</td><td>2.18x</td><td>679.4 MB</td></tr>
+                <tr><td><strong>AVX2 + OpenMP FP32 (<code>--opt 2</code>)</strong></td><td>31.73</td><td>33.48</td><td>2.82x</td><td>679.5 MB</td></tr>
+                <tr><td><strong>AVX2 + OpenMP INT8 GEMM (<code>--int8</code>)</strong></td><td class='highlight'>77.36</td><td>60.02</td><td>5.05x</td><td>679.6 MB</td></tr>
+                <tr><td><strong>AVX2 + OpenMP INT8 + KV-INT8</strong></td><td>75.10</td><td class='highlight'>62.09</td><td class='highlight'>5.23x</td><td class='highlight'>626.7 MB</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bench-table-wrap">
+            <table class="bench-table">
+              <thead><tr><th>Precision Mode</th><th>Model Footprint</th><th>KV-Cache / Token</th><th>WikiText-2 Sample PPL (N=15)</th></tr></thead>
+              <tbody>
+                <tr><td><strong>FP32 Baseline</strong></td><td>474.70 MB</td><td>73,728 B</td><td>106.482</td></tr>
+                <tr><td><strong>INT8 Per-Channel Weights</strong></td><td>232.02 MB</td><td>73,728 B</td><td>156.781 (+50.299)</td></tr>
+                <tr><td><strong>INT8 Weights + KV-INT8</strong></td><td>232.02 MB</td><td>19,584 B</td><td>147.019 (+40.538)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">04 // SYSTEM VIEW</span>
+            <h2 class="section-title">Live Interface Capture</h2>
+            <p class="rail-desc">Direct capture from the local application.</p>
           </div>
         </aside>
         <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
           <figure class="case-study-figure">
-            <img src="assets/images/nanoinfer_preview.png" alt="NanoInfer GPT-2 logit and entropy trace visualizer" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
-            <figcaption class="case-study-figure-caption">NanoInfer real-trace logit and token entropy visualizer.</figcaption>
+            <img src="assets/images/nanoinfer_preview.png" alt="NanoInfer GPT-2 logit and entropy trace inspector" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
+            <figcaption class="case-study-figure-caption">NanoInfer 3-panel logit &amp; entropy inspector driven by real JSON traces from <code>nanoinfer.exe --json-trace</code>.</figcaption>
           </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">05 // TRADEOFFS</span>
+            <h2 class="section-title">Limitations &amp; Next Steps</h2>
+            <p class="rail-desc">Activation outlier tradeoffs observed during quantization evaluation.</p>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="point-card">
+              <span class="point-title">Per-Tensor Activation Outliers</span>
+              <p class="point-desc">Symmetric per-tensor activation quantization (<code>absmax / 127</code>) increases WikiText-2 sample perplexity from 106.482 to 156.781 due to large activation outliers in GPT-2 MLP projections.</p>
+            </div>
+            <div class="point-card">
+              <span class="point-title">Group-Wise Quantization Path</span>
+              <p class="point-desc">Moving from per-tensor activation scaling to 32-element block quantization (such as <code>Q8_0</code>) isolates outlier channels and recovers perplexity while preserving AVX2 INT8 throughput.</p>
+            </div>
+          </div>
           <div class="project-links" style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline);">
-            <a href="projects.html" class="btn-secondary">All Projects</a>
+            <a href="projects.html" class="btn-secondary">Back to All Projects</a>
           </div>
         </div>
       </div>
@@ -123,14 +227,11 @@
 
   
 
-  
-
   <footer class="site-footer" role="contentinfo">
     <div class="footer-inner">
       <p class="footer-line">Dhruv Kithany, 2026 <span class="meta-sep" aria-hidden="true"></span> <a href="https://github.com/dhruvkithany/dhruvkithany.github.io" class="footer-link" target="_blank" rel="noopener noreferrer">Source</a></p>
     </div>
   </footer>
-
   <script src="assets/js/main.js"></script>
 </body>
 </html>

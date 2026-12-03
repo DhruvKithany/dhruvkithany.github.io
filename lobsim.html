@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LobSim: Rust Limit Order Book &amp; WASM Backtester (In Development), Dhruv Kithany</title>
-  <meta name="description" content="Zero-allocation Rust matching engine (#![forbid(unsafe_code)], arena + u64 bitmap + intrusive FIFO) and event-driven backtester compiled to a 98.4 KB WebAssembly Web Worker. Simulation only: no brokerages, no real orders.">
+  <title>LobSim (In Development), Dhruv Kithany</title>
+  <meta name="description" content="Zero-allocation Rust limit order book matching engine, event-driven backtester, and 98.4 KB WebAssembly Web Worker terminal.">
   <link rel="canonical" href="https://dhruvkithany.github.io/lobsim.html">
   <link rel="preload" href="assets/fonts/hack/hack-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css?v=11.0">
@@ -21,12 +21,21 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23070709%22 stroke=%22%23F4F3EF%22 stroke-width=%228%22/><text y=%2258%22 x=%2250%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2246%22 fill=%22%23F4F3EF%22>D</text></svg>">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          t = 'light';
+        }
+        if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
-
-      <header class="site-header" id="site-header" role="banner">
+    <header class="site-header" id="site-header" role="banner">
     <div class="nav-container">
       <a href="index.html" class="site-logo" aria-label="Dhruv Kithany Home">dhruv_kithany</a>
     <nav class="nav-links" aria-label="Main Navigation">
@@ -42,61 +51,42 @@
   <main id="main-content">
     <section class="siris-hero">
       <div class="container">
+        <div class="siris-back-link">
+          <a href="projects.html" class="back-link">
+            <span aria-hidden="true">&larr;</span>
+            <span>Back to All Projects</span>
+          </a>
+        </div>
+
         <div class="siris-hero-content">
-          <h1 class="siris-hero-title">LobSim: Rust Limit Order Book &amp; WASM Backtester (In Development)</h1>
-          <p class="siris-hero-subtitle">Zero-allocation Rust matching engine (#![forbid(unsafe_code)], arena + u64 bitmap + intrusive FIFO) and event-driven backtester compiled to a 98.4 KB WebAssembly Web Worker. Simulation only: no brokerages, no real orders.</p>
-          <div class="project-links" style="margin-top:var(--space-3);">
-            <a href="projects.html" class="btn-secondary">All Projects</a>
+          <div class="siris-meta-pill">
+            <span class="mono-label">SYSTEMS & MARKET MICROSTRUCTURE // RUST // WEBASSEMBLY // IN DEVELOPMENT</span>
           </div>
+          <h1 class="siris-hero-title">LobSim: Rust Limit Order Book &amp; WASM Backtester (In Development)</h1>
+          <p class="siris-hero-subtitle">Zero-allocation Rust matching engine (<code>#![forbid(unsafe_code)]</code>, slab arena + <code>u64</code> hierarchical bitmap + intrusive FIFO) and event-driven backtester compiled to a 98.4 KB WebAssembly Web Worker. Simulation only: no brokerages, no real orders.</p>
         </div>
 
         <div class="siris-stats" style="margin-top: var(--space-8);">
           <div class="stat-card">
             <span class="stat-value">10.6M</span>
-            <span class="stat-label">msgs/sec Native</span>
-            <span class="stat-sub">p50 = 100 ns, p99 = 200 ns</span>
+            <span class="stat-label">Native Msgs / Sec</span>
+            <span class="stat-sub">10,625,329 msgs/s (0 heap allocs)</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">310,540</span>
-            <span class="stat-label">steps/sec WASM</span>
-            <span class="stat-sub">98.4 KB binary in Web Worker</span>
+            <span class="stat-value">100 ns</span>
+            <span class="stat-label">Median Match Latency</span>
+            <span class="stat-sub">p99 = 200 ns, p99.9 = 300 ns</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">0</span>
-            <span class="stat-label">Hot-Path Allocs</span>
-            <span class="stat-sub">Proven via CountingAlloc over 5,000 ops</span>
+            <span class="stat-value">310.5K</span>
+            <span class="stat-label">WASM Steps / Sec</span>
+            <span class="stat-sub">98.4 KB wasm32 binary (Node v24)</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">1.624</span>
-            <span class="stat-label">AS-MM Sharpe</span>
-            <span class="stat-sub">CI [0.658, 3.521], +2497.34 PnL</span>
+            <span class="stat-value">+2497.34</span>
+            <span class="stat-label">AS-MM Sample PnL</span>
+            <span class="stat-sub">Sharpe 1.624 (95% CI [0.658, 3.521])</span>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section reveal-on-scroll">
-      <div class="container editorial-layout">
-        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">01 // ARCHITECTURE</span><h2 class="section-title">Matching Engine &amp; ABI</h2></div></aside>
-        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
-          <p><code>crates/lob</code> implements price-time FIFO matching using a contiguous preallocated <code>OrderNode</code> arena (56 bytes/node), a <code>u64</code> bitset ladder for O(1) best-bid/ask lookup, and an open-addressed <code>OrderIdMap</code> with integer-only money types (<code>Price(i64)</code>, <code>Qty(u64)</code>).</p>
-          <p><code>crates/backtest</code> runs Avellaneda-Stoikov market making, OFI momentum, and TWAP strategies with stationary-bootstrap Sharpe confidence intervals, walk-forward splits, and fee x latency sensitivity grids.</p>
-        </div>
-      </div>
-    </section>
-    <section class="section reveal-on-scroll">
-      <div class="container editorial-layout">
-        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">02 // VERIFICATION</span><h2 class="section-title">Differential &amp; Allocator Proofs</h2></div></aside>
-        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
-          <p>A 5,000-command differential test verifies exact event-by-event equality and identical 64-bit FNV-1a state hashes against a naive <code>BTreeMap</code> + <code>VecDeque</code> reference oracle. A custom <code>#[global_allocator]</code> test asserts <code>ALLOC_COUNT == 0</code> across 5,000 matching and cancellation operations.</p>
-        </div>
-      </div>
-    </section>
-    <section class="section reveal-on-scroll">
-      <div class="container editorial-layout">
-        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">03 // STATUS</span><h2 class="section-title">In Development</h2></div></aside>
-        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
-          <p>LobSim is actively in development. Current work covers multi-symbol cross-margining in <code>crates/backtest</code>, binary <code>LOB1</code> frame streaming into the WASM Web Worker, and automated browser E2E checks.</p>
         </div>
       </div>
     </section>
@@ -105,17 +95,130 @@
       <div class="container editorial-layout">
         <aside class="rail-left">
           <div class="sticky-rail">
-            <span class="section-index">04 // PREVIEW</span>
-            <h2 class="section-title">System View</h2>
+            <span class="section-index">01 // CONTEXT</span>
+            <h2 class="section-title">Context &amp; Design Target</h2>
+            <p class="rail-desc">Why deterministic integer-money order books and zero-allocation price-level bitmaps matter for reproducible microstructure simulation.</p>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <p style="font-size: var(--text-md); color: var(--text-primary); line-height: 1.7;">Event-driven market-microstructure simulators often conflate matching correctness with UI state or allocate per order on the heap, introducing tail-latency jitter and non-deterministic replay. <strong>LobSim</strong> separates the matching core into pure, dependency-free Rust crates compiled identically to native x86_64 and <code>wasm32-unknown-unknown</code>.</p>
+          <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">Every order sits in a contiguous preallocated slab arena (56 B/node) indexed by an integer-money tick grid and a hierarchical <code>u64</code> occupancy bitmap, guaranteeing zero dynamic allocations on the hot matching path and bit-exact determinism across native CLI and browser Web Worker execution.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">02 // ARCHITECTURE</span>
+            <h2 class="section-title">System Design &amp; Layout</h2>
+            <p class="rail-desc">Zero-copy slab arena, hierarchical u64 price bitmaps, and C-ABI WASM bridge.</p>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <div class="tech-code-box">
+<pre>+-------------------------------------------------------------------+
+|  Browser Terminal (React + TS) <──postMessage──> Web Worker       |
+|                                                  └── lobsim.wasm  |
++-------------------------------------------------------------------+
+                                  ▲  C-ABI wasm32-unknown-unknown
++-------------------------------------------------------------------+
+|  crates/lob       Arena + u64-bitmap + intrusive FIFO OrderBook   |
+|                   #![forbid(unsafe_code)], integer-money ABI       |
+|  crates/flow      Seeded Poisson/Lognormal/Pareto + LOBSTER CSV   |
+|  crates/backtest  SIM/REPLAY engine, AS-MM, OFI, TWAP, Bootstrap  |
++-------------------------------------------------------------------+</pre>
+          </div>
+          <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr; margin-top: var(--space-2);">
+            <div class="point-card">
+              <span class="point-title">Intrusive FIFO &amp; Arena Slab</span>
+              <p class="point-desc">Orders are stored in a fixed-capacity slab (56 B/node) with intrusive doubly-linked FIFO queues per price tick, eliminating pointer-chasing and allocator contention during cancel/replace storms.</p>
+            </div>
+            <div class="point-card">
+              <span class="point-title">Differential Oracle Verification</span>
+              <p class="point-desc">Every matching invariant is cross-checked against a clean <code>BTreeMap</code> <code>ReferenceBook</code> oracle (10,177,953 msgs/s) to verify price-time priority, partial fills, and book conservation.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">03 // RESULTS</span>
+            <h2 class="section-title">Measured Benchmarks</h2>
+            <p class="rail-desc">Intel Core i9-12900H, rustc 1.100.1 (--release, lto="fat", codegen-units=1, panic="abort").</p>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-5);">
+          <div class="bench-table-wrap">
+            <table class="bench-table">
+              <thead><tr><th>Target</th><th>Throughput</th><th>p50</th><th>p99</th><th>p99.9</th><th>Notes</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Native <code>OrderBook</code> (Arena + Bitmap)</strong></td><td class='highlight'>10,625,329 msgs/s</td><td>100 ns</td><td>200 ns</td><td>300 ns</td><td>56 B/node, 0 heap allocs</td></tr>
+                <tr><td><strong>Native <code>ReferenceBook</code> (BTreeMap)</strong></td><td>10,177,953 msgs/s</td><td>—</td><td>—</td><td>—</td><td>Differential oracle</td></tr>
+                <tr><td><strong>WASM <code>lobsim_wasm.wasm</code> (Node v24.19)</strong></td><td class='highlight'>310,540 steps/s</td><td>—</td><td>—</td><td>—</td><td>98.4 KB binary</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bench-table-wrap">
+            <table class="bench-table">
+              <thead><tr><th>Sample Strategy (seed = 42, N = 4,000)</th><th>Net PnL</th><th>Sharpe</th><th>95% Stationary Bootstrap CI</th></tr></thead>
+              <tbody>
+                <tr><td><strong><code>avellaneda_stoikov_mm</code></strong></td><td class='highlight'>+2497.34</td><td>1.624</td><td>[0.658, 3.521]</td></tr>
+                <tr><td><strong><code>ofi_momentum</code></strong></td><td>-1167.36</td><td>-1.381</td><td>[-3.448, -0.005]</td></tr>
+                <tr><td><strong><code>twap_execution</code></strong></td><td>-155.01</td><td>-0.078</td><td>[-1.748, 1.815]</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">04 // SYSTEM VIEW</span>
+            <h2 class="section-title">Live Interface Capture</h2>
+            <p class="rail-desc">Direct capture from the local application.</p>
           </div>
         </aside>
         <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
           <figure class="case-study-figure">
             <img src="assets/images/lobsim_preview.png" alt="LobSim live WebAssembly limit order book terminal" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
-            <figcaption class="case-study-figure-caption">LobSim browser terminal running live WASM order book simulation in a Web Worker.</figcaption>
+            <figcaption class="case-study-figure-caption">LobSim browser terminal running live WASM order book simulation in a Web Worker (In Development).</figcaption>
           </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">05 // TRADEOFFS</span>
+            <h2 class="section-title">Limitations &amp; Next Steps</h2>
+            <p class="rail-desc">Current scope and active development roadmap.</p>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="point-card">
+              <span class="point-title">Single-Instrument &amp; Synthetic Flow</span>
+              <p class="point-desc">Default browser mode drives seeded Poisson/Lognormal/Pareto flow against one bounded-tick <code>OrderBook</code> instance; full LOBSTER L3 CSV replay runs in <code>crates/flow</code> and <code>crates/cli</code>.</p>
+            </div>
+            <div class="point-card">
+              <span class="point-title">Planned Next Steps</span>
+              <p class="point-desc">Add multi-symbol cross-margining in <code>crates/backtest</code>, wire Playwright/axe-core browser E2E checks into CI, and stream binary <code>LOB1</code> frames directly into the Web Worker instead of JSON snapshots.</p>
+            </div>
+          </div>
           <div class="project-links" style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline);">
-            <a href="projects.html" class="btn-secondary">All Projects</a>
+            <a href="projects.html" class="btn-secondary">Back to All Projects</a>
           </div>
         </div>
       </div>
@@ -124,14 +227,11 @@
 
   
 
-  
-
   <footer class="site-footer" role="contentinfo">
     <div class="footer-inner">
       <p class="footer-line">Dhruv Kithany, 2026 <span class="meta-sep" aria-hidden="true"></span> <a href="https://github.com/dhruvkithany/dhruvkithany.github.io" class="footer-link" target="_blank" rel="noopener noreferrer">Source</a></p>
     </div>
   </footer>
-
   <script src="assets/js/main.js"></script>
 </body>
 </html>

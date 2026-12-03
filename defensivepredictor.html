@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Football Pre-Snap Defensive Predictor (In Development), Dhruv Kithany</title>
-  <meta name="description" content="End-to-end computer vision and gradient-boosted tabular pipeline on 16,124 Big Data Bowl 2025 plays (370,852 snap-frame tracking rows), predicting defensive shell, coverage, run/pass, and expected EPA play rankings.">
+  <meta name="description" content="End-to-end computer vision and LightGBM pipeline on 16,124 Big Data Bowl 2025 plays predicting defensive shell, coverage, run/pass, and expected EPA.">
   <link rel="canonical" href="https://dhruvkithany.github.io/defensivepredictor.html">
   <link rel="preload" href="assets/fonts/hack/hack-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css?v=11.0">
@@ -21,12 +21,21 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23070709%22 stroke=%22%23F4F3EF%22 stroke-width=%228%22/><text y=%2258%22 x=%2250%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2246%22 fill=%22%23F4F3EF%22>D</text></svg>">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          t = 'light';
+        }
+        if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
-
-        <header class="site-header" id="site-header" role="banner">
+    <header class="site-header" id="site-header" role="banner">
     <div class="nav-container">
       <a href="index.html" class="site-logo" aria-label="Dhruv Kithany Home">dhruv_kithany</a>
     <nav class="nav-links" aria-label="Main Navigation">
@@ -42,60 +51,42 @@
   <main id="main-content">
     <section class="siris-hero">
       <div class="container">
+        <div class="siris-back-link">
+          <a href="projects.html" class="back-link">
+            <span aria-hidden="true">&larr;</span>
+            <span>Back to All Projects</span>
+          </a>
+        </div>
+
         <div class="siris-hero-content">
-          <h1 class="siris-hero-title">Football Pre-Snap Defensive Predictor (In Development)</h1>
-          <p class="siris-hero-subtitle">End-to-end computer vision and gradient-boosted tabular pipeline on 16,124 Big Data Bowl 2025 plays (370,852 snap-frame tracking rows), predicting defensive shell, coverage, run/pass, and expected EPA play rankings.</p>
-          <div class="project-links" style="margin-top:var(--space-3);">
-            <a href="projects.html" class="btn-secondary">All Projects</a>
+          <div class="siris-meta-pill">
+            <span class="mono-label">COMPUTER VISION & TABULAR ML // YOLOV8N // LIGHTGBM // IN DEVELOPMENT</span>
           </div>
+          <h1 class="siris-hero-title">Football Pre-Snap Defensive Predictor (In Development)</h1>
+          <p class="siris-hero-subtitle">End-to-end computer vision (YOLOv8n + FieldKeypointNet homography) and gradient-boosted tabular pipeline on 16,124 Big Data Bowl 2025 plays (370,852 snap-frame tracking rows), predicting defensive shell, 7-class coverage, run/pass, and expected EPA play rankings.</p>
         </div>
 
         <div class="siris-stats" style="margin-top: var(--space-8);">
           <div class="stat-card">
             <span class="stat-value">80.90%</span>
-            <span class="stat-label">Man / Zone Acc</span>
+            <span class="stat-label">Man / Zone Accuracy</span>
             <span class="stat-sub">Up from 73.79% situation-only</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">77.05%</span>
-            <span class="stat-label">Run vs Pass Acc</span>
-            <span class="stat-sub">0.4809 log loss vs 0.6706 baseline</span>
+            <span class="stat-label">Run / Pass Accuracy</span>
+            <span class="stat-sub">0.4809 LogLoss vs 0.6706 base</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">51.69%</span>
             <span class="stat-label">7-Class Coverage</span>
-            <span class="stat-sub">Up from 39.18% situation-only</span>
+            <span class="stat-sub">Up from 39.18% (32.92% base)</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">0.9624</span>
-            <span class="stat-label">Set A mAP@0.5</span>
-            <span class="stat-sub">YOLOv8n detector (0.9399 precision)</span>
+            <span class="stat-label">Player Det mAP@0.5</span>
+            <span class="stat-sub">YOLOv8n Set A (0.6902 mAP@0.5:0.95)</span>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section reveal-on-scroll">
-      <div class="container editorial-layout">
-        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">01 // DATA &amp; SPLITS</span><h2 class="section-title">Leakage-Free Game Splits</h2></div></aside>
-        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
-          <p>Extracted 370,852 snap-frame player tracking coordinates across 136 games (16,124 plays) from Big Data Bowl 2025 and public play-by-play data. All models use strict <code>gameId</code>-level 70%/15%/15% train/val/test splits with empirical Bayes shrinkage (<code>m = 30.0</code>) fit only on training games.</p>
-        </div>
-      </div>
-    </section>
-    <section class="section reveal-on-scroll">
-      <div class="container editorial-layout">
-        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">02 // MODELS</span><h2 class="section-title">Phase 1–3 Pipeline</h2></div></aside>
-        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
-          <p>Phase 1 trains situation LightGBM models for run/pass, dropback coverage, blitz, and expected EPA. Phase 2 adds canonical ball-centered player-geometry features with Gaussian position noise (std = 0.6 yd) and far-field dropout (p = 0.15), lifting Man/Zone accuracy to 80.90% and 7-class Coverage to 51.69%.</p>
-        </div>
-      </div>
-    </section>
-    <section class="section reveal-on-scroll">
-      <div class="container editorial-layout">
-        <aside class="rail-left"><div class="sticky-rail"><span class="section-index">03 // VISION</span><h2 class="section-title">YOLOv8n &amp; Homography</h2></div></aside>
-        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
-          <p>Phase 3 detects yard lines via HSV masking + HoughLinesP, estimates RANSAC homography to field coordinates, and detects offense/defense players with YOLOv8n (0.9624 mAP@0.5 on Set A rendered held-out games; real broadcast TV fine-tuning remains future work).</p>
         </div>
       </div>
     </section>
@@ -104,17 +95,118 @@
       <div class="container editorial-layout">
         <aside class="rail-left">
           <div class="sticky-rail">
-            <span class="section-index">04 // PREVIEW</span>
-            <h2 class="section-title">System View</h2>
+            <span class="section-index">01 // CONTEXT</span>
+            <h2 class="section-title">Context &amp; Design Target</h2>
+            <p class="rail-desc">Separating situation priors from pre-snap spatial player geometry under strict game-level splits.</p>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <p style="font-size: var(--text-md); color: var(--text-primary); line-height: 1.7;">Broadcast and tracking analytics often leak team identity or future-play context across random play splits. This project enforces strict <code>gameId</code>-level 70%/15%/15% train/validation/test splits across 136 games (16,124 plays, 370,852 snap-frame tracking rows) with empirical Bayes team shrinkage (<code>m = 30.0</code>) fit strictly on training games.</p>
+          <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">By comparing situation-only baselines (Phase 1) against canonical pre-snap spatial geometry (Phase 2) and vision-extracted coordinates (Phase 3), the pipeline quantifies both the predictive gain of player alignment and the exact downstream cost of noisy camera detection.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">02 // ARCHITECTURE</span>
+            <h2 class="section-title">System Design &amp; Layout</h2>
+            <p class="rail-desc">Three-phase architecture: situation priors, noise-augmented spatial geometry, and broadcast vision homography.</p>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <div class="tech-code-box">
+<pre>Broadcast Frame ──► YOLOv8n (offense/defense) + FieldKeypointNet Homography
+                                 │
+                                 ▼  (x, y) Canonical Field Coordinates
+Phase 1 (Situation LightGBM) ──► Phase 2 (Spatial + Noise/Dropout Aug)
+                                 │
+                                 ▼
+  Shell (3-cls) · Man/Zone (3-cls) · Coverage (7-cls) · Blitz · Run/Pass · EPA</pre>
+          </div>
+          <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr; margin-top: var(--space-2);">
+            <div class="point-card">
+              <span class="point-title">Noise &amp; Dropout Robustness</span>
+              <p class="point-desc">Training Phase 2 models with Gaussian coordinate noise and far-field player dropout cuts Run Front noisy-test LogLoss from <code>4.8561</code> down to <code>0.7075</code> while preserving <code>80.90%</code> clean Man/Zone accuracy.</p>
+            </div>
+            <div class="point-card">
+              <span class="point-title">Honest Vision-to-Tabular Gap</span>
+              <p class="point-desc">Evaluating Phase 2 directly on vision-mapped coordinates (21 held-out dropbacks) drops Man/Zone from <code>71.43%</code> (true tracking) to <code>47.62%</code>, isolating homography error (mean <code>8.525 yds</code>) and crowded-line misses as the primary bottleneck.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">03 // RESULTS</span>
+            <h2 class="section-title">Measured Benchmarks</h2>
+            <p class="rail-desc">Evaluated on held-out test games (15% of 136 games, N=2,532 all plays / N=1,534 dropbacks / N=998 runs).</p>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-5);">
+          <div class="bench-table-wrap">
+            <table class="bench-table">
+              <thead><tr><th>Target Model</th><th>Situation Acc (P1)</th><th>Spatial + Aug Acc (P2)</th><th>Baseline Acc</th><th>Test LogLoss (P2)</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Man / Zone (3-class, Dropbacks)</strong></td><td>73.79%</td><td class='highlight'>80.90%</td><td>69.75%</td><td>0.4708 (vs 0.7413 base)</td></tr>
+                <tr><td><strong>Coverage (7-class, Dropbacks)</strong></td><td>39.18%</td><td class='highlight'>51.69%</td><td>32.92%</td><td>1.2525 (vs 1.7326 base)</td></tr>
+                <tr><td><strong>Blitz (5+ rushers, Dropbacks)</strong></td><td>72.49%</td><td class='highlight'>77.77%</td><td>72.69%</td><td>0.4630 (vs 0.5864 base)</td></tr>
+                <tr><td><strong>Defensive Shell (3-class)</strong></td><td>—</td><td class='highlight'>72.10%</td><td>53.91%</td><td>0.6059 (vs 0.9100 base)</td></tr>
+                <tr><td><strong>Run vs Pass (All Plays)</strong></td><td class='highlight'>77.05%</td><td>—</td><td>60.58%</td><td>0.4809 (ECE 0.0146)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">04 // SYSTEM VIEW</span>
+            <h2 class="section-title">Live Interface Capture</h2>
+            <p class="rail-desc">Direct capture from the local application.</p>
           </div>
         </aside>
         <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
           <figure class="case-study-figure">
             <img src="assets/images/defensive_predictor.png" alt="Football Pre-Snap Defensive Predictor UI" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
-            <figcaption class="case-study-figure-caption">Football Pre-Snap Defensive Predictor interface showing field coordinates, coverage probabilities, and play rankings.</figcaption>
+            <figcaption class="case-study-figure-caption">Football Pre-Snap Defensive Predictor Dockerized Streamlit UI showing field coordinates, coverage probabilities, and expected EPA play rankings (In Development).</figcaption>
           </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="container editorial-layout">
+        <aside class="rail-left">
+          <div class="sticky-rail">
+            <span class="section-index">05 // TRADEOFFS</span>
+            <h2 class="section-title">Limitations &amp; Next Steps</h2>
+            <p class="rail-desc">Current blockers and vision pipeline roadmap.</p>
+          </div>
+        </aside>
+        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
+          <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="point-card">
+              <span class="point-title">Real-Broadcast Fine-Tuning Blocked</span>
+              <p class="point-desc">Rendered Set A detection hits <code>0.9624</code> mAP@0.5, but real-footage helmet/impact datasets returned HTTP 403, leaving exact 11v11 detection on crowded real broadcast frames at 2/38 plays on Set A.</p>
+            </div>
+            <div class="point-card">
+              <span class="point-title">Next Steps</span>
+              <p class="point-desc">Improve <code>FieldKeypointNet</code> yard-line homography accuracy (currently <code>8.525 yds</code> mean / <code>19.471 yds</code> p90 error) and calibrate multi-frame temporal tracking across pre-snap motion.</p>
+            </div>
+          </div>
           <div class="project-links" style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline);">
-            <a href="projects.html" class="btn-secondary">All Projects</a>
+            <a href="projects.html" class="btn-secondary">Back to All Projects</a>
           </div>
         </div>
       </div>
@@ -123,16 +215,11 @@
 
   
 
-  
-
-  
-
   <footer class="site-footer" role="contentinfo">
     <div class="footer-inner">
       <p class="footer-line">Dhruv Kithany, 2026 <span class="meta-sep" aria-hidden="true"></span> <a href="https://github.com/dhruvkithany/dhruvkithany.github.io" class="footer-link" target="_blank" rel="noopener noreferrer">Source</a></p>
     </div>
   </footer>
-
   <script src="assets/js/main.js"></script>
 </body>
 </html>
