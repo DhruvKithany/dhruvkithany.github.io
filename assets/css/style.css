@@ -6735,3 +6735,22 @@ button.demo-btn {
   display: block;
   border: 1px solid var(--border-hairline);
 }
+
+/* Clear underlined text links for case-study external actions */
+.project-links a,
+.btn-primary,
+.btn-secondary {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
