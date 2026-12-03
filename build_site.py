@@ -171,74 +171,6 @@ def build_home():
               </div>
             </a>
 
-            <a href="https://github.com/DhruvKithany/LobSim" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="LobSim: Zero-Allocation Rust Limit Order Book & Backtester">
-              <div class="editorial-project-main">
-                <h3 class="editorial-project-title">LobSim: Rust Limit Order Book &amp; WASM Backtester</h3>
-                <p class="editorial-project-outcome">Zero-allocation Rust matching engine (arena + u64 bitmap + intrusive FIFO) and event-driven backtester compiled to a 98.4 KB WASM Web Worker, measured at 10.6M msgs/s native (p50 = 100 ns, p99 = 200 ns) and 310,540 steps/s in WASM.</p>
-              </div>
-              <div class="editorial-project-media editorial-project-media--diagram">
-                <svg class="siris-thumb-svg" viewBox="0 0 520 220" width="520" height="220" role="img" aria-label="LobSim zero-allocation matching engine architecture">
-                  <rect x="16" y="20" width="140" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="86" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">Order Flow</text>
-                  <text x="86" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Seeded / LOBSTER</text>
-
-                  <line x1="156" y1="42" x2="196" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="196" y="20" width="160" height="44" fill="none" stroke="var(--accent-work)" />
-                  <text x="276" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">OrderBook (0 alloc)</text>
-                  <text x="276" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">10.6M msgs/s, 56B node</text>
-
-                  <line x1="356" y1="42" x2="396" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="396" y="20" width="108" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="450" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">WASM Worker</text>
-                  <text x="450" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">98.4 KB, 310k/s</text>
-
-                  <line x1="276" y1="64" x2="276" y2="104" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="120" y="104" width="312" height="92" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="136" y="128" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">Backtester + Stationary Bootstrap</text>
-                  <text x="136" y="148" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">AS Market Maker: +2497.34 PnL, Sharpe 1.624</text>
-                  <text x="136" y="166" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Differential oracle: 5,000 msgs exact hash match</text>
-                  <text x="136" y="184" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">p50 = 100 ns, p99 = 200 ns, p99.9 = 300 ns</text>
-                </svg>
-              </div>
-            </a>
-
-            <a href="https://github.com/DhruvKithany/NanoInfer" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="NanoInfer: C++20 GPT-2 124M Inference Engine">
-              <div class="editorial-project-main">
-                <h3 class="editorial-project-title">NanoInfer: C++20 GPT-2 124M Inference Engine</h3>
-                <p class="editorial-project-outcome">Zero-dependency C++20 GPT-2 runtime with a 50,257-token BPE tokenizer, contiguous KV-cache, and AVX2 FMA + INT8 GEMM achieving 62.09 tok/s decode (5.23x speedup vs scalar) and 5.26e-04 max logit diff against HuggingFace.</p>
-              </div>
-              <div class="editorial-project-media editorial-project-media--diagram">
-                <svg class="siris-thumb-svg" viewBox="0 0 520 220" width="520" height="220" role="img" aria-label="NanoInfer C++20 GPT-2 inference pipeline">
-                  <rect x="16" y="20" width="136" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="84" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">BPE Tokenizer</text>
-                  <text x="84" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">50,257 vocab, 100%</text>
-
-                  <line x1="152" y1="42" x2="188" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="188" y="20" width="164" height="44" fill="none" stroke="var(--accent-work)" />
-                  <text x="270" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">AVX2 + INT8 GEMM</text>
-                  <text x="270" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">62.09 tok/s (5.23x)</text>
-
-                  <line x1="352" y1="42" x2="388" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="388" y="20" width="116" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="446" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">KV-Cache INT8</text>
-                  <text x="446" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">19.5 KB/tok</text>
-
-                  <line x1="270" y1="64" x2="270" y2="104" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="120" y="104" width="312" height="92" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="136" y="128" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">HuggingFace Verification (GPT-2 124M)</text>
-                  <text x="136" y="148" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Max logit diff: 5.26e-04 (3/3 greedy match)</text>
-                  <text x="136" y="166" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Footprint: 474.70 MB FP32 -> 232.02 MB INT8</text>
-                  <text x="136" y="184" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Peak RSS: 626.7 MB with KV-INT8</text>
-                </svg>
-              </div>
-            </a>
-
             <a href="stackscope.html" class="editorial-project-row" aria-label="StackScope: C0 Bytecode Virtual Machine & Visualizer case study">
               <div class="editorial-project-main">
                 <span class="neural-anchor" data-node-id="proj-stackscope" data-layer="3" data-section="compute" data-date="2024"></span>
@@ -247,6 +179,17 @@ def build_home():
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/stackscope_visualizer.png" alt="StackScope C0 bytecode VM debugger showing disassembly, operand stack, and call stack" class="editorial-project-thumb" width="480" height="300" loading="eager">
+              </div>
+            </a>
+
+            <a href="mindmesh.html" class="editorial-project-row" aria-label="MindMesh: EEG Emotion Decoding Pipeline case study">
+              <div class="editorial-project-main">
+                <span class="neural-anchor" data-node-id="proj-mindmesh" data-layer="2" data-section="compute" data-date="2024"></span>
+                <h3 class="editorial-project-title">MindMesh: EEG Emotion Decoding Pipeline</h3>
+                <p class="editorial-project-outcome">End-to-end machine learning pipeline decoding 27 fine-grained emotions from EEG signals across 88 subjects and 11,000+ trials at 30.83% Top-1 (8x chance).</p>
+              </div>
+              <div class="editorial-project-media">
+                <img src="assets/images/mindmesh_manifold.webp" alt="MindMesh high-dimensional EEG manifold geometry visualization" class="editorial-project-thumb" width="480" height="300" loading="eager">
               </div>
             </a>
           </div>
@@ -1027,74 +970,6 @@ def build_projects_page():
               </div>
             </a>
 
-            <a href="https://github.com/DhruvKithany/LobSim" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="LobSim: Zero-Allocation Rust Limit Order Book & Backtester">
-              <div class="editorial-project-main">
-                <h3 class="editorial-project-title">LobSim: Rust Limit Order Book &amp; WASM Backtester</h3>
-                <p class="editorial-project-outcome">Zero-allocation Rust matching engine (arena + u64 bitmap + intrusive FIFO) and event-driven backtester compiled to a 98.4 KB WASM Web Worker, measured at 10.6M msgs/s native (p50 = 100 ns, p99 = 200 ns) and 310,540 steps/s in WASM.</p>
-              </div>
-              <div class="editorial-project-media editorial-project-media--diagram">
-                <svg class="siris-thumb-svg" viewBox="0 0 520 220" width="520" height="220" role="img" aria-label="LobSim zero-allocation matching engine architecture">
-                  <rect x="16" y="20" width="140" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="86" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">Order Flow</text>
-                  <text x="86" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Seeded / LOBSTER</text>
-
-                  <line x1="156" y1="42" x2="196" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="196" y="20" width="160" height="44" fill="none" stroke="var(--accent-work)" />
-                  <text x="276" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">OrderBook (0 alloc)</text>
-                  <text x="276" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">10.6M msgs/s, 56B node</text>
-
-                  <line x1="356" y1="42" x2="396" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="396" y="20" width="108" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="450" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">WASM Worker</text>
-                  <text x="450" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">98.4 KB, 310k/s</text>
-
-                  <line x1="276" y1="64" x2="276" y2="104" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="120" y="104" width="312" height="92" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="136" y="128" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">Backtester + Stationary Bootstrap</text>
-                  <text x="136" y="148" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">AS Market Maker: +2497.34 PnL, Sharpe 1.624</text>
-                  <text x="136" y="166" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Differential oracle: 5,000 msgs exact hash match</text>
-                  <text x="136" y="184" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">p50 = 100 ns, p99 = 200 ns, p99.9 = 300 ns</text>
-                </svg>
-              </div>
-            </a>
-
-            <a href="https://github.com/DhruvKithany/NanoInfer" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="NanoInfer: C++20 GPT-2 124M Inference Engine">
-              <div class="editorial-project-main">
-                <h3 class="editorial-project-title">NanoInfer: C++20 GPT-2 124M Inference Engine</h3>
-                <p class="editorial-project-outcome">Zero-dependency C++20 GPT-2 runtime with a 50,257-token BPE tokenizer, contiguous KV-cache, and AVX2 FMA + INT8 GEMM achieving 62.09 tok/s decode (5.23x speedup vs scalar) and 5.26e-04 max logit diff against HuggingFace.</p>
-              </div>
-              <div class="editorial-project-media editorial-project-media--diagram">
-                <svg class="siris-thumb-svg" viewBox="0 0 520 220" width="520" height="220" role="img" aria-label="NanoInfer C++20 GPT-2 inference pipeline">
-                  <rect x="16" y="20" width="136" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="84" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">BPE Tokenizer</text>
-                  <text x="84" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">50,257 vocab, 100%</text>
-
-                  <line x1="152" y1="42" x2="188" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="188" y="20" width="164" height="44" fill="none" stroke="var(--accent-work)" />
-                  <text x="270" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">AVX2 + INT8 GEMM</text>
-                  <text x="270" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">62.09 tok/s (5.23x)</text>
-
-                  <line x1="352" y1="42" x2="388" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="388" y="20" width="116" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="446" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">KV-Cache INT8</text>
-                  <text x="446" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">19.5 KB/tok</text>
-
-                  <line x1="270" y1="64" x2="270" y2="104" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="120" y="104" width="312" height="92" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="136" y="128" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">HuggingFace Verification (GPT-2 124M)</text>
-                  <text x="136" y="148" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Max logit diff: 5.26e-04 (3/3 greedy match)</text>
-                  <text x="136" y="166" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Footprint: 474.70 MB FP32 -> 232.02 MB INT8</text>
-                  <text x="136" y="184" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Peak RSS: 626.7 MB with KV-INT8</text>
-                </svg>
-              </div>
-            </a>
-
             <a href="stackscope.html" class="editorial-project-row" aria-label="StackScope: C0 Bytecode Virtual Machine & Visualizer case study">
               <div class="editorial-project-main">
                 <span class="neural-anchor" data-node-id="proj-stackscope" data-layer="3" data-section="compute" data-date="2024"></span>
@@ -1128,37 +1003,33 @@ def build_projects_page():
               </div>
             </a>
 
+            <a href="https://github.com/DhruvKithany/LobSim" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="LobSim: Rust Limit Order Book & WASM Backtester (In Development)">
+              <div class="editorial-project-main">
+                <h3 class="editorial-project-title">LobSim: Rust Limit Order Book &amp; WASM Backtester (In Development)</h3>
+                <p class="editorial-project-outcome">Zero-allocation Rust matching engine (arena + u64 bitmap + intrusive FIFO) and event-driven backtester compiled to a 98.4 KB WASM Web Worker, measured at 10.6M msgs/s native (p50 = 100 ns, p99 = 200 ns) and 310,540 steps/s in WASM.</p>
+              </div>
+              <div class="editorial-project-media">
+                <img src="assets/images/lobsim_preview.png" alt="LobSim live WebAssembly limit order book terminal" class="editorial-project-thumb" width="480" height="300" loading="lazy">
+              </div>
+            </a>
+
+            <a href="https://github.com/DhruvKithany/NanoInfer" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="NanoInfer: C++20 GPT-2 124M Inference Engine">
+              <div class="editorial-project-main">
+                <h3 class="editorial-project-title">NanoInfer: C++20 GPT-2 124M Inference Engine</h3>
+                <p class="editorial-project-outcome">Zero-dependency C++20 GPT-2 runtime with a 50,257-token BPE tokenizer, contiguous KV-cache, and AVX2 FMA + INT8 GEMM achieving 62.09 tok/s decode (5.23x speedup vs scalar) and 5.26e-04 max logit diff against HuggingFace.</p>
+              </div>
+              <div class="editorial-project-media">
+                <img src="assets/images/nanoinfer_preview.png" alt="NanoInfer GPT-2 logit and entropy visualizer" class="editorial-project-thumb" width="480" height="300" loading="lazy">
+              </div>
+            </a>
+
             <a href="https://github.com/DhruvKithany/BitCheckers" target="_blank" rel="noopener noreferrer" class="editorial-project-row" aria-label="BitCheckers: 32-Square Bitboard PVS Engine">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">BitCheckers: 32-Square Bitboard PVS Engine</h3>
                 <p class="editorial-project-outcome">C++20 English Draughts engine packing all 32 playable squares into uint32_t bitmasks with Iterative Deepening PVS, capture Quiescence Search, and a 1M-entry Zobrist TT at 4.14M nodes/sec aggregate (5.21M nodes/sec endgame).</p>
               </div>
-              <div class="editorial-project-media editorial-project-media--diagram">
-                <svg class="siris-thumb-svg" viewBox="0 0 520 220" width="520" height="220" role="img" aria-label="BitCheckers 32-square bitboard engine metrics">
-                  <rect x="16" y="20" width="144" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="88" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">uint32_t Bitboards</text>
-                  <text x="88" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">bp, rp, kings (32 sq)</text>
-
-                  <line x1="160" y1="42" x2="196" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="196" y="20" width="160" height="44" fill="none" stroke="var(--accent-work)" />
-                  <text x="276" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">ID Negamax + PVS</text>
-                  <text x="276" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">4.14M nodes/sec</text>
-
-                  <line x1="356" y1="42" x2="392" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="392" y="20" width="112" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="448" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">Zobrist TT</text>
-                  <text x="448" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">1M entries, 64-bit</text>
-
-                  <line x1="276" y1="64" x2="276" y2="104" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="120" y="104" width="312" height="92" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="136" y="128" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">Measured Search Benchmarks (g++ -O3)</text>
-                  <text x="136" y="148" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Opening (d=8): 41,151 nodes in 9.670 ms (4.26M/s)</text>
-                  <text x="136" y="166" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Midgame (d=9): 69,771 nodes in 17.588 ms (3.97M/s)</text>
-                  <text x="136" y="184" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Endgame (d=12): 9,143 nodes in 1.756 ms (5.21M/s)</text>
-                </svg>
+              <div class="editorial-project-media">
+                <img src="assets/images/bitcheckers_preview.png" alt="BitCheckers 32-square bitboard engine arena mid-game" class="editorial-project-thumb" width="480" height="300" loading="lazy">
               </div>
             </a>
 
@@ -1167,32 +1038,8 @@ def build_projects_page():
                 <h3 class="editorial-project-title">NFL Pre-Snap Defensive Predictor</h3>
                 <p class="editorial-project-outcome">End-to-end YOLOv8n + homography + LightGBM pipeline on 16,124 Big Data Bowl plays (370,852 tracking rows), reaching 80.90% dropback man/zone accuracy, 77.05% run/pass accuracy, and 0.9624 mAP@0.5 player detection.</p>
               </div>
-              <div class="editorial-project-media editorial-project-media--diagram">
-                <svg class="siris-thumb-svg" viewBox="0 0 520 220" width="520" height="220" role="img" aria-label="NFL Pre-Snap Defensive Predictor pipeline metrics">
-                  <rect x="16" y="20" width="140" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="86" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">YOLOv8n + RANSAC</text>
-                  <text x="86" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">0.9624 mAP@0.5</text>
-
-                  <line x1="156" y1="42" x2="192" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="192" y="20" width="164" height="44" fill="none" stroke="var(--accent-work)" />
-                  <text x="274" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">LightGBM (Phase 1+2)</text>
-                  <text x="274" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">80.90% Man/Zone</text>
-
-                  <line x1="356" y1="42" x2="392" y2="42" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="392" y="20" width="112" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="448" y="40" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">Expected EPA</text>
-                  <text x="448" y="55" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Play Ranking</text>
-
-                  <line x1="274" y1="64" x2="274" y2="104" stroke="var(--border-hairline-strong)" />
-
-                  <rect x="120" y="104" width="312" height="92" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="136" y="128" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="11">Held-Out Game Split (136 games, 16,124 plays)</text>
-                  <text x="136" y="148" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Run vs Pass: 77.05% acc (0.4809 vs 0.6706 base)</text>
-                  <text x="136" y="166" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">7-Class Coverage: 51.69% (vs 39.18% situation)</text>
-                  <text x="136" y="184" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">Tracking rows: 370,852 snap positions</text>
-                </svg>
+              <div class="editorial-project-media">
+                <img src="assets/images/defensive_predictor.png" alt="NFL Pre-Snap Defensive Predictor application" class="editorial-project-thumb" width="480" height="300" loading="lazy">
               </div>
             </a>"""
     page_html = f"""<!DOCTYPE html>
