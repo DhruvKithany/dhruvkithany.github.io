@@ -1621,7 +1621,7 @@
       computeSoftmax(smoothScroll, manualTemp !== null ? manualTemp : 0.35);
       dispP = targetP.slice();
       velP = [0, 0, 0, 0, 0];
-      dotTargetY = 0;
+      let dotTargetY = 0;
       for (let i = 0; i < 5; i++) dotTargetY += dispP[i] * TOKEN_Y[i];
       dotY = dotTargetY;
       tickAttention(performance.now());
