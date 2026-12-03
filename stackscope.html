@@ -35,7 +35,7 @@
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
   <!-- Unified Header -->
-                                                                                  <header class="site-header" id="site-header" role="banner">
+                                                                                            <header class="site-header" id="site-header" role="banner">
     <div class="nav-container">
       <a href="index.html" class="site-logo" aria-label="Dhruv Kithany Home">dhruv_kithany</a>
     <nav class="nav-links" aria-label="Main Navigation">
@@ -381,10 +381,10 @@ typedef struct {
               1. Division by zero (<code>IDIV</code>, <code>IREM</code>)<br>
               2. Two's-complement arithmetic overflow (<code>INT_MIN / -1</code>)<br>
               3. Array index out of bounds (<code>i &lt; 0</code> or <code>i &ge; count</code>)<br>
-              4. Array allocation with negative length ($n < 0$)<br>
+              4. Array allocation with negative length (<code>n &lt; 0</code>)<br>
               5. Null pointer dereferences on structs and arrays<br>
               6. Call stack overflow on unbounded recursion<br>
-              7. Shift count out of bounds ($k < 0$ or $k \ge 32$)<br>
+              7. Shift count out of bounds (<code>k &lt; 0</code> or <code>k &ge; 32</code>)<br>
               8. Invalid opcode in bytecode stream<br>
               9. Truncated bytecode buffer read<br>
               10. Native function dispatch index out of bounds<br>
@@ -483,7 +483,7 @@ typedef struct {
     </div>
   </div>
 
-                                                                          <footer class="site-footer" role="contentinfo">
+                                                                                    <footer class="site-footer" role="contentinfo">
     <div class="footer-inner">
       <p class="footer-line">Dhruv Kithany, 2026 <span class="meta-sep" aria-hidden="true"></span> <a href="https://github.com/dhruvkithany/dhruvkithany.github.io" class="footer-link" target="_blank" rel="noopener noreferrer">Source</a></p>
     </div>

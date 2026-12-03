@@ -35,7 +35,7 @@
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
   <!-- Unified Header -->
-                                                                                  <header class="site-header" id="site-header" role="banner">
+                                                                                            <header class="site-header" id="site-header" role="banner">
     <div class="nav-container">
       <a href="index.html" class="site-logo" aria-label="Dhruv Kithany Home">dhruv_kithany</a>
     <nav class="nav-links" aria-label="Main Navigation">
@@ -144,7 +144,7 @@
 
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">
-            From each of the 14 international 10-20 electrode positions (AF3, F7, F3, FC5, T7, P7, O1, O2, P8, T8, FC6, F4, F8, AF4), we compute 33 hand-crafted neurobiological features ($33 \times 14 = 462$ ambient dimensions):
+            From each of the 14 international 10-20 electrode positions (AF3, F7, F3, FC5, T7, P7, O1, O2, P8, T8, FC6, F4, F8, AF4), we compute 33 hand-crafted neurobiological features (33 &times; 14 = 462 ambient dimensions):
           </p>
 
           <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr; margin-top:var(--space-2);">
@@ -169,7 +169,7 @@
             <div class="point-card">
               <span class="point-title">Hemispheric Prefrontal Asymmetry</span>
               <p class="point-desc">
-                Differential asymmetry across paired prefrontal electrodes: Frontal Alpha Asymmetry $\text{FAA} = \ln(\alpha_{\text{AF4}}) - \ln(\alpha_{\text{AF3}})$.
+                Differential asymmetry across paired prefrontal electrodes: Frontal Alpha Asymmetry <code>FAA = ln(&alpha;<sub>AF4</sub>) &minus; ln(&alpha;<sub>AF3</sub>)</code>.
               </p>
             </div>
           </div>
@@ -228,14 +228,14 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
           <div class="point-card">
             <span class="point-title">1. Representational Similarity Analysis (p = 0.0077)</span>
             <p class="point-desc">
-              We computed the pairwise Euclidean distance matrix between emotion centroids in the 462-dimensional feature space and compared it against pairwise distances in normative Valence-Arousal psychological space. Distance correlation confirmed a statistically significant alignment ($r = 0.1420, p = 7.70 \times 10^{-3}$; Spearman $\rho = 0.1431, p = 7.25 \times 10^{-3}$), demonstrating that brain wave geometries preserve the topological structure of affective experience.
+              We computed the pairwise Euclidean distance matrix between emotion centroids in the 462-dimensional feature space and compared it against pairwise distances in normative Valence-Arousal psychological space. Distance correlation confirmed a statistically significant alignment (<code>r = 0.1420, p = 7.70 &times; 10<sup>&minus;3</sup></code>; Spearman <code>&rho; = 0.1431, p = 7.25 &times; 10<sup>&minus;3</sup></code>), demonstrating that brain wave geometries preserve the topological structure of affective experience.
             </p>
           </div>
 
           <div class="point-card">
             <span class="point-title">2. Two-NN Intrinsic Dimensionality: d &approx; 13.4</span>
             <p class="point-desc">
-              Applying the Two-NN algorithm (Facco et al., <em>Sci. Rep.</em> 2017) revealed that the true intrinsic dimensionality of the EEG affective manifold is $d \approx 13.4$. Roughly 97% of the ambient 462 features represent redundant covariance. Principal component analysis confirmed that 14 orthogonal components capture 95% of total variance, directly reflecting the 14 physical electrode channels.
+              Applying the Two-NN algorithm (Facco et al., <em>Sci. Rep.</em> 2017) revealed that the true intrinsic dimensionality of the EEG affective manifold is <code>d &approx; 13.4</code>. Roughly 97% of the ambient 462 features represent redundant covariance. Principal component analysis confirmed that 14 orthogonal components capture 95% of total variance, directly reflecting the 14 physical electrode channels.
             </p>
           </div>
 
@@ -462,12 +462,12 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
 
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">
-            In 462-dimensional feature space where individual class trial counts are limited ($N_c < P$), the empirical sample covariance matrix is singular. We formulate a class-conditional generative prior parameterized with <strong>Ledoit-Wolf covariance shrinkage</strong>:
+            In 462-dimensional feature space where individual class trial counts are limited (<code>N<sub>c</sub> &lt; P</code>), the empirical sample covariance matrix is singular. We formulate a class-conditional generative prior parameterized with <strong>Ledoit-Wolf covariance shrinkage</strong>:
           </p>
 
           <div class="tech-code-box">
-<pre>\hat{\Sigma}^* = (1 - \rho)\hat{\Sigma} + \rho \nu I
-p(X | y = c) = N(\mu_c, \hat{\Sigma}_c^*)</pre>
+<pre>&Sigma;&#770;* = (1 &minus; &rho;)&Sigma;&#770; + &rho;&nu;I
+p(X | y = c) = N(&mu;<sub>c</sub>, &Sigma;&#770;<sub>c</sub>*)</pre>
           </div>
 
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">
@@ -543,7 +543,7 @@ p(X | y = c) = N(\mu_c, \hat{\Sigma}_c^*)</pre>
     </div>
   </div>
 
-                                                                          <footer class="site-footer" role="contentinfo">
+                                                                                    <footer class="site-footer" role="contentinfo">
     <div class="footer-inner">
       <p class="footer-line">Dhruv Kithany, 2026 <span class="meta-sep" aria-hidden="true"></span> <a href="https://github.com/dhruvkithany/dhruvkithany.github.io" class="footer-link" target="_blank" rel="noopener noreferrer">Source</a></p>
     </div>

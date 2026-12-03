@@ -35,7 +35,7 @@
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
   <!-- Unified Header -->
-                                                                                  <header class="site-header" id="site-header" role="banner">
+                                                                                            <header class="site-header" id="site-header" role="banner">
     <div class="nav-container">
       <a href="index.html" class="site-logo" aria-label="Dhruv Kithany Home">dhruv_kithany</a>
     <nav class="nav-links" aria-label="Main Navigation">
@@ -234,7 +234,7 @@
           <div class="point-card">
             <span class="point-title">Temporal Variance Fidget Detection (`fidget_detector.py`)</span>
             <p class="point-desc">
-              Computes 3D coordinates for left wrist (index 15) and right wrist (index 16) from MediaPipe Pose. Coordinates are pushed into a 30-frame circular buffer ($\sim 1.0\text{s}$ at 30 FPS) with a 5-frame moving average smoothing buffer. Positional variance is calculated across the sliding window:
+              Computes 3D coordinates for left wrist (index 15) and right wrist (index 16) from MediaPipe Pose. Coordinates are pushed into a 30-frame circular buffer (~1.0s at 30 FPS) with a 5-frame moving average smoothing buffer. Positional variance is calculated across the sliding window:
             </p>
           </div>
 
@@ -426,7 +426,7 @@ is_fidgeting = (var_left > threshold) or (var_right > threshold)</pre>
     </div>
   </div>
 
-                                                                          <footer class="site-footer" role="contentinfo">
+                                                                                    <footer class="site-footer" role="contentinfo">
     <div class="footer-inner">
       <p class="footer-line">Dhruv Kithany, 2026 <span class="meta-sep" aria-hidden="true"></span> <a href="https://github.com/dhruvkithany/dhruvkithany.github.io" class="footer-link" target="_blank" rel="noopener noreferrer">Source</a></p>
     </div>
