@@ -738,7 +738,7 @@
     for (let i = 0; i < 28; i++) {
       const u = (i / 28) * Math.PI * 2;
       const v = Math.sin(i * 0.4) * Math.PI * 0.4;
-      const r = 52;
+      const r = 72;
       landmarks.push({
         ox: r * Math.cos(v) * Math.cos(u),
         oy: r * Math.sin(v) * 1.3,
@@ -811,7 +811,7 @@
       ctx.strokeStyle = workCol;
       ctx.lineWidth = 1;
       ctx.globalAlpha = 0.5;
-      ctx.strokeRect(cx - 75, cy - 55, 150, 110);
+      ctx.strokeRect(cx - 105, cy - 75, 210, 150);
 
       ctx.beginPath();
       ctx.moveTo(cx - 8, cy); ctx.lineTo(cx + 8, cy);
@@ -821,9 +821,9 @@
       ctx.font = '10px "Hack", monospace';
       ctx.fillStyle = expCol;
       ctx.globalAlpha = 0.9;
-      ctx.fillText(`YAW: ${curYawDeg}°`, cx - 70, cy - 42);
+      ctx.fillText(`YAW: ${curYawDeg}°`, cx - 98, cy - 60);
       const curCfg = angleConfigs[curYawDeg] || angleConfigs[0];
-      ctx.fillText(`GAZE: ${curCfg.gaze}`, cx - 70, cy + 48);
+      ctx.fillText(`GAZE: ${curCfg.gaze}`, cx - 98, cy + 66);
       ctx.globalAlpha = 1.0;
     }
 
