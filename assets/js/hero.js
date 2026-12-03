@@ -1039,25 +1039,43 @@
 
 
   // -------------------------------------------------------------
-  // -------------------------------------------------------------
-  // 9B. ATTENTION ARCS SCROLL MAP (SOFTMAX + SPRING PHYSICS)
+  // 9B. ATTENTION ARCS TOY (FLUID SOFTMAX + VERLET STRINGS + DIAL + SAMPLE)
   // -------------------------------------------------------------
   const readoutNav = typeof document !== 'undefined' ? document.getElementById('section-readout') : null;
+  const attnSvg = readoutNav ? readoutNav.querySelector('.attn-svg') : null;
   const attnTokens = readoutNav ? Array.from(readoutNav.querySelectorAll('.attn-token')) : [];
   const attnArcs = readoutNav ? Array.from(readoutNav.querySelectorAll('.attn-arc')) : [];
+  const attnFlows = readoutNav ? Array.from(readoutNav.querySelectorAll('.attn-flow')) : [];
+  const attnEndDots = readoutNav ? Array.from(readoutNav.querySelectorAll('.attn-end-dot')) : [];
+  const attnHistBars = readoutNav ? Array.from(readoutNav.querySelectorAll('.attn-hist-bar')) : [];
+  const attnHistTrue = readoutNav ? Array.from(readoutNav.querySelectorAll('.attn-hist-true')) : [];
   const attnBoundary = document.getElementById('attn-boundary-link');
+  const attnDotGroup = document.getElementById('attn-scroll-dot');
+  const attnDotHit = attnDotGroup ? attnDotGroup.querySelector('.attn-dot-hit') : null;
+  const attnQueryDot = document.getElementById('attn-query-dot');
   const attnTempEl = document.getElementById('attn-temp');
+  const attnRegimeEl = document.getElementById('attn-regime');
+  const attnManualEl = document.getElementById('attn-manual-mark');
+  const attnSampleBtn = document.getElementById('attn-sample-btn');
+  const attnHistCapEl = document.getElementById('attn-hist-cap');
+  const attnHintEl = document.getElementById('attn-hint');
+  const attnShotDot = document.getElementById('attn-shot-dot');
+  const attnShotTrail = document.getElementById('attn-shot-trail');
   const attnLiveEl = document.getElementById('attn-live-region');
 
   const READOUT_SECTIONS = [
     { key: 'work', selector: '#work', targetId: 'work', cssVar: '--accent-work', label: 'Work' },
     { key: 'experience', selector: '#experience', targetId: 'experience', cssVar: '--accent-exp', label: 'Experience' },
-    { key: 'education', selector: '#education', fallbackSelector: '#skills', targetId: 'education', cssVar: '--accent-bg', label: 'Education' },
+    { key: 'education', selector: '#education', targetId: 'education', cssVar: '--accent-bg', label: 'Education' },
     { key: 'writing', selector: '#writing', targetId: 'writing', cssVar: '--accent-writing', label: 'Writing' },
     { key: 'contact', selector: '#contact', targetId: 'contact', cssVar: '--accent-contact', label: 'Contact' }
   ];
 
-  const TOKEN_Y = [15, 40, 65, 90, 115];
+  const DOT_X = 20;
+  const END_X = 170;
+  const RAIL_TOP = 20;
+  const RAIL_BOT = 120;
+  const TOKEN_Y = [26, 48, 70, 92, 114];
   const DARK_RGB = [[200, 155, 92], [109, 155, 195], [106, 163, 131], [161, 142, 194], [107, 166, 168]];
   const LIGHT_RGB = [[138, 97, 36], [46, 93, 136], [47, 107, 75], [93, 73, 130], [43, 107, 110]];
 
@@ -1070,115 +1088,445 @@
     return Math.round(Math.max(0, Math.min(1, c)) * 255);
   }
 
+  // Cached layout geometry (never read inside rAF)
+  let cachedCenters = [400, 900, 1400, 1900, 2400];
+  let cachedWinH = typeof window !== 'undefined' ? Math.max(1, window.innerHeight) : 800;
+  let cachedMaxScroll = 2000;
+  let cachedSvgRect = null;
+
+  function cacheAttentionGeometry() {
+    if (!readoutNav) return;
+    cachedWinH = Math.max(1, window.innerHeight);
+    cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - cachedWinH);
+    const scroll = window.scrollY;
+    for (let i = 0; i < READOUT_SECTIONS.length; i++) {
+      const s = READOUT_SECTIONS[i];
+      const el = document.querySelector(s.selector);
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      const top = r.top + scroll;
+      let bottom = r.bottom + scroll;
+      if (s.key === 'education') {
+        const skillsEl = document.querySelector('#skills');
+        if (skillsEl) bottom = skillsEl.getBoundingClientRect().bottom + scroll;
+      }
+      cachedCenters[i] = (top + bottom) * 0.5;
+    }
+    if (attnSvg) cachedSvgRect = attnSvg.getBoundingClientRect();
+  }
+
+  // Continuous scroll & softmax state
+  let smoothScroll = typeof window !== 'undefined' ? window.scrollY : 0;
+  let smoothScrollVel = 0;
+  let speedEma = 0;
+  let autoTemp = 0.35;
+  let manualTemp = null;
+  let currentTemp = 0.35;
   let targetP = [1, 0, 0, 0, 0];
   let dispP = [1, 0, 0, 0, 0];
   let velP = [0, 0, 0, 0, 0];
-  let prevScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
-  let prevScrollTs = performance.now();
-  let velEma = 0;
-  let currentTemp = 0.35;
+  let dotY = TOKEN_Y[0];
+  let dotVelY = 0;
+  let flowOffsets = [0, 0, 0, 0, 0];
+  let boundaryDashOffset = 0;
+  let lastInteractionTs = performance.now();
   let lastTempTextTs = 0;
-  let attnRafId = null;
-  let lastSpringTs = 0;
   let lastArgmaxIdx = -1;
+  let attnRafId = null;
+  let lastFrameTs = 0;
+  let isHudVisible = true;
 
-  function getSectionCenter(secDef) {
-    const el = document.querySelector(secDef.selector);
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    const scroll = window.scrollY;
-    const top = r.top + scroll;
-    let bottom = r.bottom + scroll;
+  // Scrubber & inertia state
+  let isDraggingDot = false;
+  let dragDotY = TOKEN_Y[0];
+  let dragDotPrevY = TOKEN_Y[0];
+  let dragDotVelPx = 0;
+  let inertiaActive = false;
+  let inertiaVelScroll = 0;
 
-    if (secDef.key === 'education') {
-      const skillsEl = document.querySelector('#skills');
-      if (skillsEl) {
-        bottom = skillsEl.getBoundingClientRect().bottom + scroll;
-      }
+  // Temperature dial state
+  let isDraggingTemp = false;
+  let tempDragStartY = 0;
+  let tempDragStartVal = 0.35;
+  let isOverTemp = false;
+
+  // 14-point Verlet strings
+  const STR_N = 14;
+  const strings = [];
+  for (let i = 0; i < 5; i++) {
+    const px = new Float32Array(STR_N);
+    const py = new Float32Array(STR_N);
+    const ox = new Float32Array(STR_N);
+    const oy = new Float32Array(STR_N);
+    const rx = new Float32Array(STR_N);
+    const ry = new Float32Array(STR_N);
+    for (let j = 0; j < STR_N; j++) {
+      const t = j / (STR_N - 1);
+      px[j] = ox[j] = rx[j] = DOT_X + (END_X - DOT_X) * t;
+      py[j] = oy[j] = ry[j] = TOKEN_Y[0] + (TOKEN_Y[i] - TOKEN_Y[0]) * t;
     }
-    return (top + bottom) * 0.5;
+    strings.push({ px, py, ox, oy, rx, ry, active: false });
   }
 
-  function computeSoftmaxTarget(scrollYNow) {
-    const H = Math.max(1, window.innerHeight);
-    const focusY = scrollYNow + H * 0.45;
-    const sigma = 0.48;
-    const logits = READOUT_SECTIONS.map(s => {
-      const c = getSectionCenter(s);
-      if (c === null) return -1e6;
-      const d = (focusY - c) / H;
-      return -(d * d) / (2 * sigma * sigma);
-    });
+  let pointerSvgX = -999;
+  let pointerSvgY = -999;
+  let prevPointerSvgX = -999;
+  let prevPointerSvgY = -999;
 
-    const T = Math.max(0.35, Math.min(1.4, 0.35 + velEma * 0.9));
-    currentTemp = T;
+  // Sample shot & histogram state
+  let shotActive = false;
+  let shotIdx = 0;
+  let shotT = 0;
+  let histCounts = [0, 0, 0, 0, 0];
+  let histTotal = 0;
+  let histVisibleUntil = 0;
+  let sampleHoldTimer = null;
+  let sampleRepeatTimer = null;
+  let isHoldingSample = false;
+  let hintShown = false;
+
+  function wakeAttentionLoop() {
+    if (!readoutNav || document.hidden || !isHudVisible) return;
+    if (!attnRafId) {
+      lastFrameTs = performance.now();
+      attnRafId = requestAnimationFrame(tickAttention);
+    }
+  }
+
+  function computeSoftmax(scrollPos, tempVal) {
+    const H = cachedWinH;
+    const focusY = scrollPos + H * 0.45;
+    const sigma = 0.48;
+    const logits = new Array(5);
+    for (let i = 0; i < 5; i++) {
+      const d = (focusY - cachedCenters[i]) / H;
+      logits[i] = -(d * d) / (2 * sigma * sigma);
+    }
+    const T = Math.max(0.05, Math.min(3.0, tempVal));
     const scaled = logits.map(l => l / T);
     const maxL = Math.max(...scaled);
     const exps = scaled.map(v => Math.exp(v - maxL));
     const sumExp = exps.reduce((a, b) => a + b, 0) || 1;
-    targetP = exps.map(v => v / sumExp);
+    for (let i = 0; i < 5; i++) targetP[i] = exps[i] / sumExp;
   }
 
-  function renderAttentionFrame() {
-    if (!readoutNav) return;
+  function evalBezierPoint(p0x, p0y, c1x, c1y, c2x, c2y, p3x, p3y, t) {
+    const u = 1 - t;
+    const tt = t * t;
+    const uu = u * u;
+    const uuu = uu * u;
+    const ttt = tt * t;
+    return {
+      x: uuu * p0x + 3 * uu * t * c1x + 3 * u * tt * c2x + ttt * p3x,
+      y: uuu * p0y + 3 * uu * t * c1y + 3 * u * tt * c2y + ttt * p3y
+    };
+  }
+
+  function pointsToSmoothPath(xs, ys, n) {
+    let d = `M ${xs[0].toFixed(1)} ${ys[0].toFixed(1)}`;
+    for (let j = 1; j < n - 1; j++) {
+      const mx = (xs[j] + xs[j + 1]) * 0.5;
+      const my = (ys[j] + ys[j + 1]) * 0.5;
+      d += ` Q ${xs[j].toFixed(1)} ${ys[j].toFixed(1)}, ${mx.toFixed(1)} ${my.toFixed(1)}`;
+    }
+    d += ` L ${xs[n - 1].toFixed(1)} ${ys[n - 1].toFixed(1)}`;
+    return d;
+  }
+
+  function sampleFromSoftmax() {
+    const r = Math.random();
+    let acc = 0;
+    for (let i = 0; i < 5; i++) {
+      acc += targetP[i];
+      if (r <= acc) return i;
+    }
+    return 4;
+  }
+
+  function triggerSample(scrollToTarget, recordHist) {
+    const idx = sampleFromSoftmax();
+    shotIdx = idx;
+    shotT = 0;
+    shotActive = true;
+    lastInteractionTs = performance.now();
+
+    if (recordHist) {
+      histCounts[idx]++;
+      histTotal++;
+      histVisibleUntil = performance.now() + 2000;
+      if (attnHistCapEl) attnHistCapEl.hidden = histTotal < 20;
+    }
+
+    const tok = attnTokens[idx];
+    if (tok) {
+      tok.classList.add('is-flashed');
+      setTimeout(() => tok.classList.remove('is-flashed'), 260);
+    }
+    if (attnLiveEl) attnLiveEl.textContent = `Sampled ${READOUT_SECTIONS[idx].label}`;
+
+    if (scrollToTarget) {
+      const targetEl = document.getElementById(READOUT_SECTIONS[idx].targetId);
+      if (targetEl) {
+        const isReduced = prefersReducedMotion || document.documentElement.getAttribute('data-reduce-motion') === 'true';
+        targetEl.scrollIntoView({ behavior: isReduced ? 'instant' : 'smooth' });
+      }
+    }
+    wakeAttentionLoop();
+  }
+
+  function updateRegimeUi() {
+    if (attnManualEl) attnManualEl.hidden = manualTemp === null;
+    if (attnRegimeEl) {
+      if (currentTemp < 0.15) attnRegimeEl.textContent = 'greedy';
+      else if (currentTemp > 2.0) attnRegimeEl.textContent = 'uniform';
+      else attnRegimeEl.textContent = '';
+    }
+    if (attnTempEl) {
+      attnTempEl.setAttribute('aria-valuenow', currentTemp.toFixed(2));
+    }
+  }
+
+  function tickAttention(ts) {
+    attnRafId = null;
+    if (document.hidden || !isHudVisible) return;
+
+    const dt = lastFrameTs ? Math.min(0.05, Math.max(0.001, (ts - lastFrameTs) / 1000)) : 0.016;
+    lastFrameTs = ts;
+    const isReduced = prefersReducedMotion || document.documentElement.getAttribute('data-reduce-motion') === 'true';
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
     const palette = isLight ? LIGHT_RGB : DARK_RGB;
 
-    let maxIdx = 0;
-    let secondIdx = 1;
-    if (dispP[1] > dispP[0]) { maxIdx = 1; secondIdx = 0; }
-    for (let i = 2; i < dispP.length; i++) {
-      if (dispP[i] > dispP[maxIdx]) {
-        secondIdx = maxIdx;
-        maxIdx = i;
-      } else if (dispP[i] > dispP[secondIdx]) {
-        secondIdx = i;
+    // 1. Continuous smoothed scroll s (or drag/inertia)
+    const rawScroll = window.scrollY;
+    if (isDraggingDot) {
+      const norm = Math.max(0, Math.min(1, (dragDotY - RAIL_TOP) / (RAIL_BOT - RAIL_TOP)));
+      const targetScroll = norm * cachedMaxScroll;
+      smoothScrollVel = (targetScroll - smoothScroll) / dt;
+      smoothScroll = targetScroll;
+      window.scrollTo(0, smoothScroll);
+      lastInteractionTs = ts;
+    } else if (inertiaActive && !isReduced) {
+      smoothScroll += inertiaVelScroll * dt;
+      inertiaVelScroll *= Math.exp(-dt * 4.5);
+      if (smoothScroll < 0) {
+        smoothScroll = 0;
+        inertiaVelScroll *= -0.25;
+      } else if (smoothScroll > cachedMaxScroll) {
+        smoothScroll = cachedMaxScroll;
+        inertiaVelScroll *= -0.25;
+      }
+      window.scrollTo(0, smoothScroll);
+      if (Math.abs(inertiaVelScroll) < 12) {
+        inertiaActive = false;
+        inertiaVelScroll = 0;
+      }
+      lastInteractionTs = ts;
+    } else if (isReduced) {
+      smoothScrollVel = (rawScroll - smoothScroll) / dt;
+      smoothScroll = rawScroll;
+    } else {
+      // Critically damped spring chasing window.scrollY
+      const ks = 140;
+      const cs = 2 * Math.sqrt(ks);
+      const fs = ks * (rawScroll - smoothScroll) - cs * smoothScrollVel;
+      smoothScrollVel += fs * dt;
+      smoothScroll += smoothScrollVel * dt;
+    }
+
+    // 2. Auto Temperature with asymmetric smoothing (80ms rise, 450ms fall)
+    const speedPx = isDraggingDot ? Math.abs(dragDotVelPx) * 20 : Math.abs(smoothScrollVel);
+    const speedNorm = Math.min(1, speedPx / 2200);
+    const tau = speedNorm > speedEma ? 0.08 : 0.45;
+    const alpha = 1 - Math.exp(-dt / tau);
+    speedEma += (speedNorm - speedEma) * alpha;
+    autoTemp = Math.max(0.35, Math.min(1.4, 0.35 + speedEma * 0.9));
+    currentTemp = manualTemp !== null ? manualTemp : autoTemp;
+
+    computeSoftmax(smoothScroll, currentTemp);
+
+    // 3. Asymmetric arc probability springs (attack k=220, release k=90)
+    let anySpringMoving = Math.abs(rawScroll - smoothScroll) > 0.5 || Math.abs(smoothScrollVel) > 1 || speedEma > 0.005 || inertiaActive || isDraggingDot;
+    for (let i = 0; i < 5; i++) {
+      if (isReduced) {
+        dispP[i] = targetP[i];
+        velP[i] = 0;
+      } else {
+        const k = targetP[i] > dispP[i] ? 220 : 90;
+        const c = 2 * 0.85 * Math.sqrt(k);
+        const f = k * (targetP[i] - dispP[i]) - c * velP[i];
+        velP[i] += f * dt;
+        dispP[i] += velP[i] * dt;
+        dispP[i] = Math.max(0, Math.min(1, dispP[i]));
+        if (Math.abs(targetP[i] - dispP[i]) > 0.0008 || Math.abs(velP[i]) > 0.0008) anySpringMoving = true;
       }
     }
 
-    // Linear RGB accent blending -> --accent-live
+    // 4. Scroll dot Y along rail
+    let dotTargetY = 0;
+    for (let i = 0; i < 5; i++) dotTargetY += dispP[i] * TOKEN_Y[i];
+    if (isDraggingDot) {
+      dotY = dragDotY;
+      dotVelY = 0;
+    } else if (isReduced) {
+      dotY = dotTargetY;
+      dotVelY = 0;
+    } else {
+      const fDot = 170 * (dotTargetY - dotY) - 18 * dotVelY;
+      dotVelY += fDot * dt;
+      dotY += dotVelY * dt;
+      if (Math.abs(dotTargetY - dotY) > 0.05 || Math.abs(dotVelY) > 0.05) anySpringMoving = true;
+    }
+
+    // 5. Update argmax & linear-RGB blended --accent-live
+    let maxIdx = 0;
+    let secondIdx = 1;
+    if (dispP[1] > dispP[0]) { maxIdx = 1; secondIdx = 0; }
+    for (let i = 2; i < 5; i++) {
+      if (dispP[i] > dispP[maxIdx]) { secondIdx = maxIdx; maxIdx = i; }
+      else if (dispP[i] > dispP[secondIdx]) { secondIdx = i; }
+    }
+
     let linR = 0, linG = 0, linB = 0;
-    for (let i = 0; i < dispP.length; i++) {
-      const w = Math.max(0, dispP[i]);
+    for (let i = 0; i < 5; i++) {
+      const w = dispP[i];
       linR += w * srgbToLin(palette[i][0]);
       linG += w * srgbToLin(palette[i][1]);
       linB += w * srgbToLin(palette[i][2]);
     }
-    const blended = `rgb(${linToSrgb(linR)}, ${linToSrgb(linG)}, ${linToSrgb(linB)})`;
-    document.documentElement.style.setProperty('--accent-live', blended);
+    document.documentElement.style.setProperty('--accent-live', `rgb(${linToSrgb(linR)}, ${linToSrgb(linG)}, ${linToSrgb(linB)})`);
 
-    for (let i = 0; i < attnArcs.length; i++) {
-      const p = Math.max(0, Math.min(1, dispP[i]));
+    // 6. Verlet 14-point string physics + S-curve rest shape
+    const spanX = END_X - DOT_X;
+    const c1x = DOT_X + spanX * 0.55;
+    const c2x = END_X - spanX * 0.55;
+    let anyStringActive = false;
+
+    for (let i = 0; i < 5; i++) {
+      const st = strings[i];
+      const ty = TOKEN_Y[i];
+      const c1y = dotY + (ty - dotY) * 0.15 * (1 - dispP[i]);
+      const c2y = ty - (ty - dotY) * 0.15;
+
+      for (let j = 0; j < STR_N; j++) {
+        const pt = evalBezierPoint(DOT_X, dotY, c1x, c1y, c2x, c2y, END_X, ty, j / (STR_N - 1));
+        st.rx[j] = pt.x;
+        st.ry[j] = pt.y;
+      }
+
+      if (isReduced || !st.active) {
+        for (let j = 0; j < STR_N; j++) {
+          st.px[j] = st.ox[j] = st.rx[j];
+          st.py[j] = st.oy[j] = st.ry[j];
+        }
+      } else {
+        let energy = 0;
+        const damp = 0.92;
+        const kRest = 0.12;
+        for (let j = 1; j < STR_N - 1; j++) {
+          const vx = (st.px[j] - st.ox[j]) * damp;
+          const vy = (st.py[j] - st.oy[j]) * damp;
+          st.ox[j] = st.px[j];
+          st.oy[j] = st.py[j];
+          st.px[j] += vx + (st.rx[j] - st.px[j]) * kRest;
+          st.py[j] += vy + (st.ry[j] - st.py[j]) * kRest;
+
+          // Cap wobble amplitude at 12px
+          const dy = st.py[j] - st.ry[j];
+          if (Math.abs(dy) > 12) st.py[j] = st.ry[j] + Math.sign(dy) * 12;
+        }
+        st.px[0] = st.rx[0]; st.py[0] = st.ry[0];
+        st.px[STR_N - 1] = st.rx[STR_N - 1]; st.py[STR_N - 1] = st.ry[STR_N - 1];
+
+        for (let iter = 0; iter < 2; iter++) {
+          for (let j = 0; j < STR_N - 1; j++) {
+            const dx = st.px[j + 1] - st.px[j];
+            const dy = st.py[j + 1] - st.py[j];
+            const dist = Math.hypot(dx, dy) || 1;
+            const rdx = st.rx[j + 1] - st.rx[j];
+            const rdy = st.ry[j + 1] - st.ry[j];
+            const restDist = Math.hypot(rdx, rdy) || 1;
+            const diff = (dist - restDist) / dist;
+            if (j > 0) { st.px[j] += dx * 0.25 * diff; st.py[j] += dy * 0.25 * diff; }
+            if (j + 1 < STR_N - 1) { st.px[j + 1] -= dx * 0.25 * diff; st.py[j + 1] -= dy * 0.25 * diff; }
+          }
+        }
+        for (let j = 1; j < STR_N - 1; j++) {
+          energy += Math.abs(st.px[j] - st.rx[j]) + Math.abs(st.py[j] - st.ry[j]) + Math.abs(st.py[j] - st.oy[j]);
+        }
+        if (energy < 0.08) st.active = false;
+        else anyStringActive = true;
+      }
+
+      // Write SVG arc & flow overlay
+      const p = dispP[i];
       const arc = attnArcs[i];
-      if (p < 0.02) {
+      const flow = attnFlows[i];
+      const endDot = attnEndDots[i];
+      const pathD = pointsToSmoothPath(st.px, st.py, STR_N);
+
+      if (p < 0.02 && !st.active) {
         arc.style.display = 'none';
+        if (flow) flow.style.display = 'none';
       } else {
         arc.style.display = '';
+        arc.setAttribute('d', pathD);
         arc.setAttribute('stroke-width', (0.5 + 2.5 * p).toFixed(2));
-        const op = isLight ? Math.min(1, Math.pow(p, 0.6) * 1.15) : Math.pow(p, 0.6);
+        const op = p < 0.02 ? 0.14 : (isLight ? Math.min(1, Math.pow(p, 0.6) * 1.15) : Math.pow(p, 0.6));
         arc.style.opacity = op.toFixed(3);
         arc.style.stroke = `var(${READOUT_SECTIONS[i].cssVar})`;
+
+        if (flow && !isReduced && p > 0.05) {
+          const idleMul = (ts - lastInteractionTs > 1500) ? 0.25 : 1.0;
+          const speed = (8 + 32 * p) * idleMul;
+          flowOffsets[i] -= speed * dt;
+          flow.style.display = '';
+          flow.setAttribute('d', pathD);
+          flow.setAttribute('stroke-width', (0.6 + 1.4 * p).toFixed(2));
+          flow.style.stroke = `var(${READOUT_SECTIONS[i].cssVar})`;
+          flow.style.opacity = Math.min(0.95, p * 0.85).toFixed(3);
+          flow.style.strokeDashoffset = flowOffsets[i].toFixed(1);
+        } else if (flow) {
+          flow.style.display = 'none';
+        }
+      }
+
+      if (endDot) {
+        endDot.setAttribute('r', (1.0 + 1.8 * p).toFixed(2));
+        endDot.style.fill = i === maxIdx ? `var(${READOUT_SECTIONS[i].cssVar})` : 'var(--text-muted)';
+        endDot.style.opacity = (0.35 + 0.65 * p).toFixed(3);
       }
     }
 
+    // 7. Boundary link
     if (attnBoundary) {
       const p1 = dispP[maxIdx];
       const p2 = dispP[secondIdx];
-      if (p1 > 0.25 && p2 > 0.25) {
+      if (p1 > 0.2 && p2 > 0.2) {
         attnBoundary.style.display = '';
         attnBoundary.setAttribute('y1', String(TOKEN_Y[maxIdx]));
         attnBoundary.setAttribute('y2', String(TOKEN_Y[secondIdx]));
-        attnBoundary.style.opacity = Math.min(0.85, Math.min(p1, p2) * 1.4).toFixed(3);
+        attnBoundary.style.opacity = Math.min(0.85, Math.min(p1, p2) * 1.5).toFixed(3);
+        if (!isReduced) {
+          boundaryDashOffset -= 10 * dt;
+          attnBoundary.style.strokeDashoffset = boundaryDashOffset.toFixed(1);
+        }
       } else {
         attnBoundary.style.display = 'none';
       }
     }
 
+    // 8. Query dot position + tokens
+    if (attnQueryDot) attnQueryDot.setAttribute('cy', dotY.toFixed(2));
+    if (attnDotHit) attnDotHit.setAttribute('cy', dotY.toFixed(2));
+    if (attnDotGroup) attnDotGroup.setAttribute('aria-valuenow', String(Math.round(((dotY - RAIL_TOP) / (RAIL_BOT - RAIL_TOP)) * 100)));
+
     for (let i = 0; i < attnTokens.length; i++) {
       const tok = attnTokens[i];
-      const p = Math.max(0, Math.min(1, dispP[i]));
+      const p = dispP[i];
       const isActive = i === maxIdx;
       tok.setAttribute('data-active', isActive ? 'true' : 'false');
+      const shiftX = (p * 6).toFixed(2);
+      tok.style.transform = `translate3d(${shiftX}px, -50%, 0)`;
       if (isActive) {
         tok.setAttribute('aria-current', 'true');
         tok.style.color = `var(${READOUT_SECTIONS[i].cssVar})`;
@@ -1192,106 +1540,327 @@
       if (pEl) pEl.textContent = p.toFixed(2);
     }
 
+    // 9. Sample shot particle
+    if (shotActive && attnShotDot && attnShotTrail) {
+      shotT += dt / 0.4;
+      if (shotT >= 1) {
+        shotActive = false;
+        attnShotDot.style.display = 'none';
+        attnShotTrail.style.display = 'none';
+      } else {
+        const ty = TOKEN_Y[shotIdx];
+        const c1y = dotY + (ty - dotY) * 0.15 * (1 - dispP[shotIdx]);
+        const c2y = ty - (ty - dotY) * 0.15;
+        const pos = evalBezierPoint(DOT_X, dotY, c1x, c1y, c2x, c2y, END_X, ty, shotT);
+        const tPos = evalBezierPoint(DOT_X, dotY, c1x, c1y, c2x, c2y, END_X, ty, Math.max(0, shotT - 0.08));
+        attnShotDot.style.display = '';
+        attnShotDot.setAttribute('cx', pos.x.toFixed(1));
+        attnShotDot.setAttribute('cy', pos.y.toFixed(1));
+        attnShotDot.style.fill = `var(${READOUT_SECTIONS[shotIdx].cssVar})`;
+        attnShotTrail.style.display = '';
+        attnShotTrail.setAttribute('cx', tPos.x.toFixed(1));
+        attnShotTrail.setAttribute('cy', tPos.y.toFixed(1));
+        attnShotTrail.style.fill = `var(${READOUT_SECTIONS[shotIdx].cssVar})`;
+        attnShotTrail.style.opacity = '0.45';
+      }
+    }
+
+    // 10. Histogram ticks
+    const showHist = histTotal > 0 && (isHoldingSample || ts < histVisibleUntil);
+    for (let i = 0; i < 5; i++) {
+      const bar = attnHistBars[i];
+      const tru = attnHistTrue[i];
+      if (!bar || !tru) continue;
+      if (!showHist) {
+        bar.style.display = 'none';
+        tru.style.display = 'none';
+      } else {
+        const frac = histCounts[i] / histTotal;
+        const h = frac * 18;
+        const th = dispP[i] * 18;
+        bar.style.display = '';
+        bar.setAttribute('y1', (TOKEN_Y[i] + 9).toFixed(1));
+        bar.setAttribute('y2', (TOKEN_Y[i] + 9 - h).toFixed(1));
+        bar.style.stroke = `var(${READOUT_SECTIONS[i].cssVar})`;
+        tru.style.display = '';
+        tru.setAttribute('y1', (TOKEN_Y[i] + 9 - th).toFixed(1));
+        tru.setAttribute('y2', (TOKEN_Y[i] + 9 - th).toFixed(1));
+      }
+    }
+    if (!showHist && histTotal > 0 && ts >= histVisibleUntil) {
+      histCounts = [0, 0, 0, 0, 0];
+      histTotal = 0;
+      if (attnHistCapEl) attnHistCapEl.hidden = true;
+    }
+
+    // 11. Live region & 10Hz T readout
     if (maxIdx !== lastArgmaxIdx) {
       lastArgmaxIdx = maxIdx;
       if (attnLiveEl) attnLiveEl.textContent = `Current section: ${READOUT_SECTIONS[maxIdx].label}`;
     }
-
-    const now = performance.now();
-    if (attnTempEl && now - lastTempTextTs >= 100) {
-      lastTempTextTs = now;
+    if (attnTempEl && ts - lastTempTextTs >= 100) {
+      lastTempTextTs = ts;
       attnTempEl.textContent = `T=${currentTemp.toFixed(2)}`;
-    }
-  }
-
-  function stepAttentionSprings(ts) {
-    attnRafId = null;
-    const dt = lastSpringTs ? Math.min(0.05, Math.max(0.001, (ts - lastSpringTs) / 1000)) : 0.016;
-    lastSpringTs = ts;
-
-    // Decay scroll velocity EMA when idle so T tightens back down within ~400ms
-    if (ts - prevScrollTs > 40) {
-      velEma *= Math.exp(-dt * 8);
-      if (velEma < 0.002) velEma = 0;
-      computeSoftmaxTarget(window.scrollY);
+      updateRegimeUi();
     }
 
-    const isReduced = prefersReducedMotion || document.documentElement.getAttribute('data-reduce-motion') === 'true';
-    let moving = velEma > 0.002;
-    const k = 170;
-    const c = 18;
-
-    for (let i = 0; i < 5; i++) {
-      if (isReduced) {
-        dispP[i] = targetP[i];
-        velP[i] = 0;
-      } else {
-        const force = k * (targetP[i] - dispP[i]) - c * velP[i];
-        velP[i] += force * dt;
-        dispP[i] += velP[i] * dt;
-        if (Math.abs(targetP[i] - dispP[i]) > 0.0008 || Math.abs(velP[i]) > 0.0008) {
-          moving = true;
-        } else {
-          dispP[i] = targetP[i];
-          velP[i] = 0;
-        }
-      }
-    }
-
-    renderAttentionFrame();
-
-    if (moving && !isReduced) {
-      attnRafId = requestAnimationFrame(stepAttentionSprings);
-    } else {
-      lastSpringTs = 0;
-      if (attnTempEl) attnTempEl.textContent = `T=${currentTemp.toFixed(2)}`;
+    const keepFlowing = !isReduced && dispP.some(p => p > 0.05);
+    if (anySpringMoving || anyStringActive || shotActive || showHist || keepFlowing) {
+      attnRafId = requestAnimationFrame(tickAttention);
     }
   }
 
   function updateLiveReadout(scrollYNow, force = false) {
     if (!readoutNav) return;
-    const now = performance.now();
-    const dt = Math.max(0.008, (now - prevScrollTs) / 1000);
-    const velPx = Math.abs(scrollYNow - prevScrollY) / dt;
-    const velNorm = Math.min(1, velPx / 2200);
-    velEma = force ? 0 : (velEma * 0.78 + velNorm * 0.22);
-    prevScrollY = scrollYNow;
-    prevScrollTs = now;
-
-    computeSoftmaxTarget(scrollYNow);
-
-    const isReduced = prefersReducedMotion || document.documentElement.getAttribute('data-reduce-motion') === 'true';
-    if (isReduced || force) {
+    lastInteractionTs = performance.now();
+    if (force) {
+      cacheAttentionGeometry();
+      smoothScroll = scrollYNow;
+      smoothScrollVel = 0;
+      speedEma = 0;
+      computeSoftmax(smoothScroll, manualTemp !== null ? manualTemp : 0.35);
       dispP = targetP.slice();
       velP = [0, 0, 0, 0, 0];
-      renderAttentionFrame();
-      if (attnTempEl) attnTempEl.textContent = `T=${currentTemp.toFixed(2)}`;
+      dotTargetY = 0;
+      for (let i = 0; i < 5; i++) dotTargetY += dispP[i] * TOKEN_Y[i];
+      dotY = dotTargetY;
+      tickAttention(performance.now());
       return;
     }
-
-    if (!attnRafId) {
-      lastSpringTs = now;
-      attnRafId = requestAnimationFrame(stepAttentionSprings);
-    }
+    wakeAttentionLoop();
   }
 
-  // Smooth scroll handler on token click
+  // Interactive bindings (pluck, scrub, T dial, sample, keyboard, visibility)
   if (readoutNav) {
-    attnTokens.forEach(tok => {
+    cacheAttentionGeometry();
+    window.addEventListener('resize', () => { cacheAttentionGeometry(); wakeAttentionLoop(); }, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && attnRafId) {
+        cancelAnimationFrame(attnRafId);
+        attnRafId = null;
+      } else if (!document.hidden) {
+        wakeAttentionLoop();
+      }
+    });
+
+    if ('IntersectionObserver' in window) {
+      const hudObs = new IntersectionObserver((entries) => {
+        isHudVisible = entries[0] ? entries[0].isIntersecting : true;
+        if (isHudVisible) wakeAttentionLoop();
+        else if (attnRafId) { cancelAnimationFrame(attnRafId); attnRafId = null; }
+      });
+      hudObs.observe(readoutNav);
+    }
+
+    // One-time hover discoverability hint
+    readoutNav.addEventListener('mouseenter', () => {
+      if (!hintShown && attnHintEl) {
+        hintShown = true;
+        attnHintEl.hidden = false;
+        setTimeout(() => { attnHintEl.hidden = true; }, 3000);
+      }
+    });
+
+    // Pluckable strings on pointer sweep
+    if (attnSvg) {
+      attnSvg.addEventListener('pointermove', (e) => {
+        const isReduced = prefersReducedMotion || document.documentElement.getAttribute('data-reduce-motion') === 'true';
+        if (isReduced || isDraggingDot || isDraggingTemp) return;
+        const rect = cachedSvgRect || attnSvg.getBoundingClientRect();
+        const sx = ((e.clientX - rect.left) / rect.width) * 182;
+        const sy = ((e.clientY - rect.top) / rect.height) * 134;
+        if (pointerSvgX < 0) { pointerSvgX = prevPointerSvgX = sx; pointerSvgY = prevPointerSvgY = sy; return; }
+        const pvy = sy - prevPointerSvgY;
+        prevPointerSvgX = pointerSvgX; prevPointerSvgY = pointerSvgY;
+        pointerSvgX = sx; pointerSvgY = sy;
+
+        for (let i = 0; i < 5; i++) {
+          const st = strings[i];
+          for (let j = 1; j < STR_N - 1; j++) {
+            const dist = Math.hypot(sx - st.px[j], sy - st.py[j]);
+            if (dist < 14) {
+              const push = Math.max(-8, Math.min(8, pvy * 0.65));
+              st.py[j] += push;
+              st.active = true;
+            }
+          }
+        }
+        lastInteractionTs = performance.now();
+        wakeAttentionLoop();
+      });
+    }
+
+    // Draggable scroll dot
+    if (attnDotGroup) {
+      attnDotGroup.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        isDraggingDot = true;
+        inertiaActive = false;
+        attnDotGroup.classList.add('is-dragging');
+        attnDotGroup.setPointerCapture(e.pointerId);
+        const rect = attnSvg.getBoundingClientRect();
+        dragDotY = dragDotPrevY = Math.max(RAIL_TOP, Math.min(RAIL_BOT, ((e.clientY - rect.top) / rect.height) * 134));
+        dragDotVelPx = 0;
+        wakeAttentionLoop();
+      });
+      attnDotGroup.addEventListener('pointermove', (e) => {
+        if (!isDraggingDot) return;
+        const rect = attnSvg.getBoundingClientRect();
+        dragDotPrevY = dragDotY;
+        dragDotY = Math.max(RAIL_TOP, Math.min(RAIL_BOT, ((e.clientY - rect.top) / rect.height) * 134));
+        dragDotVelPx = dragDotY - dragDotPrevY;
+      });
+      const endDotDrag = (e) => {
+        if (!isDraggingDot) return;
+        isDraggingDot = false;
+        attnDotGroup.classList.remove('is-dragging');
+        if (attnDotGroup.hasPointerCapture(e.pointerId)) attnDotGroup.releasePointerCapture(e.pointerId);
+        const isReduced = prefersReducedMotion || document.documentElement.getAttribute('data-reduce-motion') === 'true';
+        if (!isReduced && Math.abs(dragDotVelPx) > 0.6) {
+          inertiaActive = true;
+          inertiaVelScroll = (dragDotVelPx / (RAIL_BOT - RAIL_TOP)) * cachedMaxScroll * 18;
+        }
+        wakeAttentionLoop();
+      };
+      attnDotGroup.addEventListener('pointerup', endDotDrag);
+      attnDotGroup.addEventListener('pointercancel', endDotDrag);
+      attnDotGroup.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          const step = cachedMaxScroll * 0.05 * (e.key === 'ArrowDown' ? 1 : -1);
+          window.scrollTo({ top: Math.max(0, Math.min(cachedMaxScroll, window.scrollY + step)), behavior: 'auto' });
+        }
+      });
+    }
+
+    // Temperature dial
+    if (attnTempEl) {
+      attnTempEl.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        isDraggingTemp = true;
+        tempDragStartY = e.clientY;
+        tempDragStartVal = manualTemp !== null ? manualTemp : currentTemp;
+        attnTempEl.setPointerCapture(e.pointerId);
+      });
+      attnTempEl.addEventListener('pointermove', (e) => {
+        if (!isDraggingTemp) return;
+        const dy = tempDragStartY - e.clientY; // up = hotter
+        const logVal = Math.log(tempDragStartVal) + dy * 0.025;
+        manualTemp = Math.max(0.05, Math.min(3.0, Math.exp(logVal)));
+        currentTemp = manualTemp;
+        attnTempEl.textContent = `T=${currentTemp.toFixed(2)}`;
+        updateRegimeUi();
+        wakeAttentionLoop();
+      });
+      const endTempDrag = (e) => {
+        if (!isDraggingTemp) return;
+        isDraggingTemp = false;
+        if (attnTempEl.hasPointerCapture(e.pointerId)) attnTempEl.releasePointerCapture(e.pointerId);
+      };
+      attnTempEl.addEventListener('pointerup', endTempDrag);
+      attnTempEl.addEventListener('pointercancel', endTempDrag);
+      attnTempEl.addEventListener('dblclick', () => {
+        manualTemp = null;
+        updateRegimeUi();
+        wakeAttentionLoop();
+      });
+      attnTempEl.addEventListener('mouseenter', () => { isOverTemp = true; });
+      attnTempEl.addEventListener('mouseleave', () => { isOverTemp = false; });
+      attnTempEl.addEventListener('wheel', (e) => {
+        if (!isOverTemp) return;
+        e.preventDefault();
+        const cur = manualTemp !== null ? manualTemp : currentTemp;
+        const logVal = Math.log(cur) + (e.deltaY < 0 ? 0.12 : -0.12);
+        manualTemp = Math.max(0.05, Math.min(3.0, Math.exp(logVal)));
+        currentTemp = manualTemp;
+        attnTempEl.textContent = `T=${currentTemp.toFixed(2)}`;
+        updateRegimeUi();
+        wakeAttentionLoop();
+      }, { passive: false });
+      attnTempEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          manualTemp = null;
+          updateRegimeUi();
+          wakeAttentionLoop();
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          const cur = manualTemp !== null ? manualTemp : currentTemp;
+          const logVal = Math.log(cur) + (e.key === 'ArrowUp' ? 0.15 : -0.15);
+          manualTemp = Math.max(0.05, Math.min(3.0, Math.exp(logVal)));
+          currentTemp = manualTemp;
+          attnTempEl.textContent = `T=${currentTemp.toFixed(2)}`;
+          updateRegimeUi();
+          wakeAttentionLoop();
+        }
+      });
+    }
+
+    // Sample button (click = 1 sample + scroll; hold > 350ms = 8Hz rapid fire + histogram)
+    if (attnSampleBtn) {
+      attnSampleBtn.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        isHoldingSample = false;
+        sampleHoldTimer = setTimeout(() => {
+          isHoldingSample = true;
+          triggerSample(false, true);
+          sampleRepeatTimer = setInterval(() => triggerSample(false, true), 125);
+        }, 350);
+      });
+      const endSampleHold = () => {
+        clearTimeout(sampleHoldTimer);
+        clearInterval(sampleRepeatTimer);
+        if (!isHoldingSample) triggerSample(true, false);
+        isHoldingSample = false;
+      };
+      attnSampleBtn.addEventListener('pointerup', endSampleHold);
+      attnSampleBtn.addEventListener('pointercancel', endSampleHold);
+      attnSampleBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerSample(true, false);
+        }
+      });
+    }
+
+    // Token click smooth-scroll
+    attnTokens.forEach((tok, idx) => {
       tok.addEventListener('click', (e) => {
         e.preventDefault();
-        const targetId = tok.getAttribute('href').replace('#', '');
-        const targetEl = document.getElementById(targetId);
+        const targetEl = document.getElementById(READOUT_SECTIONS[idx].targetId);
         if (!targetEl) return;
         const isReduced = prefersReducedMotion || document.documentElement.getAttribute('data-reduce-motion') === 'true';
         targetEl.scrollIntoView({ behavior: isReduced ? 'instant' : 'smooth' });
         if (window.history && window.history.replaceState) {
-          window.history.replaceState(null, '', '#' + targetId);
+          window.history.replaceState(null, '', '#' + READOUT_SECTIONS[idx].targetId);
         }
       });
     });
-    window.addEventListener('themechange', () => renderAttentionFrame());
+
+    // Global keyboard shortcuts: 's' samples, '1'..'5' jumps with dot shot
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (document.activeElement && document.activeElement.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 's' || e.key === 'S') {
+        triggerSample(true, false);
+      } else if (e.key >= '1' && e.key <= '5') {
+        const idx = Number(e.key) - 1;
+        shotIdx = idx;
+        shotT = 0;
+        shotActive = true;
+        const targetEl = document.getElementById(READOUT_SECTIONS[idx].targetId);
+        if (targetEl) {
+          const isReduced = prefersReducedMotion || document.documentElement.getAttribute('data-reduce-motion') === 'true';
+          targetEl.scrollIntoView({ behavior: isReduced ? 'instant' : 'smooth' });
+        }
+        wakeAttentionLoop();
+      }
+    });
+
+    window.addEventListener('themechange', () => wakeAttentionLoop());
   }
+
+
 
   // -------------------------------------------------------------
   // 10. DEBUG OVERLAY & SAFE LAYER WRAPPER

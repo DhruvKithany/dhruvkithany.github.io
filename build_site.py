@@ -623,18 +623,47 @@ def build_home():
       <!-- Attention Arcs Scroll Map -->
       <nav aria-label="Section attention map" id="section-readout" class="attention-hud">
         <div class="attn-stage">
-          <svg class="attn-svg" viewBox="0 0 132 130" width="132" height="130" aria-hidden="true">
-            <line x1="18" y1="65" x2="48" y2="65" class="attn-stub" />
-            <circle cx="48" cy="65" r="2.5" class="attn-query-dot" />
-            <text x="14" y="61" class="attn-scroll-label">scroll</text>
-            <g class="attn-arcs">
-              <path class="attn-arc" data-idx="0" d="M 48 65 C 84 65, 92 15, 128 15" />
-              <path class="attn-arc" data-idx="1" d="M 48 65 C 84 65, 92 40, 128 40" />
-              <path class="attn-arc" data-idx="2" d="M 48 65 C 84 65, 92 65, 128 65" />
-              <path class="attn-arc" data-idx="3" d="M 48 65 C 84 65, 92 90, 128 90" />
-              <path class="attn-arc" data-idx="4" d="M 48 65 C 84 65, 92 115, 128 115" />
+          <svg class="attn-svg" viewBox="0 0 182 134" width="182" height="134">
+            <text x="4" y="12" class="attn-scroll-label" aria-hidden="true">scroll</text>
+            <line x1="20" y1="20" x2="20" y2="120" class="attn-rail" aria-hidden="true" />
+            <g class="attn-arcs" aria-hidden="true">
+              <path class="attn-arc" data-idx="0" d="" />
+              <path class="attn-arc" data-idx="1" d="" />
+              <path class="attn-arc" data-idx="2" d="" />
+              <path class="attn-arc" data-idx="3" d="" />
+              <path class="attn-arc" data-idx="4" d="" />
+              <path class="attn-flow" data-idx="0" d="" />
+              <path class="attn-flow" data-idx="1" d="" />
+              <path class="attn-flow" data-idx="2" d="" />
+              <path class="attn-flow" data-idx="3" d="" />
+              <path class="attn-flow" data-idx="4" d="" />
             </g>
-            <line class="attn-boundary-link" id="attn-boundary-link" x1="128" y1="15" x2="128" y2="40" stroke-dasharray="2 3" style="display:none;" />
+            <line class="attn-boundary-link" id="attn-boundary-link" x1="170" y1="26" x2="170" y2="48" stroke-dasharray="2 3" aria-hidden="true" style="display:none;" />
+            <g class="attn-end-dots" aria-hidden="true">
+              <circle class="attn-end-dot" data-idx="0" cx="170" cy="26" r="1.5" />
+              <circle class="attn-end-dot" data-idx="1" cx="170" cy="48" r="1.5" />
+              <circle class="attn-end-dot" data-idx="2" cx="170" cy="70" r="1.5" />
+              <circle class="attn-end-dot" data-idx="3" cx="170" cy="92" r="1.5" />
+              <circle class="attn-end-dot" data-idx="4" cx="170" cy="114" r="1.5" />
+            </g>
+            <g class="attn-hist" id="attn-hist" aria-hidden="true">
+              <line class="attn-hist-bar" data-idx="0" x1="164" y1="26" x2="164" y2="26" />
+              <line class="attn-hist-bar" data-idx="1" x1="164" y1="48" x2="164" y2="48" />
+              <line class="attn-hist-bar" data-idx="2" x1="164" y1="70" x2="164" y2="70" />
+              <line class="attn-hist-bar" data-idx="3" x1="164" y1="92" x2="164" y2="92" />
+              <line class="attn-hist-bar" data-idx="4" x1="164" y1="114" x2="164" y2="114" />
+              <line class="attn-hist-true" data-idx="0" x1="162" y1="26" x2="166" y2="26" />
+              <line class="attn-hist-true" data-idx="1" x1="162" y1="48" x2="166" y2="48" />
+              <line class="attn-hist-true" data-idx="2" x1="162" y1="70" x2="166" y2="70" />
+              <line class="attn-hist-true" data-idx="3" x1="162" y1="92" x2="166" y2="92" />
+              <line class="attn-hist-true" data-idx="4" x1="162" y1="114" x2="166" y2="114" />
+            </g>
+            <circle class="attn-shot-trail" id="attn-shot-trail" cx="20" cy="26" r="1.2" aria-hidden="true" style="display:none;" />
+            <circle class="attn-shot-dot" id="attn-shot-dot" cx="20" cy="26" r="2" aria-hidden="true" style="display:none;" />
+            <g class="attn-dot-group" id="attn-scroll-dot" tabindex="0" role="slider" aria-label="Scroll position scrubber" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <circle class="attn-dot-hit" cx="20" cy="26" r="12" fill="transparent" />
+              <circle class="attn-query-dot" id="attn-query-dot" cx="20" cy="26" r="2.5" />
+            </g>
           </svg>
           <div class="attn-tokens" role="list">
             <a href="#work" class="attn-token" data-section="work" role="listitem" aria-label="Jump to Work section"><span class="attn-name">work</span><span class="attn-p">0.00</span></a>
@@ -644,7 +673,18 @@ def build_home():
             <a href="#contact" class="attn-token" data-section="contact" role="listitem" aria-label="Jump to Contact section"><span class="attn-name">contact</span><span class="attn-p">0.00</span></a>
           </div>
         </div>
-        <div class="attn-temp" id="attn-temp">T=0.35</div>
+        <div class="attn-controls">
+          <div class="attn-dial-row">
+            <span class="attn-temp" id="attn-temp" tabindex="0" role="slider" aria-label="Softmax temperature dial" aria-valuemin="0.05" aria-valuemax="3.0" aria-valuenow="0.35">T=0.35</span>
+            <span class="attn-regime" id="attn-regime"></span>
+            <span class="attn-manual-mark" id="attn-manual-mark" hidden>manual</span>
+          </div>
+          <div class="attn-sample-row">
+            <button type="button" class="attn-sample-btn" id="attn-sample-btn" aria-label="Sample a section from the current softmax distribution">sample</button>
+            <span class="attn-hist-cap" id="attn-hist-cap" hidden>empirical vs p</span>
+          </div>
+          <div class="attn-hint" id="attn-hint" hidden>drag the dot. pluck the arcs. turn T.</div>
+        </div>
         <span class="sr-only" id="attn-live-region" aria-live="polite"></span>
       </nav>
 

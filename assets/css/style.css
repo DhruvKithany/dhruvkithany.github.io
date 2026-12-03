@@ -6412,3 +6412,189 @@ html, body {
 .siris-arch-diagram.is-hovering .siris-edge.is-active .siris-edge-lbl {
   opacity: 1;
 }
+
+/* ==========================================================================
+   ATTENTION ARCS TOY UPGRADE (FLUID + PLUCKABLE + DIAL + SAMPLE)
+   ========================================================================== */
+.attention-hud {
+  width: auto;
+  bottom: 16px;
+  left: 14px;
+}
+
+.attn-stage {
+  height: 134px;
+  align-items: flex-start;
+}
+
+.attn-svg {
+  width: 182px;
+  height: 134px;
+  will-change: transform;
+  pointer-events: auto;
+}
+
+.attn-scroll-label {
+  font-size: 10px;
+  opacity: 0.5;
+}
+
+.attn-rail {
+  stroke: var(--border-hairline);
+  stroke-width: 1;
+  opacity: 0.65;
+}
+
+.attn-flow {
+  fill: none;
+  stroke-dasharray: 2 10;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.attn-end-dot {
+  transition: none;
+}
+
+.attn-dot-group {
+  cursor: grab;
+  touch-action: none;
+}
+
+.attn-dot-group.is-dragging {
+  cursor: grabbing;
+}
+
+.attn-dot-group:focus-visible,
+.attn-temp:focus-visible,
+.attn-sample-btn:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.attn-tokens {
+  position: relative;
+  height: 134px;
+  padding-left: 8px;
+  justify-content: flex-start;
+  display: block;
+}
+
+.attn-token {
+  position: absolute;
+  left: 8px;
+  transform: translateY(-50%);
+  will-change: transform, opacity;
+}
+
+.attn-token[data-section="work"] { top: 26px; }
+.attn-token[data-section="experience"] { top: 48px; }
+.attn-token[data-section="education"] { top: 70px; }
+.attn-token[data-section="writing"] { top: 92px; }
+.attn-token[data-section="contact"] { top: 114px; }
+
+.attn-token.is-flashed {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.attn-controls {
+  margin-top: 2px;
+  padding-left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: auto;
+}
+
+.attn-dial-row,
+.attn-sample-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.attn-temp {
+  padding-left: 0;
+  margin-top: 0;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.attn-regime,
+.attn-manual-mark,
+.attn-hist-cap,
+.attn-hint {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+.attn-manual-mark::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  background: var(--accent-live, var(--text-primary));
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.attn-sample-btn {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.attn-sample-btn:hover {
+  color: var(--text-primary);
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.attn-hist-bar {
+  stroke-width: 1;
+  opacity: 0.75;
+}
+
+.attn-hist-true {
+  stroke: var(--text-primary);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.attn-hint {
+  opacity: 0.55;
+  transition: opacity 300ms ease;
+}
+
+@media (max-width: 767px) {
+  .attention-hud {
+    width: 140px;
+    bottom: 10px;
+    left: 8px;
+  }
+  .attn-svg {
+    width: 112px;
+  }
+  .attn-tokens {
+    padding-left: 4px;
+  }
+  .attn-token {
+    left: 4px;
+  }
+  .attn-token:not([data-active="true"]) {
+    display: none;
+  }
+  .attn-temp {
+    display: inline-block;
+  }
+}
