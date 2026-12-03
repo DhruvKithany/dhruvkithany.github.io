@@ -45,43 +45,33 @@
     });
   }
 
-  // SIRIS Engineering Diagram (Home): one-time draw-on + hover highlight
+  // SIRIS Thumbnail Layout Check (?debug=layout)
   const sirisDiagram = document.getElementById('siris-arch-diagram');
-  if (sirisDiagram) {
-    const reduce = prefersReducedMotion || document.documentElement.getAttribute('data-reduce-motion') === 'true';
-    if (reduce || !('IntersectionObserver' in window)) {
-      sirisDiagram.classList.add('is-drawn');
-    } else {
-      sirisDiagram.classList.add('is-ready');
-      const obs = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            sirisDiagram.classList.add('is-drawn');
-            obs.disconnect();
+  if (sirisDiagram && new URLSearchParams(window.location.search).get('debug') === 'layout') {
+    const checkLayout = function () {
+      const svg = Array.from(sirisDiagram.querySelectorAll('.siris-svg')).find(function (el) {
+        return getComputedStyle(el).display !== 'none';
+      });
+      if (!svg) return;
+      const svgRect = svg.getBoundingClientRect();
+      const items = Array.from(svg.querySelectorAll('.siris-lbl, .siris-slot'));
+      const boxes = items.map(function (el) { return { el: el, r: el.getBoundingClientRect() }; });
+      for (let i = 0; i < boxes.length; i++) {
+        const a = boxes[i].r;
+        if (a.left < svgRect.left - 1 || a.right > svgRect.right + 1 || a.top < svgRect.top - 1 || a.bottom > svgRect.bottom + 1) {
+          console.warn('SIRIS layout clip:', boxes[i].el.textContent, a, svgRect);
+        }
+        for (let j = i + 1; j < boxes.length; j++) {
+          const b = boxes[j].r;
+          const overlap = !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
+          if (overlap) {
+            console.warn('SIRIS layout overlap:', boxes[i].el.textContent, boxes[j].el.textContent);
           }
-        });
-      }, { threshold: 0.2 });
-      obs.observe(sirisDiagram);
-    }
-
-    const comps = sirisDiagram.querySelectorAll('.siris-comp');
-    const edges = sirisDiagram.querySelectorAll('.siris-edge');
-    comps.forEach(function (comp) {
-      const id = comp.getAttribute('data-comp');
-      comp.addEventListener('mouseenter', function () {
-        sirisDiagram.classList.add('is-hovering');
-        comps.forEach(function (c) { c.classList.toggle('is-active', c.getAttribute('data-comp') === id); });
-        edges.forEach(function (e) {
-          const list = (e.getAttribute('data-for') || '').split(/\s+/);
-          e.classList.toggle('is-active', list.indexOf(id) !== -1);
-        });
-      });
-      comp.addEventListener('mouseleave', function () {
-        sirisDiagram.classList.remove('is-hovering');
-        comps.forEach(function (c) { c.classList.remove('is-active'); });
-        edges.forEach(function (e) { e.classList.remove('is-active'); });
-      });
-    });
+        }
+      }
+    };
+    window.addEventListener('load', checkLayout);
+    window.addEventListener('resize', checkLayout);
   }
 
   // Copy email button in compact contact block

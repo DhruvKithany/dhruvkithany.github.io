@@ -6625,3 +6625,33 @@ pre {
   color: var(--bg-canvas) !important;
   border-color: var(--text-primary) !important;
 }
+
+/* SIRIS Thumbnail v2: 11px min text, hover brighten + arrow nudge */
+.siris-lbl--node {
+  font-size: 11px;
+  fill: var(--text-primary);
+  font-weight: 400;
+}
+
+.siris-lbl--hdr {
+  font-size: 11px;
+  fill: var(--text-muted);
+  opacity: 0.45;
+  font-weight: 400;
+}
+
+.siris-entry-arrow {
+  transition: transform 150ms ease;
+}
+
+.editorial-project-row:hover .siris-arch-diagram .siris-conn {
+  opacity: 0.85;
+}
+
+.editorial-project-row:hover .siris-entry-arrow {
+  transform: translateX(3px);
+}
+
+[data-theme="light"] .siris-lbl--hdr {
+  opacity: 0.72;
+}
