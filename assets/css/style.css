@@ -6618,3 +6618,10 @@ pre {
   background: var(--bg-surface) !important;
   border: 1px solid var(--border-hairline) !important;
 }
+
+.demo-btn[aria-pressed="true"],
+.demo-btn.active {
+  background: var(--text-primary) !important;
+  color: var(--bg-canvas) !important;
+  border-color: var(--text-primary) !important;
+}

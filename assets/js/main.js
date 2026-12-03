@@ -587,18 +587,34 @@
 
     function drawEegStaticFrame() {
       if (!canvas || !ctx) return;
-      const w = canvas.width;
-      const h = canvas.height;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width || canvas.width));
+      const h = Math.max(1, Math.round(rect.height || canvas.height));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cs = getComputedStyle(document.documentElement);
+      const bgCol = cs.getPropertyValue('--bg-canvas').trim() || '#0b0d10';
+      const gridCol = cs.getPropertyValue('--border-hairline').trim() || '#272b33';
+      const txtCol = cs.getPropertyValue('--text-primary').trim() || '#e8e8e6';
+      const expCol = cs.getPropertyValue('--accent-exp').trim() || '#6d9bc3';
+      const workCol = cs.getPropertyValue('--accent-work').trim() || '#c89b5c';
+      const bgAccCol = cs.getPropertyValue('--accent-bg').trim() || '#6aa383';
+
       const cfg = bandConfigs[activeBand] || bandConfigs.alpha;
 
       // Ensure crisp background
-      ctx.fillStyle = '#0B0B0E';
+      ctx.fillStyle = bgCol;
       ctx.fillRect(0, 0, w, h);
 
       // Grid lines
-      ctx.strokeStyle = '#1E1E24';
+      ctx.strokeStyle = gridCol;
       ctx.lineWidth = 1;
-      for (let y = 30; y < h; y += 30) {
+      for (let y = 34; y < h; y += 34) {
         ctx.beginPath();
         ctx.moveTo(0, y);
         ctx.lineTo(w, y);
@@ -607,27 +623,25 @@
 
       // 4 Channels with high visibility
       const channels = [
-        { label: 'AF3 (Frontal L)', freq: 10 * cfg.freqMultiplier, amp: 14 * cfg.ampMultiplier, y: h * 0.22, color: '#38BDF8' },
-        { label: 'AF4 (Frontal R)', freq: 10.4 * cfg.freqMultiplier, amp: 16 * cfg.ampMultiplier, y: h * 0.44, color: '#F59E0B' },
-        { label: 'T7 (Temporal L)', freq: 18 * cfg.freqMultiplier, amp: 10 * cfg.ampMultiplier, y: h * 0.66, color: '#E2E8F0' },
-        { label: 'O1 (Occipital L)', freq: 6 * cfg.freqMultiplier, amp: 15 * cfg.ampMultiplier, y: h * 0.86, color: '#10B981' }
+        { label: 'AF3 (Frontal L)', freq: 10 * cfg.freqMultiplier, amp: 12 * cfg.ampMultiplier, y: h * 0.22, color: expCol },
+        { label: 'AF4 (Frontal R)', freq: 10.4 * cfg.freqMultiplier, amp: 14 * cfg.ampMultiplier, y: h * 0.44, color: workCol },
+        { label: 'T7 (Temporal L)', freq: 18 * cfg.freqMultiplier, amp: 9 * cfg.ampMultiplier, y: h * 0.66, color: txtCol },
+        { label: 'O1 (Occipital L)', freq: 6 * cfg.freqMultiplier, amp: 13 * cfg.ampMultiplier, y: h * 0.86, color: bgAccCol }
       ];
 
+      const startX = Math.min(w * 0.42, 195);
       channels.forEach(ch => {
-        // Channel Label
-        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.font = '10px "Hack", monospace';
         ctx.fillStyle = ch.color;
-        ctx.fillText(`${ch.label}: ~${Math.round(ch.amp * (1 + Math.sin(eegPhase * 0.5) * 0.15))} µV`, 8, ch.y - 7);
+        ctx.fillText(`${ch.label}: ~${Math.round(ch.amp * (1 + Math.sin(eegPhase * 0.5) * 0.15))} µV`, 8, ch.y + 3);
 
-        // Waveform
         ctx.beginPath();
         ctx.strokeStyle = ch.color;
         ctx.lineWidth = 1.3;
         ctx.globalAlpha = 0.9;
 
-        const startX = 130;
         for (let x = startX; x < w; x += 3) {
-          const t = ((x - startX) / (w - startX)) * Math.PI * 6;
+          const t = ((x - startX) / Math.max(1, w - startX)) * Math.PI * 6;
           const val = Math.sin(t * ch.freq * 0.12 - eegPhase) * ch.amp +
                       Math.cos(t * 2.8 + eegPhase * 0.6) * (ch.amp * 0.3);
           const py = ch.y + val;
