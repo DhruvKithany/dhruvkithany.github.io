@@ -191,41 +191,12 @@ typedef struct {
          SECTION: DEMO & BYTECODE VISUALIZER
          ================================================================ -->
     <section id="demo" class="case-study-section">
-      <h2 class="section-title">Demo: Interactive C0 Bytecode VM Step-Through</h2>
-      <p class="section-desc">Step-by-step operand stack, call frame, and memory execution of compiled C0 bytecode:</p>
+      <h2 class="section-title">Live Systems Visualizer</h2>
+      <p class="section-desc">Interactive C0 bytecode execution debugger (disassembly, operand stack, call frames, and heap state): <a href="https://dhruvkithany.github.io/StackScope/?program=factorial&amp;step=0" target="_blank" rel="noopener noreferrer">Open StackScope</a></p>
 
-<div class="flagship-demo-card" data-demo="stackscope">
-<div class="demo-card-header">
-<span class="demo-badge">Simulated demo</span>
-<span class="demo-title">C0 Bytecode VM Stepper (~525 MIPS)</span>
-</div>
-<div class="demo-telemetry-row">
-<div>PC: <strong class="vm-val-pc">0x0000</strong></div>
-<div>Opcode: <strong class="vm-val-op" style="color:var(--accent-amber);">BIPUSH 4</strong></div>
-<div>Trap: <strong class="vm-val-trap" style="color:var(--accent-emerald);">TRAP_NONE (0x00)</strong></div>
-</div>
-<div class="scene-progress-bar"><div class="vm-val-progress" style="width:12.5%"></div></div>
-<div aria-label="VM Execution Controls" class="demo-toolbar" role="group">
-<button aria-label="Step to next VM instruction" class="demo-btn vm-step-btn" type="button">Step instruction</button>
-<button aria-label="Reset VM to instruction 0" class="demo-btn vm-reset-btn" data-noop-ok="Already at step 0 at initial load" type="button">Reset VM</button>
-<button aria-pressed="true" class="demo-btn vm-preset-btn active" data-noop-ok="Default active start preset at initial load" data-vm-step="0" type="button">Start (0x00)</button>
-<button aria-pressed="false" class="demo-btn vm-preset-btn" data-vm-step="2" type="button">IMUL (12)</button>
-<button aria-pressed="false" class="demo-btn vm-preset-btn" data-vm-step="7" type="button">RETURN (24)</button>
-</div>
-<div class="demo-telemetry-row">
-<div>Frame: <strong class="vm-val-frame">main() (depth: 1)</strong></div>
-<div>Heap: <strong class="vm-val-heap">0x1000 [alloc 32B]</strong></div>
-</div>
-<div aria-live="polite" class="demo-verdict-box" role="region">
-<span class="demo-verdict-label">Operand Stack (TOS):</span>
-<div class="vm-val-stack" style="margin-bottom:6px;"><span class="vm-stack-chip">[0]: 4</span></div>
-<div class="vm-val-desc" style="color:var(--text-secondary); font-size:12px;">Push immediate integer 4 onto operand stack.</div>
-</div>
-</div>
-
-      <figure class="case-study-figure" style="margin-top: 2rem;">
-        <img src="assets/images/stackscope_visualizer.webp" alt="StackScope C0 ISA Time-Travel Bytecode Visualizer showing operand stack and heap state" width="1280" height="720" loading="lazy">
-        <figcaption class="case-study-figure-caption">StackScope Execution Visualizer: operand stack, call frames, and memory layout inspection.</figcaption>
+      <figure class="case-study-figure" style="margin-top: 1.5rem; max-width: 780px;">
+        <img src="assets/images/stackscope_visualizer.png" alt="StackScope C0 ISA Time-Travel Bytecode Visualizer showing disassembly, operand stack, and call frames" style="width: 100%; height: auto; border: 1px solid var(--border-hairline); display: block;" loading="lazy">
+        <figcaption class="case-study-figure-caption">StackScope Execution Visualizer: disassembly, operand stack, call frames, and heap inspection.</figcaption>
       </figure>
     </section>
 
