@@ -4716,9 +4716,9 @@ body.reduce-motion * {
 
 .siris-mesh-node.active-node {
   opacity: 1 !important;
-  border-color: var(--pulse-blue, var(--accent-contact)) !important;
-  color: var(--text-bright, #FFFFFF) !important;
-  background: rgba(92, 225, 230, 0.12) !important;
+  border-color: var(--accent-contact) !important;
+  color: var(--text-primary) !important;
+  background: var(--bg-surface) !important;
 }
 
 .siris-token-packet {

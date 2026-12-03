@@ -399,7 +399,7 @@
         btn.classList.toggle('active', match);
         btn.setAttribute('aria-pressed', match ? 'true' : 'false');
       });
-      window.renderSirisScene(currentP);
+      window.renderSirisScene(1.0);
     }
 
     sirisBtns.forEach(btn => {
@@ -429,8 +429,8 @@
       }, { passive: true });
     }
 
-    // Initial render at p = 0
-    window.renderSirisScene(0);
+    // Initial render showing full Query 1 trace
+    window.renderSirisScene(1.0);
   }
 
   // 4. FLAGSHIP DEMO 2: STACKSCOPE C0 BYTECODE VM STEPPER
