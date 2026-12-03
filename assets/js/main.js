@@ -45,6 +45,45 @@
     });
   }
 
+  // SIRIS Engineering Diagram (Home): one-time draw-on + hover highlight
+  const sirisDiagram = document.getElementById('siris-arch-diagram');
+  if (sirisDiagram) {
+    const reduce = prefersReducedMotion || document.documentElement.getAttribute('data-reduce-motion') === 'true';
+    if (reduce || !('IntersectionObserver' in window)) {
+      sirisDiagram.classList.add('is-drawn');
+    } else {
+      sirisDiagram.classList.add('is-ready');
+      const obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            sirisDiagram.classList.add('is-drawn');
+            obs.disconnect();
+          }
+        });
+      }, { threshold: 0.2 });
+      obs.observe(sirisDiagram);
+    }
+
+    const comps = sirisDiagram.querySelectorAll('.siris-comp');
+    const edges = sirisDiagram.querySelectorAll('.siris-edge');
+    comps.forEach(function (comp) {
+      const id = comp.getAttribute('data-comp');
+      comp.addEventListener('mouseenter', function () {
+        sirisDiagram.classList.add('is-hovering');
+        comps.forEach(function (c) { c.classList.toggle('is-active', c.getAttribute('data-comp') === id); });
+        edges.forEach(function (e) {
+          const list = (e.getAttribute('data-for') || '').split(/\s+/);
+          e.classList.toggle('is-active', list.indexOf(id) !== -1);
+        });
+      });
+      comp.addEventListener('mouseleave', function () {
+        sirisDiagram.classList.remove('is-hovering');
+        comps.forEach(function (c) { c.classList.remove('is-active'); });
+        edges.forEach(function (e) { e.classList.remove('is-active'); });
+      });
+    });
+  }
+
   // Copy email button in compact contact block
   const copyEmailBtn = document.getElementById('copy-email-btn');
   if (copyEmailBtn) {

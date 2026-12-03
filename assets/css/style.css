@@ -6215,3 +6215,200 @@ html, body {
     display: none;
   }
 }
+
+/* ==========================================================================
+   SIRIS ENGINEERING-DRAWING DIAGRAM (HOME SELECTED WORK)
+   ========================================================================== */
+.siris-arch-diagram {
+  width: 100%;
+  position: relative;
+}
+
+.siris-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  color: var(--text-muted);
+}
+
+.siris-svg--mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .siris-svg--desktop {
+    display: none;
+  }
+  .siris-svg--mobile {
+    display: block;
+  }
+}
+
+.siris-boundary {
+  stroke: var(--border-hairline-strong);
+  stroke-width: 1;
+  opacity: 0.3;
+}
+
+.siris-step {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  fill: var(--text-muted);
+  opacity: 0.45;
+}
+
+.siris-lbl {
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+
+.siris-lbl--main {
+  font-size: 12px;
+  fill: var(--text-primary);
+}
+
+.siris-lbl--sub {
+  font-size: 10px;
+  fill: var(--text-muted);
+  opacity: 0.45;
+}
+
+.siris-lbl--xs {
+  font-size: 10px;
+  fill: var(--text-muted);
+  opacity: 0.65;
+}
+
+.siris-lbl--note {
+  font-size: 10px;
+  fill: var(--text-muted);
+  opacity: 0.5;
+}
+
+.siris-underline,
+.siris-title-rule {
+  stroke: var(--border-hairline-strong);
+  stroke-width: 1;
+}
+
+.siris-bracket {
+  fill: none;
+  stroke: var(--accent-work);
+  stroke-width: 1;
+}
+
+.siris-slot {
+  fill: none;
+  stroke: var(--border-hairline-strong);
+  stroke-width: 1;
+}
+
+.siris-idx-lbl {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 400;
+  fill: var(--text-muted);
+  opacity: 0.65;
+}
+
+.siris-conn,
+.siris-leader {
+  fill: none;
+  stroke: var(--border-hairline-strong);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.siris-tick {
+  stroke: var(--border-hairline-strong);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+.siris-edge-lbl {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 400;
+  fill: var(--text-muted);
+  opacity: 0.45;
+}
+
+[data-theme="light"] .siris-boundary {
+  opacity: 0.45;
+}
+
+[data-theme="light"] .siris-conn,
+[data-theme="light"] .siris-leader {
+  opacity: 0.65;
+}
+
+[data-theme="light"] .siris-lbl--sub,
+[data-theme="light"] .siris-edge-lbl,
+[data-theme="light"] .siris-step {
+  opacity: 0.72;
+}
+
+/* Scroll-triggered draw-on (plays once) */
+.siris-arch-diagram.is-ready .siris-conn {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  transition: stroke-dashoffset 900ms ease var(--draw-delay, 0ms), opacity 150ms ease;
+}
+
+.siris-arch-diagram.is-drawn .siris-conn {
+  stroke-dashoffset: 0;
+}
+
+.siris-arch-diagram.is-ready .siris-edge-lbl,
+.siris-arch-diagram.is-ready .siris-note {
+  opacity: 0;
+  transition: opacity 240ms ease var(--fade-delay, 350ms);
+}
+
+.siris-arch-diagram.is-drawn .siris-edge-lbl {
+  opacity: 0.45;
+}
+
+.siris-arch-diagram.is-drawn .siris-note {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .siris-arch-diagram.is-ready .siris-conn {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+  .siris-arch-diagram.is-ready .siris-edge-lbl,
+  .siris-arch-diagram.is-ready .siris-note {
+    opacity: 1;
+    transition: none;
+  }
+}
+
+/* Hover highlight */
+.siris-comp,
+.siris-edge {
+  transition: opacity 150ms ease;
+}
+
+.siris-comp {
+  cursor: default;
+}
+
+.siris-arch-diagram.is-hovering .siris-comp,
+.siris-arch-diagram.is-hovering .siris-edge {
+  opacity: 0.3;
+}
+
+.siris-arch-diagram.is-hovering .siris-comp.is-active,
+.siris-arch-diagram.is-hovering .siris-edge.is-active {
+  opacity: 1;
+}
+
+.siris-arch-diagram.is-hovering .siris-edge.is-active .siris-conn,
+.siris-arch-diagram.is-hovering .siris-edge.is-active .siris-edge-lbl {
+  opacity: 1;
+}

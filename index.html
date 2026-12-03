@@ -168,39 +168,185 @@
                 <p class="editorial-project-outcome">Production intent router and multi-agent system automating enterprise governance workflows with user-delegated Microsoft Entra ID scoping.</p>
               </div>
               <div class="editorial-project-media editorial-project-media--diagram">
-                <svg class="siris-thumb-svg" viewBox="0 0 560 280" width="560" height="280" role="img" aria-label="SIRIS two-level hub-and-spoke architecture diagram">
-                  <rect x="140" y="16" width="280" height="44" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="280" y="36" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="12" font-weight="700" text-anchor="middle">Query + Entra ID Token</text>
-                  <text x="280" y="51" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">User.Delegated scope</text>
+                <div class="siris-arch-diagram" id="siris-arch-diagram">
+                  <svg class="siris-svg siris-svg--desktop" viewBox="0 0 640 310" width="640" height="310" role="img" aria-label="SIRIS architecture: Query with Entra ID token crosses the user-token trust boundary into the ARB Intent Router, classifying into three intent lanes for scoped retrieval across 6 isolated SharePoint indexes.">
+                    <defs>
+                      <marker id="siris-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
+                        <path d="M 0 0.5 L 5.5 3 L 0 5.5 z" fill="currentColor" />
+                      </marker>
+                    </defs>
 
-                  <line x1="280" y1="60" x2="280" y2="86" stroke="var(--border-hairline-strong)" />
+                    <!-- Trust Boundary -->
+                    <rect class="siris-boundary" x="158" y="24" width="468" height="232" fill="none" stroke-dasharray="4 4" />
+                    <text class="siris-lbl siris-lbl--xs" x="168" y="38">scoped to user token</text>
 
-                  <rect x="120" y="86" width="320" height="46" fill="none" stroke="var(--accent-work)" />
-                  <text x="280" y="107" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="12" font-weight="700" text-anchor="middle">ARB Intent Router</text>
-                  <text x="280" y="123" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Classification only, 0 knowledge sources</text>
+                    <!-- Step Markers -->
+                    <text class="siris-step" x="14" y="106">01</text>
+                    <text class="siris-step" x="180" y="64">02</text>
+                    <text class="siris-step" x="356" y="64">03</text>
+                    <text class="siris-step" x="536" y="64">04</text>
 
-                  <line x1="280" y1="132" x2="280" y2="152" stroke="var(--border-hairline-strong)" />
-                  <line x1="95" y1="152" x2="465" y2="152" stroke="var(--border-hairline-strong)" />
-                  <line x1="95" y1="152" x2="95" y2="168" stroke="var(--border-hairline-strong)" />
-                  <line x1="280" y1="152" x2="280" y2="168" stroke="var(--border-hairline-strong)" />
-                  <line x1="465" y1="152" x2="465" y2="168" stroke="var(--border-hairline-strong)" />
+                    <!-- 01: Entry -->
+                    <g class="siris-comp" data-comp="entry">
+                      <text class="siris-lbl siris-lbl--main" x="14" y="132">Query + Entra ID</text>
+                      <text class="siris-lbl siris-lbl--sub" x="14" y="146">User.Delegated scope</text>
+                      <line class="siris-underline" x1="14" y1="136" x2="128" y2="136" />
+                    </g>
 
-                  <rect x="16" y="168" width="158" height="36" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="95" y="190" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Standards / Principles</text>
+                    <!-- Edge 01 -> 02 -->
+                    <g class="siris-edge" data-for="entry router" style="--draw-delay: 0ms;">
+                      <path class="siris-conn" d="M 132 132 L 180 132" marker-end="url(#siris-arrow)" />
+                      <line class="siris-tick" x1="158" y1="129" x2="158" y2="135" />
+                      <text class="siris-edge-lbl" x="156" y="123" text-anchor="middle">token + query</text>
+                    </g>
 
-                  <rect x="201" y="168" width="158" height="36" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="280" y="190" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Exceptions / PtBs</text>
+                    <!-- 02: Router (Largest, L-shaped gold corner brackets) -->
+                    <g class="siris-comp siris-comp--router" data-comp="router">
+                      <path class="siris-bracket" d="M 184 110 L 184 102 L 192 102" />
+                      <path class="siris-bracket" d="M 314 102 L 322 102 L 322 110" />
+                      <path class="siris-bracket" d="M 184 154 L 184 162 L 192 162" />
+                      <path class="siris-bracket" d="M 314 162 L 322 162 L 322 154" />
+                      <text class="siris-lbl siris-lbl--main" x="253" y="126" text-anchor="middle">ARB Intent Router</text>
+                      <text class="siris-lbl siris-lbl--sub" x="253" y="142" text-anchor="middle">classification only, 0 sources</text>
+                    </g>
 
-                  <rect x="386" y="168" width="158" height="36" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="465" y="190" fill="var(--text-primary)" font-family="var(--font-mono)" font-size="10" text-anchor="middle">Roadmaps / PPDs</text>
+                    <!-- Annotation next to router -->
+                    <g class="siris-note" style="--fade-delay: 420ms;">
+                      <path class="siris-leader" d="M 253 166 L 253 190 L 236 190" />
+                      <text class="siris-lbl siris-lbl--note" x="168" y="204">classifies intent, retrieves nothing</text>
+                    </g>
 
-                  <line x1="95" y1="204" x2="95" y2="224" stroke="var(--border-hairline-strong)" />
-                  <line x1="280" y1="204" x2="280" y2="224" stroke="var(--border-hairline-strong)" />
-                  <line x1="465" y1="204" x2="465" y2="224" stroke="var(--border-hairline-strong)" />
+                    <!-- Edge 02 -> 03 -->
+                    <g class="siris-edge" data-for="router lane1 lane2 lane3" style="--draw-delay: 220ms;">
+                      <path class="siris-conn" d="M 326 132 L 352 132" marker-end="url(#siris-arrow)" />
+                      <path class="siris-conn" d="M 339 132 L 339 87 Q 339 84 342 84 L 352 84" marker-end="url(#siris-arrow)" />
+                      <path class="siris-conn" d="M 339 132 L 339 177 Q 339 180 342 180 L 352 180" marker-end="url(#siris-arrow)" />
+                      <text class="siris-edge-lbl" x="339" y="76" text-anchor="middle">intent label</text>
+                    </g>
 
-                  <rect x="16" y="224" width="528" height="38" fill="none" stroke="var(--border-hairline-strong)" />
-                  <text x="280" y="247" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="11" text-anchor="middle">6 Isolated SharePoint Indexes (per-user RBAC)</text>
-                </svg>
+                    <!-- 03: Three Intent Lanes -->
+                    <g class="siris-comp" data-comp="lane1">
+                      <text class="siris-lbl siris-lbl--main" x="356" y="88">Standards / Principles</text>
+                      <line class="siris-underline" x1="356" y1="92" x2="492" y2="92" />
+                    </g>
+                    <g class="siris-comp" data-comp="lane2">
+                      <text class="siris-lbl siris-lbl--main" x="356" y="136">Exceptions / PtBs</text>
+                      <line class="siris-underline" x1="356" y1="140" x2="466" y2="140" />
+                    </g>
+                    <g class="siris-comp" data-comp="lane3">
+                      <text class="siris-lbl siris-lbl--main" x="356" y="184">Roadmaps / PPDs</text>
+                      <line class="siris-underline" x1="356" y1="188" x2="460" y2="188" />
+                    </g>
+
+                    <!-- Edge 03 -> 04 -->
+                    <g class="siris-edge" data-for="lane1 indexes" style="--draw-delay: 440ms;">
+                      <path class="siris-conn" d="M 496 84 L 512 84 Q 515 84 515 81 L 515 74 Q 515 71 518 71 L 532 71" marker-end="url(#siris-arrow)" />
+                      <path class="siris-conn" d="M 496 84 L 512 84 Q 515 84 515 87 L 515 92 Q 515 95 518 95 L 532 95" marker-end="url(#siris-arrow)" />
+                      <text class="siris-edge-lbl" x="515" y="62" text-anchor="middle">scoped retrieval</text>
+                    </g>
+                    <g class="siris-edge" data-for="lane2 indexes" style="--draw-delay: 500ms;">
+                      <path class="siris-conn" d="M 470 132 L 512 132 Q 515 132 515 129 L 515 122 Q 515 119 518 119 L 532 119" marker-end="url(#siris-arrow)" />
+                      <path class="siris-conn" d="M 470 132 L 512 132 Q 515 132 515 135 L 515 140 Q 515 143 518 143 L 532 143" marker-end="url(#siris-arrow)" />
+                    </g>
+                    <g class="siris-edge" data-for="lane3 indexes" style="--draw-delay: 560ms;">
+                      <path class="siris-conn" d="M 464 180 L 512 180 Q 515 180 515 177 L 515 170 Q 515 167 518 167 L 532 167" marker-end="url(#siris-arrow)" />
+                      <path class="siris-conn" d="M 464 180 L 512 180 Q 515 180 515 183 L 515 188 Q 515 191 518 191 L 532 191" marker-end="url(#siris-arrow)" />
+                    </g>
+
+                    <!-- 04: 6 Isolated SharePoint Indexes -->
+                    <g class="siris-comp" data-comp="indexes">
+                      <rect class="siris-slot" x="536" y="64" width="14" height="14" /><text class="siris-idx-lbl" x="556" y="74">idx 1</text>
+                      <rect class="siris-slot" x="536" y="88" width="14" height="14" /><text class="siris-idx-lbl" x="556" y="98">idx 2</text>
+                      <rect class="siris-slot" x="536" y="112" width="14" height="14" /><text class="siris-idx-lbl" x="556" y="122">idx 3</text>
+                      <rect class="siris-slot" x="536" y="136" width="14" height="14" /><text class="siris-idx-lbl" x="556" y="146">idx 4</text>
+                      <rect class="siris-slot" x="536" y="160" width="14" height="14" /><text class="siris-idx-lbl" x="556" y="170">idx 5</text>
+                      <rect class="siris-slot" x="536" y="184" width="14" height="14" /><text class="siris-idx-lbl" x="556" y="194">idx 6</text>
+                      <text class="siris-lbl siris-lbl--sub" x="536" y="214">6 SharePoint indexes</text>
+                    </g>
+
+                    <!-- Annotation next to indexes -->
+                    <g class="siris-note" style="--fade-delay: 640ms;">
+                      <path class="siris-leader" d="M 543 220 L 543 236 L 526 236" />
+                      <text class="siris-lbl siris-lbl--note" x="358" y="239">per-user RBAC, no cross-index access</text>
+                    </g>
+
+                    <!-- Title Block (Bottom Right) -->
+                    <g class="siris-title-block">
+                      <line class="siris-title-rule" x1="486" y1="270" x2="626" y2="270" />
+                      <text class="siris-lbl siris-lbl--xs" x="626" y="284" text-anchor="end">SIRIS / system overview</text>
+                      <text class="siris-lbl siris-lbl--sub" x="626" y="298" text-anchor="end">illustrative, simplified</text>
+                    </g>
+                  </svg>
+
+                  <!-- Mobile Top-to-Bottom SVG (<768px) -->
+                  <svg class="siris-svg siris-svg--mobile" viewBox="0 0 340 430" width="340" height="430" aria-hidden="true">
+                    <defs>
+                      <marker id="siris-arrow-m" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
+                        <path d="M 0 0.5 L 5.5 3 L 0 5.5 z" fill="currentColor" />
+                      </marker>
+                    </defs>
+
+                    <rect class="siris-boundary" x="14" y="84" width="312" height="290" fill="none" stroke-dasharray="4 4" />
+                    <text class="siris-lbl siris-lbl--xs" x="24" y="98">scoped to user token</text>
+
+                    <text class="siris-step" x="24" y="26">01</text>
+                    <g class="siris-comp" data-comp="entry">
+                      <text class="siris-lbl siris-lbl--main" x="48" y="28">Query + Entra ID Token</text>
+                      <text class="siris-lbl siris-lbl--sub" x="48" y="42">User.Delegated scope</text>
+                      <line class="siris-underline" x1="48" y1="32" x2="210" y2="32" />
+                    </g>
+
+                    <g class="siris-edge" data-for="entry router">
+                      <path class="siris-conn" d="M 170 48 L 170 112" marker-end="url(#siris-arrow-m)" />
+                      <line class="siris-tick" x1="167" y1="84" x2="173" y2="84" />
+                      <text class="siris-edge-lbl" x="178" y="74">token + query</text>
+                    </g>
+
+                    <text class="siris-step" x="24" y="130">02</text>
+                    <g class="siris-comp siris-comp--router" data-comp="router">
+                      <path class="siris-bracket" d="M 76 122 L 76 116 L 84 116" />
+                      <path class="siris-bracket" d="M 256 116 L 264 116 L 264 122" />
+                      <path class="siris-bracket" d="M 76 154 L 76 160 L 84 160" />
+                      <path class="siris-bracket" d="M 256 160 L 264 160 L 264 154" />
+                      <text class="siris-lbl siris-lbl--main" x="170" y="135" text-anchor="middle">ARB Intent Router</text>
+                      <text class="siris-lbl siris-lbl--sub" x="170" y="150" text-anchor="middle">classification only, 0 sources</text>
+                    </g>
+
+                    <g class="siris-edge" data-for="router lane1 lane2 lane3">
+                      <path class="siris-conn" d="M 170 162 L 170 198" marker-end="url(#siris-arrow-m)" />
+                      <text class="siris-edge-lbl" x="178" y="184">intent label</text>
+                    </g>
+
+                    <text class="siris-step" x="24" y="214">03</text>
+                    <g class="siris-comp" data-comp="lane1"><text class="siris-lbl siris-lbl--main" x="52" y="216">Standards / Principles</text><line class="siris-underline" x1="52" y1="220" x2="188" y2="220" /></g>
+                    <g class="siris-comp" data-comp="lane2"><text class="siris-lbl siris-lbl--main" x="52" y="238">Exceptions / PtBs</text><line class="siris-underline" x1="52" y1="242" x2="162" y2="242" /></g>
+                    <g class="siris-comp" data-comp="lane3"><text class="siris-lbl siris-lbl--main" x="52" y="260">Roadmaps / PPDs</text><line class="siris-underline" x1="52" y1="264" x2="156" y2="264" /></g>
+
+                    <g class="siris-edge" data-for="lane1 lane2 lane3 indexes">
+                      <path class="siris-conn" d="M 170 268 L 170 302" marker-end="url(#siris-arrow-m)" />
+                      <text class="siris-edge-lbl" x="178" y="290">scoped retrieval</text>
+                    </g>
+
+                    <text class="siris-step" x="24" y="320">04</text>
+                    <g class="siris-comp" data-comp="indexes">
+                      <rect class="siris-slot" x="52" y="310" width="14" height="14" /><text class="siris-idx-lbl" x="72" y="321">idx 1</text>
+                      <rect class="siris-slot" x="132" y="310" width="14" height="14" /><text class="siris-idx-lbl" x="152" y="321">idx 2</text>
+                      <rect class="siris-slot" x="212" y="310" width="14" height="14" /><text class="siris-idx-lbl" x="232" y="321">idx 3</text>
+                      <rect class="siris-slot" x="52" y="336" width="14" height="14" /><text class="siris-idx-lbl" x="72" y="347">idx 4</text>
+                      <rect class="siris-slot" x="132" y="336" width="14" height="14" /><text class="siris-idx-lbl" x="152" y="347">idx 5</text>
+                      <rect class="siris-slot" x="212" y="336" width="14" height="14" /><text class="siris-idx-lbl" x="232" y="347">idx 6</text>
+                      <text class="siris-lbl siris-lbl--sub" x="52" y="364">6 Isolated SharePoint Indexes (per-user RBAC)</text>
+                    </g>
+
+                    <g class="siris-title-block">
+                      <line class="siris-title-rule" x1="196" y1="392" x2="326" y2="392" />
+                      <text class="siris-lbl siris-lbl--xs" x="326" y="406" text-anchor="end">SIRIS / system overview</text>
+                      <text class="siris-lbl siris-lbl--sub" x="326" y="420" text-anchor="end">illustrative, simplified</text>
+                    </g>
+                  </svg>
+
+                  <span class="sr-only">Architecture components: 01 Query and Entra ID Token with User.Delegated scope outside the trust boundary; crossing the dashed user-token trust boundary into 02 ARB Intent Router (classification only, zero knowledge sources); 03 three intent lanes (Standards/Principles, Exceptions/PtBs, Roadmaps/PPDs); 04 six isolated SharePoint indexes (idx 1 through idx 6) enforced with per-user RBAC.</span>
+                </div>
               </div>
             </a>
 
