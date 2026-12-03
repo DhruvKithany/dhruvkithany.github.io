@@ -5895,3 +5895,173 @@ html, body {
 .arch-link.active {
   stroke: var(--accent-work) !important;
 }
+
+/* ==========================================================================
+   CLEAN HTML/CSS SIRIS ARCHITECTURE TOPOLOGY PANEL (ZERO OVERFLOW)
+   ========================================================================== */
+.siris-arch-panel {
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  width: 100%;
+}
+
+.siris-arch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent-work);
+}
+
+.siris-arch-muted {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.siris-arch-hub {
+  padding: 14px;
+  border-bottom: 1px solid var(--border-hairline);
+  text-align: left;
+}
+
+.siris-arch-hub-title {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.siris-arch-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.siris-arch-grid .arch-agent-node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border: none;
+  border-right: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.siris-arch-grid .arch-agent-node:nth-child(3n) {
+  border-right: none;
+}
+
+.siris-arch-grid .arch-agent-node:nth-child(n+4) {
+  border-bottom: none;
+}
+
+.arch-node-name {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.arch-node-sub {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.siris-arch-grid .arch-agent-node:hover {
+  background: var(--bg-canvas);
+}
+
+.siris-arch-grid .arch-agent-node.active,
+.siris-arch-grid .arch-agent-node[aria-pressed="true"] {
+  background: var(--text-primary);
+}
+
+.siris-arch-grid .arch-agent-node.active .arch-node-name,
+.siris-arch-grid .arch-agent-node[aria-pressed="true"] .arch-node-name {
+  color: var(--bg-canvas);
+}
+
+.siris-arch-grid .arch-agent-node.active .arch-node-sub,
+.siris-arch-grid .arch-agent-node[aria-pressed="true"] .arch-node-sub {
+  color: var(--bg-canvas);
+  opacity: 0.8;
+}
+
+.siris-arch-grounding {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-hairline);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 0.75rem;
+}
+
+.siris-arch-ground-label {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.agent-inspector-box {
+  padding: 12px 14px;
+  background: var(--bg-canvas);
+}
+
+.inspector-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.inspector-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.inspector-name {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--accent-work);
+}
+
+.inspector-desc {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin: 0;
+  max-width: 65ch;
+}
+
+@media (max-width: 700px) {
+  .siris-arch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .siris-arch-grid .arch-agent-node:nth-child(3n) {
+    border-right: 1px solid var(--border-hairline);
+  }
+  .siris-arch-grid .arch-agent-node:nth-child(2n) {
+    border-right: none;
+  }
+  .siris-arch-grid .arch-agent-node:nth-child(n+4) {
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .siris-arch-grid .arch-agent-node:nth-child(n+5) {
+    border-bottom: none;
+  }
+}
