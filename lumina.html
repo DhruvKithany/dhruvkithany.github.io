@@ -197,8 +197,8 @@
           <div class="point-card">
             <span class="point-title">1. Circular StabilityGauge with Harmonic Glow</span>
             <p class="point-desc">
-              Renders a 270-degree circular arc ($120 \times 120$ px) measuring overall presenter stability. Implements smooth velocity interpolation:
-              <code>self.value += (self.target_value - self.value) * 0.1</code>. When high kinesic entropy or wrist fidgeting is detected, the gauge transitions from calm cyan to pulsing red with an alpha breathing cycle ($150 + 105 \sin(\text{phase})$).
+              Renders a 270-degree circular arc (120 &times; 120 px) measuring overall presenter stability. Implements smooth velocity interpolation:
+              <code>self.value += (self.target_value - self.value) * 0.1</code>. When high kinesic entropy or wrist fidgeting is detected, the gauge transitions from calm cyan to pulsing red with an alpha breathing cycle (<code>150 + 105 * sin(phase)</code>).
             </p>
           </div>
 
