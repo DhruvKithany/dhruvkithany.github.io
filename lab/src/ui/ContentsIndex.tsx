@@ -9,8 +9,11 @@ export function ContentsIndex() {
   const selectObject = useLabStore((s) => s.selectObject);
   const labelsOn = useLabStore((s) => s.labelsOn);
   const toggleLabels = useLabStore((s) => s.toggleLabels);
+  const seated = useLabStore((s) => s.seated);
 
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+
+  if (seated) return null;
 
   return (
     <aside className="contents-shell" id="lab-nav" aria-label="Lab contents index">

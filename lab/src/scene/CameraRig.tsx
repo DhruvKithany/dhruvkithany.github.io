@@ -20,6 +20,8 @@ export function CameraRig() {
   const zoomDelta = useLabStore((s) => s.zoomDelta);
   const resetCounter = useLabStore((s) => s.resetCounter);
 
+  const isOverview = cameraPreset === 'lab' && !activeObject && !seated;
+
   const animRef = useRef<{
     active: boolean;
     elapsed: number;
@@ -38,6 +40,9 @@ export function CameraRig() {
     endTarget: new THREE.Vector3(),
   });
 
+  // Seated mode limited-cone look offset
+  const seatedOffsetRef = useRef({ yaw: 0, pitch: 0, targetYaw: 0, targetPitch: 0 });
+  const baseTargetRef = useRef(new THREE.Vector3(4.0, 1.32, -1.2));
   const lastZoomRef = useRef(0);
 
   useEffect(() => {
@@ -55,6 +60,9 @@ export function CameraRig() {
       endPos = preset.position;
       endTarget = preset.target;
     }
+
+    baseTargetRef.current.set(...endTarget);
+    seatedOffsetRef.current = { yaw: 0, pitch: 0, targetYaw: 0, targetPitch: 0 };
 
     const reducedMotion =
       typeof window !== 'undefined' &&
@@ -79,6 +87,55 @@ export function CameraRig() {
     };
   }, [cameraPreset, activeObject, resetCounter, camera]);
 
+  // Seated parallax mouse + arrow keys
+  useEffect(() => {
+    if (!seated) return;
+
+    const onMove = (e: PointerEvent) => {
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      seatedOffsetRef.current.targetYaw = THREE.MathUtils.clamp(nx * 0.35, -0.4, 0.4);
+      seatedOffsetRef.current.targetPitch = THREE.MathUtils.clamp(-ny * 0.22, -0.25, 0.25);
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+      const step = 0.08;
+      if (e.key === 'ArrowLeft') {
+        seatedOffsetRef.current.targetYaw = THREE.MathUtils.clamp(
+          seatedOffsetRef.current.targetYaw - step,
+          -0.45,
+          0.45
+        );
+      } else if (e.key === 'ArrowRight') {
+        seatedOffsetRef.current.targetYaw = THREE.MathUtils.clamp(
+          seatedOffsetRef.current.targetYaw + step,
+          -0.45,
+          0.45
+        );
+      } else if (e.key === 'ArrowUp') {
+        seatedOffsetRef.current.targetPitch = THREE.MathUtils.clamp(
+          seatedOffsetRef.current.targetPitch + step,
+          -0.28,
+          0.28
+        );
+      } else if (e.key === 'ArrowDown') {
+        seatedOffsetRef.current.targetPitch = THREE.MathUtils.clamp(
+          seatedOffsetRef.current.targetPitch - step,
+          -0.28,
+          0.28
+        );
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [seated]);
+
+  // Handle + / - zoom buttons
   useEffect(() => {
     const controls = controlsRef.current;
     if (!controls || zoomDelta === lastZoomRef.current) return;
@@ -87,11 +144,12 @@ export function CameraRig() {
 
     const dir = new THREE.Vector3().subVectors(camera.position, controls.target);
     const dist = dir.length();
-    const nextDist = THREE.MathUtils.clamp(dist + diff * 1.3, 2.2, 17.0);
+    const minD = isOverview ? 2.2 : 0.85;
+    const nextDist = THREE.MathUtils.clamp(dist + diff * 1.3, minD, 17.0);
     dir.normalize().multiplyScalar(nextDist);
     camera.position.copy(controls.target).add(dir);
     controls.update();
-  }, [zoomDelta, camera]);
+  }, [zoomDelta, camera, isOverview]);
 
   useFrame((_, delta) => {
     const controls = controlsRef.current;
@@ -109,6 +167,16 @@ export function CameraRig() {
       if (t >= 1) {
         animRef.current.active = false;
       }
+    } else if (seated) {
+      const s = seatedOffsetRef.current;
+      s.yaw = THREE.MathUtils.lerp(s.yaw, s.targetYaw, Math.min(1, delta * 8));
+      s.pitch = THREE.MathUtils.lerp(s.pitch, s.targetPitch, Math.min(1, delta * 8));
+      controls.target.set(
+        baseTargetRef.current.x,
+        baseTargetRef.current.y + s.pitch,
+        baseTargetRef.current.z + s.yaw
+      );
+      controls.update();
     }
   });
 
@@ -121,12 +189,12 @@ export function CameraRig() {
       dampingFactor={0.08}
       enableRotate={!seated}
       enableZoom={!seated}
-      minDistance={2.2}
+      minDistance={isOverview ? 2.2 : 0.85}
       maxDistance={17.0}
-      minAzimuthAngle={0.05}
-      maxAzimuthAngle={1.45}
-      minPolarAngle={0.28}
-      maxPolarAngle={1.32}
+      minAzimuthAngle={isOverview ? 0.05 : -Infinity}
+      maxAzimuthAngle={isOverview ? 1.45 : Infinity}
+      minPolarAngle={isOverview ? 0.28 : 0.15}
+      maxPolarAngle={isOverview ? 1.32 : 1.48}
       onStart={() => {
         animRef.current.active = false;
       }}
