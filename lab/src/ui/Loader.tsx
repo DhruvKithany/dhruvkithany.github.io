@@ -1,26 +1,37 @@
 import { useEffect, useState } from 'react';
-import { PHASE1_COUNTS } from '../content/phase1Data';
+import { ROLES } from '../content/roles';
+import { PROJECTS } from '../content/projects';
+import { REFLECTIONS } from '../content/reflections';
 import { SITE } from '../content/site';
 import { useLabStore } from '../store/useLabStore';
 
 const BOOT_LINES = [
   '$ ./enter_lab --user visitor',
   'mounting benches: cs, statistics, mathematics ... ok',
-  `loading notebooks (${PHASE1_COUNTS.notebooks}) ... ok`,
-  `loading prototypes (${PHASE1_COUNTS.prototypes}) ... ok`,
-  `loading reading journal (${PHASE1_COUNTS.reflections}) ... ok`,
+  `loading notebooks (${ROLES.length}) ... ok`,
+  `loading prototypes (${PROJECTS.length}) ... ok`,
+  `loading reading journal (${REFLECTIONS.length}) ... ok`,
   'calibrating plotter ... ok',
 ];
 
 export function Loader() {
   const entered = useLabStore((s) => s.entered);
   const setEntered = useLabStore((s) => s.setEntered);
+  const applyHash = useLabStore((s) => s.applyHash);
   const [visibleLines, setVisibleLines] = useState(0);
   const [exiting, setExiting] = useState(false);
 
   const reducedMotion =
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Auto-enter if visitor arrives directly via a deep link hash (e.g. #/projects/stackscope)
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hash.length > 2) {
+      applyHash(window.location.hash);
+      setEntered(true);
+    }
+  }, [applyHash, setEntered]);
 
   useEffect(() => {
     if (reducedMotion) {
@@ -69,7 +80,13 @@ export function Loader() {
         ))}
 
         <div className="loader-progress-row">
-          <div className="loader-bar-track" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+          <div
+            className="loader-bar-track"
+            role="progressbar"
+            aria-valuenow={pct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
             <div className="loader-bar-fill" style={{ width: `${pct}%` }} />
           </div>
           <span className="loader-pct">{pct}%</span>

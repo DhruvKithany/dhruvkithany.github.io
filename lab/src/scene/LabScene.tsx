@@ -1,18 +1,29 @@
 import { useLabStore } from '../store/useLabStore';
-import {
-  PHASE1_BOOK_SPINES,
-  PHASE1_NOTEBOOK_LABELS,
-  PHASE1_PROTOTYPE_LABELS,
-} from '../content/phase1Data';
+import { ROLES } from '../content/roles';
+import { PROJECTS } from '../content/projects';
+import { REFLECTIONS } from '../content/reflections';
 import { CameraRig } from './CameraRig';
 import { HotspotLabels } from './HotspotLabels';
 
+const SPINE_COLORS = [
+  '#2c3e50', '#3f4d3b', '#4c3b4d', '#3a3532', '#522b29',
+  '#2f4550', '#5c2c2c', '#2d4739', '#4e4438', '#363b48',
+  '#594a3c', '#312c38', '#2c423b', '#46382e', '#5a3928',
+  '#383842', '#2f4838', '#414756', '#4f3232', '#27292e',
+];
+
 export function LabScene() {
   const selectObject = useLabStore((s) => s.selectObject);
+  const selectRole = useLabStore((s) => s.selectRole);
+  const selectProject = useLabStore((s) => s.selectProject);
+  const selectReflection = useLabStore((s) => s.selectReflection);
   const lightingPreset = useLabStore((s) => s.lightingPreset);
   const toggleLighting = useLabStore((s) => s.toggleLighting);
 
   const isDay = lightingPreset === 'day';
+
+  // Compute grid rows cleanly so 8-12+ projects fit automatically
+  const projCols = Math.ceil(PROJECTS.length / 2);
 
   return (
     <>
@@ -31,7 +42,7 @@ export function LabScene() {
       <pointLight position={[3.6, 2.2, 1.5]} intensity={isDay ? 0.4 : 1.8} distance={5} color="#ffd59a" />
       <pointLight position={[-4.5, 2.4, 2.0]} intensity={isDay ? 0.3 : 1.6} distance={5} color="#ffcb80" />
 
-      {/* Dollhouse Cutaway Room: 12 x 8 slab (3:2), back wall (z=-4), left wall (x=-6) */}
+      {/* Dollhouse Cutaway Room */}
       <group>
         <mesh position={[0, -0.1, 0]}>
           <boxGeometry args={[12.2, 0.2, 8.2]} />
@@ -119,15 +130,15 @@ export function LabScene() {
         ))}
       </group>
 
-      {/* Left Wall: Notebook Shelf (6 notebooks) */}
-      <group
-        position={[-5.75, 0, -1.4]}
-        onClick={(e) => {
-          e.stopPropagation();
-          selectObject('experience-shelf');
-        }}
-      >
-        <mesh position={[0.25, 0.45, 0]}>
+      {/* Left Wall: Notebook Shelf (derived from ROLES) */}
+      <group position={[-5.75, 0, -1.4]}>
+        <mesh
+          position={[0.25, 0.45, 0]}
+          onClick={(e) => {
+            e.stopPropagation();
+            selectObject('experience-shelf');
+          }}
+        >
           <boxGeometry args={[0.7, 0.9, 2.6]} />
           <meshStandardMaterial color="#24272e" roughness={0.7} />
         </mesh>
@@ -135,33 +146,48 @@ export function LabScene() {
           <boxGeometry args={[0.45, 0.06, 2.4]} />
           <meshStandardMaterial color="#423428" roughness={0.75} />
         </mesh>
-        {PHASE1_NOTEBOOK_LABELS.map((nb, i) => (
-          <mesh key={nb.id} position={[0.12, 1.82, -0.85 + i * 0.34]}>
+        {ROLES.map((nb, i) => (
+          <mesh
+            key={nb.id}
+            position={[0.12, 1.82, -0.85 + i * 0.34]}
+            onClick={(e) => {
+              e.stopPropagation();
+              selectRole(nb.id);
+            }}
+          >
             <boxGeometry args={[0.3, 0.46, 0.11]} />
-            <meshStandardMaterial color={nb.color} roughness={0.8} />
+            <meshStandardMaterial color={nb.spineColor} roughness={0.8} />
           </mesh>
         ))}
       </group>
 
-      {/* Left Wall: Reading Corner (20 spines) */}
-      <group
-        position={[-5.7, 0, 1.9]}
-        onClick={(e) => {
-          e.stopPropagation();
-          selectObject('reading-shelf');
-        }}
-      >
-        <mesh position={[0.15, 1.15, 0]}>
+      {/* Left Wall: Reading Corner (derived from REFLECTIONS) */}
+      <group position={[-5.7, 0, 1.9]}>
+        <mesh
+          position={[0.15, 1.15, 0]}
+          onClick={(e) => {
+            e.stopPropagation();
+            selectObject('reading-shelf');
+          }}
+        >
           <boxGeometry args={[0.48, 2.3, 2.2]} />
           <meshStandardMaterial color="#2c241d" roughness={0.8} />
         </mesh>
-        {PHASE1_BOOK_SPINES.map((b, i) => {
-          const row = i < 10 ? 0 : 1;
-          const col = i % 10;
+        {REFLECTIONS.map((ref, i) => {
+          const perRow = Math.ceil(REFLECTIONS.length / 2);
+          const row = i < perRow ? 0 : 1;
+          const col = i % perRow;
           return (
-            <mesh key={b.title} position={[0.22, 1.65 - row * 0.65, -0.82 + col * 0.18]}>
+            <mesh
+              key={ref.slug}
+              position={[0.22, 1.65 - row * 0.65, -0.82 + col * 0.18]}
+              onClick={(e) => {
+                e.stopPropagation();
+                selectReflection(ref.slug);
+              }}
+            >
               <boxGeometry args={[0.26, 0.38, 0.09]} />
-              <meshStandardMaterial color={b.color} roughness={0.85} />
+              <meshStandardMaterial color={SPINE_COLORS[i % SPINE_COLORS.length]} roughness={0.85} />
             </mesh>
           );
         })}
@@ -175,34 +201,44 @@ export function LabScene() {
         </mesh>
       </group>
 
-      {/* Center Floor: Prototype Display Table (8 prototypes) */}
-      <group
-        position={[-0.3, 0, 0.4]}
-        onClick={(e) => {
-          e.stopPropagation();
-          selectObject('projects-table');
-        }}
-      >
-        <mesh position={[0, 0.76, 0]}>
-          <boxGeometry args={[3.4, 0.1, 1.6]} />
+      {/* Center Floor: Prototype Display Table (derived from PROJECTS) */}
+      <group position={[-0.3, 0, 0.4]}>
+        <mesh
+          position={[0, 0.76, 0]}
+          onClick={(e) => {
+            e.stopPropagation();
+            selectObject('projects-table');
+          }}
+        >
+          <boxGeometry args={[3.6, 0.1, 1.65]} />
           <meshStandardMaterial color="#252830" roughness={0.6} />
         </mesh>
         {[
-          [-1.5, 0.36, -0.65],
-          [1.5, 0.36, -0.65],
-          [-1.5, 0.36, 0.65],
-          [1.5, 0.36, 0.65],
+          [-1.6, 0.36, -0.65],
+          [1.6, 0.36, -0.65],
+          [-1.6, 0.36, 0.65],
+          [1.6, 0.36, 0.65],
         ].map((pos, idx) => (
           <mesh key={idx} position={pos as [number, number, number]}>
             <boxGeometry args={[0.1, 0.72, 0.1]} />
             <meshStandardMaterial color="#181a20" metalness={0.5} />
           </mesh>
         ))}
-        {PHASE1_PROTOTYPE_LABELS.map((p, i) => {
-          const row = i < 4 ? 0 : 1;
-          const col = i % 4;
+        {PROJECTS.map((p, i) => {
+          const row = i < projCols ? 0 : 1;
+          const col = i % projCols;
+          const xStart = -1.25;
+          const xSpan = 2.5;
+          const px = projCols > 1 ? xStart + (col / (projCols - 1)) * xSpan : 0;
           return (
-            <group key={p.id} position={[-1.1 + col * 0.73, 0.94, -0.35 + row * 0.7]}>
+            <group
+              key={p.id}
+              position={[px, 0.94, -0.35 + row * 0.7]}
+              onClick={(e) => {
+                e.stopPropagation();
+                selectProject(p.id);
+              }}
+            >
               <mesh>
                 <boxGeometry args={[0.32, 0.24, 0.28]} />
                 <meshStandardMaterial color="#3c424f" metalness={0.3} roughness={0.4} />
@@ -222,6 +258,12 @@ export function LabScene() {
           <boxGeometry args={[1.6, 0.08, 2.8]} />
           <meshStandardMaterial color="#2a241e" roughness={0.75} />
         </mesh>
+        {/* Keyboard on desk */}
+        <mesh position={[-0.25, 0.815, 0.3]}>
+          <boxGeometry args={[0.24, 0.025, 0.62]} />
+          <meshStandardMaterial color="#1a1d24" roughness={0.6} />
+        </mesh>
+        {/* Terminal Monitor + Stand */}
         <group
           position={[0.3, 1.32, 0.3]}
           onClick={(e) => {
@@ -229,6 +271,10 @@ export function LabScene() {
             selectObject('cs-terminal');
           }}
         >
+          <mesh position={[0, -0.42, 0]}>
+            <boxGeometry args={[0.12, 0.2, 0.16]} />
+            <meshStandardMaterial color="#1c1f24" metalness={0.5} />
+          </mesh>
           <mesh>
             <boxGeometry args={[0.18, 0.72, 0.95]} />
             <meshStandardMaterial color="#1c1f24" roughness={0.5} />
@@ -239,6 +285,7 @@ export function LabScene() {
           </mesh>
         </group>
 
+        {/* Machine Rack */}
         <group
           position={[0.4, 1.45, -1.0]}
           onClick={(e) => {
@@ -258,6 +305,7 @@ export function LabScene() {
           ))}
         </group>
 
+        {/* CS Stool */}
         <group
           position={[-1.05, 0, 0.35]}
           onClick={(e) => {

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { LabScene } from './scene/LabScene';
 import { Loader } from './ui/Loader';
@@ -6,16 +7,25 @@ import { PresetNav } from './ui/PresetNav';
 import { ZoomControls } from './ui/ZoomControls';
 import { DetailPanel } from './ui/DetailPanel';
 import { useLabStore } from './store/useLabStore';
-import { PHASE1_PANELS } from './content/phase1Data';
+import { OBJECT_MAP } from './content/site';
 
 export function App() {
   const entered = useLabStore((s) => s.entered);
   const activeObject = useLabStore((s) => s.activeObject);
   const panelOpen = useLabStore((s) => s.panelOpen);
+  const applyHash = useLabStore((s) => s.applyHash);
+
+  useEffect(() => {
+    const onHash = () => {
+      applyHash(window.location.hash);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [applyHash]);
 
   const announcement =
-    panelOpen && activeObject && PHASE1_PANELS[activeObject]
-      ? `Opened ${PHASE1_PANELS[activeObject].heading}`
+    panelOpen && activeObject && OBJECT_MAP[activeObject]
+      ? `Opened ${OBJECT_MAP[activeObject].label}`
       : '';
 
   return (

@@ -1,0 +1,53 @@
+export const EDUCATION = {
+  eyebrow: 'EDUCATION // BACKGROUND',
+  heading: 'Education, Leadership & Certifications.',
+  uwMadison: {
+    institution: 'University of Wisconsin–Madison',
+    location: 'Madison, WI',
+    dates: 'Aug 2025 – Dec 2027',
+    degrees:
+      'Triple major: B.S. Computer Science, B.S. Statistics, B.S. Mathematics with concentration in Programming and Computing',
+    certificate: 'Certificate: Data Science',
+    coursework: [
+      'Data Structures & Algorithms',
+      'Intro to Artificial Intelligence',
+      'Data Management for Data Science',
+      'Data Science Modeling I & II',
+      'Theory of Probability',
+      'Discrete Mathematics',
+      'Multivariable Calculus & Linear Algebra',
+      'R for Statistics I & II',
+      'Computer Architecture & Computer Engineering',
+      'CMU 15-122',
+      'CMU 15-112',
+    ],
+  },
+  cmu: {
+    institution: 'Carnegie Mellon University',
+    program: 'School of Computer Science Pre-College (non-degree)',
+    location: 'Pittsburgh, PA',
+    dates: 'May 2024 – Aug 2024',
+    course: '15-122 Principles of Imperative Computation',
+  },
+  eagleScout: {
+    title: 'Eagle Scout, Boy Scouts of America',
+    dates: 'May 2020 – Feb 2025',
+    summary:
+      'Led an 11-person team across 165 hours to build 10 wildlife rehabilitation shelters and a turtle habitat ($380.30 outlay vs. $1,200+ retail, zero public fundraising).',
+    stats: [
+      { value: '165 hrs', label: 'service' },
+      { value: '11', label: 'team members' },
+      { value: '10', label: 'wildlife shelters' },
+    ],
+    caseStudyUrl: 'https://dhruvkithany.github.io/eagle.html',
+  },
+  certifications: [
+    'GCP Social & Behavioral Research (CITI, Sep 2026)',
+    'AI Literacy (IBM, Feb 2026)',
+    'Digital Transformation with Google Cloud (Google, Feb 2026)',
+    'Cybersecurity Fundamentals (IBM, Feb 2026)',
+    'Enterprise Design Thinking Practitioner (IBM, Feb 2026)',
+    'UW Internet/Records-Based Research (CITI, Jan 2026)',
+    'UW Human Subjects Protections (CITI, Jan 2026)',
+  ],
+};

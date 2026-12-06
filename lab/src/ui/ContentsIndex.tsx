@@ -1,12 +1,24 @@
 import { useState } from 'react';
-import { CONTENTS_ITEMS } from '../content/phase1Data';
 import { ACCENTS, SITE } from '../content/site';
+import { ROLES } from '../content/roles';
+import { PROJECTS } from '../content/projects';
+import { AccentKey, ObjectKey } from '../content/types';
 import { useLabStore } from '../store/useLabStore';
+
+interface ContentsEntry {
+  num: string;
+  label: string;
+  accent: AccentKey;
+  objectKey: ObjectKey;
+  subItems?: { id: string; label: string; onClick: () => void }[];
+}
 
 export function ContentsIndex() {
   const contentsOpen = useLabStore((s) => s.contentsOpen);
   const toggleContents = useLabStore((s) => s.toggleContents);
   const selectObject = useLabStore((s) => s.selectObject);
+  const selectRole = useLabStore((s) => s.selectRole);
+  const selectProject = useLabStore((s) => s.selectProject);
   const labelsOn = useLabStore((s) => s.labelsOn);
   const toggleLabels = useLabStore((s) => s.toggleLabels);
   const seated = useLabStore((s) => s.seated);
@@ -14,6 +26,46 @@ export function ContentsIndex() {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   if (seated) return null;
+
+  const items: ContentsEntry[] = [
+    { num: '01', label: 'About (CS)', accent: 'cs', objectKey: 'cs-terminal' },
+    { num: '02', label: 'Statistics', accent: 'stats', objectKey: 'stats-table' },
+    { num: '03', label: 'Mathematics', accent: 'math', objectKey: 'math-chalkboard' },
+    {
+      num: '04',
+      label: `Experience (${ROLES.length})`,
+      accent: 'experience',
+      objectKey: 'experience-shelf',
+      subItems: ROLES.map((r) => ({
+        id: r.id,
+        label: r.orgShort,
+        onClick: () => selectRole(r.id),
+      })),
+    },
+    {
+      num: '05',
+      label: `Projects (${PROJECTS.length})`,
+      accent: 'projects',
+      objectKey: 'projects-table',
+      subItems: PROJECTS.map((p) => ({
+        id: p.id,
+        label: p.name.split(':')[0],
+        onClick: () => selectProject(p.id),
+      })),
+    },
+    { num: '06', label: 'Reading', accent: 'reading', objectKey: 'reading-shelf' },
+    { num: '07', label: 'Education', accent: 'education', objectKey: 'wall-frames' },
+    {
+      num: '08',
+      label: 'Contact & Resume',
+      accent: 'contact',
+      objectKey: 'front-desk',
+      subItems: [
+        { id: 'contact', label: 'Contact', onClick: () => selectObject('front-desk') },
+        { id: 'resume', label: 'Resume', onClick: () => selectObject('resume-clipboard') },
+      ],
+    },
+  ];
 
   return (
     <aside className="contents-shell" id="lab-nav" aria-label="Lab contents index">
@@ -43,7 +95,7 @@ export function ContentsIndex() {
         </div>
 
         <div className="contents-list">
-          {CONTENTS_ITEMS.map((item) => {
+          {items.map((item) => {
             const hasSub = Boolean(item.subItems && item.subItems.length > 0);
             const isOpen = Boolean(expanded[item.num]);
 
@@ -75,7 +127,7 @@ export function ContentsIndex() {
                         key={sub.id}
                         type="button"
                         className="contents-subbtn"
-                        onClick={() => selectObject(sub.objectKey)}
+                        onClick={sub.onClick}
                       >
                         {sub.label}
                       </button>
