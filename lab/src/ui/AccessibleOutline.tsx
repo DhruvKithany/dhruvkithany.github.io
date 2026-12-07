@@ -1,0 +1,74 @@
+import { ABOUT, SKILLS } from '../content/about';
+import { BENCHES } from '../content/benches';
+import { CONTACT } from '../content/contact';
+import { EDUCATION } from '../content/education';
+import { PROJECTS } from '../content/projects';
+import { REFLECTIONS, WRITING_META } from '../content/reflections';
+import { ROLES } from '../content/roles';
+import { SITE } from '../content/site';
+
+export function AccessibleOutline() {
+  return (
+    <section className="sr-only" aria-label="Portfolio text outline">
+      <h1>{SITE.title}</h1>
+      <p>{ABOUT.bio}</p>
+      <p>{ABOUT.nowLine}</p>
+
+      <h2>Statistics &amp; Mathematics</h2>
+      <p>{BENCHES.stats.paragraphs.join(' ')}</p>
+      <p>{BENCHES.math.paragraphs.join(' ')}</p>
+
+      <h2>Experience ({ROLES.length})</h2>
+      <ul>
+        {ROLES.map((r) => (
+          <li key={r.id}>
+            <h3>{r.title} — {r.org} ({r.dates})</h3>
+            <p>{r.paragraphs.join(' ')}</p>
+          </li>
+        ))}
+      </ul>
+
+      <h2>Projects ({PROJECTS.length})</h2>
+      <ul>
+        {PROJECTS.map((p) => (
+          <li key={p.id}>
+            <h3>{p.name}</h3>
+            <p>{p.paragraph}</p>
+            <a href={p.caseStudyUrl}>{p.name} case study</a>
+            {p.githubUrl && <a href={p.githubUrl}>{p.name} GitHub</a>}
+          </li>
+        ))}
+      </ul>
+
+      <h2>{WRITING_META.heading} ({REFLECTIONS.length})</h2>
+      <p>{WRITING_META.tagline}</p>
+      <ul>
+        {REFLECTIONS.map((ref) => (
+          <li key={ref.slug}>
+            <a href={ref.url}>{ref.title} by {ref.author} ({ref.date})</a> — {ref.verdict}
+          </li>
+        ))}
+      </ul>
+
+      <h2>Education &amp; Certifications</h2>
+      <p>{EDUCATION.uwMadison.institution}: {EDUCATION.uwMadison.degrees}; {EDUCATION.uwMadison.certificate} ({EDUCATION.uwMadison.dates}).</p>
+      <p>{EDUCATION.cmu.institution}: {EDUCATION.cmu.program} — {EDUCATION.cmu.course}.</p>
+      <p>{EDUCATION.eagleScout.title}: {EDUCATION.eagleScout.summary}</p>
+      <ul>
+        {EDUCATION.certifications.map((c) => (
+          <li key={c}>{c}</li>
+        ))}
+      </ul>
+
+      <h2>Skills</h2>
+      {SKILLS.groups.map((g) => (
+        <p key={g.name}>{g.name}: {g.items.join(', ')}</p>
+      ))}
+
+      <h2>Contact</h2>
+      <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+      <a href={CONTACT.resume.externalPdfUrl}>Resume PDF</a>
+      <a href={SITE.classicViewUrl}>Classic 2D portfolio</a>
+    </section>
+  );
+}

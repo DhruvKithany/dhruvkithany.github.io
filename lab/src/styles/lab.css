@@ -261,3 +261,83 @@ html, body, #root {
   font-family: var(--font-mono); font-size: 11px; line-height: 1.6; color: var(--fg);
   white-space: pre-wrap; background: rgba(0, 0, 0, 0.35); padding: 12px; border-radius: 6px; border: 1px solid var(--hairline);
 }
+
+/* Phase 4: Self-hosted fonts & Graceful Gate */
+@font-face {
+  font-family: 'Hack';
+  src: url('../assets/fonts/hack-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Hack';
+  src: url('../assets/fonts/hack-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-mono: 'JetBrains Mono', 'Hack', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.gate-card {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: rgba(244, 243, 239, 0.03);
+}
+
+.gate-reason {
+  color: var(--fg);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.gate-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.gate-primary-link {
+  display: inline-flex;
+  align-items: center;
+  background: var(--fg);
+  color: var(--bg-void);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.gate-secondary-link {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--hairline);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 9px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.gate-secondary-link:hover {
+  border-color: var(--fg);
+}
+
+.resume-fallback {
+  padding: 12px;
+  overflow-y: auto;
+  height: 100%;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-muted);
+}

@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { ROLES } from '../content/roles';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS } from '../content/reflections';
+import { CONTACT } from '../content/contact';
 import { SITE } from '../content/site';
 import { useLabStore } from '../store/useLabStore';
+import { EnvironmentCapabilities } from '../utils/capabilities';
 
 const BOOT_LINES = [
   '$ ./enter_lab --user visitor',
@@ -14,50 +16,48 @@ const BOOT_LINES = [
   'calibrating plotter ... ok',
 ];
 
-export function Loader() {
+export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
   const entered = useLabStore((s) => s.entered);
   const setEntered = useLabStore((s) => s.setEntered);
   const applyHash = useLabStore((s) => s.applyHash);
   const [visibleLines, setVisibleLines] = useState(0);
   const [exiting, setExiting] = useState(false);
 
-  const reducedMotion =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isGateActive = Boolean(caps.gateReason);
 
-  // Auto-enter if visitor arrives directly via a deep link hash (e.g. #/projects/stackscope)
+  // Auto-enter if visitor arrives directly via a deep link hash and WebGL is available
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.location.hash.length > 2) {
+    if (caps.webglAvailable && typeof window !== 'undefined' && window.location.hash.length > 2) {
       applyHash(window.location.hash);
       setEntered(true);
     }
-  }, [applyHash, setEntered]);
+  }, [applyHash, setEntered, caps.webglAvailable]);
 
   useEffect(() => {
-    if (reducedMotion) {
+    if (caps.prefersReducedMotion || isGateActive) {
       setVisibleLines(BOOT_LINES.length);
       return;
     }
     if (visibleLines >= BOOT_LINES.length) return;
     const t = setTimeout(() => setVisibleLines((v) => v + 1), 150);
     return () => clearTimeout(t);
-  }, [visibleLines, reducedMotion]);
+  }, [visibleLines, caps.prefersReducedMotion, isGateActive]);
 
   const ready = visibleLines >= BOOT_LINES.length;
   const pct = Math.round((visibleLines / BOOT_LINES.length) * 100);
 
   const handleEnter = () => {
-    if (!ready || exiting) return;
-    if (reducedMotion) {
+    if (!ready || exiting || !caps.webglAvailable) return;
+    if (caps.prefersReducedMotion) {
       setEntered(true);
       return;
     }
     setExiting(true);
-    setTimeout(() => setEntered(true), 360);
+    setTimeout(() => setEntered(true), 320);
   };
 
   useEffect(() => {
-    if (entered) return;
+    if (entered || isGateActive) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Enter' && ready) {
         e.preventDefault();
@@ -66,12 +66,12 @@ export function Loader() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [entered, ready]);
+  }, [entered, ready, isGateActive]);
 
   if (entered) return null;
 
   return (
-    <div className={`loader-screen ${exiting ? 'exiting' : ''}`}>
+    <main className={`loader-screen ${exiting ? 'exiting' : ''}`} aria-label="Lab entry loader">
       <div className="loader-box">
         {BOOT_LINES.slice(0, visibleLines).map((line, i) => (
           <div key={i} className={`loader-line ${line.endsWith('ok') ? 'ok' : ''}`}>
@@ -83,6 +83,7 @@ export function Loader() {
           <div
             className="loader-bar-track"
             role="progressbar"
+            aria-label="Asset loading progress"
             aria-valuenow={pct}
             aria-valuemin={0}
             aria-valuemax={100}
@@ -92,16 +93,43 @@ export function Loader() {
           <span className="loader-pct">{pct}%</span>
         </div>
 
-        {ready && (
-          <button
-            type="button"
-            className="loader-enter-btn"
-            onClick={handleEnter}
-            aria-label="Dhruv Kithany's research lab — press Enter to start"
-          >
-            <span className="cursor-block" aria-hidden="true" />
-            <span>Press Enter to enter the lab</span>
-          </button>
+        {isGateActive ? (
+          <div className="gate-card" role="region" aria-label="Fallback options">
+            <p className="gate-reason">{caps.gateReason}</p>
+            <div className="gate-links">
+              <a className="gate-primary-link" href={SITE.classicViewUrl}>
+                Classic view ↗
+              </a>
+              <a className="gate-secondary-link" href={CONTACT.resume.externalPdfUrl} target="_blank" rel="noopener noreferrer">
+                Resume PDF ↗
+              </a>
+              <a className="gate-secondary-link" href={`mailto:${CONTACT.email}`}>
+                {CONTACT.email}
+              </a>
+              {caps.webglAvailable && (
+                <button
+                  type="button"
+                  className="loader-enter-btn"
+                  style={{ marginTop: 4 }}
+                  onClick={handleEnter}
+                >
+                  Enter 3D lab anyway
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          ready && (
+            <button
+              type="button"
+              className="loader-enter-btn"
+              onClick={handleEnter}
+              aria-label="Dhruv Kithany's research lab — press Enter to start"
+            >
+              <span className="cursor-block" aria-hidden="true" />
+              <span>Press Enter to enter the lab</span>
+            </button>
+          )
         )}
       </div>
 
@@ -113,6 +141,6 @@ export function Loader() {
       >
         Classic view ↗
       </a>
-    </div>
+    </main>
   );
 }

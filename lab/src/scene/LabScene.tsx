@@ -13,9 +13,11 @@ import { TerminalScreen } from './TerminalScreen';
 import { PrototypeModels } from './PrototypeModels';
 import {
   makeChalkboardTexture,
+  makeContactShadowTexture,
   makeFrameTexture,
   makeRackTexture,
   makeStatsPlotTexture,
+  makeWoodTexture,
 } from './textures';
 
 const SPINE_COLORS = [
@@ -130,6 +132,8 @@ export function LabScene() {
   const chalkboardTex = useMemo(() => makeChalkboardTexture(), []);
   const statsTex = useMemo(() => makeStatsPlotTexture(), []);
   const rackTex = useMemo(() => makeRackTexture(SKILLS.rackLabels), []);
+  const woodTex = useMemo(() => makeWoodTexture('#2d251e'), []);
+  const shadowTex = useMemo(() => makeContactShadowTexture(), []);
   const frameTextures = useMemo(
     () => [
       makeFrameTexture('UW–Madison', ['B.S. Computer Science', 'B.S. Statistics', 'B.S. Mathematics', 'Prog & Computing', 'Cert: Data Science', 'Aug 2025 – Dec 2027'], ACCENTS.education),
@@ -231,6 +235,18 @@ export function LabScene() {
           <boxGeometry args={[4.4, 0.02, 2.4]} />
           <meshStandardMaterial color="#14171c" roughness={0.95} />
         </mesh>
+        {/* Lightweight baked-look contact shadows under benches & tables */}
+        {[
+          [-0.3, 0.025, 0.4, 4.0, 2.1],
+          [3.95, 0.02, -1.3, 2.2, 3.2],
+          [3.7, 0.02, 1.5, 2.0, 2.6],
+          [2.6, 0.02, 2.9, 2.4, 1.5],
+        ].map(([sx, sy, sz, sw, sh], idx) => (
+          <mesh key={idx} position={[sx, sy, sz]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[sw, sh]} />
+            <meshBasicMaterial map={shadowTex} transparent depthWrite={false} opacity={0.55} />
+          </mesh>
+        ))}
         <mesh position={[0, 2.2, -4.05]}>
           <boxGeometry args={[12.2, 4.4, 0.14]} />
           <meshStandardMaterial color={isDay ? '#282c34' : '#15171c'} roughness={0.9} />
@@ -410,7 +426,7 @@ export function LabScene() {
       <group position={[3.8, 0, -1.5]}>
         <mesh position={[0.2, 0.76, 0.2]}>
           <boxGeometry args={[1.6, 0.08, 2.8]} />
-          <meshStandardMaterial color="#2a241e" roughness={0.75} />
+          <meshStandardMaterial map={woodTex} roughness={0.75} />
         </mesh>
         <mesh position={[-0.25, 0.815, 0.3]}>
           <boxGeometry args={[0.24, 0.025, 0.62]} />
