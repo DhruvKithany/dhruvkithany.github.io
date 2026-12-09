@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ROLES } from '../content/roles';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS } from '../content/reflections';
@@ -39,25 +39,26 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
       return;
     }
     if (visibleLines >= BOOT_LINES.length) return;
-    const t = setTimeout(() => setVisibleLines((v) => v + 1), 150);
+    const t = setTimeout(() => setVisibleLines((v) => v + 1), 130);
     return () => clearTimeout(t);
   }, [visibleLines, caps.prefersReducedMotion, isGateActive]);
 
   const ready = visibleLines >= BOOT_LINES.length;
   const pct = Math.round((visibleLines / BOOT_LINES.length) * 100);
 
-  const handleEnter = () => {
+  const handleEnter = useCallback(() => {
     if (!ready || exiting || !caps.webglAvailable) return;
     if (caps.prefersReducedMotion) {
       setEntered(true);
       return;
     }
     setExiting(true);
-    setTimeout(() => setEntered(true), 320);
-  };
+    setTimeout(() => setEntered(true), 280);
+  }, [ready, exiting, caps.webglAvailable, caps.prefersReducedMotion, setEntered]);
 
+  // QA #9: Enter key works in EVERY loader state once ready (desktop, narrow mobile, reduced motion)
   useEffect(() => {
-    if (entered || isGateActive) return;
+    if (entered || !caps.webglAvailable) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Enter' && ready) {
         e.preventDefault();
@@ -66,12 +67,20 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [entered, ready, isGateActive]);
+  }, [entered, ready, caps.webglAvailable, handleEnter]);
 
   if (entered) return null;
 
   return (
-    <main className={`loader-screen ${exiting ? 'exiting' : ''}`} aria-label="Lab entry loader">
+    <main
+      className={`loader-screen ${exiting ? 'exiting' : ''}`}
+      aria-label="Lab entry loader"
+      onClick={(e) => {
+        // QA #9: Clicking loader background enters when ready (unless clicking a link/button)
+        if ((e.target as HTMLElement).closest('a, button')) return;
+        handleEnter();
+      }}
+    >
       <div className="loader-box">
         {BOOT_LINES.slice(0, visibleLines).map((line, i) => (
           <div key={i} className={`loader-line ${line.endsWith('ok') ? 'ok' : ''}`}>
@@ -100,47 +109,49 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
               <a className="gate-primary-link" href={SITE.classicViewUrl}>
                 Classic view ↗
               </a>
-              <a className="gate-secondary-link" href={CONTACT.resume.externalPdfUrl} target="_blank" rel="noopener noreferrer">
+              <a
+                className="gate-secondary-link"
+                href={SITE.resumeLocalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Resume PDF ↗
               </a>
               <a className="gate-secondary-link" href={`mailto:${CONTACT.email}`}>
                 {CONTACT.email}
               </a>
-              {caps.webglAvailable && (
-                <button
-                  type="button"
-                  className="loader-enter-btn"
-                  style={{ marginTop: 4 }}
-                  onClick={handleEnter}
-                >
-                  Enter 3D lab anyway
-                </button>
-              )}
             </div>
+            {caps.webglAvailable && (
+              <button
+                type="button"
+                className="loader-enter-btn"
+                onClick={handleEnter}
+                aria-label="Dhruv Kithany's research lab — press Enter to start"
+              >
+                <span className="cursor-block" aria-hidden="true" />
+                <span>Press Enter to enter the lab</span>
+              </button>
+            )}
           </div>
         ) : (
           ready && (
-            <button
-              type="button"
-              className="loader-enter-btn"
-              onClick={handleEnter}
-              aria-label="Dhruv Kithany's research lab — press Enter to start"
-            >
-              <span className="cursor-block" aria-hidden="true" />
-              <span>Press Enter to enter the lab</span>
-            </button>
+            <div className="loader-actions-row">
+              <button
+                type="button"
+                className="loader-enter-btn"
+                onClick={handleEnter}
+                aria-label="Dhruv Kithany's research lab — press Enter to start"
+              >
+                <span className="cursor-block" aria-hidden="true" />
+                <span>Press Enter to enter the lab</span>
+              </button>
+              <a className="loader-inline-classic" href={SITE.classicViewUrl}>
+                Classic view ↗
+              </a>
+            </div>
           )
         )}
       </div>
-
-      <a
-        className="loader-classic-link"
-        href={SITE.classicViewUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Classic view ↗
-      </a>
     </main>
   );
 }

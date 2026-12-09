@@ -1,6 +1,6 @@
 # The Lab — 3D Explorable Research-Lab Portfolio
 
-Interactive 3D portfolio for Dhruv Kithany (`https://dhruvkithany.github.io/`) built with **Vite + React + TypeScript + React Three Fiber + Three.js + Zustand**.
+Interactive 3D research-lab portfolio for Dhruv Kithany (`https://dhruvkithany.github.io/`) built with **Vite + React + TypeScript + React Three Fiber + Three.js + Zustand**.
 Lives on local branch `feat/the-lab-3d` under `PersonalSite/lab/` so the classic 2D portfolio at the root remains unchanged.
 
 ## Run, Build & Deploy
@@ -17,30 +17,44 @@ npm run dev
 npm run build
 ```
 
-### Base Path Configuration
+### Base Path & Local URLs
 `vite.config.ts` defaults to `base: process.env.VITE_BASE_PATH || '/lab/'`.
 - Deploy alongside the 2D site at `/lab/`: `npm run build` and copy `dist/` to `/lab/`.
-- Deploy to a root subdomain (e.g. `lab.dhruvkithany.dev`): `VITE_BASE_PATH=/ npm run build`.
+- Deploy to a root subdomain: `VITE_BASE_PATH=/ npm run build`.
+- `SITE.classicViewUrl` defaults to `../` (override with `VITE_CLASSIC_URL`) and Resume links default to `./Dhruv_Kithany_Resume__Website.pdf` so local/staging builds stay local instead of hitting production.
 
-## Adding Content via `src/content/` Only
+## Architecture & Deliberate Navigation Decisions (Section 13)
+- **Single source of truth (`src/content/`)**: All scene notebooks (`ROLES.length = 6`), prototype pedestals (`PROJECTS.length = 8`), reading spines (`REFLECTIONS.length = 20`), loader counts, and Contents counts derive dynamically from `src/content/`.
+- **Panel tabs inside Experience & Projects + expandable Contents sub-items**: Experience (`6`) and Projects (`8`) keep tab strips inside their detail panels AND expose clickable role/project sub-items inside the Contents drawer for direct jump access (`#/experience/<id>`, `#/projects/<id>`).
+- **Predictable Close/Escape rule**: Closing any panel or pressing `Escape` returns the camera to the preset view from which the visitor opened panels, with preset pressed state and URL hash synchronized. Standing from the CS stool (`Escape`) returns directly to the `CS` bench preset framing (`#/cs`) with labels restored. Clicking `Lab` or Reset (`↺`) always returns to the overview (`#/`).
+- **UI & Typography (`Section 9`)**: Self-hosted via `@fontsource/jetbrains-mono`, `@fontsource/instrument-serif`, and `@fontsource/inter` (zero external font or HDRI CDN requests). `Inter` is restricted strictly to panel narrative body prose; `Instrument Serif` is used for panel/Contents headings; `JetBrains Mono` drives all labels, buttons, tabs, badges, and numerals.
 
-All scene instances (lab notebooks, prototype models, reading spines) and counts are derived directly from typed arrays in `src/content/`:
+## Sourced 3D Assets & Recorded Licenses
 
-- **Add a Role**: Append a `Role` object to `ROLES` in `src/content/roles.ts`. A new notebook automatically appears on the Experience shelf, in the Contents sub-list, in the loader boot count, and in the `Prev`/`Next` tour.
-- **Add a Project**: Append a `Project` object to `PROJECTS` in `src/content/projects.ts` (set `prototype` key for `src/scene/PrototypeModels.tsx`). The prototype table grid handles 8–12+ entries automatically.
-- **Add a Reading Reflection**: Prepend/append a `Reflection` object to `REFLECTIONS` in `src/content/reflections.ts`. A new spine appears in the Reading corner and in the Reading panel.
+All `.glb` assets are compressed under `public/models/` (normalized to real-world meter scale, grounded at `y=0`, and re-mapped to the institutional dark walnut / cream enamel / Bakelite / brushed steel / muted cloth palette via `src/scene/NormalizedGLB.tsx`).
 
-## Asset Substitution List
+| File | Size | Pack / Source | License |
+| --- | --- | --- | --- |
+| `Bookshelf.glb` | 8.2 KB | Quaternius Ultimate House Interior Pack (`https://quaternius.com/packs/ultimatehouseinterior.html`) | CC0-1.0 |
+| `Chair_3.glb` | 22.1 KB | Quaternius Ultimate House Interior Pack (`https://quaternius.com/packs/ultimatehouseinterior.html`) | CC0-1.0 |
+| `Drawer_2.glb` | 16.0 KB | Quaternius Ultimate House Interior Pack (`https://quaternius.com/packs/ultimatehouseinterior.html`) | CC0-1.0 |
+| `Light_Desk.glb` | 12.8 KB | Quaternius Ultimate House Interior Pack (`https://quaternius.com/packs/ultimatehouseinterior.html`) | CC0-1.0 |
+| `Light_Floor1.glb` | 10.1 KB | Quaternius Ultimate House Interior Pack (`https://quaternius.com/packs/ultimatehouseinterior.html`) | CC0-1.0 |
+| `Stool.glb` | 18.1 KB | Quaternius Ultimate House Interior Pack (`https://quaternius.com/packs/ultimatehouseinterior.html`) | CC0-1.0 |
+| `Trashcan_Cylindric.glb` | 12.6 KB | Quaternius Ultimate House Interior Pack (`https://quaternius.com/packs/ultimatehouseinterior.html`) | CC0-1.0 |
+| `Computer.glb` | 36.1 KB | Quaternius Cyberpunk Pack (`https://quaternius.com/packs/cyberpunkgamekit.html`) | CC0-1.0 |
+| `coatRack.glb` | 9.9 KB | Kenney Furniture Kit (`https://kenney.nl/assets/furniture-kit`) | CC0-1.0 |
+| `desk.glb` | 15.0 KB | Kenney Furniture Kit (`https://kenney.nl/assets/furniture-kit`) | CC0-1.0 |
+| `computerKeyboard.glb` | 3.5 KB | Kenney Furniture Kit (`https://kenney.nl/assets/furniture-kit`) | CC0-1.0 |
+| `computerMouse.glb` | 5.9 KB | Kenney Furniture Kit (`https://kenney.nl/assets/furniture-kit`) | CC0-1.0 |
+| `computerScreen.glb` | 6.4 KB | Kenney Furniture Kit (`https://kenney.nl/assets/furniture-kit`) | CC0-1.0 |
 
-All geometry and surface textures are currently procedural Three.js primitives and `CanvasTexture`s (no external `.glb` files needed), keeping initial load well under the 5 MB budget:
+### Procedural Substitutions
+- **Room shell, drafting trestle table, plotter + paper roll + carriage rail, machine rack, front desk joinery, window + animated venetian blinds, wall clock, outlets + power cables**: Beveled primitives (`@react-three/drei` `RoundedBox`), `TubeGeometry`, and procedural `CanvasTexture`s (`src/scene/LabScene.tsx`, `src/scene/textures.ts`).
+- **8 Prototype Metaphors & Angled Plinth Placards**: Procedural primitive metaphors (hub-and-spokes brass model for SIRIS, translucent layers for StackScope, electrode headform for MindMesh, tripod camera for Lumina, dual books/bars for LobSim, fins for NanoInfer, checkers board for BitCheckers, miniature field for Defensive Predictor) on beveled matte plinths (`src/scene/PrototypeModels.tsx`).
+- **Anatomical Connectome Easter Egg**: Sculpted matte cream cerebral hemispheres + brass spinal arc on Front Desk (`src/scene/LabScene.tsx`).
 
-- **CS Terminal, Chalkboard, Stats Plot, Rack Faceplates, Wall Frames**: Procedural `CanvasTexture` (`src/scene/textures.ts`, `src/scene/TerminalScreen.tsx`).
-- **8 Prototype Models**: Procedural primitive metaphors (`src/scene/PrototypeModels.tsx`) — swap any individual case with a Draco/meshopt-compressed `.glb` under 1.5 MB if desired.
-- **Fonts**: Self-hosted `hack-regular.woff2` and `hack-bold.woff2` (`src/assets/fonts/`), zero external font CDN calls.
-
-## Phase Log
-
-1. **Phase 1 — Greybox**: 3:2 dollhouse cutaway, 8 camera presets, `Contents` index, staggered hotspot pills + `Labels` toggle, panel shell + `Prev`/`Next` tour, `Night`/`Day` window toggle, seated stool mode (unclamped azimuth/minDistance fix for straight-on monitor view), loader + `Classic view` link.
-2. **Phase 2 — Content Wiring**: Populated `src/content/*.ts` verbatim from Section 11 (triple major CS/Stats/Math with Programming & Computing concentration, Certificate in Data Science, Dec 2027; experience-page role dates; 20 reading verdicts extracted from `content/writing/*.md`; zero internal names; zero high school), hash deep links, email copy, Resume PDF + transcript viewer.
-3. **Phase 3 — Interactive Details**: Live terminal typing + wheel scroll, animated notebook & spine pull-outs, hover lift/rotate on 8 prototype metaphors, animated plotter head & rack LEDs, smooth Night/Day blinds & lighting transition persisted in `localStorage`.
-4. **Phase 4 — Polish**: Wood/contact-shadow procedural textures, Vite manual chunk splitting (`vendor-3d`, `vendor-react`), self-hosted fonts, visibility/mobile-sheet render pause, graceful gate fallback (`no-WebGL`, `lowpower`, `mobile`, `reduced-motion`), SEO outline + OG/canonical tags.
+## Performance & Verification Metrics
+- **Production `dist/` bundle**: `2.52 MB` (`2,641,831 bytes` including all `.glb` models, bundled fonts, and PDF).
+- **Initial network transfer (`1440×900`)**: `1,516 KB` (~1.48 MB, 0 external network requests).
+- **Measured frame rate (`1440×900` ANGLE D3D11)**: `57–61 FPS` steady state (with baked `ContactShadows` over initial 40 frames and procedural `<Environment resolution={128} frames={1}>`).

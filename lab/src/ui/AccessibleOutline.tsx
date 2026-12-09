@@ -14,8 +14,10 @@ export function AccessibleOutline() {
       <p>{ABOUT.bio}</p>
       <p>{ABOUT.nowLine}</p>
 
-      <h2>Statistics &amp; Mathematics</h2>
+      <h2>Statistics</h2>
       <p>{BENCHES.stats.paragraphs.join(' ')}</p>
+
+      <h2>Mathematics</h2>
       <p>{BENCHES.math.paragraphs.join(' ')}</p>
 
       <h2>Experience ({ROLES.length})</h2>
@@ -66,6 +68,7 @@ export function AccessibleOutline() {
       ))}
 
       <h2>Contact</h2>
+      <p>{CONTACT.body}</p>
       <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
       <a href={CONTACT.resume.externalPdfUrl}>Resume PDF</a>
       <a href={SITE.classicViewUrl}>Classic 2D portfolio</a>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ACCENTS, SITE } from '../content/site';
 import { ROLES } from '../content/roles';
 import { PROJECTS } from '../content/projects';
+import { REFLECTIONS } from '../content/reflections';
 import { AccentKey, ObjectKey } from '../content/types';
 import { useLabStore } from '../store/useLabStore';
 
@@ -21,18 +22,22 @@ export function ContentsIndex() {
   const selectProject = useLabStore((s) => s.selectProject);
   const labelsOn = useLabStore((s) => s.labelsOn);
   const toggleLabels = useLabStore((s) => s.toggleLabels);
+  const lightingPreset = useLabStore((s) => s.lightingPreset);
+  const toggleLighting = useLabStore((s) => s.toggleLighting);
   const seated = useLabStore((s) => s.seated);
 
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   if (seated) return null;
 
+  // QA #11: Every section reachable from Contents with derived counts only
   const items: ContentsEntry[] = [
     { num: '01', label: 'About (CS)', accent: 'cs', objectKey: 'cs-terminal' },
     { num: '02', label: 'Statistics', accent: 'stats', objectKey: 'stats-table' },
     { num: '03', label: 'Mathematics', accent: 'math', objectKey: 'math-chalkboard' },
+    { num: '04', label: 'Skills', accent: 'cs', objectKey: 'cs-rack' },
     {
-      num: '04',
+      num: '05',
       label: `Experience (${ROLES.length})`,
       accent: 'experience',
       objectKey: 'experience-shelf',
@@ -43,7 +48,7 @@ export function ContentsIndex() {
       })),
     },
     {
-      num: '05',
+      num: '06',
       label: `Projects (${PROJECTS.length})`,
       accent: 'projects',
       objectKey: 'projects-table',
@@ -53,10 +58,15 @@ export function ContentsIndex() {
         onClick: () => selectProject(p.id),
       })),
     },
-    { num: '06', label: 'Reading', accent: 'reading', objectKey: 'reading-shelf' },
-    { num: '07', label: 'Education', accent: 'education', objectKey: 'wall-frames' },
     {
-      num: '08',
+      num: '07',
+      label: `Reading (${REFLECTIONS.length})`,
+      accent: 'reading',
+      objectKey: 'reading-shelf',
+    },
+    { num: '08', label: 'Education', accent: 'education', objectKey: 'wall-frames' },
+    {
+      num: '09',
       label: 'Contact & Resume',
       accent: 'contact',
       objectKey: 'front-desk',
@@ -140,20 +150,25 @@ export function ContentsIndex() {
         </div>
 
         <div className="contents-footer">
-          <button
-            type="button"
-            className="labels-toggle-btn"
-            aria-pressed={labelsOn}
-            onClick={toggleLabels}
-          >
-            Labels: {labelsOn ? 'On' : 'Off'}
-          </button>
-          <a
-            className="classic-link"
-            href={SITE.classicViewUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <div className="contents-toggles">
+            <button
+              type="button"
+              className="labels-toggle-btn"
+              aria-pressed={labelsOn}
+              onClick={toggleLabels}
+            >
+              Labels: {labelsOn ? 'On' : 'Off'}
+            </button>
+            <button
+              type="button"
+              className="labels-toggle-btn"
+              aria-pressed={lightingPreset === 'day'}
+              onClick={toggleLighting}
+            >
+              {lightingPreset === 'night' ? 'Night shift' : 'Day shift'}
+            </button>
+          </div>
+          <a className="classic-link" href={SITE.classicViewUrl}>
             Classic view ↗
           </a>
         </div>

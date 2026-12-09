@@ -21,6 +21,7 @@ interface LabState {
   contentsOpen: boolean;
   zoomDelta: number;
   resetCounter: number;
+  announcementText: string;
 
   setEntered: (v: boolean) => void;
   selectPreset: (preset: PresetKey) => void;
@@ -46,6 +47,10 @@ function syncHash(hash: string) {
   if (window.location.hash !== hash) {
     window.history.pushState(null, '', hash);
   }
+}
+
+function presetToHash(preset: PresetKey): string {
+  return preset === 'lab' ? '#/' : `#/${preset}`;
 }
 
 function objectToHash(obj: ObjectKey, state: LabState): string {
@@ -94,9 +99,10 @@ export const useLabStore = create<LabState>((set, get) => ({
       : 'night',
   seated: false,
   panelOpen: false,
-  contentsOpen: typeof window !== 'undefined' ? window.innerWidth > 900 : true,
+  contentsOpen: typeof window !== 'undefined' ? window.innerWidth >= 900 : true,
   zoomDelta: 0,
   resetCounter: 0,
+  announcementText: '',
 
   setEntered: (v) => set({ entered: v }),
 
@@ -113,20 +119,25 @@ export const useLabStore = create<LabState>((set, get) => ({
         panelOpen: false,
         seated: false,
         resetCounter: get().resetCounter + 1,
+        announcementText: 'Returned to Lab overview',
       });
       return;
     }
     const nextObj = cfg.defaultObject || null;
+    const prevPreset = get().panelOpen ? get().previousPreset : get().cameraPreset;
     set({
       cameraPreset: preset,
-      previousPreset: preset,
+      previousPreset: prevPreset,
       activeSection: cfg.accent,
       activeObject: nextObj,
       panelOpen: Boolean(nextObj),
       seated: false,
+      announcementText: nextObj ? `Opened ${OBJECT_MAP[nextObj].label}` : `Moved to ${cfg.label}`,
     });
     if (nextObj) {
       syncHash(objectToHash(nextObj, get()));
+    } else {
+      syncHash(presetToHash(preset));
     }
   },
 
@@ -134,21 +145,26 @@ export const useLabStore = create<LabState>((set, get) => ({
     const cfg = OBJECT_MAP[obj];
     if (!cfg) return;
     const isStool = obj === 'cs-stool';
+    // One rule everywhere (QA #4): preserve the preset the visitor came from before opening panels
+    const prevPreset = isStool
+      ? 'cs'
+      : get().panelOpen
+        ? get().previousPreset
+        : get().cameraPreset;
+
     const patch: Partial<LabState> = {
-      previousPreset: get().cameraPreset,
+      previousPreset: prevPreset,
       cameraPreset: cfg.preset,
       activeSection: cfg.section,
       activeObject: obj,
       panelOpen: !isStool,
       seated: isStool,
+      announcementText: isStool ? 'Seated at CS terminal. Press Escape to stand up.' : `Opened ${cfg.label}`,
     };
-    if (obj === 'experience-shelf' && subId) {
-      patch.activeRoleId = subId;
-    } else if (obj === 'projects-table' && subId) {
-      patch.activeProjectId = subId;
-    } else if (obj === 'reading-shelf') {
-      patch.activeReflectionSlug = subId || null;
-    }
+    if (obj === 'experience-shelf' && subId) patch.activeRoleId = subId;
+    else if (obj === 'projects-table' && subId) patch.activeProjectId = subId;
+    else if (obj === 'reading-shelf') patch.activeReflectionSlug = subId || null;
+
     set(patch);
     syncHash(objectToHash(obj, get()));
   },
@@ -168,31 +184,39 @@ export const useLabStore = create<LabState>((set, get) => ({
     get().selectObject('reading-shelf', slug);
   },
 
+  // QA #4: One rule everywhere — close/Escape returns camera to previousPreset, preset pressed state & hash synced
   closePanel: () => {
     const prev = get().previousPreset || 'lab';
     const prevCfg = CAMERA_PRESETS.find((p) => p.key === prev);
-    syncHash('#/');
+    syncHash(presetToHash(prev));
     set({
       panelOpen: false,
       activeObject: null,
       seated: false,
       cameraPreset: prev,
       activeSection: prevCfg ? prevCfg.accent : 'neutral',
+      announcementText: `Closed panel, returned to ${prevCfg ? prevCfg.label : 'Lab'}`,
     });
   },
 
   standUp: () => {
-    syncHash('#/');
+    syncHash('#/cs');
     set({
       seated: false,
       activeObject: null,
       panelOpen: false,
       cameraPreset: 'cs',
+      previousPreset: 'cs',
       activeSection: 'cs',
+      announcementText: 'Stood up to CS bench preset',
     });
   },
 
-  toggleLabels: () => set((s) => ({ labelsOn: !s.labelsOn })),
+  toggleLabels: () =>
+    set((s) => ({
+      labelsOn: !s.labelsOn,
+      announcementText: !s.labelsOn ? 'Hotspot labels shown' : 'Hotspot labels hidden',
+    })),
 
   toggleLighting: () =>
     set((s) => {
@@ -202,7 +226,10 @@ export const useLabStore = create<LabState>((set, get) => ({
       } catch {
         // ignore storage errors
       }
-      return { lightingPreset: next };
+      return {
+        lightingPreset: next,
+        announcementText: `Switched to ${next === 'night' ? 'Night shift' : 'Day shift'} lighting`,
+      };
     }),
 
   toggleContents: () => set((s) => ({ contentsOpen: !s.contentsOpen })),
@@ -220,6 +247,7 @@ export const useLabStore = create<LabState>((set, get) => ({
       panelOpen: false,
       seated: false,
       resetCounter: s.resetCounter + 1,
+      announcementText: 'Reset camera to Lab overview',
     }));
   },
 
@@ -241,13 +269,9 @@ export const useLabStore = create<LabState>((set, get) => ({
     }
     const tourIdx = cur ? TOUR_ORDER.indexOf(cur) : -1;
     const next = TOUR_ORDER[(tourIdx + 1) % TOUR_ORDER.length];
-    if (next === 'experience-shelf') {
-      get().selectObject('experience-shelf', ROLES[0].id);
-    } else if (next === 'projects-table') {
-      get().selectObject('projects-table', PROJECTS[0].id);
-    } else {
-      get().selectObject(next);
-    }
+    if (next === 'experience-shelf') get().selectObject('experience-shelf', ROLES[0].id);
+    else if (next === 'projects-table') get().selectObject('projects-table', PROJECTS[0].id);
+    else get().selectObject(next);
   },
 
   prevObject: () => {
@@ -268,26 +292,22 @@ export const useLabStore = create<LabState>((set, get) => ({
     }
     const tourIdx = cur ? TOUR_ORDER.indexOf(cur) : 0;
     const prev = TOUR_ORDER[(tourIdx - 1 + TOUR_ORDER.length) % TOUR_ORDER.length];
-    if (prev === 'experience-shelf') {
-      get().selectObject('experience-shelf', ROLES[ROLES.length - 1].id);
-    } else if (prev === 'projects-table') {
-      get().selectObject('projects-table', PROJECTS[PROJECTS.length - 1].id);
-    } else {
-      get().selectObject(prev);
-    }
+    if (prev === 'experience-shelf') get().selectObject('experience-shelf', ROLES[ROLES.length - 1].id);
+    else if (prev === 'projects-table') get().selectObject('projects-table', PROJECTS[PROJECTS.length - 1].id);
+    else get().selectObject(prev);
   },
 
   applyHash: (rawHash: string) => {
     const clean = rawHash.replace(/^#\/?/, '').trim();
     if (!clean) {
-      if (get().panelOpen || get().seated) {
-        set({
-          panelOpen: false,
-          activeObject: null,
-          seated: false,
-          cameraPreset: get().previousPreset || 'lab',
-        });
-      }
+      set({
+        panelOpen: false,
+        activeObject: null,
+        seated: false,
+        cameraPreset: 'lab',
+        previousPreset: 'lab',
+        activeSection: 'neutral',
+      });
       return false;
     }
     const [seg, sub] = clean.split('/');
@@ -325,6 +345,9 @@ export const useLabStore = create<LabState>((set, get) => ({
         return true;
       case 'connectome':
         get().selectObject('connectome-easter-egg');
+        return true;
+      case 'desk':
+        get().selectPreset('desk');
         return true;
       default:
         return false;

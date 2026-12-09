@@ -1,7 +1,18 @@
+import { ROLES } from './roles';
+import { PROJECTS } from './projects';
+import { SITE } from './site';
+
 export const CONTACT = {
   eyebrow: 'CONTACT // FRONT DESK',
   heading: 'Get in touch.',
+  body: 'Open to systems engineering, machine learning research, and enterprise AI architecture conversations. Reach me directly at UW–Madison or via the links below.',
   email: 'kithany@wisc.edu',
+  stats: [
+    { value: 'UW–Madison', label: 'Madison, WI' },
+    { value: 'Dec 2027', label: 'B.S. CS · Stats · Math' },
+    { value: String(ROLES.length), label: 'Research & Intern roles' },
+    { value: String(PROJECTS.length), label: 'Shipped systems' },
+  ],
   links: [
     { label: 'GitHub', value: 'github.com/DhruvKithany', href: 'https://github.com/DhruvKithany' },
     { label: 'LinkedIn', value: 'linkedin.com/in/dhruvkithany', href: 'https://www.linkedin.com/in/dhruvkithany' },
@@ -9,14 +20,14 @@ export const CONTACT = {
   resume: {
     eyebrow: 'RESUME // DOCUMENT',
     heading: 'Dhruv Kithany — Resume',
-    localPdfPath: './Dhruv_Kithany_Resume__Website.pdf',
-    externalPdfUrl: 'https://dhruvkithany.github.io/Dhruv_Kithany_Resume__Website.pdf',
+    localPdfPath: SITE.resumeLocalUrl,
+    externalPdfUrl: SITE.resumeExternalUrl,
     transcript: `DHRUV KITHANY
 kithany@wisc.edu | github.com/DhruvKithany | linkedin.com/in/dhruvkithany
 
 EDUCATION
 University of Wisconsin–Madison — Madison, WI (Aug 2025 – Dec 2027)
-• B.S. Computer Science, B.S. Statistics, B.S. Mathematics with concentration in Programming and Computing
+• Triple major: B.S. Computer Science, B.S. Statistics, B.S. Mathematics with concentration in Programming and Computing
 • Certificate: Data Science
 • Coursework: Data Structures & Algorithms, Intro to Artificial Intelligence, Data Management for Data Science, Data Science Modeling I & II, Theory of Probability, Discrete Mathematics, Multivariable Calculus & Linear Algebra, R for Statistics I & II, Computer Architecture & Computer Engineering, CMU 15-122, CMU 15-112
 
@@ -61,6 +72,6 @@ PROJECTS
     heading: 'The 2D Site Signature Spine',
     body: 'On the classic 2D portfolio, a procedural brain soma funnels into a spinal highway along the side of the page, computing a live softmax section readout p(section|scroll) with an interactive temperature dial T=0.35 — "drag the dot. pluck the arcs. turn T."',
     linkLabel: 'See it live',
-    href: 'https://dhruvkithany.github.io/',
+    href: SITE.classicViewUrl,
   },
 };
