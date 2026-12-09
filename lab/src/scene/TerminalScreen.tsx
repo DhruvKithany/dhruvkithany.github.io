@@ -20,7 +20,15 @@ function wrapText(text: string, maxChars: number): string[] {
   return lines;
 }
 
-export function TerminalScreen() {
+export function TerminalScreen({
+  position = [-0.195, 0.21, 0],
+  rotation = [0, -Math.PI / 2, 0],
+  size = [0.34, 0.25],
+}: {
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  size?: [number, number];
+}) {
   const activeObject = useLabStore((s) => s.activeObject);
   const cameraPreset = useLabStore((s) => s.cameraPreset);
   const seated = useLabStore((s) => s.seated);
@@ -52,6 +60,7 @@ export function TerminalScreen() {
   const texture = useMemo(() => {
     const t = new THREE.CanvasTexture(canvas);
     t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
     return t;
   }, [canvas]);
 
@@ -82,7 +91,6 @@ export function TerminalScreen() {
     }
   }, [isFramed, totalChars]);
 
-  // Allow wheel scrolling on terminal when framed
   useEffect(() => {
     if (!isFramed) return;
     const onWheel = (e: WheelEvent) => {
@@ -103,23 +111,23 @@ export function TerminalScreen() {
     st.blinkTimer += delta;
 
     if (st.started && !st.done) {
-      st.typedChars = Math.min(totalChars, st.typedChars + delta * 85);
-      if (st.typedChars >= totalChars) {
-        st.done = true;
-      }
+      st.typedChars = Math.min(totalChars, st.typedChars + delta * 95);
+      if (st.typedChars >= totalChars) st.done = true;
     } else if (!st.started) {
-      // Idle prompt before first framing
       st.typedChars = 'dhruv@uw-madison ~ % '.length;
     }
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    ctx.fillStyle = '#081018';
+    // Warm off-white text on near-black CRT phosphor with subtle vignette (Section 8)
+    const bg = ctx.createRadialGradient(320, 230, 80, 320, 230, 400);
+    bg.addColorStop(0, '#0d1318');
+    bg.addColorStop(1, '#050709');
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle scanlines
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.03)';
+    ctx.fillStyle = 'rgba(244, 243, 239, 0.025)';
     for (let y = 0; y < canvas.height; y += 4) {
       ctx.fillRect(0, y, canvas.width, 1);
     }
@@ -134,27 +142,27 @@ export function TerminalScreen() {
       const slice = line.slice(0, remaining);
       remaining -= line.length + 1;
 
-      ctx.fillStyle = i === 0 || i === fullBody.length - 1 ? '#38bdf8' : '#e2e8f0';
-      ctx.fillText(slice, 26, y);
+      ctx.fillStyle = i === 0 || i === fullBody.length - 1 ? '#ffb454' : '#f4f3ef';
+      ctx.fillText(slice, 24, y);
 
       if (remaining <= 0 && Math.floor(st.blinkTimer * 2) % 2 === 0) {
         const w = ctx.measureText(slice).width;
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(28 + w, y - 15, 10, 18);
+        ctx.fillStyle = '#f4f3ef';
+        ctx.fillRect(26 + w, y - 15, 10, 18);
       }
       y += 28;
     }
 
-    // Visible scrollbar hint
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+    // Scrollbar hint
+    ctx.fillStyle = 'rgba(244, 243, 239, 0.2)';
     ctx.fillRect(canvas.width - 10, 16 + (st.scrollOffset / 120) * 320, 4, 96);
 
     texture.needsUpdate = true;
   });
 
   return (
-    <mesh position={[-0.1, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
-      <planeGeometry args={[0.84, 0.6]} />
+    <mesh position={position} rotation={rotation}>
+      <planeGeometry args={size} />
       <meshBasicMaterial map={texture} />
     </mesh>
   );

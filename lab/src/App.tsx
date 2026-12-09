@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
+import * as THREE from 'three';
 import { LabScene } from './scene/LabScene';
 import { Loader } from './ui/Loader';
 import { ContentsIndex } from './ui/ContentsIndex';
@@ -8,14 +9,17 @@ import { ZoomControls } from './ui/ZoomControls';
 import { DetailPanel } from './ui/DetailPanel';
 import { AccessibleOutline } from './ui/AccessibleOutline';
 import { useLabStore } from './store/useLabStore';
-import { OBJECT_MAP } from './content/site';
 import { detectCapabilities } from './utils/capabilities';
 
 export function App() {
   const entered = useLabStore((s) => s.entered);
-  const activeObject = useLabStore((s) => s.activeObject);
   const panelOpen = useLabStore((s) => s.panelOpen);
+  const announcementText = useLabStore((s) => s.announcementText);
   const applyHash = useLabStore((s) => s.applyHash);
+  const lightingPreset = useLabStore((s) => s.lightingPreset);
+  const toggleLighting = useLabStore((s) => s.toggleLighting);
+  const seated = useLabStore((s) => s.seated);
+  const contentsOpen = useLabStore((s) => s.contentsOpen);
 
   const caps = useMemo(() => detectCapabilities(), []);
   const [tabVisible, setTabVisible] = useState(
@@ -40,13 +44,7 @@ export function App() {
     };
   }, [applyHash]);
 
-  // Pause rendering when tab hidden or bottom sheet covers scene on mobile
   const pauseCanvas = !tabVisible || (isMobileViewport && panelOpen);
-
-  const announcement =
-    panelOpen && activeObject && OBJECT_MAP[activeObject]
-      ? `Opened ${OBJECT_MAP[activeObject].label}`
-      : '';
 
   return (
     <>
@@ -55,7 +53,7 @@ export function App() {
       </a>
 
       <div className="sr-only" aria-live="polite">
-        {announcement}
+        {announcementText}
       </div>
 
       <AccessibleOutline />
@@ -63,13 +61,21 @@ export function App() {
       {caps.webglAvailable && (
         <div className="lab-canvas-wrap">
           <Canvas
-            dpr={[1, 2]}
+            shadows="soft"
+            dpr={[1, 1.5]}
             frameloop={pauseCanvas ? 'demand' : 'always'}
-            camera={{ position: [8.8, 6.4, 9.2], fov: 42, near: 0.1, far: 100 }}
+            gl={{
+              antialias: true,
+              toneMapping: THREE.ACESFilmicToneMapping,
+              toneMappingExposure: 1.14,
+              outputColorSpace: THREE.SRGBColorSpace,
+            }}
+            camera={{ position: [5.6, 4.35, 5.95], fov: 42, near: 0.1, far: 100 }}
             aria-label="3D research lab. Drag to rotate, scroll to zoom, or use the Contents index to explore."
           >
             <LabScene />
           </Canvas>
+          <div className="lab-vignette" aria-hidden="true" />
         </div>
       )}
 
@@ -78,6 +84,16 @@ export function App() {
       {entered && (
         <>
           <ContentsIndex />
+          {!seated && !contentsOpen && (
+            <button
+              type="button"
+              className="lighting-corner-pill"
+              aria-pressed={lightingPreset === 'day'}
+              onClick={toggleLighting}
+            >
+              {lightingPreset === 'night' ? 'Night shift' : 'Day shift'}
+            </button>
+          )}
           <PresetNav />
           <ZoomControls />
           <DetailPanel />

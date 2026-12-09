@@ -10,9 +10,28 @@ function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
+// Fit whole 7.2x4.8m room in view even on portrait viewports (390x844)
+function getAspectAdaptedPos(
+  basePos: [number, number, number],
+  target: [number, number, number],
+  aspect: number,
+  isOverview: boolean
+): THREE.Vector3 {
+  const vPos = new THREE.Vector3(...basePos);
+  const vTarget = new THREE.Vector3(...target);
+  if (aspect >= 1.15) return vPos;
+
+  const dir = vPos.clone().sub(vTarget);
+  // Portrait needs wider pullback on overview so extreme left (Reading) and right (Education/Skills) labels stay onscreen
+  const factor = isOverview
+    ? THREE.MathUtils.clamp(1.25 / Math.max(aspect, 0.44), 1.1, 2.45)
+    : THREE.MathUtils.clamp(1.02 / Math.max(aspect, 0.45), 1.0, 1.5);
+  return vTarget.clone().add(dir.multiplyScalar(factor));
+}
+
 export function CameraRig() {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
-  const { camera } = useThree();
+  const { camera, size } = useThree();
 
   const cameraPreset = useLabStore((s) => s.cameraPreset);
   const activeObject = useLabStore((s) => s.activeObject);
@@ -21,6 +40,7 @@ export function CameraRig() {
   const resetCounter = useLabStore((s) => s.resetCounter);
 
   const isOverview = cameraPreset === 'lab' && !activeObject && !seated;
+  const aspect = size.width / Math.max(1, size.height);
 
   const animRef = useRef<{
     active: boolean;
@@ -33,44 +53,62 @@ export function CameraRig() {
   }>({
     active: false,
     elapsed: 0,
-    duration: 1.0,
+    duration: 0.95,
     startPos: new THREE.Vector3(),
     endPos: new THREE.Vector3(),
     startTarget: new THREE.Vector3(),
     endTarget: new THREE.Vector3(),
   });
 
-  // Seated mode limited-cone look offset
   const seatedOffsetRef = useRef({ yaw: 0, pitch: 0, targetYaw: 0, targetPitch: 0 });
-  const baseTargetRef = useRef(new THREE.Vector3(4.0, 1.32, -1.2));
+  const baseTargetRef = useRef(new THREE.Vector3(2.35, 1.14, -1.15));
   const lastZoomRef = useRef(0);
+  const firstMountRef = useRef(true);
 
   useEffect(() => {
     const controls = controlsRef.current;
     if (!controls) return;
 
-    let endPos: [number, number, number];
-    let endTarget: [number, number, number];
+    let rawPos: [number, number, number];
+    let rawTarget: [number, number, number];
 
     if (activeObject && OBJECT_MAP[activeObject]) {
-      endPos = OBJECT_MAP[activeObject].position;
-      endTarget = OBJECT_MAP[activeObject].target;
+      rawPos = OBJECT_MAP[activeObject].position;
+      rawTarget = OBJECT_MAP[activeObject].target;
     } else {
       const preset = CAMERA_PRESETS.find((p) => p.key === cameraPreset) || CAMERA_PRESETS[0];
-      endPos = preset.position;
-      endTarget = preset.target;
+      rawPos = preset.position;
+      rawTarget = preset.target;
     }
 
-    baseTargetRef.current.set(...endTarget);
+    // Center slightly on narrow portrait overview so left Reading & right Education labels have equal margin
+    const adaptedTarget: [number, number, number] =
+      isOverview && aspect < 0.85 ? [rawTarget[0] - 0.15, rawTarget[1], rawTarget[2] - 0.05] : rawTarget;
+
+    // Gentle FOV widening on narrow viewports keeps the whole 7.2m lab horizontal span inside screen margins
+    if ((camera as THREE.PerspectiveCamera).isPerspectiveCamera) {
+      const pCam = camera as THREE.PerspectiveCamera;
+      const nextFov = aspect < 1 ? THREE.MathUtils.clamp(42 + (1 - aspect) * 24, 42, 56) : 42;
+      if (Math.abs(pCam.fov - nextFov) > 0.1) {
+        pCam.fov = nextFov;
+        pCam.updateProjectionMatrix();
+      }
+    }
+
+    const endPos = getAspectAdaptedPos(rawPos, adaptedTarget, aspect, isOverview);
+    const endTarget = new THREE.Vector3(...adaptedTarget);
+
+    baseTargetRef.current.copy(endTarget);
     seatedOffsetRef.current = { yaw: 0, pitch: 0, targetYaw: 0, targetPitch: 0 };
 
     const reducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (reducedMotion) {
-      camera.position.set(...endPos);
-      controls.target.set(...endTarget);
+    if (firstMountRef.current || reducedMotion) {
+      firstMountRef.current = false;
+      camera.position.copy(endPos);
+      controls.target.copy(endTarget);
       controls.update();
       animRef.current.active = false;
       return;
@@ -81,52 +119,28 @@ export function CameraRig() {
       elapsed: 0,
       duration: 0.95,
       startPos: camera.position.clone(),
-      endPos: new THREE.Vector3(...endPos),
+      endPos,
       startTarget: controls.target.clone(),
-      endTarget: new THREE.Vector3(...endTarget),
+      endTarget,
     };
-  }, [cameraPreset, activeObject, resetCounter, camera]);
+  }, [cameraPreset, activeObject, resetCounter, camera, aspect, isOverview]);
 
-  // Seated parallax mouse + arrow keys
+  // Seated limited-cone look
   useEffect(() => {
     if (!seated) return;
-
     const onMove = (e: PointerEvent) => {
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
       const ny = (e.clientY / window.innerHeight) * 2 - 1;
-      seatedOffsetRef.current.targetYaw = THREE.MathUtils.clamp(nx * 0.35, -0.4, 0.4);
-      seatedOffsetRef.current.targetPitch = THREE.MathUtils.clamp(-ny * 0.22, -0.25, 0.25);
+      seatedOffsetRef.current.targetYaw = THREE.MathUtils.clamp(nx * 0.25, -0.3, 0.3);
+      seatedOffsetRef.current.targetPitch = THREE.MathUtils.clamp(-ny * 0.16, -0.2, 0.2);
     };
-
     const onKey = (e: KeyboardEvent) => {
-      const step = 0.08;
-      if (e.key === 'ArrowLeft') {
-        seatedOffsetRef.current.targetYaw = THREE.MathUtils.clamp(
-          seatedOffsetRef.current.targetYaw - step,
-          -0.45,
-          0.45
-        );
-      } else if (e.key === 'ArrowRight') {
-        seatedOffsetRef.current.targetYaw = THREE.MathUtils.clamp(
-          seatedOffsetRef.current.targetYaw + step,
-          -0.45,
-          0.45
-        );
-      } else if (e.key === 'ArrowUp') {
-        seatedOffsetRef.current.targetPitch = THREE.MathUtils.clamp(
-          seatedOffsetRef.current.targetPitch + step,
-          -0.28,
-          0.28
-        );
-      } else if (e.key === 'ArrowDown') {
-        seatedOffsetRef.current.targetPitch = THREE.MathUtils.clamp(
-          seatedOffsetRef.current.targetPitch - step,
-          -0.28,
-          0.28
-        );
-      }
+      const step = 0.06;
+      if (e.key === 'ArrowLeft') seatedOffsetRef.current.targetYaw = THREE.MathUtils.clamp(seatedOffsetRef.current.targetYaw - step, -0.32, 0.32);
+      else if (e.key === 'ArrowRight') seatedOffsetRef.current.targetYaw = THREE.MathUtils.clamp(seatedOffsetRef.current.targetYaw + step, -0.32, 0.32);
+      else if (e.key === 'ArrowUp') seatedOffsetRef.current.targetPitch = THREE.MathUtils.clamp(seatedOffsetRef.current.targetPitch + step, -0.22, 0.22);
+      else if (e.key === 'ArrowDown') seatedOffsetRef.current.targetPitch = THREE.MathUtils.clamp(seatedOffsetRef.current.targetPitch - step, -0.22, 0.22);
     };
-
     window.addEventListener('pointermove', onMove);
     window.addEventListener('keydown', onKey);
     return () => {
@@ -144,8 +158,8 @@ export function CameraRig() {
 
     const dir = new THREE.Vector3().subVectors(camera.position, controls.target);
     const dist = dir.length();
-    const minD = isOverview ? 2.2 : 0.85;
-    const nextDist = THREE.MathUtils.clamp(dist + diff * 1.3, minD, 17.0);
+    const minD = isOverview ? 2.4 : 0.7;
+    const nextDist = THREE.MathUtils.clamp(dist + diff * 1.0, minD, 18.0);
     dir.normalize().multiplyScalar(nextDist);
     camera.position.copy(controls.target).add(dir);
     controls.update();
@@ -189,12 +203,12 @@ export function CameraRig() {
       dampingFactor={0.08}
       enableRotate={!seated}
       enableZoom={!seated}
-      minDistance={isOverview ? 2.2 : 0.85}
-      maxDistance={17.0}
-      minAzimuthAngle={isOverview ? 0.05 : -Infinity}
+      minDistance={isOverview ? 2.4 : 0.7}
+      maxDistance={28.0}
+      minAzimuthAngle={isOverview ? 0.08 : -Infinity}
       maxAzimuthAngle={isOverview ? 1.45 : Infinity}
-      minPolarAngle={isOverview ? 0.28 : 0.15}
-      maxPolarAngle={isOverview ? 1.32 : 1.48}
+      minPolarAngle={isOverview ? 0.3 : 0.15}
+      maxPolarAngle={isOverview ? 1.3 : 1.48}
       onStart={() => {
         animRef.current.active = false;
       }}

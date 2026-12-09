@@ -1,8 +1,10 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Html, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { Project } from '../content/types';
 import { useLabStore } from '../store/useLabStore';
+import { makePlacardTexture } from './textures';
 
 function PrototypeMesh({
   project,
@@ -17,6 +19,12 @@ function PrototypeMesh({
   const [hovered, setHovered] = useState(false);
   const modelRef = useRef<THREE.Group | null>(null);
 
+  const shortName = project.name.split(':')[0];
+  const placardTex = useMemo(
+    () => makePlacardTexture(shortName, project.placardMetric, Boolean(project.inDevelopment)),
+    [shortName, project.placardMetric, project.inDevelopment]
+  );
+
   useFrame((_, delta) => {
     const g = modelRef.current;
     if (!g) return;
@@ -24,14 +32,14 @@ function PrototypeMesh({
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
-      g.position.y = 0;
+      g.position.y = 0.02;
       g.rotation.y = 0;
       return;
     }
-    const targetY = hovered || isSelected ? 0.08 : 0;
+    const targetY = hovered || isSelected ? 0.055 : 0.02;
     g.position.y = THREE.MathUtils.lerp(g.position.y, targetY, Math.min(1, delta * 10));
     if (hovered || isSelected) {
-      g.rotation.y += delta * 0.65;
+      g.rotation.y += delta * 0.55;
     } else {
       g.rotation.y = THREE.MathUtils.lerp(g.rotation.y, 0, Math.min(1, delta * 6));
     }
@@ -40,150 +48,185 @@ function PrototypeMesh({
   const renderMetaphor = () => {
     switch (project.prototype) {
       case 'siris':
-        // Central brass hub + 6 spokes to 6 small agent boxes
+        // Brass central hub with 6 spokes to 6 small Bakelite/steel agent nodes
         return (
-          <group>
-            <mesh>
-              <cylinderGeometry args={[0.06, 0.06, 0.08, 12]} />
-              <meshStandardMaterial color="#d4a03c" metalness={0.7} roughness={0.3} />
+          <group position={[0, 0.04, 0]}>
+            <mesh castShadow receiveShadow>
+              <cylinderGeometry args={[0.038, 0.042, 0.055, 16]} />
+              <meshStandardMaterial color="#b3883b" metalness={0.78} roughness={0.32} />
             </mesh>
             {Array.from({ length: 6 }).map((_, i) => {
               const a = (i / 6) * Math.PI * 2;
               return (
                 <group key={i} rotation={[0, a, 0]}>
-                  <mesh position={[0.08, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-                    <cylinderGeometry args={[0.008, 0.008, 0.14, 6]} />
-                    <meshStandardMaterial color="#94a3b8" metalness={0.6} />
+                  <mesh position={[0.052, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+                    <cylinderGeometry args={[0.004, 0.004, 0.085, 8]} />
+                    <meshStandardMaterial color="#9aa0a6" metalness={0.85} roughness={0.35} />
                   </mesh>
-                  <mesh position={[0.15, 0, 0]}>
-                    <boxGeometry args={[0.05, 0.05, 0.05]} />
-                    <meshStandardMaterial color="#38bdf8" roughness={0.4} />
-                  </mesh>
+                  <RoundedBox args={[0.034, 0.034, 0.034]} radius={0.005} position={[0.095, 0, 0]} castShadow>
+                    <meshStandardMaterial color="#2c3a55" roughness={0.5} metalness={0.2} />
+                  </RoundedBox>
                 </group>
               );
             })}
           </group>
         );
       case 'stackscope':
-        // Vertical stack of translucent frames
+        // Vertical stack of beveled translucent frames + steel base
         return (
-          <group>
-            {[0, 0.06, 0.12, 0.18].map((sy, i) => (
-              <mesh key={i} position={[0, sy - 0.06, 0]}>
-                <boxGeometry args={[0.24 - i * 0.02, 0.035, 0.18]} />
+          <group position={[0, 0.015, 0]}>
+            {[0, 0.036, 0.072, 0.108].map((sy, i) => (
+              <RoundedBox
+                key={i}
+                args={[0.16 - i * 0.012, 0.022, 0.12]}
+                radius={0.004}
+                position={[0, sy, 0]}
+                castShadow
+                receiveShadow
+              >
                 <meshStandardMaterial
-                  color={i === 3 ? '#f59e0b' : '#60a5fa'}
+                  color={i === 3 ? '#c98836' : '#6c85a0'}
                   transparent
-                  opacity={0.75}
+                  opacity={0.78}
+                  roughness={0.22}
+                  metalness={0.18}
                 />
-              </mesh>
+              </RoundedBox>
             ))}
           </group>
         );
       case 'mindmesh':
-        // EEG headform with electrode dots
+        // Matte cream headform with muted electrode array
         return (
-          <group>
-            <mesh position={[0, 0.03, 0]}>
-              <sphereGeometry args={[0.11, 16, 16]} />
-              <meshStandardMaterial color="#334155" roughness={0.6} />
+          <group position={[0, 0.065, 0]}>
+            <mesh castShadow receiveShadow>
+              <sphereGeometry args={[0.068, 20, 20]} />
+              <meshStandardMaterial color="#cfc6b2" roughness={0.6} />
+            </mesh>
+            <mesh position={[0, -0.052, 0]} castShadow>
+              <cylinderGeometry args={[0.035, 0.048, 0.03, 14]} />
+              <meshStandardMaterial color="#17181a" roughness={0.4} />
             </mesh>
             {[
-              [0, 0.14, 0],
-              [0.08, 0.09, 0.05],
-              [-0.08, 0.09, 0.05],
-              [0.08, 0.09, -0.05],
-              [-0.08, 0.09, -0.05],
-              [0, 0.1, 0.08],
+              [0, 0.068, 0],
+              [0.052, 0.04, 0.03],
+              [-0.052, 0.04, 0.03],
+              [0.052, 0.04, -0.03],
+              [-0.052, 0.04, -0.03],
+              [0, 0.048, 0.05],
+              [0, 0.048, -0.05],
             ].map((ep, i) => (
               <mesh key={i} position={ep as [number, number, number]}>
-                <sphereGeometry args={[0.015, 8, 8]} />
-                <meshBasicMaterial color="#38bdf8" />
+                <sphereGeometry args={[0.008, 10, 10]} />
+                <meshStandardMaterial color="#5d87a8" emissive="#5d87a8" emissiveIntensity={0.25} roughness={0.45} />
               </mesh>
             ))}
           </group>
         );
       case 'lumina':
-        // Camera on rig facing presenter silhouette card
+        // Camera on miniature tripod facing matte cream presenter silhouette card
         return (
-          <group>
-            <mesh position={[-0.09, 0.02, 0]}>
-              <boxGeometry args={[0.08, 0.07, 0.09]} />
-              <meshStandardMaterial color="#1e293b" metalness={0.5} />
+          <group position={[0, 0.045, 0]}>
+            <RoundedBox args={[0.055, 0.042, 0.06]} radius={0.006} position={[-0.055, 0.02, 0]} castShadow>
+              <meshStandardMaterial color="#17181a" roughness={0.35} metalness={0.2} />
+            </RoundedBox>
+            <mesh position={[-0.02, 0.02, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+              <cylinderGeometry args={[0.014, 0.016, 0.022, 12]} />
+              <meshStandardMaterial color="#9aa0a6" metalness={0.85} roughness={0.3} />
             </mesh>
-            <mesh position={[-0.04, 0.02, 0]} rotation={[0, 0, Math.PI / 2]}>
-              <cylinderGeometry args={[0.025, 0.025, 0.03, 12]} />
-              <meshStandardMaterial color="#38bdf8" />
+            <mesh position={[-0.055, -0.015, 0]} castShadow>
+              <cylinderGeometry args={[0.006, 0.03, 0.04, 8]} />
+              <meshStandardMaterial color="#9aa0a6" metalness={0.8} roughness={0.4} />
             </mesh>
-            <mesh position={[0.1, 0.03, 0]}>
-              <boxGeometry args={[0.02, 0.16, 0.14]} />
-              <meshStandardMaterial color="#e2e8f0" roughness={0.8} />
-            </mesh>
+            <RoundedBox args={[0.014, 0.11, 0.09]} radius={0.003} position={[0.065, 0.015, 0]} castShadow>
+              <meshStandardMaterial color="#e8e0cc" roughness={0.85} />
+            </RoundedBox>
           </group>
         );
       case 'lobsim':
-        // Order book bid/ask columns
+        // Order-book depth bars in restrained forest/burgundy on steel base
         return (
-          <group>
-            {[0.08, 0.13, 0.18].map((h, i) => (
-              <mesh key={`b${i}`} position={[-0.06, h / 2 - 0.06, (i - 1) * 0.07]}>
-                <boxGeometry args={[0.06, h, 0.045]} />
-                <meshStandardMaterial color="#10b981" />
-              </mesh>
+          <group position={[0, 0.012, 0]}>
+            <RoundedBox args={[0.16, 0.016, 0.14]} radius={0.004} castShadow>
+              <meshStandardMaterial color="#17181a" roughness={0.4} />
+            </RoundedBox>
+            {[0.04, 0.075, 0.105].map((h, i) => (
+              <RoundedBox
+                key={`b${i}`}
+                args={[0.038, h, 0.028]}
+                radius={0.004}
+                position={[-0.038, h / 2 + 0.006, (i - 1) * 0.04]}
+                castShadow
+              >
+                <meshStandardMaterial color="#2e5a44" roughness={0.6} />
+              </RoundedBox>
             ))}
-            {[0.16, 0.11, 0.07].map((h, i) => (
-              <mesh key={`a${i}`} position={[0.06, h / 2 - 0.06, (i - 1) * 0.07]}>
-                <boxGeometry args={[0.06, h, 0.045]} />
-                <meshStandardMaterial color="#ef4444" />
-              </mesh>
+            {[0.095, 0.065, 0.035].map((h, i) => (
+              <RoundedBox
+                key={`a${i}`}
+                args={[0.038, h, 0.028]}
+                radius={0.004}
+                position={[0.038, h / 2 + 0.006, (i - 1) * 0.04]}
+                castShadow
+              >
+                <meshStandardMaterial color="#6e3238" roughness={0.6} />
+              </RoundedBox>
             ))}
           </group>
         );
       case 'nanoinfer':
-        // Exposed chip/board with heat-spreader
+        // PCB board + finned aluminum heatsink
         return (
-          <group>
-            <mesh position={[0, -0.02, 0]}>
-              <boxGeometry args={[0.26, 0.03, 0.22]} />
-              <meshStandardMaterial color="#14532d" roughness={0.6} />
-            </mesh>
-            <mesh position={[0, 0.02, 0]}>
-              <boxGeometry args={[0.13, 0.05, 0.13]} />
-              <meshStandardMaterial color="#94a3b8" metalness={0.85} roughness={0.25} />
-            </mesh>
+          <group position={[0, 0.014, 0]}>
+            <RoundedBox args={[0.17, 0.018, 0.14]} radius={0.004} castShadow receiveShadow>
+              <meshStandardMaterial color="#233a2c" roughness={0.65} />
+            </RoundedBox>
+            <RoundedBox args={[0.085, 0.028, 0.085]} radius={0.004} position={[0, 0.02, 0]} castShadow>
+              <meshStandardMaterial color="#9aa0a6" metalness={0.9} roughness={0.32} />
+            </RoundedBox>
+            {[-0.024, 0, 0.024].map((fz, i) => (
+              <mesh key={i} position={[0, 0.04, fz]} castShadow>
+                <boxGeometry args={[0.08, 0.014, 0.006]} />
+                <meshStandardMaterial color="#b4bac0" metalness={0.9} roughness={0.3} />
+              </mesh>
+            ))}
           </group>
         );
       case 'bitcheckers':
-        // Checkers board + bitmask readout card
+        // Walnut/cream board with checkers discs
         return (
-          <group>
-            <mesh position={[0, -0.02, 0]}>
-              <boxGeometry args={[0.24, 0.03, 0.24]} />
-              <meshStandardMaterial color="#27272a" roughness={0.7} />
+          <group position={[0, 0.012, 0]}>
+            <RoundedBox args={[0.16, 0.02, 0.16]} radius={0.004} castShadow receiveShadow>
+              <meshStandardMaterial color="#4a3426" roughness={0.7} />
+            </RoundedBox>
+            <mesh position={[-0.035, 0.018, -0.035]} castShadow>
+              <cylinderGeometry args={[0.02, 0.02, 0.012, 16]} />
+              <meshStandardMaterial color="#6e3238" roughness={0.5} />
             </mesh>
-            <mesh position={[-0.05, 0.01, -0.05]}>
-              <cylinderGeometry args={[0.03, 0.03, 0.02, 12]} />
-              <meshStandardMaterial color="#dc2626" />
-            </mesh>
-            <mesh position={[0.05, 0.01, 0.05]}>
-              <cylinderGeometry args={[0.03, 0.03, 0.02, 12]} />
-              <meshStandardMaterial color="#e2e8f0" />
+            <mesh position={[0.035, 0.018, 0.035]} castShadow>
+              <cylinderGeometry args={[0.02, 0.02, 0.012, 16]} />
+              <meshStandardMaterial color="#e8e0cc" roughness={0.5} />
             </mesh>
           </group>
         );
       case 'defensive-predictor':
       default:
-        // Miniature football field with player dots
+        // Miniature turf pitch with yard lines and player dots
         return (
-          <group>
-            <mesh position={[0, -0.02, 0]}>
-              <boxGeometry args={[0.28, 0.025, 0.18]} />
-              <meshStandardMaterial color="#166534" roughness={0.85} />
-            </mesh>
-            {[[-0.06, -0.04], [-0.06, 0.04], [0.05, -0.03], [0.05, 0.03]].map(([px, pz], i) => (
-              <mesh key={i} position={[px, 0.01, pz]}>
-                <sphereGeometry args={[0.018, 8, 8]} />
-                <meshBasicMaterial color={i < 2 ? '#f59e0b' : '#38bdf8'} />
+          <group position={[0, 0.012, 0]}>
+            <RoundedBox args={[0.18, 0.018, 0.12]} radius={0.004} castShadow receiveShadow>
+              <meshStandardMaterial color="#274732" roughness={0.9} />
+            </RoundedBox>
+            {[-0.05, 0, 0.05].map((lx, i) => (
+              <mesh key={i} position={[lx, 0.01, 0]}>
+                <boxGeometry args={[0.004, 0.002, 0.105]} />
+                <meshBasicMaterial color="#e8e0cc" />
+              </mesh>
+            ))}
+            {[[-0.035, -0.028], [-0.035, 0.028], [0.035, -0.02], [0.035, 0.02]].map(([px, pz], i) => (
+              <mesh key={i} position={[px, 0.016, pz]} castShadow>
+                <sphereGeometry args={[0.01, 10, 10]} />
+                <meshStandardMaterial color={i < 2 ? '#c98836' : '#4a7ea8'} roughness={0.5} />
               </mesh>
             ))}
           </group>
@@ -208,12 +251,31 @@ function PrototypeMesh({
         selectProject(project.id);
       }}
     >
+      {/* 0.22 x 0.22 x 0.02 m beveled matte plinth (Section 5) */}
+      <RoundedBox args={[0.22, 0.02, 0.22]} radius={0.005} position={[0, 0.01, 0]} castShadow receiveShadow>
+        <meshStandardMaterial color={isSelected || hovered ? '#2c303a' : '#17181a'} roughness={0.45} metalness={0.1} />
+      </RoundedBox>
+
+      {/* Prototype model */}
       <group ref={modelRef}>{renderMetaphor()}</group>
-      {/* Placard */}
-      <mesh position={[0, -0.09, 0.2]}>
-        <boxGeometry args={[0.26, 0.035, 0.09]} />
-        <meshStandardMaterial color={isSelected ? '#f59e0b' : '#d4d0c5'} roughness={0.75} />
-      </mesh>
+
+      {/* Angled 30deg matte paper museum placard (0.16 x 0.10 m) */}
+      <group position={[0, 0.024, 0.145]} rotation={[-Math.PI / 3, 0, 0]}>
+        <RoundedBox args={[0.16, 0.1, 0.01]} radius={0.003} castShadow receiveShadow>
+          <meshStandardMaterial color="#f2ecdc" roughness={0.9} />
+        </RoundedBox>
+        <mesh position={[0, 0, 0.006]}>
+          <planeGeometry args={[0.15, 0.09]} />
+          <meshStandardMaterial map={placardTex} roughness={0.9} />
+        </mesh>
+      </group>
+
+      {/* Hover name tooltip (QA #14: tells user what a click opens) */}
+      {hovered && (
+        <Html position={[0, 0.22, 0]} center>
+          <div className="hover-tooltip">{shortName}</div>
+        </Html>
+      )}
     </group>
   );
 }
@@ -229,15 +291,16 @@ export function PrototypeModels({ projects }: { projects: Project[] }) {
       {projects.map((p, i) => {
         const row = i < projCols ? 0 : 1;
         const col = i % projCols;
-        const xStart = -1.25;
-        const xSpan = 2.5;
-        const px = projCols > 1 ? xStart + (col / (projCols - 1)) * xSpan : 0;
+        // 2.4 m wide table -> spacing ~0.55 m across 4 cols
+        const xSpan = 1.72;
+        const px = projCols > 1 ? -xSpan / 2 + (col / (projCols - 1)) * xSpan : 0;
+        const pz = -0.22 + row * 0.44;
         const isSelected = activeObject === 'projects-table' && activeProjectId === p.id;
         return (
           <PrototypeMesh
             key={p.id}
             project={p}
-            position={[px, 0.94, -0.35 + row * 0.7]}
+            position={[px, 0.85, pz]}
             isSelected={isSelected}
           />
         );
