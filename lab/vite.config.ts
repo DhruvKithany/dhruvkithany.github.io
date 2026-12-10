@@ -23,9 +23,21 @@ const MIME_TYPES: Record<string, string> = {
 
 function serveParentPortfolioMiddleware(parentRoot: string) {
   return (req: IncomingMessage, res: ServerResponse, next: () => void) => {
-    const rawUrl = (req.url || '/').split('?')[0];
-    // Everything under /lab belongs to the 3D SPA
-    if (rawUrl === '/lab' || rawUrl.startsWith('/lab/')) {
+    const fullUrl = req.url || '/';
+    const qIdx = fullUrl.indexOf('?');
+    const rawUrl = qIdx >= 0 ? fullUrl.slice(0, qIdx) : fullUrl;
+    const query = qIdx >= 0 ? fullUrl.slice(qIdx) : '';
+
+    // Redirect /lab (no trailing slash) -> /lab/ cleanly so Vite SPA + relative assets resolve
+    if (rawUrl === '/lab') {
+      res.statusCode = 302;
+      res.setHeader('Location', `/lab/${query}`);
+      res.end();
+      return;
+    }
+
+    // Everything under /lab/ belongs to the 3D SPA
+    if (rawUrl.startsWith('/lab/')) {
       next();
       return;
     }
@@ -41,6 +53,12 @@ function serveParentPortfolioMiddleware(parentRoot: string) {
     }
 
     if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+      if (!rawUrl.endsWith('/')) {
+        res.statusCode = 302;
+        res.setHeader('Location', `${rawUrl}/${query}`);
+        res.end();
+        return;
+      }
       filePath = path.join(filePath, 'index.html');
     }
 

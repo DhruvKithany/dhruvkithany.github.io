@@ -134,8 +134,8 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
             )}
           </div>
         ) : (
-          ready && (
-            <div className="loader-actions-row">
+          <div className="loader-actions-row">
+            {ready ? (
               <button
                 type="button"
                 className="loader-enter-btn"
@@ -145,11 +145,15 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
                 <span className="cursor-block" aria-hidden="true" />
                 <span>Press Enter to enter the lab</span>
               </button>
-              <a className="loader-inline-classic" href={SITE.classicViewUrl}>
-                Classic view ↗
-              </a>
-            </div>
-          )
+            ) : (
+              <span className="loader-pct" aria-live="polite">
+                Initializing 3D lab…
+              </span>
+            )}
+            <a className="loader-inline-classic" href={SITE.classicViewUrl}>
+              Classic view ↗
+            </a>
+          </div>
         )}
       </div>
     </main>

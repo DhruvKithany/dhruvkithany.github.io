@@ -12,9 +12,18 @@ export const ACCENTS: Record<AccentKey, string> = {
   contact: '#5CE1E6',
 };
 
-// Configurable outbound base URL: '/' resolves to local 2D site via Vite middleware in dev/preview
-// and to root domain (https://dhruvkithany.github.io/) in production /lab/ builds; override via VITE_PORTFOLIO_BASE.
-export const PORTFOLIO_BASE = (import.meta.env.VITE_PORTFOLIO_BASE || '/').replace(/\/?$/, '/');
+// Configurable outbound base URL: resolves subpath deployments (/repo/lab/ -> /repo/),
+// local 2D site via Vite middleware ('/'), or VITE_PORTFOLIO_BASE override.
+export const PORTFOLIO_BASE = (() => {
+  const envBase = import.meta.env.VITE_PORTFOLIO_BASE;
+  if (envBase) return envBase.replace(/\/?$/, '/');
+  if (typeof window !== 'undefined') {
+    const p = window.location.pathname;
+    const idx = p.indexOf('/lab');
+    if (idx > 0) return `${p.slice(0, idx)}/`;
+  }
+  return '/';
+})();
 
 export function portfolioUrl(relPath = ''): string {
   return `${PORTFOLIO_BASE}${relPath.replace(/^\/+/, '')}`;
