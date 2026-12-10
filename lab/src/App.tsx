@@ -17,9 +17,10 @@ export function App() {
   const announcementText = useLabStore((s) => s.announcementText);
   const applyHash = useLabStore((s) => s.applyHash);
   const lightingPreset = useLabStore((s) => s.lightingPreset);
-  const toggleLighting = useLabStore((s) => s.toggleLighting);
+  const setLightingPreset = useLabStore((s) => s.setLightingPreset);
   const seated = useLabStore((s) => s.seated);
   const contentsOpen = useLabStore((s) => s.contentsOpen);
+  const cameraPreset = useLabStore((s) => s.cameraPreset);
 
   const caps = useMemo(() => detectCapabilities(), []);
   const [tabVisible, setTabVisible] = useState(
@@ -28,6 +29,7 @@ export function App() {
   const [isMobileViewport, setIsMobileViewport] = useState(
     typeof window !== 'undefined' ? window.innerWidth <= 900 : false
   );
+  const [idleHint, setIdleHint] = useState(false);
 
   useEffect(() => {
     const onVis = () => setTabVisible(document.visibilityState === 'visible');
@@ -43,6 +45,29 @@ export function App() {
       window.removeEventListener('hashchange', onHash);
     };
   }, [applyHash]);
+
+  // P9: Subtle idle attract hint after inactivity in overview (disappears on interaction, reduced-motion safe)
+  useEffect(() => {
+    if (!entered || seated || panelOpen || cameraPreset !== 'lab') {
+      setIdleHint(false);
+      return;
+    }
+    let timer = window.setTimeout(() => setIdleHint(true), 7000);
+    const resetIdle = () => {
+      setIdleHint(false);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setIdleHint(true), 7000);
+    };
+    window.addEventListener('pointerdown', resetIdle, { passive: true });
+    window.addEventListener('keydown', resetIdle);
+    window.addEventListener('wheel', resetIdle, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pointerdown', resetIdle);
+      window.removeEventListener('keydown', resetIdle);
+      window.removeEventListener('wheel', resetIdle);
+    };
+  }, [entered, seated, panelOpen, cameraPreset]);
 
   const pauseCanvas = !tabVisible || (isMobileViewport && panelOpen);
 
@@ -67,10 +92,10 @@ export function App() {
             gl={{
               antialias: true,
               toneMapping: THREE.ACESFilmicToneMapping,
-              toneMappingExposure: 1.14,
+              toneMappingExposure: 1.15,
               outputColorSpace: THREE.SRGBColorSpace,
             }}
-            camera={{ position: [5.6, 4.35, 5.95], fov: 42, near: 0.1, far: 100 }}
+            camera={{ position: [5.75, 4.4, 6.05], fov: 42, near: 0.1, far: 100 }}
             aria-label="3D research lab. Drag to rotate, scroll to zoom, or use the Contents index to explore."
           >
             <LabScene />
@@ -85,14 +110,29 @@ export function App() {
         <>
           <ContentsIndex />
           {!seated && !contentsOpen && (
-            <button
-              type="button"
-              className="lighting-corner-pill"
-              aria-pressed={lightingPreset === 'day'}
-              onClick={toggleLighting}
-            >
-              {lightingPreset === 'night' ? 'Night shift' : 'Day shift'}
-            </button>
+            <div className="lighting-corner-seg" role="group" aria-label="Lighting shift">
+              <button
+                type="button"
+                className="lighting-seg-btn"
+                aria-pressed={lightingPreset === 'night'}
+                onClick={() => setLightingPreset('night')}
+              >
+                Night
+              </button>
+              <button
+                type="button"
+                className="lighting-seg-btn"
+                aria-pressed={lightingPreset === 'day'}
+                onClick={() => setLightingPreset('day')}
+              >
+                Day
+              </button>
+            </div>
+          )}
+          {idleHint && (
+            <div className="idle-hint" aria-hidden="true">
+              Drag to orbit · Click any bench or use ←/→
+            </div>
           )}
           <PresetNav />
           <ZoomControls />

@@ -70,6 +70,110 @@ function CloseIcon() {
   );
 }
 
+// N3 + P6: Non-blanking PDF canvas renderer with cached doc + Fit + 60%..240% zoom & pan
+function ResumePdfViewer({
+  url,
+  zoomMode,
+}: {
+  url: string;
+  zoomMode: 'fit' | number;
+}) {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const pdfDocRef = useRef<{ url: string; doc: any } | null>(null);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [wrapWidth, setWrapWidth] = useState(560);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const measure = () => setWrapWidth(Math.max(260, el.clientWidth - 10));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    let renderTask: { cancel: () => void; promise: Promise<void> } | null = null;
+    setStatus('loading');
+
+    (async () => {
+      try {
+        let doc = pdfDocRef.current?.url === url ? pdfDocRef.current.doc : null;
+        if (!doc) {
+          const pdfjsLib = await import('pdfjs-dist');
+          if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+              'pdfjs-dist/build/pdf.worker.min.mjs',
+              import.meta.url
+            ).toString();
+          }
+          const loadingTask = pdfjsLib.getDocument({ url });
+          doc = await loadingTask.promise;
+          if (cancelled) {
+            void doc.cleanup();
+            return;
+          }
+          pdfDocRef.current = { url, doc };
+        }
+        const page = await doc.getPage(1);
+        if (cancelled) return;
+
+        const baseVp = page.getViewport({ scale: 1 });
+        const fitScale = wrapWidth / baseVp.width;
+        const scale = zoomMode === 'fit' ? fitScale : fitScale * (zoomMode / 100);
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const viewport = page.getViewport({ scale: scale * dpr });
+
+        const canvas = canvasRef.current;
+        if (!canvas || cancelled) return;
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        canvas.style.width = `${Math.floor(viewport.width / dpr)}px`;
+        canvas.style.height = `${Math.floor(viewport.height / dpr)}px`;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const task = page.render({ canvasContext: ctx, canvas, viewport });
+        renderTask = task;
+        await task.promise;
+        if (!cancelled) setStatus('ready');
+      } catch (err: unknown) {
+        if (!cancelled && (err as { name?: string })?.name !== 'RenderingCancelledException') {
+          setStatus('error');
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      renderTask?.cancel();
+    };
+  }, [url, zoomMode, wrapWidth]);
+
+  if (status === 'error') {
+    return (
+      <div className="resume-fallback" data-pdf-status="error">
+        <p className="panel-p">PDF canvas renderer unavailable; displaying text transcript.</p>
+        <pre className="resume-transcript">{CONTACT.resume.transcript}</pre>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={wrapRef}
+      data-pdf-status={status}
+      className={`resume-canvas-wrap ${zoomMode !== 'fit' && zoomMode > 100 ? 'zoomed' : ''}`}
+    >
+      {status === 'loading' && <div className="resume-loading">Rendering PDF…</div>}
+      <canvas ref={canvasRef} className="resume-canvas" aria-label="Dhruv Kithany Resume Page 1" />
+    </div>
+  );
+}
+
 export function DetailPanel() {
   const panelOpen = useLabStore((s) => s.panelOpen);
   const activeObject = useLabStore((s) => s.activeObject);
@@ -87,7 +191,7 @@ export function DetailPanel() {
 
   const [copied, setCopied] = useState(false);
   const [resumeTextMode, setResumeTextMode] = useState(false);
-  const [pdfResetKey, setPdfResetKey] = useState(0);
+  const [pdfZoom, setPdfZoom] = useState<'fit' | number>('fit');
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -120,6 +224,7 @@ export function DetailPanel() {
 
   const cfg = OBJECT_MAP[activeObject];
   const accent = ACCENTS[cfg.section];
+  const isWide = activeObject === 'resume-clipboard';
 
   let eyebrow = '';
   let heading = '';
@@ -473,7 +578,7 @@ export function DetailPanel() {
       body = (
         <>
           <p className="panel-p">{CONTACT.body}</p>
-          <StatStrip stats={CONTACT.stats} />
+          {/* N6: All primary CTAs (Email/Copy, GitHub, LinkedIn, Open Resume) prioritized cleanly above fold */}
           <div className="email-row">
             <span className="email-primary">{CONTACT.email}</span>
             <button
@@ -505,12 +610,13 @@ export function DetailPanel() {
           <div className="panel-actions">
             <button
               type="button"
-              className="panel-btn"
+              className="panel-btn primary-cta"
               onClick={() => selectObject('resume-clipboard')}
             >
               Open Resume →
             </button>
           </div>
+          <StatStrip stats={CONTACT.stats} />
         </>
       );
       break;
@@ -522,17 +628,38 @@ export function DetailPanel() {
       body = (
         <>
           <div className="resume-toolbar">
-            <button
-              type="button"
-              className={`switcher-chip ${!resumeTextMode ? 'active' : ''}`}
-              aria-pressed={!resumeTextMode}
-              onClick={() => {
-                setResumeTextMode(false);
-                setPdfResetKey((k) => k + 1);
-              }}
-            >
-              Fit
-            </button>
+            <div className="resume-zoom-cluster">
+              <button
+                type="button"
+                className="switcher-chip"
+                onClick={() => setPdfZoom((z) => (z === 'fit' ? 85 : Math.max(60, z - 20)))}
+                aria-label="Zoom out resume"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                className={`switcher-chip ${!resumeTextMode && pdfZoom === 'fit' ? 'active' : ''}`}
+                aria-pressed={!resumeTextMode && pdfZoom === 'fit'}
+                onClick={() => {
+                  setResumeTextMode(false);
+                  setPdfZoom('fit');
+                }}
+              >
+                {pdfZoom === 'fit' ? 'Fit' : `${pdfZoom}%`}
+              </button>
+              <button
+                type="button"
+                className="switcher-chip"
+                onClick={() => {
+                  setResumeTextMode(false);
+                  setPdfZoom((z) => (z === 'fit' ? 130 : Math.min(240, z + 20)));
+                }}
+                aria-label="Zoom in resume"
+              >
+                +
+              </button>
+            </div>
             <button
               type="button"
               className={`switcher-chip ${resumeTextMode ? 'active' : ''}`}
@@ -550,21 +677,10 @@ export function DetailPanel() {
               Open PDF ↗
             </a>
           </div>
-          {resumeTextMode || (typeof navigator !== 'undefined' && navigator.pdfViewerEnabled === false) ? (
+          {resumeTextMode ? (
             <pre className="resume-transcript">{CONTACT.resume.transcript}</pre>
           ) : (
-            <object
-              key={pdfResetKey}
-              title="Dhruv Kithany Resume PDF"
-              className="resume-frame"
-              data={`${CONTACT.resume.localPdfPath}#toolbar=0&navpanes=0&view=Fit`}
-              type="application/pdf"
-            >
-              <div className="resume-fallback">
-                <p className="panel-p">Inline PDF preview unavailable in this browser.</p>
-                <pre className="resume-transcript">{CONTACT.resume.transcript}</pre>
-              </div>
-            </object>
+            <ResumePdfViewer url={CONTACT.resume.localPdfPath} zoomMode={pdfZoom} />
           )}
         </>
       );
@@ -593,7 +709,7 @@ export function DetailPanel() {
 
   return (
     <aside
-      className="detail-panel"
+      className={`detail-panel ${isWide ? 'wide' : ''}`}
       role="dialog"
       aria-label={heading}
       style={{ '--panel-accent': accent } as React.CSSProperties}

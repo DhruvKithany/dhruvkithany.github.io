@@ -3,7 +3,6 @@ import { AccentKey, ObjectKey, PresetKey } from './types';
 export const ACCENTS: Record<AccentKey, string> = {
   neutral: '#F4F3EF',
   cs: '#38BDF8',
-  // Default per Section 3: Stats shares emerald #10B981 with education; Math shares amber #F59E0B with projects
   stats: '#10B981',
   math: '#F59E0B',
   experience: '#38BDF8',
@@ -13,12 +12,18 @@ export const ACCENTS: Record<AccentKey, string> = {
   contact: '#5CE1E6',
 };
 
-// Configurable URLs — local builds stay local by default
+// Configurable outbound base URL: '/' resolves to local 2D site via Vite middleware in dev/preview
+// and to root domain (https://dhruvkithany.github.io/) in production /lab/ builds; override via VITE_PORTFOLIO_BASE.
+export const PORTFOLIO_BASE = (import.meta.env.VITE_PORTFOLIO_BASE || '/').replace(/\/?$/, '/');
+
+export function portfolioUrl(relPath = ''): string {
+  return `${PORTFOLIO_BASE}${relPath.replace(/^\/+/, '')}`;
+}
+
 export const SITE = {
   title: 'Dhruv Kithany | Systems & Machine Learning Engineering',
-  classicViewUrl: import.meta.env.VITE_CLASSIC_URL || '../',
+  classicViewUrl: portfolioUrl(''),
   resumeLocalUrl: './Dhruv_Kithany_Resume__Website.pdf',
-  resumeExternalUrl: 'https://dhruvkithany.github.io/Dhruv_Kithany_Resume__Website.pdf',
   email: 'kithany@wisc.edu',
 };
 
@@ -37,15 +42,15 @@ export const CAMERA_PRESETS: PresetConfig[] = [
     key: 'lab',
     label: 'Lab',
     accent: 'neutral',
-    position: [5.6, 4.35, 5.95],
-    target: [-0.25, 0.95, -0.1],
+    position: [5.75, 4.4, 6.05],
+    target: [-0.25, 0.95, -0.15],
   },
   {
     key: 'math',
     label: 'Math',
     accent: 'math',
-    position: [-1.4, 1.72, 0.55],
-    target: [-1.9, 1.62, -2.38],
+    position: [-1.55, 1.82, 1.85],
+    target: [-1.62, 1.64, -2.38],
     defaultObject: 'math-chalkboard',
   },
   {
@@ -53,23 +58,23 @@ export const CAMERA_PRESETS: PresetConfig[] = [
     label: 'Stats',
     accent: 'stats',
     position: [0.45, 2.05, 1.75],
-    target: [2.3, 1.0, 0.95],
+    target: [2.35, 0.98, 0.95],
     defaultObject: 'stats-table',
   },
   {
     key: 'cs',
     label: 'CS',
     accent: 'cs',
-    position: [0.4, 1.55, -0.35],
-    target: [2.25, 1.25, -1.25],
+    position: [0.32, 1.56, -0.22],
+    target: [2.35, 1.12, -1.15],
     defaultObject: 'cs-terminal',
   },
   {
     key: 'experience',
     label: 'Experience',
     accent: 'experience',
-    position: [-1.15, 1.5, -1.35],
-    target: [-3.38, 1.38, -1.35],
+    position: [-0.7, 1.48, -1.28],
+    target: [-3.38, 1.36, -1.28],
     defaultObject: 'experience-shelf',
   },
   {
@@ -116,8 +121,8 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
     label: 'About',
     section: 'cs',
     preset: 'cs',
-    position: [0.85, 1.32, -0.82],
-    target: [2.35, 1.14, -1.12],
+    position: [0.32, 1.56, -0.22],
+    target: [2.35, 1.12, -1.15],
     hotspotPos: [2.32, 1.32, -1.15],
     leaderOffset: [-0.25, 0.52, 0.15],
   },
@@ -126,28 +131,28 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
     label: 'Skills',
     section: 'cs',
     preset: 'cs',
-    position: [0.55, 1.35, -1.5],
-    target: [2.42, 1.12, -2.0],
-    hotspotPos: [2.35, 1.72, -1.92],
-    leaderOffset: [-0.28, 0.25, 0.36],
+    position: [1.35, 1.48, -2.05],
+    target: [3.18, 0.94, -2.02],
+    hotspotPos: [3.08, 1.68, -1.96],
+    leaderOffset: [-0.22, 0.28, 0.34],
   },
   'cs-stool': {
     key: 'cs-stool',
     label: 'Take the stool',
     section: 'cs',
     preset: 'cs',
-    position: [1.38, 1.24, -1.15],
-    target: [2.35, 1.14, -1.15],
-    hotspotPos: [1.45, 0.68, -1.05],
-    leaderOffset: [-0.35, 0.34, 0.15],
+    position: [1.38, 1.24, -1.12],
+    target: [2.34, 1.14, -1.14],
+    hotspotPos: [1.47, 0.72, -1.07],
+    leaderOffset: [-0.35, 0.38, 0.15],
   },
   'stats-table': {
     key: 'stats-table',
     label: 'Statistics',
     section: 'stats',
     preset: 'stats',
-    position: [0.55, 1.98, 1.65],
-    target: [2.3, 0.96, 0.9],
+    position: [0.45, 2.05, 1.75],
+    target: [2.35, 0.98, 0.95],
     hotspotPos: [2.25, 1.08, 0.75],
     leaderOffset: [-0.2, 0.48, 0.18],
   },
@@ -156,9 +161,9 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
     label: 'Mathematics',
     section: 'math',
     preset: 'math',
-    position: [-1.45, 1.68, 0.45],
-    target: [-1.9, 1.65, -2.38],
-    hotspotPos: [-1.9, 2.35, -2.36],
+    position: [-1.55, 1.82, 1.85],
+    target: [-1.62, 1.64, -2.38],
+    hotspotPos: [-1.62, 2.35, -2.36],
     leaderOffset: [0.0, 0.42, 0.15],
   },
   'experience-shelf': {
@@ -166,8 +171,8 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
     label: 'Experience',
     section: 'experience',
     preset: 'experience',
-    position: [-1.15, 1.5, -1.35],
-    target: [-3.38, 1.38, -1.35],
+    position: [-0.7, 1.48, -1.28],
+    target: [-3.38, 1.36, -1.28],
     hotspotPos: [-3.38, 1.6, -1.0],
     leaderOffset: [0.35, 0.42, 0.0],
   },
@@ -189,17 +194,17 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
     position: [-0.95, 1.4, 0.72],
     target: [-3.4, 1.15, 0.72],
     hotspotPos: [-3.35, 1.92, 1.15],
-    leaderOffset: [0.35, 0.36, 0.0],
+    leaderOffset: [0.42, 0.36, 0.0],
   },
   'wall-frames': {
     key: 'wall-frames',
     label: 'Education',
     section: 'education',
     preset: 'lab',
-    position: [2.25, 1.75, -0.45],
-    target: [2.25, 1.75, -2.38],
-    hotspotPos: [2.25, 2.15, -2.36],
-    leaderOffset: [-0.3, 0.48, 0.1],
+    position: [1.98, 1.85, 0.95],
+    target: [1.98, 1.82, -2.38],
+    hotspotPos: [1.98, 2.22, -2.36],
+    leaderOffset: [-0.28, 0.48, 0.1],
   },
   'front-desk': {
     key: 'front-desk',
@@ -235,12 +240,12 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
 };
 
-// Full tour order (Section 7)
+// P7: Exact Contents order (About -> Statistics -> Mathematics -> Skills -> Experience -> Projects -> Reading -> Education -> Contact)
 export const TOUR_ORDER: ObjectKey[] = [
   'cs-terminal',
-  'cs-rack',
   'stats-table',
   'math-chalkboard',
+  'cs-rack',
   'experience-shelf',
   'projects-table',
   'reading-shelf',

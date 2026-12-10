@@ -1,4 +1,5 @@
 import { BenchContent } from './types';
+import { portfolioUrl } from './site';
 
 export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
   cs: {
@@ -18,7 +19,7 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
     links: [
       {
         label: 'Read the SIRIS case study',
-        href: 'https://dhruvkithany.github.io/siris.html',
+        href: portfolioUrl('siris.html'),
         external: true,
       },
       {

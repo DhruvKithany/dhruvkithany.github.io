@@ -21,6 +21,7 @@ interface LabState {
   contentsOpen: boolean;
   zoomDelta: number;
   resetCounter: number;
+  flyNonce: number;
   announcementText: string;
 
   setEntered: (v: boolean) => void;
@@ -33,6 +34,7 @@ interface LabState {
   standUp: () => void;
   toggleLabels: () => void;
   toggleLighting: () => void;
+  setLightingPreset: (preset: 'night' | 'day') => void;
   toggleContents: () => void;
   setContentsOpen: (v: boolean) => void;
   requestZoom: (delta: number) => void;
@@ -102,6 +104,7 @@ export const useLabStore = create<LabState>((set, get) => ({
   contentsOpen: typeof window !== 'undefined' ? window.innerWidth >= 900 : true,
   zoomDelta: 0,
   resetCounter: 0,
+  flyNonce: 0,
   announcementText: '',
 
   setEntered: (v) => set({ entered: v }),
@@ -111,29 +114,34 @@ export const useLabStore = create<LabState>((set, get) => ({
     if (!cfg) return;
     if (preset === 'lab') {
       syncHash('#/');
-      set({
+      set((s) => ({
         cameraPreset: 'lab',
         previousPreset: 'lab',
         activeSection: 'neutral',
         activeObject: null,
         panelOpen: false,
         seated: false,
-        resetCounter: get().resetCounter + 1,
+        resetCounter: s.resetCounter + 1,
+        flyNonce: s.flyNonce + 1,
         announcementText: 'Returned to Lab overview',
-      });
+      }));
       return;
     }
     const nextObj = cfg.defaultObject || null;
     const prevPreset = get().panelOpen ? get().previousPreset : get().cameraPreset;
-    set({
+    const patch: Partial<LabState> = {
       cameraPreset: preset,
       previousPreset: prevPreset,
       activeSection: cfg.accent,
       activeObject: nextObj,
       panelOpen: Boolean(nextObj),
       seated: false,
+      flyNonce: get().flyNonce + 1,
       announcementText: nextObj ? `Opened ${OBJECT_MAP[nextObj].label}` : `Moved to ${cfg.label}`,
-    });
+    };
+    if (nextObj === 'experience-shelf') patch.activeRoleId = ROLES[0].id;
+    else if (nextObj === 'projects-table') patch.activeProjectId = PROJECTS[0].id;
+    set(patch);
     if (nextObj) {
       syncHash(objectToHash(nextObj, get()));
     } else {
@@ -145,9 +153,9 @@ export const useLabStore = create<LabState>((set, get) => ({
     const cfg = OBJECT_MAP[obj];
     if (!cfg) return;
     const isStool = obj === 'cs-stool';
-    // One rule everywhere (QA #4): preserve the preset the visitor came from before opening panels
+    // One rule everywhere: preserve the preset user started from before opening panels
     const prevPreset = isStool
-      ? 'cs'
+      ? 'lab'
       : get().panelOpen
         ? get().previousPreset
         : get().cameraPreset;
@@ -159,10 +167,12 @@ export const useLabStore = create<LabState>((set, get) => ({
       activeObject: obj,
       panelOpen: !isStool,
       seated: isStool,
+      flyNonce: get().flyNonce + 1,
       announcementText: isStool ? 'Seated at CS terminal. Press Escape to stand up.' : `Opened ${cfg.label}`,
     };
-    if (obj === 'experience-shelf' && subId) patch.activeRoleId = subId;
-    else if (obj === 'projects-table' && subId) patch.activeProjectId = subId;
+    // N4: Parent click without explicit subId always opens first role/project (matching presets)
+    if (obj === 'experience-shelf') patch.activeRoleId = subId || ROLES[0].id;
+    else if (obj === 'projects-table') patch.activeProjectId = subId || PROJECTS[0].id;
     else if (obj === 'reading-shelf') patch.activeReflectionSlug = subId || null;
 
     set(patch);
@@ -189,27 +199,30 @@ export const useLabStore = create<LabState>((set, get) => ({
     const prev = get().previousPreset || 'lab';
     const prevCfg = CAMERA_PRESETS.find((p) => p.key === prev);
     syncHash(presetToHash(prev));
-    set({
+    set((s) => ({
       panelOpen: false,
       activeObject: null,
       seated: false,
       cameraPreset: prev,
       activeSection: prevCfg ? prevCfg.accent : 'neutral',
+      flyNonce: s.flyNonce + 1,
       announcementText: `Closed panel, returned to ${prevCfg ? prevCfg.label : 'Lab'}`,
-    });
+    }));
   },
 
+  // N2: Standing from stool reliably returns to CS preset framing with About panel state consistent
   standUp: () => {
     syncHash('#/cs');
-    set({
+    set((s) => ({
       seated: false,
-      activeObject: null,
-      panelOpen: false,
+      activeObject: 'cs-terminal',
+      panelOpen: true,
       cameraPreset: 'cs',
-      previousPreset: 'cs',
+      previousPreset: 'lab',
       activeSection: 'cs',
+      flyNonce: s.flyNonce + 1,
       announcementText: 'Stood up to CS bench preset',
-    });
+    }));
   },
 
   toggleLabels: () =>
@@ -218,9 +231,8 @@ export const useLabStore = create<LabState>((set, get) => ({
       announcementText: !s.labelsOn ? 'Hotspot labels shown' : 'Hotspot labels hidden',
     })),
 
-  toggleLighting: () =>
-    set((s) => {
-      const next = s.lightingPreset === 'night' ? 'day' : 'night';
+  setLightingPreset: (next) =>
+    set(() => {
       try {
         window.localStorage.setItem('lab.lightingPreset', next);
       } catch {
@@ -231,6 +243,11 @@ export const useLabStore = create<LabState>((set, get) => ({
         announcementText: `Switched to ${next === 'night' ? 'Night shift' : 'Day shift'} lighting`,
       };
     }),
+
+  toggleLighting: () => {
+    const next = get().lightingPreset === 'night' ? 'day' : 'night';
+    get().setLightingPreset(next);
+  },
 
   toggleContents: () => set((s) => ({ contentsOpen: !s.contentsOpen })),
   setContentsOpen: (v) => set({ contentsOpen: v }),
@@ -247,6 +264,7 @@ export const useLabStore = create<LabState>((set, get) => ({
       panelOpen: false,
       seated: false,
       resetCounter: s.resetCounter + 1,
+      flyNonce: s.flyNonce + 1,
       announcementText: 'Reset camera to Lab overview',
     }));
   },

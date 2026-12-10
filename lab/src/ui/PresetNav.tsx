@@ -1,5 +1,5 @@
 import { ACCENTS, CAMERA_PRESETS } from '../content/site';
-import { PresetKey } from '../content/types';
+import { ObjectKey, PresetKey } from '../content/types';
 import { useLabStore } from '../store/useLabStore';
 
 function PresetIcon({ preset }: { preset: PresetKey }) {
@@ -70,17 +70,38 @@ function PresetIcon({ preset }: { preset: PresetKey }) {
   }
 }
 
+// N5: Pressed state matches the actual open panel's primary preset (never falsely highlights on Skills/Education/Connectome/Resume)
+const OBJECT_PRIMARY_PRESET: Partial<Record<ObjectKey, PresetKey>> = {
+  'cs-terminal': 'cs',
+  'cs-stool': 'cs',
+  'stats-table': 'stats',
+  'math-chalkboard': 'math',
+  'experience-shelf': 'experience',
+  'projects-table': 'projects',
+  'reading-shelf': 'reading',
+  'front-desk': 'desk',
+};
+
 export function PresetNav() {
   const cameraPreset = useLabStore((s) => s.cameraPreset);
+  const activeObject = useLabStore((s) => s.activeObject);
+  const panelOpen = useLabStore((s) => s.panelOpen);
   const selectPreset = useLabStore((s) => s.selectPreset);
   const seated = useLabStore((s) => s.seated);
 
   if (seated) return null;
 
+  const pressedPreset: PresetKey | null =
+    panelOpen && activeObject
+      ? (OBJECT_PRIMARY_PRESET[activeObject] ?? null)
+      : !panelOpen
+        ? cameraPreset
+        : null;
+
   return (
     <nav className="preset-nav" aria-label="Camera presets">
       {CAMERA_PRESETS.map((p) => {
-        const active = cameraPreset === p.key;
+        const active = pressedPreset === p.key;
         return (
           <button
             key={p.key}

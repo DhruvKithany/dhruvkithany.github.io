@@ -21,7 +21,6 @@ export const CONTACT = {
     eyebrow: 'RESUME // DOCUMENT',
     heading: 'Dhruv Kithany — Resume',
     localPdfPath: SITE.resumeLocalUrl,
-    externalPdfUrl: SITE.resumeExternalUrl,
     transcript: `DHRUV KITHANY
 kithany@wisc.edu | github.com/DhruvKithany | linkedin.com/in/dhruvkithany
 

@@ -1,6 +1,7 @@
 import { PanelLink, StatItem } from './types';
 import { ROLES } from './roles';
 import { PROJECTS } from './projects';
+import { portfolioUrl } from './site';
 
 export interface SkillGroup {
   name: string;
@@ -33,7 +34,7 @@ export const ABOUT = {
   links: [
     {
       label: 'Read the SIRIS case study',
-      href: 'https://dhruvkithany.github.io/siris.html',
+      href: portfolioUrl('siris.html'),
       external: true,
     },
     {

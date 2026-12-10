@@ -1,11 +1,12 @@
 import { Reflection } from './types';
+import { portfolioUrl } from './site';
 
 export const WRITING_META = {
   eyebrow: "WRITING // THE LANGUAGES THAT DON'T COMPILE",
   heading: "The Languages That Don't Compile",
   tagline:
     "Not everything worth reading compiles. A running journal of what's stuck with me over the years, and why it still matters when everything else is a scroll.",
-  indexUrl: 'https://dhruvkithany.github.io/writing.html',
+  indexUrl: portfolioUrl('writing.html'),
 };
 
 export const REFLECTIONS: Reflection[] = [
@@ -16,7 +17,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'Dec 2026',
     verdict:
       "Dumas's Edmond escapes the Château d'If only to build an exacting prison from his own vengeance, mistaking the authority of providence for the appetite of a wounded ego.",
-    url: 'https://dhruvkithany.github.io/writing/the-count-of-monte-cristo/',
+    url: portfolioUrl('writing/the-count-of-monte-cristo/'),
     spineLabel: 'Monte Cristo',
   },
   {
@@ -26,7 +27,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'May 2025',
     verdict:
       'Similar ambitions can diverge at the precipice of ethical awareness, distinguishing pursuits led by compassionate moderation from those corrupted by destructive isolation.',
-    url: 'https://dhruvkithany.github.io/writing/frankenstein/',
+    url: portfolioUrl('writing/frankenstein/'),
     spineLabel: 'Frankenstein',
   },
   {
@@ -36,7 +37,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'Apr 2025',
     verdict:
       'Dickinson personifies Death not as a bellicose zealot, but as a civil and languid companion, reframing mortality as a peaceful passage toward eternity rather than a harrowing cessation.',
-    url: 'https://dhruvkithany.github.io/writing/dickinson-death/',
+    url: portfolioUrl('writing/dickinson-death/'),
     spineLabel: 'Dickinson',
   },
   {
@@ -46,7 +47,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'Feb 2025',
     verdict:
       'Kafka underscores the futility of genuine connection in a mechanistic world that prioritizes utility over humanity.',
-    url: 'https://dhruvkithany.github.io/writing/the-metamorphosis/',
+    url: portfolioUrl('writing/the-metamorphosis/'),
     spineLabel: 'Kafka',
   },
   {
@@ -56,7 +57,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'Feb 2025',
     verdict:
       "Shakespeare employs Hamlet's soliloquies to highlight the debilitating impacts of over-analysis and the paralyzing indecision stemming from unchecked introspection.",
-    url: 'https://dhruvkithany.github.io/writing/hamlet/',
+    url: portfolioUrl('writing/hamlet/'),
     spineLabel: 'Hamlet',
   },
   {
@@ -66,7 +67,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'Dec 2024',
     verdict:
       'Bishop employs the villanelle form to trace how the casual dismissal of trivial losses gradually breaks down when confronted with the crushing vulnerability of losing someone irreplaceable.',
-    url: 'https://dhruvkithany.github.io/writing/bishop-one-art/',
+    url: portfolioUrl('writing/bishop-one-art/'),
     spineLabel: 'Bishop',
   },
   {
@@ -76,7 +77,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'Nov 2024',
     verdict:
       'Apart from mere indifference, apathy is a resistance to connection - a muted response to what conventionally evokes interest or action.',
-    url: 'https://dhruvkithany.github.io/writing/the-scarlet-letter/',
+    url: portfolioUrl('writing/the-scarlet-letter/'),
     spineLabel: 'Scarlet Letter',
   },
   {
@@ -86,7 +87,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'May 2024',
     verdict:
       "Within chapter seven, the figurative bullet that kills Gatsby is Daisy's hesitation; long before Wilson's physical bullet arrives at the pool, Gatsby's vision collapses under the weight of reality.",
-    url: 'https://dhruvkithany.github.io/writing/the-great-gatsby/',
+    url: portfolioUrl('writing/the-great-gatsby/'),
     spineLabel: 'Gatsby',
   },
   {
@@ -96,7 +97,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'Apr 2024',
     verdict:
       'Whitman acknowledges that the value of human existence is not defined by societal benchmarks or material triumphs, but rooted in the profound truth that life exists—and that each individual holds the power to contribute a verse to the ongoing play.',
-    url: 'https://dhruvkithany.github.io/writing/whitman-o-me-o-life/',
+    url: portfolioUrl('writing/whitman-o-me-o-life/'),
     spineLabel: 'Whitman',
   },
   {
@@ -106,7 +107,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'Mar 2024',
     verdict:
       'Tethering one’s worth to external influences deprives life of its inherent meaning, emphasizing the imperative of basing personal fulfillment on individual values rather than the societal rat race.',
-    url: 'https://dhruvkithany.github.io/writing/death-of-a-salesman/',
+    url: portfolioUrl('writing/death-of-a-salesman/'),
     spineLabel: 'Miller',
   },
   {
@@ -116,7 +117,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'Feb 2024',
     verdict:
       'The unquestioning, naive acceptance of advice from authority figures promotes conformity over genuine individual growth, impeding the creation of a unique perspective paramount for adaptation and innovation.',
-    url: 'https://dhruvkithany.github.io/writing/mark-twain-advice-to-youth/',
+    url: portfolioUrl('writing/mark-twain-advice-to-youth/'),
     spineLabel: 'Twain',
   },
   {
@@ -126,7 +127,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'Feb 2024',
     verdict:
       'In viewing himself as superior to conventional morality, he attempts to justify his crime as a test of honor, yet his feverish internal conflict exposes his own deep doubts in the theory.',
-    url: 'https://dhruvkithany.github.io/writing/crime-and-punishment/',
+    url: portfolioUrl('writing/crime-and-punishment/'),
     spineLabel: 'Dostoevsky',
   },
   {
@@ -136,7 +137,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'Dec 2023',
     verdict:
       'Most of the problems we encounter are not caused by external forces, but derived from our own self-doubt; we cast shadows over our talents, hampering our drive toward success.',
-    url: 'https://dhruvkithany.github.io/writing/emerson-nature/',
+    url: portfolioUrl('writing/emerson-nature/'),
     spineLabel: 'Emerson',
   },
   {
@@ -146,7 +147,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'Dec 2023',
     verdict:
       'Irving underscores the notion that overthinking can paralyze rational judgment, demonstrating how an overly analytical mind becomes acutely vulnerable to superstition and manipulation when detached from grounded pragmatism.',
-    url: 'https://dhruvkithany.github.io/writing/irving-sleepy-hollow/',
+    url: portfolioUrl('writing/irving-sleepy-hollow/'),
     spineLabel: 'Irving',
   },
   {
@@ -156,7 +157,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'Nov 2023',
     verdict:
       'Authoritarian suppression thrives when populace complacency replaces critical inquiry, allowing censorship to masquerade as communal peace.',
-    url: 'https://dhruvkithany.github.io/writing/fahrenheit-451/',
+    url: portfolioUrl('writing/fahrenheit-451/'),
     spineLabel: 'Bradbury',
   },
   {
@@ -166,7 +167,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'Oct 2023',
     verdict:
       "To qualify as a tragic hero, it is Proctor's willingness to jeopardize his reputation to defend his integrity and the truth that elevates him.",
-    url: 'https://dhruvkithany.github.io/writing/the-crucible/',
+    url: portfolioUrl('writing/the-crucible/'),
     spineLabel: 'Crucible',
   },
   {
@@ -176,7 +177,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'Sep 2023',
     verdict:
       "The perpetual pursuit of material wealth frequently culminates in a superficial existence, obscuring the fundamental essence and purpose of an individual's life.",
-    url: 'https://dhruvkithany.github.io/writing/thoreau-walden/',
+    url: portfolioUrl('writing/thoreau-walden/'),
     spineLabel: 'Thoreau',
   },
   {
@@ -186,7 +187,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'May 2023',
     verdict:
       'Camus prompts readers to contemplate the boundaries between societal judgment and individual consciousness in a world devoid of imposed meaning.',
-    url: 'https://dhruvkithany.github.io/writing/the-stranger/',
+    url: portfolioUrl('writing/the-stranger/'),
     spineLabel: 'Camus',
   },
   {
@@ -196,7 +197,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'Aug 2022',
     verdict:
       'The dispute regarding the ethics behind the exaggeration of reality to constitute a better outcome for all parties remains unresolved.',
-    url: 'https://dhruvkithany.github.io/writing/julius-caesar/',
+    url: portfolioUrl('writing/julius-caesar/'),
     spineLabel: 'Caesar',
   },
   {
@@ -206,7 +207,7 @@ export const REFLECTIONS: Reflection[] = [
     date: 'Mar 2022',
     verdict:
       'To preserve a utopian image, a nation must assess and disarm all substantial threats through whatever means necessary.',
-    url: 'https://dhruvkithany.github.io/writing/1984/',
+    url: portfolioUrl('writing/1984/'),
     spineLabel: '1984',
   },
 ];

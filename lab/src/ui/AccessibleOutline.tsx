@@ -70,7 +70,7 @@ export function AccessibleOutline() {
       <h2>Contact</h2>
       <p>{CONTACT.body}</p>
       <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-      <a href={CONTACT.resume.externalPdfUrl}>Resume PDF</a>
+      <a href={CONTACT.resume.localPdfPath}>Resume PDF</a>
       <a href={SITE.classicViewUrl}>Classic 2D portfolio</a>
     </section>
   );

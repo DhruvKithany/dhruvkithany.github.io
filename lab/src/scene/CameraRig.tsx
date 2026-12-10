@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useLabStore } from '../store/useLabStore';
 import { CAMERA_PRESETS, OBJECT_MAP } from '../content/site';
+import { ROLES } from '../content/roles';
+import { PROJECTS } from '../content/projects';
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -22,7 +24,6 @@ function getAspectAdaptedPos(
   if (aspect >= 1.15) return vPos;
 
   const dir = vPos.clone().sub(vTarget);
-  // Portrait needs wider pullback on overview so extreme left (Reading) and right (Education/Skills) labels stay onscreen
   const factor = isOverview
     ? THREE.MathUtils.clamp(1.25 / Math.max(aspect, 0.44), 1.1, 2.45)
     : THREE.MathUtils.clamp(1.02 / Math.max(aspect, 0.45), 1.0, 1.5);
@@ -35,9 +36,14 @@ export function CameraRig() {
 
   const cameraPreset = useLabStore((s) => s.cameraPreset);
   const activeObject = useLabStore((s) => s.activeObject);
+  const activeRoleId = useLabStore((s) => s.activeRoleId);
+  const activeProjectId = useLabStore((s) => s.activeProjectId);
   const seated = useLabStore((s) => s.seated);
+  const panelOpen = useLabStore((s) => s.panelOpen);
+  const contentsOpen = useLabStore((s) => s.contentsOpen);
   const zoomDelta = useLabStore((s) => s.zoomDelta);
   const resetCounter = useLabStore((s) => s.resetCounter);
+  const flyNonce = useLabStore((s) => s.flyNonce);
 
   const isOverview = cameraPreset === 'lab' && !activeObject && !seated;
   const aspect = size.width / Math.max(1, size.height);
@@ -61,7 +67,7 @@ export function CameraRig() {
   });
 
   const seatedOffsetRef = useRef({ yaw: 0, pitch: 0, targetYaw: 0, targetPitch: 0 });
-  const baseTargetRef = useRef(new THREE.Vector3(2.35, 1.14, -1.15));
+  const baseTargetRef = useRef(new THREE.Vector3(2.35, 1.12, -1.15));
   const lastZoomRef = useRef(0);
   const firstMountRef = useRef(true);
 
@@ -73,22 +79,41 @@ export function CameraRig() {
     let rawTarget: [number, number, number];
 
     if (activeObject && OBJECT_MAP[activeObject]) {
-      rawPos = OBJECT_MAP[activeObject].position;
-      rawTarget = OBJECT_MAP[activeObject].target;
+      rawPos = [...OBJECT_MAP[activeObject].position];
+      rawTarget = [...OBJECT_MAP[activeObject].target];
+
+      // P1: Subtle per-item camera tracking inside Experience and Projects
+      if (activeObject === 'experience-shelf') {
+        const ri = Math.max(0, ROLES.findIndex((r) => r.id === activeRoleId));
+        const dz = (ri - (ROLES.length - 1) / 2) * 0.08;
+        rawPos[2] += dz * 0.5;
+        rawTarget[2] += dz;
+      } else if (activeObject === 'projects-table') {
+        const pi = Math.max(0, PROJECTS.findIndex((p) => p.id === activeProjectId));
+        const cols = Math.ceil(PROJECTS.length / 2);
+        const row = pi < cols ? 0 : 1;
+        const col = pi % cols;
+        const dx = ((col / Math.max(1, cols - 1)) - 0.5) * 0.45;
+        const dz = (row - 0.5) * 0.14;
+        rawPos[0] += dx * 0.55;
+        rawPos[2] += dz * 0.55;
+        rawTarget[0] += dx;
+        rawTarget[2] += dz;
+      }
     } else {
       const preset = CAMERA_PRESETS.find((p) => p.key === cameraPreset) || CAMERA_PRESETS[0];
-      rawPos = preset.position;
-      rawTarget = preset.target;
+      rawPos = [...preset.position];
+      rawTarget = [...preset.target];
     }
 
-    // Center slightly on narrow portrait overview so left Reading & right Education labels have equal margin
+    // Center narrow portrait overview
     const adaptedTarget: [number, number, number] =
       isOverview && aspect < 0.85 ? [rawTarget[0] - 0.15, rawTarget[1], rawTarget[2] - 0.05] : rawTarget;
 
-    // Gentle FOV widening on narrow viewports keeps the whole 7.2m lab horizontal span inside screen margins
+    // Gentle FOV widening on narrow viewports keeps the 7.2m room inside margins
+    const nextFov = aspect < 1 ? THREE.MathUtils.clamp(42 + (1 - aspect) * 24, 42, 56) : 42;
     if ((camera as THREE.PerspectiveCamera).isPerspectiveCamera) {
       const pCam = camera as THREE.PerspectiveCamera;
-      const nextFov = aspect < 1 ? THREE.MathUtils.clamp(42 + (1 - aspect) * 24, 42, 56) : 42;
       if (Math.abs(pCam.fov - nextFov) > 0.1) {
         pCam.fov = nextFov;
         pCam.updateProjectionMatrix();
@@ -97,6 +122,26 @@ export function CameraRig() {
 
     const endPos = getAspectAdaptedPos(rawPos, adaptedTarget, aspect, isOverview);
     const endTarget = new THREE.Vector3(...adaptedTarget);
+
+    // P1 + N7 + Previous-16 #1: Shift camera lateral plane cleanly into the visible gap between Contents (left) and DetailPanel (right)
+    if (!seated && size.width >= 900) {
+      const leftBlocked = contentsOpen ? 264 : 0;
+      const rightBlocked = panelOpen
+        ? (activeObject === 'resume-clipboard' ? Math.min(size.width * 0.5, 680) + 16 : Math.min(size.width * 0.35, 460) + 16)
+        : 0;
+      const offsetRatio = (rightBlocked - leftBlocked) / (2 * size.width);
+      if (Math.abs(offsetRatio) > 0.005) {
+        const viewDir = endTarget.clone().sub(endPos);
+        const dist = viewDir.length();
+        viewDir.normalize();
+        const rightVec = new THREE.Vector3().crossVectors(viewDir, new THREE.Vector3(0, 1, 0)).normalize();
+        const halfH = Math.tan(THREE.MathUtils.degToRad(nextFov) * 0.5) * dist;
+        const halfW = halfH * aspect;
+        const shiftMeters = offsetRatio * halfW * 1.92;
+        endPos.addScaledVector(rightVec, shiftMeters);
+        endTarget.addScaledVector(rightVec, shiftMeters);
+      }
+    }
 
     baseTargetRef.current.copy(endTarget);
     seatedOffsetRef.current = { yaw: 0, pitch: 0, targetYaw: 0, targetPitch: 0 };
@@ -109,7 +154,10 @@ export function CameraRig() {
       firstMountRef.current = false;
       camera.position.copy(endPos);
       controls.target.copy(endTarget);
+      const prevDamp = controls.enableDamping;
+      controls.enableDamping = false;
       controls.update();
+      controls.enableDamping = prevDamp;
       animRef.current.active = false;
       return;
     }
@@ -117,13 +165,27 @@ export function CameraRig() {
     animRef.current = {
       active: true,
       elapsed: 0,
-      duration: 0.95,
+      duration: 0.85,
       startPos: camera.position.clone(),
       endPos,
       startTarget: controls.target.clone(),
       endTarget,
     };
-  }, [cameraPreset, activeObject, resetCounter, camera, aspect, isOverview]);
+  }, [
+    cameraPreset,
+    activeObject,
+    activeRoleId,
+    activeProjectId,
+    resetCounter,
+    flyNonce,
+    contentsOpen,
+    panelOpen,
+    seated,
+    camera,
+    aspect,
+    size.width,
+    isOverview,
+  ]);
 
   // Seated limited-cone look
   useEffect(() => {
@@ -158,12 +220,13 @@ export function CameraRig() {
 
     const dir = new THREE.Vector3().subVectors(camera.position, controls.target);
     const dist = dir.length();
-    const minD = isOverview ? 2.4 : 0.7;
-    const nextDist = THREE.MathUtils.clamp(dist + diff * 1.0, minD, 18.0);
+    const minD = isOverview ? 4.2 : 1.0;
+    const maxD = isOverview ? (aspect < 0.9 ? 26.0 : 15.5) : 9.0;
+    const nextDist = THREE.MathUtils.clamp(dist + diff * 1.0, minD, maxD);
     dir.normalize().multiplyScalar(nextDist);
     camera.position.copy(controls.target).add(dir);
     controls.update();
-  }, [zoomDelta, camera, isOverview]);
+  }, [zoomDelta, camera, isOverview, aspect]);
 
   useFrame((_, delta) => {
     const controls = controlsRef.current;
@@ -203,12 +266,12 @@ export function CameraRig() {
       dampingFactor={0.08}
       enableRotate={!seated}
       enableZoom={!seated}
-      minDistance={isOverview ? 2.4 : 0.7}
-      maxDistance={28.0}
-      minAzimuthAngle={isOverview ? 0.08 : -Infinity}
-      maxAzimuthAngle={isOverview ? 1.45 : Infinity}
-      minPolarAngle={isOverview ? 0.3 : 0.15}
-      maxPolarAngle={isOverview ? 1.3 : 1.48}
+      minDistance={isOverview ? 4.2 : 1.0}
+      maxDistance={isOverview ? (aspect < 0.9 ? 26.0 : 15.5) : 9.0}
+      minAzimuthAngle={isOverview ? 0.18 : -Infinity}
+      maxAzimuthAngle={isOverview ? 1.36 : Infinity}
+      minPolarAngle={isOverview ? 0.42 : 0.2}
+      maxPolarAngle={isOverview ? 1.22 : 1.45}
       onStart={() => {
         animRef.current.active = false;
       }}

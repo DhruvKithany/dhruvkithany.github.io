@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { ContactShadows, Environment, Html, Lightformer, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
@@ -52,7 +52,15 @@ function NotebookMesh({
 }) {
   const ref = useRef<THREE.Group | null>(null);
   const [hovered, setHovered] = useState(false);
+  const activeObject = useLabStore((s) => s.activeObject);
+  const cameraPreset = useLabStore((s) => s.cameraPreset);
+  const panelOpen = useLabStore((s) => s.panelOpen);
   const spineTex = useMemo(() => makeSpineLabelTexture(orgShort, color), [orgShort, color]);
+
+  useEffect(() => {
+    setHovered(false);
+    document.body.style.cursor = 'auto';
+  }, [activeObject, cameraPreset, panelOpen]);
 
   useFrame((_, delta) => {
     const g = ref.current;
@@ -60,7 +68,7 @@ function NotebookMesh({
     const reduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const tx = selected ? 0.14 : hovered ? 0.05 : 0;
+    const tx = selected ? 0.15 : hovered ? 0.05 : 0;
     const tr = selected ? 0.14 : 0;
     if (reduced) {
       g.position.x = tx;
@@ -75,7 +83,7 @@ function NotebookMesh({
     <group
       ref={ref}
       key={roleId}
-      position={[0, 1.42, zPos]}
+      position={[0, 1.4175, zPos]}
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);
@@ -97,6 +105,12 @@ function NotebookMesh({
         <planeGeometry args={[thickness * 0.9, 0.27]} />
         <meshStandardMaterial map={spineTex} roughness={0.9} />
       </mesh>
+      {selected && (
+        <mesh position={[0.107, 0.122, 0]}>
+          <boxGeometry args={[0.012, 0.022, thickness * 0.92]} />
+          <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={0.65} />
+        </mesh>
+      )}
       {hovered && (
         <Html position={[0.18, 0.18, 0]} center>
           <div className="hover-tooltip">{orgShort}</div>
@@ -127,7 +141,15 @@ function SpineMesh({
 }) {
   const ref = useRef<THREE.Group | null>(null);
   const [hovered, setHovered] = useState(false);
+  const activeObject = useLabStore((s) => s.activeObject);
+  const cameraPreset = useLabStore((s) => s.cameraPreset);
+  const panelOpen = useLabStore((s) => s.panelOpen);
   const spineTex = useMemo(() => makeSpineLabelTexture(label, color), [label, color]);
+
+  useEffect(() => {
+    setHovered(false);
+    document.body.style.cursor = 'auto';
+  }, [activeObject, cameraPreset, panelOpen]);
 
   useFrame((_, delta) => {
     const g = ref.current;
@@ -167,6 +189,12 @@ function SpineMesh({
         <planeGeometry args={[dims[2] * 0.9, dims[1] * 0.94]} />
         <meshStandardMaterial map={spineTex} roughness={0.92} />
       </mesh>
+      {selected && (
+        <mesh position={[dims[0] / 2 + 0.002, dims[1] / 2 - 0.014, 0]}>
+          <boxGeometry args={[0.01, 0.018, dims[2] * 0.92]} />
+          <meshStandardMaterial color="#A78BFA" emissive="#A78BFA" emissiveIntensity={0.65} />
+        </mesh>
+      )}
       {hovered && (
         <Html position={[0.15, dims[1] / 2 + 0.06, 0]} center>
           <div className="hover-tooltip">{label}</div>
@@ -238,8 +266,24 @@ export function LabScene() {
   const activeObject = useLabStore((s) => s.activeObject);
   const activeRoleId = useLabStore((s) => s.activeRoleId);
   const activeReflectionSlug = useLabStore((s) => s.activeReflectionSlug);
+  const cameraPreset = useLabStore((s) => s.cameraPreset);
+  const panelOpen = useLabStore((s) => s.panelOpen);
   const lightingPreset = useLabStore((s) => s.lightingPreset);
   const toggleLighting = useLabStore((s) => s.toggleLighting);
+
+  const [windowHovered, setWindowHovered] = useState(false);
+  const [stoolHovered, setStoolHovered] = useState(false);
+  const [clockTick, setClockTick] = useState(() => new Date());
+
+  useEffect(() => {
+    setWindowHovered(false);
+    setStoolHovered(false);
+  }, [activeObject, cameraPreset, panelOpen]);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setClockTick(new Date()), 30000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const isDay = lightingPreset === 'day';
 
@@ -253,7 +297,7 @@ export function LabScene() {
   const plotterTex = useMemo(() => makeStatsPlotTexture('plotter'), []);
   const statsPlacardTex = useMemo(() => makePlacardTexture('WISCURDS', '133,000+ cells · 66+ datasets'), []);
   const rackTex = useMemo(() => makeRackTexture([...SKILLS.rackLabels, 'SIRIS', 'StackScope']), []);
-  const clockTex = useMemo(() => makeClockFaceTexture(new Date()), []);
+  const clockTex = useMemo(() => makeClockFaceTexture(clockTick), [clockTick]);
   const resumeTex = useMemo(() => makeResumeClipboardTexture(), []);
   const contactCardTex = useMemo(() => makePlacardTexture('CONTACT', 'kithany@wisc.edu'), []);
   const extNightTex = useMemo(() => makeWindowExteriorTexture(false), []);
@@ -283,9 +327,9 @@ export function LabScene() {
   // Power cables from CS bench/rack to wall outlet (Section 5: TubeGeometry r=0.008m)
   const cableGeo1 = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(2.45, 0.28, -2.0),
-      new THREE.Vector3(2.55, 0.06, -2.2),
-      new THREE.Vector3(2.38, 0.14, -2.35),
+      new THREE.Vector3(3.18, 0.24, -1.92),
+      new THREE.Vector3(2.85, 0.04, -2.18),
+      new THREE.Vector3(2.55, 0.14, -2.34),
       new THREE.Vector3(2.32, 0.34, -2.38),
     ]);
     return new THREE.TubeGeometry(curve, 20, 0.008, 8, false);
@@ -327,38 +371,47 @@ export function LabScene() {
     return o;
   }, []);
 
+  const dayCeilingFillRef = useRef<THREE.DirectionalLight>(null);
+  const dayBouncePointRef = useRef<THREE.PointLight>(null);
+
   useFrame((state, delta) => {
     const reduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const step = reduced ? 1 : Math.min(1, delta * 3.8);
 
-    // Animate renderer exposure cleanly between Night (1.12) and Day (1.0)
+    // P3: Real bright daylight vs atmospheric night shift
     state.gl.toneMappingExposure = THREE.MathUtils.lerp(
       state.gl.toneMappingExposure,
-      isDay ? 1.0 : 1.14,
+      isDay ? 1.24 : 1.15,
       step
     );
 
     if (hemiRef.current) {
-      hemiRef.current.intensity = THREE.MathUtils.lerp(hemiRef.current.intensity, isDay ? 0.62 : 0.24, step);
-      hemiRef.current.color.lerp(new THREE.Color(isDay ? '#cfe4ff' : '#2a3448'), step);
+      hemiRef.current.intensity = THREE.MathUtils.lerp(hemiRef.current.intensity, isDay ? 1.28 : 0.28, step);
+      hemiRef.current.color.lerp(new THREE.Color(isDay ? '#e2eeff' : '#2a3448'), step);
     }
     if (windowLightRef.current) {
-      windowLightRef.current.intensity = THREE.MathUtils.lerp(windowLightRef.current.intensity, isDay ? 2.4 : 1.35, step);
-      windowLightRef.current.color.lerp(new THREE.Color(isDay ? '#fff3e0' : '#7fa8d9'), step);
+      windowLightRef.current.intensity = THREE.MathUtils.lerp(windowLightRef.current.intensity, isDay ? 3.8 : 1.4, step);
+      windowLightRef.current.color.lerp(new THREE.Color(isDay ? '#fff6e5' : '#7fa8d9'), step);
+    }
+    if (dayCeilingFillRef.current) {
+      dayCeilingFillRef.current.intensity = THREE.MathUtils.lerp(dayCeilingFillRef.current.intensity, isDay ? 1.1 : 0.0, step);
+    }
+    if (dayBouncePointRef.current) {
+      dayBouncePointRef.current.intensity = THREE.MathUtils.lerp(dayBouncePointRef.current.intensity, isDay ? 3.2 : 0.45, step);
     }
     if (deskLampLightRef.current) {
-      deskLampLightRef.current.intensity = THREE.MathUtils.lerp(deskLampLightRef.current.intensity, isDay ? 3.2 : 12.5, step);
+      deskLampLightRef.current.intensity = THREE.MathUtils.lerp(deskLampLightRef.current.intensity, isDay ? 3.0 : 12.5, step);
     }
     if (floorLampLightRef.current) {
-      floorLampLightRef.current.intensity = THREE.MathUtils.lerp(floorLampLightRef.current.intensity, isDay ? 2.5 : 10.5, step);
+      floorLampLightRef.current.intensity = THREE.MathUtils.lerp(floorLampLightRef.current.intensity, isDay ? 2.4 : 10.5, step);
     }
     if (statsSpotRef.current) {
-      statsSpotRef.current.intensity = THREE.MathUtils.lerp(statsSpotRef.current.intensity, isDay ? 2.2 : 8.5, step);
+      statsSpotRef.current.intensity = THREE.MathUtils.lerp(statsSpotRef.current.intensity, isDay ? 2.5 : 8.5, step);
     }
     if (protoSpotRef.current) {
-      protoSpotRef.current.intensity = THREE.MathUtils.lerp(protoSpotRef.current.intensity, isDay ? 4.5 : 14.5, step);
+      protoSpotRef.current.intensity = THREE.MathUtils.lerp(protoSpotRef.current.intensity, isDay ? 5.5 : 14.5, step);
     }
 
     // Venetian blinds tilt + lift for Day shift
@@ -384,13 +437,13 @@ export function LabScene() {
     }
   });
 
-  // 20 varied book spines (Section 5: height 0.22-0.30m, thickness 0.025-0.042m, depth 0.16-0.21m, tilt +/-1.5deg)
+  // 20 varied book spines sized cleanly for Bookshelf.glb opening (0.249m clearance)
   const bookSpecs = useMemo(() => {
     return REFLECTIONS.map((r, i) => {
-      const h = 0.22 + ((i * 37) % 8) * 0.01;
+      const h = 0.186 + ((i * 37) % 6) * 0.008;
       const t = 0.028 + ((i * 19) % 4) * 0.004;
-      const d = 0.16 + ((i * 29) % 5) * 0.01;
-      const tilt = i % 5 === 0 ? 0.022 : i % 7 === 0 ? -0.02 : 0;
+      const d = 0.16 + ((i * 29) % 5) * 0.009;
+      const tilt = i % 5 === 0 ? 0.02 : i % 7 === 0 ? -0.018 : 0;
       const color = SPINE_PALETTE[i % SPINE_PALETTE.length];
       return { r, h, t, d, tilt, color };
     });
@@ -403,14 +456,21 @@ export function LabScene() {
       <HotspotLabels />
 
       {/* Procedural studio/window environment (zero external HDRI fetch; gives metals/Bakelite real specular edge highlights) */}
-      <Environment resolution={128} frames={1} environmentIntensity={isDay ? 0.52 : 0.36}>
+      <Environment resolution={128} frames={1} environmentIntensity={isDay ? 0.72 : 0.36}>
         <Lightformer form="rect" intensity={1.8} color="#7fa8d9" position={[0.45, 2.2, -3.5]} scale={[2.5, 2.0, 1]} />
         <Lightformer form="circle" intensity={2.2} color="#ffb454" position={[3.0, 2.5, 1.0]} scale={2} />
         <Lightformer form="rect" intensity={0.8} color="#f4f3ef" position={[-3.0, 4.0, 2.0]} rotation={[Math.PI / 2, 0, 0]} scale={[4, 4, 1]} />
       </Environment>
 
-      {/* Section 6 Lighting Rig */}
-      <hemisphereLight ref={hemiRef} args={['#2a3448', '#1a140e', isDay ? 0.62 : 0.24]} />
+      {/* Section 6 + P3 Lighting Rig */}
+      <hemisphereLight ref={hemiRef} args={['#2a3448', '#1a140e', isDay ? 1.28 : 0.28]} />
+      <directionalLight
+        ref={dayCeilingFillRef}
+        position={[1.8, 5.2, 3.2]}
+        intensity={isDay ? 1.1 : 0.0}
+        color="#fff8ee"
+      />
+      <pointLight ref={dayBouncePointRef} position={[0, 2.2, 0]} intensity={isDay ? 3.2 : 0.45} color="#f5ede0" distance={9} decay={2} />
 
       {/* Window moonlight / daylight casting shadows through open window + blinds */}
       <primitive object={windowTargetObj} />
@@ -418,8 +478,8 @@ export function LabScene() {
         ref={windowLightRef}
         position={[0.45, 2.3, -4.4]}
         target={windowTargetObj}
-        intensity={isDay ? 2.4 : 1.35}
-        color={isDay ? '#fff3e0' : '#7fa8d9'}
+        intensity={isDay ? 3.8 : 1.4}
+        color={isDay ? '#fff6e5' : '#7fa8d9'}
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0002}
@@ -432,10 +492,10 @@ export function LabScene() {
         shadow-camera-far={14}
       />
 
-      {/* Soft picture-wash fill on Math chalkboard & Experience notebooks */}
+      {/* Soft picture-wash fill on Math chalkboard, Experience notebooks, and Education frames */}
       <DirectedSpot
-        position={[-1.85, 2.75, -0.7]}
-        target={[-2.1, 1.48, -2.2]}
+        position={[-1.55, 2.75, -0.7]}
+        target={[-1.62, 1.48, -2.2]}
         color="#ffe2ba"
         intensity={isDay ? 1.0 : 2.6}
         distance={4.8}
@@ -446,9 +506,18 @@ export function LabScene() {
         position={[-2.15, 2.45, -0.6]}
         target={[-3.38, 1.25, -1.0]}
         color="#ffe2ba"
-        intensity={isDay ? 0.8 : 2.1}
+        intensity={isDay ? 1.0 : 2.4}
         distance={4.0}
         angle={0.85}
+        penumbra={0.85}
+      />
+      <DirectedSpot
+        position={[1.98, 2.65, -0.8]}
+        target={[1.98, 1.85, -2.38]}
+        color="#ffe7c2"
+        intensity={isDay ? 1.2 : 2.6}
+        distance={4.0}
+        angle={0.9}
         penumbra={0.85}
       />
 
@@ -509,9 +578,10 @@ export function LabScene() {
         shadowBias={-0.0002}
       />
 
-      {/* Subtle rack & terminal fill */}
-      <pointLight position={[2.05, 1.25, -2.0]} color="#38BDF8" intensity={0.7} distance={1.8} decay={2} />
+      {/* Subtle rack, terminal & stool fill */}
+      <pointLight position={[2.75, 1.18, -1.78]} color="#38BDF8" intensity={0.75} distance={2.0} decay={2} />
       <pointLight position={[1.95, 1.15, -1.15]} color="#ffe6c4" intensity={0.5} distance={1.4} decay={2} />
+      <pointLight position={[1.47, 1.05, -1.07]} color="#f5dfc0" intensity={isDay ? 0.3 : 1.05} distance={1.6} decay={2} />
 
       {/* Grounding ContactShadows (baked in first 40 frames so runtime stays 60fps) */}
       <ContactShadows position={[0, 0.003, 0]} opacity={0.5} scale={9} blur={2.2} far={2.2} resolution={512} frames={40} />
@@ -549,9 +619,22 @@ export function LabScene() {
         <RoundedBox args={[0.02, 0.12, 4.8]} radius={0.004} position={[-3.59, 0.06, 0]} receiveShadow>
           <meshStandardMaterial color="#3a332a" roughness={0.8} />
         </RoundedBox>
+        {/* N11: Finished dark walnut wall end caps & floor trim so side orbit never shows hollow edges */}
+        <RoundedBox args={[0.025, 3.0, 0.14]} radius={0.004} position={[3.61, 1.5, -2.46]} castShadow>
+          <meshStandardMaterial color="#2a221c" roughness={0.8} />
+        </RoundedBox>
+        <RoundedBox args={[0.14, 3.0, 0.025]} radius={0.004} position={[-3.66, 1.5, 2.41]} castShadow>
+          <meshStandardMaterial color="#2a221c" roughness={0.8} />
+        </RoundedBox>
+        <RoundedBox args={[7.22, 0.03, 0.14]} radius={0.004} position={[0, 3.01, -2.46]} castShadow>
+          <meshStandardMaterial color="#2a221c" roughness={0.8} />
+        </RoundedBox>
+        <RoundedBox args={[0.14, 0.03, 4.82]} radius={0.004} position={[-3.66, 3.01, 0]} castShadow>
+          <meshStandardMaterial color="#2a221c" roughness={0.8} />
+        </RoundedBox>
 
-        {/* Wall Clock (0.32 m diameter, real local time) */}
-        <group position={[1.38, 2.38, -2.385]}>
+        {/* Wall Clock (0.32 m diameter, live local time) */}
+        <group position={[1.24, 2.42, -2.385]}>
           <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
             <cylinderGeometry args={[0.16, 0.16, 0.03, 28]} />
             <meshStandardMaterial color="#17181a" roughness={0.35} metalness={0.2} />
@@ -562,7 +645,7 @@ export function LabScene() {
           </mesh>
         </group>
 
-        {/* Wall Outlet Plate + Power Cables (Section 5: TubeGeometry r=0.008m) */}
+        {/* Wall Outlet Plate + Power Cables */}
         <RoundedBox args={[0.08, 0.12, 0.015]} radius={0.003} position={[2.34, 0.34, -2.39]}>
           <meshStandardMaterial color="#e8e0cc" roughness={0.45} />
         </RoundedBox>
@@ -574,63 +657,79 @@ export function LabScene() {
         </mesh>
       </group>
 
-      {/* =================== MATH CHALKBOARD (2.6 x 1.4 m, bottom 0.95 m) =================== */}
+      {/* =================== MATH CHALKBOARD (shifted clear of left wall & Experience shelf) =================== */}
       <group
-        position={[-1.9, 1.65, -2.385]}
+        position={[-1.62, 1.65, -2.385]}
         onClick={(e) => {
           e.stopPropagation();
           selectObject('math-chalkboard');
         }}
       >
-        <RoundedBox args={[2.68, 1.48, 0.04]} radius={0.01} castShadow receiveShadow>
+        <RoundedBox args={[2.56, 1.44, 0.04]} radius={0.01} castShadow receiveShadow>
           <meshStandardMaterial map={woodTex} roughness={0.65} />
         </RoundedBox>
         <mesh position={[0, 0, 0.022]} receiveShadow>
-          <planeGeometry args={[2.56, 1.36]} />
+          <planeGeometry args={[2.44, 1.32]} />
           <meshStandardMaterial map={chalkboardTex} roughness={0.95} />
         </mesh>
         {/* Chalk tray + 2 chalk sticks + eraser */}
-        <RoundedBox args={[2.64, 0.03, 0.065]} radius={0.005} position={[0, -0.71, 0.045]} castShadow>
+        <RoundedBox args={[2.52, 0.03, 0.065]} radius={0.005} position={[0, -0.69, 0.045]} castShadow>
           <meshStandardMaterial map={woodTex} roughness={0.65} />
         </RoundedBox>
-        <mesh position={[-0.4, -0.685, 0.055]} rotation={[0, 0.2, Math.PI / 2]} castShadow>
+        <mesh position={[-0.4, -0.665, 0.055]} rotation={[0, 0.2, Math.PI / 2]} castShadow>
           <cylinderGeometry args={[0.006, 0.006, 0.06, 8]} />
           <meshStandardMaterial color="#f2ecdc" roughness={0.95} />
         </mesh>
-        <mesh position={[-0.28, -0.685, 0.052]} rotation={[0, -0.1, Math.PI / 2]} castShadow>
+        <mesh position={[-0.28, -0.665, 0.052]} rotation={[0, -0.1, Math.PI / 2]} castShadow>
           <cylinderGeometry args={[0.006, 0.006, 0.055, 8]} />
           <meshStandardMaterial color="#f2ecdc" roughness={0.95} />
         </mesh>
-        <RoundedBox args={[0.12, 0.025, 0.04]} radius={0.004} position={[0.35, -0.68, 0.05]} castShadow>
+        <RoundedBox args={[0.12, 0.025, 0.04]} radius={0.004} position={[0.35, -0.66, 0.05]} castShadow>
           <meshStandardMaterial color="#3a332a" roughness={0.9} />
         </RoundedBox>
       </group>
 
-      {/* =================== WINDOW + ANIMATED VENETIAN BLINDS + EXTERIOR =================== */}
+      {/* =================== WINDOW + MULLIONS + VENETIAN BLINDS + PARALLAX EXTERIOR =================== */}
       <group
         position={[0.45, 1.65, -2.4]}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setWindowHovered(true);
+          document.body.style.cursor = 'pointer';
+        }}
+        onPointerOut={() => {
+          setWindowHovered(false);
+          document.body.style.cursor = 'auto';
+        }}
         onClick={(e) => {
           e.stopPropagation();
           toggleLighting();
         }}
       >
-        {/* Exterior sky/moon/mountain backdrop placed cleanly outside back wall */}
-        <mesh position={[0, 0, -0.32]}>
-          <planeGeometry args={[1.6, 1.85]} />
+        {/* Outer parallax sky + distant horizon layer */}
+        <mesh position={[0, 0, -0.52]}>
+          <planeGeometry args={[1.95, 2.25]} />
           <meshBasicMaterial map={isDay ? extDayTex : extNightTex} />
         </mesh>
-        {/* Cream enamel frame & sill (1.2 x 1.5 m, sill 0.9m) */}
-        <RoundedBox args={[1.28, 0.05, 0.14]} radius={0.006} position={[0, -0.75, 0.03]} castShadow receiveShadow>
+        {/* Deep window reveal casing + mullions */}
+        <RoundedBox args={[1.28, 0.05, 0.16]} radius={0.006} position={[0, -0.75, 0.03]} castShadow receiveShadow>
           <meshStandardMaterial color="#e8e0cc" roughness={0.45} metalness={0.05} />
         </RoundedBox>
-        <RoundedBox args={[1.28, 0.05, 0.12]} radius={0.006} position={[0, 0.75, 0.02]} castShadow>
+        <RoundedBox args={[1.28, 0.05, 0.14]} radius={0.006} position={[0, 0.75, 0.02]} castShadow>
           <meshStandardMaterial color="#e8e0cc" roughness={0.45} />
         </RoundedBox>
-        <RoundedBox args={[0.05, 1.5, 0.12]} radius={0.006} position={[-0.615, 0, 0.02]} castShadow>
+        <RoundedBox args={[0.05, 1.5, 0.14]} radius={0.006} position={[-0.615, 0, 0.02]} castShadow>
           <meshStandardMaterial color="#e8e0cc" roughness={0.45} />
         </RoundedBox>
-        <RoundedBox args={[0.05, 1.5, 0.12]} radius={0.006} position={[0.615, 0, 0.02]} castShadow>
+        <RoundedBox args={[0.05, 1.5, 0.14]} radius={0.006} position={[0.615, 0, 0.02]} castShadow>
           <meshStandardMaterial color="#e8e0cc" roughness={0.45} />
+        </RoundedBox>
+        {/* Center vertical & mid horizontal sash mullions */}
+        <RoundedBox args={[0.028, 1.46, 0.04]} radius={0.003} position={[0, 0, -0.01]} castShadow>
+          <meshStandardMaterial color="#dcd4c0" roughness={0.5} />
+        </RoundedBox>
+        <RoundedBox args={[1.18, 0.024, 0.04]} radius={0.003} position={[0, 0.12, -0.01]} castShadow>
+          <meshStandardMaterial color="#dcd4c0" roughness={0.5} />
         </RoundedBox>
         {/* Subtle window glass */}
         <mesh position={[0, 0, -0.02]}>
@@ -646,27 +745,34 @@ export function LabScene() {
             </mesh>
           ))}
         </group>
+        {windowHovered && (
+          <Html position={[0, 0.6, 0.14]} center>
+            <div className="hover-tooltip">
+              {isDay ? 'Switch to Night shift' : 'Switch to Day shift'}
+            </div>
+          </Html>
+        )}
       </group>
 
-      {/* =================== WALL FRAMES (Education, Eagle Scout, Certs) =================== */}
+      {/* =================== WALL FRAMES (Education, Eagle Scout, Certs — unobstructed by cabinet) =================== */}
       <group
-        position={[2.25, 1.75, -2.385]}
+        position={[1.98, 1.85, -2.385]}
         onClick={(e) => {
           e.stopPropagation();
           selectObject('wall-frames');
         }}
       >
-        {[-0.62, 0, 0.62].map((fx, i) => (
-          <group key={i} position={[fx, i === 1 ? 0.06 : 0, 0]}>
-            <RoundedBox args={[0.5, 0.65, 0.03]} radius={0.005} castShadow receiveShadow>
+        {[-0.6, 0, 0.6].map((fx, i) => (
+          <group key={i} position={[fx, i === 1 ? 0.05 : 0, 0]}>
+            <RoundedBox args={[0.48, 0.62, 0.03]} radius={0.005} castShadow receiveShadow>
               <meshStandardMaterial map={woodTex} roughness={0.6} />
             </RoundedBox>
             <mesh position={[0, 0, 0.017]}>
-              <planeGeometry args={[0.42, 0.56]} />
+              <planeGeometry args={[0.4, 0.54]} />
               <meshStandardMaterial map={frameTextures[i]} roughness={0.85} />
             </mesh>
             <mesh position={[0, 0, 0.02]}>
-              <planeGeometry args={[0.44, 0.58]} />
+              <planeGeometry args={[0.42, 0.56]} />
               <meshStandardMaterial color="#ffffff" transparent opacity={0.1} roughness={0.08} metalness={0.3} />
             </mesh>
           </group>
@@ -708,9 +814,25 @@ export function LabScene() {
             onSelect={() => selectRole(nb.id)}
           />
         ))}
+        {/* Set dressing on credenza top (horizontal folio stack + ceramic mug + instrument tray, grounded at y=0.88) */}
+        <group position={[0.04, 0.88, 0.25]}>
+          <RoundedBox args={[0.24, 0.024, 0.32]} radius={0.004} position={[0, 0.012, -0.35]} castShadow>
+            <meshStandardMaterial color="#2c3a55" roughness={0.85} />
+          </RoundedBox>
+          <RoundedBox args={[0.22, 0.022, 0.28]} radius={0.004} position={[0.01, 0.035, -0.34]} rotation={[0, 0.14, 0]} castShadow>
+            <meshStandardMaterial color="#5c2e35" roughness={0.85} />
+          </RoundedBox>
+          <mesh position={[-0.02, 0.045, 0.28]} castShadow>
+            <cylinderGeometry args={[0.04, 0.036, 0.09, 16]} />
+            <meshStandardMaterial color="#e8e0cc" roughness={0.45} />
+          </mesh>
+          <RoundedBox args={[0.18, 0.014, 0.24]} radius={0.003} position={[0.02, 0.007, 0.02]} castShadow>
+            <meshStandardMaterial color="#9aa0a6" metalness={0.8} roughness={0.35} />
+          </RoundedBox>
+        </group>
       </group>
 
-      {/* =================== READING CORNER (Bookshelf + 20 varied spines + Chair + Floor Lamp) =================== */}
+      {/* =================== READING CORNER (Bookshelf + exact shelf-grounded spines + Chair + Floor Lamp) =================== */}
       <group position={[-3.4, 0, 1.15]}>
         <Suspense fallback={null}>
           <NormalizedGLB
@@ -747,12 +869,12 @@ export function LabScene() {
           />
         </Suspense>
 
-        {/* 20 varied book spines across 2 visible shelf levels */}
+        {/* N9: Exact measured Bookshelf.glb shelf surfaces (1.314m upper, 1.052m lower -> books sit flush with >=2cm top gap) */}
         {bookSpecs.map(({ r, h, t, d, tilt, color }, i) => {
           const perRow = Math.ceil(bookSpecs.length / 2);
           const row = i < perRow ? 0 : 1;
           const col = i % perRow;
-          const sy = row === 0 ? 1.24 : 0.78;
+          const shelfTopY = row === 0 ? 1.314 : 1.052;
           const sz = -0.34 + col * 0.072;
           return (
             <SpineMesh
@@ -760,7 +882,7 @@ export function LabScene() {
               slug={r.slug}
               label={r.spineLabel}
               color={color}
-              position={[0.02, sy + h / 2 - 0.12, sz]}
+              position={[0.02, shelfTopY + h / 2, sz]}
               dims={[d, h, t]}
               tilt={tilt}
               selected={activeObject === 'reading-shelf' && activeReflectionSlug === r.slug}
@@ -768,6 +890,17 @@ export function LabScene() {
             />
           );
         })}
+
+        {/* Shelf set dressing: stacked archive box on shelf 6 (1.575m) and ledger stack on shelf 2 (0.529m) */}
+        <RoundedBox args={[0.19, 0.14, 0.28]} radius={0.004} position={[0.02, 1.575 + 0.07, -0.18]} castShadow>
+          <meshStandardMaterial color="#e8e0cc" roughness={0.85} />
+        </RoundedBox>
+        <RoundedBox args={[0.18, 0.04, 0.24]} radius={0.004} position={[0.02, 0.529 + 0.02, 0.18]} castShadow>
+          <meshStandardMaterial color="#2e4a3a" roughness={0.88} />
+        </RoundedBox>
+        <RoundedBox args={[0.17, 0.036, 0.22]} radius={0.004} position={[0.02, 0.529 + 0.058, 0.17]} rotation={[0, 0.1, 0]} castShadow>
+          <meshStandardMaterial color="#5c2e35" roughness={0.88} />
+        </RoundedBox>
       </group>
 
       {/* =================== PROTOTYPE DISPLAY TABLE (2.4 x 0.9 m, h=0.85m, museum style) =================== */}
@@ -823,7 +956,7 @@ export function LabScene() {
           <meshStandardMaterial map={steelTex} metalness={0.85} roughness={0.4} />
         </RoundedBox>
 
-        {/* Terminal Monitor: angled +24deg toward room so live phosphor reads in overview & CS preset */}
+        {/* Precision Retro Bakelite CRT Terminal: symmetric bezel around centered screen (P2) */}
         <group
           position={[0.1, 0.9, 0.05]}
           rotation={[0, 0.42, 0]}
@@ -832,31 +965,60 @@ export function LabScene() {
             selectObject('cs-terminal');
           }}
         >
-          <Suspense fallback={null}>
-            <NormalizedGLB
-              url="./models/computerScreen.glb"
-              targetHeight={0.42}
-              rotation={[0, -Math.PI / 2, 0]}
-              defaultColor="#17181a"
-              defaultRoughness={0.36}
-              defaultMetalness={0.12}
-            />
-          </Suspense>
-          <TerminalScreen position={[-0.1, 0.24, 0]} rotation={[0, -Math.PI / 2, 0]} size={[0.35, 0.26]} />
+          {/* Weighted swivel base grounded at y=0.90 */}
+          <RoundedBox args={[0.18, 0.022, 0.22]} radius={0.005} position={[0.02, 0.011, 0]} castShadow>
+            <meshStandardMaterial color="#1a1c20" roughness={0.42} metalness={0.2} />
+          </RoundedBox>
+          <mesh position={[0.03, 0.048, 0]} castShadow>
+            <cylinderGeometry args={[0.036, 0.045, 0.055, 16]} />
+            <meshStandardMaterial color="#9aa0a6" metalness={0.8} roughness={0.35} />
+          </mesh>
+          {/* Rear CRT cowl + dark Bakelite bezel surround */}
+          <RoundedBox args={[0.24, 0.28, 0.36]} radius={0.014} position={[0.1, 0.22, 0]} castShadow receiveShadow>
+            <meshStandardMaterial color="#21242b" roughness={0.48} metalness={0.14} />
+          </RoundedBox>
+          <RoundedBox args={[0.042, 0.33, 0.42]} radius={0.01} position={[-0.022, 0.23, 0]} castShadow receiveShadow>
+            <meshStandardMaterial color="#14161a" roughness={0.38} metalness={0.12} />
+          </RoundedBox>
+          <mesh position={[-0.045, 0.088, 0.165]}>
+            <sphereGeometry args={[0.005, 8, 8]} />
+            <meshStandardMaterial color="#ffb454" emissive="#ffb454" emissiveIntensity={0.9} />
+          </mesh>
+          <TerminalScreen position={[-0.045, 0.23, 0]} rotation={[0, -Math.PI / 2, 0]} size={[0.355, 0.265]} />
         </group>
 
-        {/* Keyboard & Mouse + Desk Lamp */}
+        {/* Sculpted Full-Size 0.38x0.14m Mechanical Keyboard (with keycap rows & amber Esc) */}
+        <group
+          position={[-0.18, 0.9, 0.05]}
+          rotation={[0, 0.08, 0]}
+          onClick={(e) => {
+            e.stopPropagation();
+            selectObject('cs-terminal');
+          }}
+        >
+          <RoundedBox args={[0.14, 0.018, 0.38]} radius={0.004} position={[0, 0.009, 0]} castShadow receiveShadow>
+            <meshStandardMaterial color="#17181c" roughness={0.4} metalness={0.15} />
+          </RoundedBox>
+          {/* Keycap rows (4 rows of textured matte PBT rows) */}
+          {[-0.042, -0.014, 0.014, 0.042].map((rx, ri) => (
+            <RoundedBox
+              key={ri}
+              args={[0.022, 0.01, ri === 3 ? 0.22 : 0.34]}
+              radius={0.002}
+              position={[rx, 0.02, 0]}
+              castShadow
+            >
+              <meshStandardMaterial color={ri === 0 ? '#cfc7b2' : '#e8e0cc'} roughness={0.55} />
+            </RoundedBox>
+          ))}
+          {/* Burnt-amber Esc keycap */}
+          <RoundedBox args={[0.022, 0.011, 0.024]} radius={0.002} position={[-0.042, 0.021, -0.158]} castShadow>
+            <meshStandardMaterial color="#d97706" roughness={0.45} />
+          </RoundedBox>
+        </group>
+
+        {/* Mouse + Desk Lamp + Trashcan + Visible Clickable CS Stool (N12) */}
         <Suspense fallback={null}>
-          <NormalizedGLB
-            url="./models/computerKeyboard.glb"
-            targetWidth={0.16}
-            position={[-0.18, 0.9, 0.05]}
-            rotation={[0, -Math.PI / 2, 0]}
-            overrides={[
-              { match: 'dark', color: '#3b332c', roughness: 0.5 },
-              { match: 'medium', color: '#e8e0cc', roughness: 0.45 },
-            ]}
-          />
           <NormalizedGLB
             url="./models/computerMouse.glb"
             targetHeight={0.026}
@@ -876,20 +1038,6 @@ export function LabScene() {
               { match: 'black', color: '#e8e0cc', roughness: 0.45 },
             ]}
           />
-          {/* CS Stool (0.65m seat) */}
-          <NormalizedGLB
-            url="./models/Stool.glb"
-            targetHeight={0.65}
-            position={[-0.8, 0, 0.08]}
-            overrides={[
-              { match: 'wood', color: '#5a4030', roughness: 0.65 },
-              { match: 'cushin', color: '#2c3a55', roughness: 0.95 },
-            ]}
-            onClick={(e) => {
-              e.stopPropagation();
-              selectObject('cs-stool');
-            }}
-          />
           {/* Steel trash bin */}
           <NormalizedGLB
             url="./models/Trashcan_Cylindric.glb"
@@ -901,37 +1049,96 @@ export function LabScene() {
           />
         </Suspense>
 
-        {/* Machine Rack (0.6 w x 1.9 h x 0.8 d m) angled toward viewer with dark gunmetal frame + faceplate */}
+        {/* N12: Visible high-contrast Lab Stool with brushed steel footring, seat rim, hitbox & tooltip */}
         <group
-          position={[0.12, 0.95, -1.05]}
-          rotation={[0, 0.36, 0]}
+          position={[-0.78, 0, 0.08]}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setStoolHovered(true);
+            document.body.style.cursor = 'pointer';
+          }}
+          onPointerOut={() => {
+            setStoolHovered(false);
+            document.body.style.cursor = 'auto';
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            selectObject('cs-stool');
+          }}
+        >
+          <Suspense fallback={null}>
+            <NormalizedGLB
+              url="./models/Stool.glb"
+              targetHeight={0.65}
+              overrides={[
+                { match: 'wood', color: '#7a5840', roughness: 0.6 },
+                { match: 'cushin', color: '#3b4e6b', roughness: 0.9 },
+              ]}
+            />
+          </Suspense>
+          <mesh position={[0, 0.22, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <torusGeometry args={[0.16, 0.011, 10, 24]} />
+            <meshStandardMaterial color="#9aa0a6" metalness={0.88} roughness={0.32} />
+          </mesh>
+          {/* Generous invisible hit cylinder so clicking any part of stool enters seated mode reliably */}
+          <mesh position={[0, 0.34, 0]}>
+            <cylinderGeometry args={[0.21, 0.21, 0.68, 12]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+          {stoolHovered && (
+            <Html position={[0, 0.78, 0]} center>
+              <div className="hover-tooltip">Sit at terminal</div>
+            </Html>
+          )}
+        </group>
+
+        {/* N7 + P2: Detailed open-frame 19" Server Rack parked at far-right back corner facing lab overview & unobstructed from front */}
+        <group
+          position={[0.93, 0.82, -0.87]}
+          rotation={[0, 0.42, 0]}
           onClick={(e) => {
             e.stopPropagation();
             selectObject('cs-rack');
           }}
         >
-          <RoundedBox args={[0.72, 1.9, 0.6]} radius={0.014} castShadow receiveShadow>
-            <meshStandardMaterial color="#252930" metalness={0.48} roughness={0.52} />
+          <RoundedBox args={[0.62, 1.64, 0.54]} radius={0.012} castShadow receiveShadow>
+            <meshStandardMaterial color="#313640" metalness={0.55} roughness={0.48} />
           </RoundedBox>
-          <RoundedBox args={[0.74, 0.04, 0.62]} radius={0.008} position={[0, 0.95, 0]} castShadow>
-            <meshStandardMaterial color="#3c424d" metalness={0.65} roughness={0.42} />
+          {/* Brushed steel front bezel surround & top plate so rack never reads as a black box */}
+          <RoundedBox args={[0.65, 0.04, 0.56]} radius={0.006} position={[0, 0.82, 0]} castShadow>
+            <meshStandardMaterial map={steelTex} color="#8b929c" metalness={0.78} roughness={0.38} />
           </RoundedBox>
-          <mesh position={[-0.365, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
-            <planeGeometry args={[0.56, 1.82]} />
-            <meshStandardMaterial map={rackTex} roughness={0.45} metalness={0.5} />
+          <RoundedBox args={[0.04, 1.62, 0.56]} radius={0.005} position={[-0.3, 0, 0]} castShadow>
+            <meshStandardMaterial map={steelTex} color="#767d87" metalness={0.75} roughness={0.4} />
+          </RoundedBox>
+          <mesh position={[-0.322, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
+            <planeGeometry args={[0.48, 1.54]} />
+            <meshStandardMaterial map={rackTex} roughness={0.45} metalness={0.45} />
           </mesh>
-          {[0.68, 0.4, 0.12, -0.16, -0.44, -0.72].map((ry, i) => (
-            <mesh key={i} position={[-0.37, ry, 0.22]}>
-              <sphereGeometry args={[0.011, 8, 8]} />
-              <meshStandardMaterial
-                ref={(el) => {
-                  rackLedsRef.current[i] = el;
-                }}
-                color={i % 2 === 0 ? '#38BDF8' : '#ffb454'}
-                emissive={i % 2 === 0 ? '#38BDF8' : '#ffb454'}
-                emissiveIntensity={0.85}
-              />
-            </mesh>
+          {/* Side steel louver strips on +z side visible in overview */}
+          {[-0.45, 0.05, 0.48].map((vy, li) => (
+            <RoundedBox key={li} args={[0.38, 0.035, 0.012]} radius={0.002} position={[0.04, vy, 0.272]}>
+              <meshStandardMaterial color="#7d848e" metalness={0.78} roughness={0.38} />
+            </RoundedBox>
+          ))}
+          {/* Brushed aluminum rack handles + telemetry LEDs */}
+          {[0.58, 0.28, -0.02, -0.32, -0.62].map((ry, i) => (
+            <group key={i} position={[-0.32, ry, 0]}>
+              <RoundedBox args={[0.02, 0.014, 0.09]} radius={0.002} position={[0, 0, -0.18]} castShadow>
+                <meshStandardMaterial color="#9aa0a6" metalness={0.85} roughness={0.32} />
+              </RoundedBox>
+              <mesh position={[0, 0, 0.2]}>
+                <sphereGeometry args={[0.009, 8, 8]} />
+                <meshStandardMaterial
+                  ref={(el) => {
+                    rackLedsRef.current[i] = el;
+                  }}
+                  color={i % 2 === 0 ? '#38BDF8' : '#ffb454'}
+                  emissive={i % 2 === 0 ? '#38BDF8' : '#ffb454'}
+                  emissiveIntensity={0.8}
+                />
+              </mesh>
+            </group>
           ))}
         </group>
       </group>
@@ -967,25 +1174,28 @@ export function LabScene() {
           <RoundedBox args={[0.85, 0.04, 1.2]} radius={0.01} castShadow receiveShadow>
             <meshStandardMaterial map={woodTex} roughness={0.65} />
           </RoundedBox>
-          {/* Paper plot sheet */}
-          <mesh position={[0.04, 0.023, -0.06]} rotation={[-Math.PI / 2, 0, -Math.PI / 2]} receiveShadow>
+          {/* N9: Paper plot sheet flush on drafting top (top=0.020) */}
+          <mesh position={[0.04, 0.021, -0.06]} rotation={[-Math.PI / 2, 0, -Math.PI / 2]} receiveShadow>
             <planeGeometry args={[0.68, 0.56]} />
             <meshStandardMaterial map={statsTex} roughness={0.9} />
           </mesh>
-          {/* Parallel rule bar cleanly at bottom margin */}
-          <RoundedBox args={[0.036, 0.018, 1.18]} radius={0.003} position={[-0.3, 0.032, 0]} castShadow>
+          {/* Parallel rule bar cleanly resting on board */}
+          <RoundedBox args={[0.036, 0.018, 1.18]} radius={0.003} position={[-0.3, 0.029, 0]} castShadow>
             <meshStandardMaterial color="#9aa0a6" metalness={0.85} roughness={0.35} />
           </RoundedBox>
-          {/* Stats placard */}
-          <group position={[-0.25, 0.04, 0.42]} rotation={[0, -Math.PI / 2, 0]}>
-            <RoundedBox args={[0.24, 0.12, 0.01]} radius={0.003} rotation={[-0.5, 0, 0]} castShadow>
+          {/* Grounded Stats placard with wood kickstand */}
+          <group position={[-0.25, 0.066, 0.42]} rotation={[0, -Math.PI / 2, 0]}>
+            <RoundedBox args={[0.24, 0.11, 0.01]} radius={0.003} rotation={[-0.45, 0, 0]} castShadow>
               <meshStandardMaterial color="#f2ecdc" roughness={0.9} />
             </RoundedBox>
-            <mesh position={[0, 0.004, 0.007]} rotation={[-0.5, 0, 0]}>
-              <planeGeometry args={[0.22, 0.1]} />
+            <mesh position={[0, 0.004, 0.007]} rotation={[-0.45, 0, 0]}>
+              <planeGeometry args={[0.22, 0.092]} />
               <meshStandardMaterial map={statsPlacardTex} roughness={0.9} />
             </mesh>
           </group>
+          <RoundedBox args={[0.022, 0.016, 0.16]} radius={0.002} position={[-0.23, 0.028, 0.42]} castShadow>
+            <meshStandardMaterial color="#3c3128" roughness={0.7} />
+          </RoundedBox>
         </group>
 
         {/* Large-format Plotter (open tubular stand + roll paper + rail + Bakelite carriage head) */}
@@ -1083,26 +1293,29 @@ export function LabScene() {
           <meshStandardMaterial map={woodTex} roughness={0.65} />
         </RoundedBox>
 
-        {/* Contact card placard */}
+        {/* N9: Contact card placard grounded flush with kickstand onto y=1.050 desk top */}
         <group
-          position={[0.02, 1.09, 0.06]}
+          position={[0.02, 1.094, 0.06]}
           onClick={(e) => {
             e.stopPropagation();
             selectObject('front-desk');
           }}
         >
-          <RoundedBox args={[0.24, 0.12, 0.012]} radius={0.003} rotation={[-0.45, 0, 0]} castShadow>
+          <RoundedBox args={[0.24, 0.11, 0.01]} radius={0.003} rotation={[-0.42, 0, 0]} castShadow>
             <meshStandardMaterial color="#f2ecdc" roughness={0.9} />
           </RoundedBox>
-          <mesh position={[0, 0.005, 0.008]} rotation={[-0.45, 0, 0]}>
-            <planeGeometry args={[0.22, 0.1]} />
+          <mesh position={[0, 0.004, 0.007]} rotation={[-0.42, 0, 0]}>
+            <planeGeometry args={[0.22, 0.092]} />
             <meshStandardMaterial map={contactCardTex} roughness={0.9} />
           </mesh>
+          <RoundedBox args={[0.18, 0.018, 0.026]} radius={0.002} position={[0, -0.036, -0.018]} castShadow>
+            <meshStandardMaterial color="#3c3128" roughness={0.7} />
+          </RoundedBox>
         </group>
 
-        {/* Resume Clipboard */}
+        {/* N9: Resume Clipboard flush on y=1.050 */}
         <group
-          position={[-0.42, 1.06, -0.02]}
+          position={[-0.42, 1.056, -0.02]}
           rotation={[0, 0.15, 0]}
           onClick={(e) => {
             e.stopPropagation();
@@ -1121,9 +1334,9 @@ export function LabScene() {
           </RoundedBox>
         </group>
 
-        {/* Hidden Connectome Easter Egg: matte cream anatomical hemispheres on brass stand (no cyan spheres!) */}
+        {/* N9: Connectome base disc flush at y=1.050 (group y=1.140, base y=-0.08, h=0.02 -> bottom=1.050) */}
         <group
-          position={[0.48, 1.15, -0.05]}
+          position={[0.48, 1.14, -0.05]}
           onClick={(e) => {
             e.stopPropagation();
             selectObject('connectome-easter-egg');

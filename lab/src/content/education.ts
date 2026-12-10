@@ -1,3 +1,5 @@
+import { portfolioUrl } from './site';
+
 export const EDUCATION = {
   eyebrow: 'EDUCATION // BACKGROUND',
   heading: 'Education, Leadership & Certifications.',
@@ -39,7 +41,7 @@ export const EDUCATION = {
       { value: '11', label: 'team members' },
       { value: '10', label: 'wildlife shelters' },
     ],
-    caseStudyUrl: 'https://dhruvkithany.github.io/eagle.html',
+    caseStudyUrl: portfolioUrl('eagle.html'),
   },
   certifications: [
     'GCP Social & Behavioral Research (CITI, Sep 2026)',

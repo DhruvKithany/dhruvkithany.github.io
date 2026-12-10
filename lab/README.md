@@ -18,15 +18,16 @@ npm run build
 ```
 
 ### Base Path & Local URLs
-`vite.config.ts` defaults to `base: process.env.VITE_BASE_PATH || '/lab/'`.
+`vite.config.ts` defaults to `base: process.env.VITE_BASE_PATH || '/lab/'` and attaches a local dev/preview middleware (`parentPortfolioPlugin`) so requests outside `/lab/` (`/`, `/siris.html`, `/assets/*`, etc.) serve the parent 2D site directly instead of falling back into `/lab/`.
 - Deploy alongside the 2D site at `/lab/`: `npm run build` and copy `dist/` to `/lab/`.
 - Deploy to a root subdomain: `VITE_BASE_PATH=/ npm run build`.
-- `SITE.classicViewUrl` defaults to `../` (override with `VITE_CLASSIC_URL`) and Resume links default to `./Dhruv_Kithany_Resume__Website.pdf` so local/staging builds stay local instead of hitting production.
+- `SITE.classicViewUrl`, case studies, reading links, and resume PDF URLs derive via `PORTFOLIO_BASE = import.meta.env.VITE_PORTFOLIO_BASE || '/'` so local/staging builds stay local instead of navigating to production.
 
 ## Architecture & Deliberate Navigation Decisions (Section 13)
-- **Single source of truth (`src/content/`)**: All scene notebooks (`ROLES.length = 6`), prototype pedestals (`PROJECTS.length = 8`), reading spines (`REFLECTIONS.length = 20`), loader counts, and Contents counts derive dynamically from `src/content/`.
-- **Panel tabs inside Experience & Projects + expandable Contents sub-items**: Experience (`6`) and Projects (`8`) keep tab strips inside their detail panels AND expose clickable role/project sub-items inside the Contents drawer for direct jump access (`#/experience/<id>`, `#/projects/<id>`).
-- **Predictable Close/Escape rule**: Closing any panel or pressing `Escape` returns the camera to the preset view from which the visitor opened panels, with preset pressed state and URL hash synchronized. Standing from the CS stool (`Escape`) returns directly to the `CS` bench preset framing (`#/cs`) with labels restored. Clicking `Lab` or Reset (`↺`) always returns to the overview (`#/`).
+- **Single source of truth (`src/content/`)**: All scene notebooks (`ROLES.length = 6`), prototype pedestals (`PROJECTS.length = 8`), reading spines (`REFLECTIONS.length = 20`), loader counts, and Contents counts derive dynamically from `src/content/` (`tourOrder` follows Contents index order `01..09`).
+- **Single-open Contents accordion + Panel tabs**: Experience (`6`) and Projects (`8`) expand one group at a time in Contents (`#/` parent opens first item, matching presets) and mirror active tabs inside the detail panel.
+- **In-panel Resume Viewer (`pdfjs-dist`)**: Page 1 renders to a HiDPI `<canvas>` with cached document loading, `Fit`, `60%–240%` zoom + scroll/pan, `Text` transcript toggle, and `Open PDF ↗`.
+- **Predictable Close/Escape rule**: Closing any panel or pressing `Escape` returns the camera to the preset view from which the visitor opened panels, with preset pressed state and URL hash synchronized (`Skills`, `Education`, `Resume`, and `Connectome` clear unrelated preset active states). Standing from the CS stool (`Escape`) returns directly to the `CS` bench preset framing (`#/cs`, clicking any preset always re-flies via `flyNonce`). Clicking `Lab` or Reset (`↺`) always returns to the overview (`#/`).
 - **UI & Typography (`Section 9`)**: Self-hosted via `@fontsource/jetbrains-mono`, `@fontsource/instrument-serif`, and `@fontsource/inter` (zero external font or HDRI CDN requests). `Inter` is restricted strictly to panel narrative body prose; `Instrument Serif` is used for panel/Contents headings; `JetBrains Mono` drives all labels, buttons, tabs, badges, and numerals.
 
 ## Sourced 3D Assets & Recorded Licenses
@@ -55,6 +56,6 @@ All `.glb` assets are compressed under `public/models/` (normalized to real-worl
 - **Anatomical Connectome Easter Egg**: Sculpted matte cream cerebral hemispheres + brass spinal arc on Front Desk (`src/scene/LabScene.tsx`).
 
 ## Performance & Verification Metrics
-- **Production `dist/` bundle**: `2.52 MB` (`2,641,831 bytes` including all `.glb` models, bundled fonts, and PDF).
-- **Initial network transfer (`1440×900`)**: `1,516 KB` (~1.48 MB, 0 external network requests).
-- **Measured frame rate (`1440×900` ANGLE D3D11)**: `57–61 FPS` steady state (with baked `ContactShadows` over initial 40 frames and procedural `<Environment resolution={128} frames={1}>`).
+- **Production `dist/` bundle**: `4.23 MB` (`4,433,546 bytes` total on disk including lazy-loaded `pdfjs-dist` worker `1.27 MB`, all `.glb` models, bundled fonts, and PDF — `< 5 MB`).
+- **Initial network transfer (`1708×1080`)**: `1,502 KB` (~`1.47 MB`, `0` external network requests; `pdfjs-dist` lazy-loads only when opening Resume).
+- **Measured frame rate (`1708×1080` ANGLE D3D11)**: `59–60 FPS` steady state (with baked `ContactShadows` over initial 40 frames and procedural `<Environment resolution={128} frames={1}>`).

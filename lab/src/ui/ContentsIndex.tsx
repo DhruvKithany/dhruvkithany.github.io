@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ACCENTS, SITE } from '../content/site';
 import { ROLES } from '../content/roles';
 import { PROJECTS } from '../content/projects';
@@ -11,7 +11,8 @@ interface ContentsEntry {
   label: string;
   accent: AccentKey;
   objectKey: ObjectKey;
-  subItems?: { id: string; label: string; onClick: () => void }[];
+  matchObjects?: ObjectKey[];
+  subItems?: { id: string; label: string; isActive: boolean; onClick: () => void }[];
 }
 
 export function ContentsIndex() {
@@ -20,19 +21,31 @@ export function ContentsIndex() {
   const selectObject = useLabStore((s) => s.selectObject);
   const selectRole = useLabStore((s) => s.selectRole);
   const selectProject = useLabStore((s) => s.selectProject);
+  const activeObject = useLabStore((s) => s.activeObject);
+  const activeRoleId = useLabStore((s) => s.activeRoleId);
+  const activeProjectId = useLabStore((s) => s.activeProjectId);
+  const panelOpen = useLabStore((s) => s.panelOpen);
   const labelsOn = useLabStore((s) => s.labelsOn);
   const toggleLabels = useLabStore((s) => s.toggleLabels);
   const lightingPreset = useLabStore((s) => s.lightingPreset);
-  const toggleLighting = useLabStore((s) => s.toggleLighting);
+  const setLightingPreset = useLabStore((s) => s.setLightingPreset);
   const seated = useLabStore((s) => s.seated);
 
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  // N4: Single-open accordion so 07-09 always stay reachable without overflowing
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+
+  // Sync accordion gently when user jumps via hotspot or tour
+  useEffect(() => {
+    if (!panelOpen) return;
+    if (activeObject === 'experience-shelf') setOpenGroup('05');
+    else if (activeObject === 'projects-table') setOpenGroup('06');
+    else if (activeObject === 'front-desk' || activeObject === 'resume-clipboard') setOpenGroup('09');
+  }, [activeObject, panelOpen]);
 
   if (seated) return null;
 
-  // QA #11: Every section reachable from Contents with derived counts only
   const items: ContentsEntry[] = [
-    { num: '01', label: 'About (CS)', accent: 'cs', objectKey: 'cs-terminal' },
+    { num: '01', label: 'About', accent: 'cs', objectKey: 'cs-terminal' },
     { num: '02', label: 'Statistics', accent: 'stats', objectKey: 'stats-table' },
     { num: '03', label: 'Mathematics', accent: 'math', objectKey: 'math-chalkboard' },
     { num: '04', label: 'Skills', accent: 'cs', objectKey: 'cs-rack' },
@@ -44,6 +57,7 @@ export function ContentsIndex() {
       subItems: ROLES.map((r) => ({
         id: r.id,
         label: r.orgShort,
+        isActive: panelOpen && activeObject === 'experience-shelf' && activeRoleId === r.id,
         onClick: () => selectRole(r.id),
       })),
     },
@@ -55,6 +69,7 @@ export function ContentsIndex() {
       subItems: PROJECTS.map((p) => ({
         id: p.id,
         label: p.name.split(':')[0],
+        isActive: panelOpen && activeObject === 'projects-table' && activeProjectId === p.id,
         onClick: () => selectProject(p.id),
       })),
     },
@@ -70,9 +85,20 @@ export function ContentsIndex() {
       label: 'Contact & Resume',
       accent: 'contact',
       objectKey: 'front-desk',
+      matchObjects: ['front-desk', 'resume-clipboard'],
       subItems: [
-        { id: 'contact', label: 'Contact', onClick: () => selectObject('front-desk') },
-        { id: 'resume', label: 'Resume', onClick: () => selectObject('resume-clipboard') },
+        {
+          id: 'contact',
+          label: 'Contact',
+          isActive: panelOpen && activeObject === 'front-desk',
+          onClick: () => selectObject('front-desk'),
+        },
+        {
+          id: 'resume',
+          label: 'Resume',
+          isActive: panelOpen && activeObject === 'resume-clipboard',
+          onClick: () => selectObject('resume-clipboard'),
+        },
       ],
     },
   ];
@@ -107,17 +133,26 @@ export function ContentsIndex() {
         <div className="contents-list">
           {items.map((item) => {
             const hasSub = Boolean(item.subItems && item.subItems.length > 0);
-            const isOpen = Boolean(expanded[item.num]);
+            const isOpen = openGroup === item.num;
+            const isActiveRow =
+              panelOpen &&
+              (activeObject === item.objectKey ||
+                Boolean(item.matchObjects && activeObject && item.matchObjects.includes(activeObject)));
 
             return (
               <div key={item.num}>
                 <button
                   type="button"
-                  className="contents-row-btn"
+                  className={`contents-row-btn ${isActiveRow ? 'active' : ''}`}
+                  style={{ '--row-accent': ACCENTS[item.accent] } as React.CSSProperties}
+                  aria-current={isActiveRow ? 'true' : undefined}
                   onClick={() => {
+                    // N4: Parent always opens first child cleanly (matching presets) + single accordion
                     selectObject(item.objectKey);
                     if (hasSub) {
-                      setExpanded((prev) => ({ ...prev, [item.num]: !prev[item.num] }));
+                      setOpenGroup((prev) => (prev === item.num ? null : item.num));
+                    } else {
+                      setOpenGroup(null);
                     }
                   }}
                 >
@@ -136,7 +171,8 @@ export function ContentsIndex() {
                       <button
                         key={sub.id}
                         type="button"
-                        className="contents-subbtn"
+                        className={`contents-subbtn ${sub.isActive ? 'active' : ''}`}
+                        style={{ '--row-accent': ACCENTS[item.accent] } as React.CSSProperties}
                         onClick={sub.onClick}
                       >
                         {sub.label}
@@ -159,13 +195,24 @@ export function ContentsIndex() {
             >
               Labels: {labelsOn ? 'On' : 'Off'}
             </button>
+          </div>
+          {/* N10: Explicit segmented lighting selector showing both Night & Day with active state */}
+          <div className="lighting-seg-group" role="group" aria-label="Lighting shift">
             <button
               type="button"
-              className="labels-toggle-btn"
-              aria-pressed={lightingPreset === 'day'}
-              onClick={toggleLighting}
+              className="lighting-seg-btn"
+              aria-pressed={lightingPreset === 'night'}
+              onClick={() => setLightingPreset('night')}
             >
-              {lightingPreset === 'night' ? 'Night shift' : 'Day shift'}
+              Night
+            </button>
+            <button
+              type="button"
+              className="lighting-seg-btn"
+              aria-pressed={lightingPreset === 'day'}
+              onClick={() => setLightingPreset('day')}
+            >
+              Day
             </button>
           </div>
           <a className="classic-link" href={SITE.classicViewUrl}>

@@ -98,7 +98,7 @@ export function makeWoodTexture(baseHex = '#5f4332'): THREE.CanvasTexture {
   return finalizeTex(key, c);
 }
 
-// Section 7: Wall plaster (#cfc4ae, fine noise +/-3%, subtle vertical streaks)
+// Section 7: Wall plaster (#cfc4ae, organic fine stipple without periodic vertical striping)
 export function makeWallPlasterTexture(): THREE.CanvasTexture {
   const key = 'wall-plaster';
   if (CACHE.has(key)) return CACHE.get(key)!;
@@ -114,15 +114,12 @@ export function makeWallPlasterTexture(): THREE.CanvasTexture {
     s = (s * 48271) % 2147483647;
     return s / 2147483647;
   };
-  for (let i = 0; i < 6500; i++) {
+  for (let i = 0; i < 14000; i++) {
     const x = rand() * 1024;
     const y = rand() * 1024;
-    ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(40,30,20,0.03)';
-    ctx.fillRect(x, y, 3, 3);
-  }
-  for (let x = 0; x < 1024; x += 28) {
-    ctx.fillStyle = 'rgba(60, 48, 36, 0.018)';
-    ctx.fillRect(x, 0, 8, 1024);
+    const sz = 1 + rand() * 2.5;
+    ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.028)' : 'rgba(42,32,22,0.026)';
+    ctx.fillRect(x, y, sz, sz);
   }
   return finalizeTex(key, c, 2, 1);
 }
@@ -347,62 +344,70 @@ export function makePlacardTexture(title: string, metric: string, inDev = false)
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
   c.width = 512;
-  c.height = 256;
+  c.height = 280;
   const ctx = c.getContext('2d')!;
 
   ctx.fillStyle = '#f2ecdc';
-  ctx.fillRect(0, 0, 512, 256);
-  ctx.strokeStyle = 'rgba(24, 24, 28, 0.25)';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(10, 10, 492, 236);
+  ctx.fillRect(0, 0, 512, 280);
+  ctx.strokeStyle = 'rgba(24, 24, 28, 0.35)';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(10, 10, 492, 260);
 
-  ctx.fillStyle = '#18181b';
-  ctx.font = 'bold 34px monospace';
-  ctx.fillText(title.toUpperCase(), 28, 76);
+  ctx.fillStyle = '#111827';
+  ctx.font = 'bold 40px "JetBrains Mono", monospace';
+  ctx.fillText(title.toUpperCase().slice(0, 16), 26, 76);
 
-  ctx.fillStyle = 'rgba(24, 24, 28, 0.3)';
-  ctx.fillRect(28, 98, 456, 2);
+  ctx.fillStyle = 'rgba(24, 24, 28, 0.42)';
+  ctx.fillRect(26, 98, 460, 3);
 
-  ctx.fillStyle = '#334155';
-  ctx.font = '24px monospace';
-  ctx.fillText(metric, 28, 150);
+  ctx.fillStyle = '#1e293b';
+  ctx.font = '600 28px "JetBrains Mono", monospace';
+  const words = metric.split(' ');
+  let line1 = '';
+  let line2 = '';
+  for (const w of words) {
+    if ((line1 + ' ' + w).trim().length <= 24) line1 = (line1 + ' ' + w).trim();
+    else line2 = (line2 + ' ' + w).trim();
+  }
+  ctx.fillText(line1, 26, 150);
+  if (line2) ctx.fillText(line2, 26, 188);
 
   if (inDev) {
     ctx.fillStyle = '#b45309';
-    ctx.font = 'bold 20px monospace';
-    ctx.fillText('IN DEVELOPMENT', 28, 206);
+    ctx.font = 'bold 22px "JetBrains Mono", monospace';
+    ctx.fillText('IN DEVELOPMENT', 26, 242);
   }
   return finalizeTex(key, c);
 }
 
 export function makeSpineLabelTexture(text: string, bgColor: string, textColor = '#f2ecdc'): THREE.CanvasTexture {
-  const key = `spine-${text}-${bgColor}`;
+  const key = `spine-v2-${text}-${bgColor}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 512;
+  c.width = 384;
+  c.height = 768;
   const ctx = c.getContext('2d')!;
 
   ctx.fillStyle = bgColor;
-  ctx.fillRect(0, 0, 256, 512);
+  ctx.fillRect(0, 0, 384, 768);
 
-  // Raised band lines
-  ctx.fillStyle = 'rgba(0,0,0,0.32)';
-  ctx.fillRect(0, 42, 256, 8);
-  ctx.fillRect(0, 462, 256, 8);
+  // Subtle cloth weave & raised leather bands
+  ctx.fillStyle = 'rgba(0,0,0,0.36)';
+  ctx.fillRect(0, 56, 384, 14);
+  ctx.fillRect(0, 698, 384, 14);
 
-  // Cream label strip
+  // High-contrast cream spine label plate
   ctx.fillStyle = '#f2ecdc';
-  ctx.fillRect(28, 86, 200, 340);
-  ctx.strokeStyle = 'rgba(24, 24, 28, 0.35)';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(36, 94, 184, 324);
+  ctx.fillRect(42, 118, 300, 532);
+  ctx.strokeStyle = 'rgba(17, 24, 39, 0.55)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(52, 128, 280, 512);
 
   ctx.save();
-  ctx.translate(128, 256);
+  ctx.translate(192, 384);
   ctx.rotate(-Math.PI / 2);
-  ctx.fillStyle = '#18181b';
-  ctx.font = 'bold 26px monospace';
+  ctx.fillStyle = '#111827';
+  ctx.font = 'bold 38px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text.slice(0, 22), 0, 0);
@@ -495,12 +500,11 @@ export function makeWindowExteriorTexture(isDay: boolean): THREE.CanvasTexture {
   ctx.fillRect(0, 0, 512, 512);
 
   if (!isDay) {
-    // Stars
+    // Stars + soft moon halo
     ctx.fillStyle = 'rgba(244, 243, 239, 0.75)';
     for (let i = 0; i < 45; i++) {
       ctx.fillRect((i * 97) % 500, (i * 53) % 240, 2, 2);
     }
-    // Moon disc with soft halo
     const mg = ctx.createRadialGradient(360, 120, 18, 360, 120, 72);
     mg.addColorStop(0, 'rgba(242, 236, 220, 0.95)');
     mg.addColorStop(0.35, 'rgba(242, 236, 220, 0.35)');
@@ -512,6 +516,16 @@ export function makeWindowExteriorTexture(isDay: boolean): THREE.CanvasTexture {
     ctx.fillStyle = '#f2ecdc';
     ctx.beginPath();
     ctx.arc(360, 120, 22, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // Bright morning sun glow & soft atmospheric cloud haze for real daylight
+    const sg = ctx.createRadialGradient(370, 110, 16, 370, 110, 130);
+    sg.addColorStop(0, 'rgba(255, 250, 232, 0.98)');
+    sg.addColorStop(0.4, 'rgba(255, 240, 200, 0.45)');
+    sg.addColorStop(1, 'rgba(255, 240, 200, 0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.arc(370, 110, 130, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -615,5 +629,53 @@ export function makeResumeClipboardTexture(): THREE.CanvasTexture {
     ctx.fillRect(20, y + 20, 175, 4);
     ctx.fillRect(20, y + 30, 188, 4);
   });
+  return finalizeTex(key, c);
+}
+
+export function makeCheckerboardTexture(): THREE.CanvasTexture {
+  const key = 'checkerboard';
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d')!;
+  const sz = 32;
+  for (let r = 0; r < 8; r++) {
+    for (let col = 0; col < 8; col++) {
+      ctx.fillStyle = (r + col) % 2 === 0 ? '#e4d9be' : '#4a3324';
+      ctx.fillRect(col * sz, r * sz, sz, sz);
+    }
+  }
+  ctx.strokeStyle = '#2d1e14';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(0, 0, 256, 256);
+  return finalizeTex(key, c);
+}
+
+export function makeFootballFieldTexture(): THREE.CanvasTexture {
+  const key = 'football-field';
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 320;
+  const ctx = c.getContext('2d')!;
+  for (let i = 0; i < 10; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#24472e' : '#2b5237';
+    ctx.fillRect(i * 51.2, 0, 51.2, 320);
+  }
+  ctx.fillStyle = '#1f3b56';
+  ctx.fillRect(0, 0, 44, 320);
+  ctx.fillStyle = '#5c2e35';
+  ctx.fillRect(468, 0, 44, 320);
+  ctx.strokeStyle = 'rgba(242, 236, 220, 0.85)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(44, 8, 424, 304);
+  for (let i = 1; i < 10; i++) {
+    const x = 44 + (i * 424) / 10;
+    ctx.beginPath();
+    ctx.moveTo(x, 8);
+    ctx.lineTo(x, 312);
+    ctx.stroke();
+  }
   return finalizeTex(key, c);
 }

@@ -1,4 +1,5 @@
 import { Role } from './types';
+import { portfolioUrl } from './site';
 
 export const ROLES: Role[] = [
   {
@@ -22,12 +23,12 @@ export const ROLES: Role[] = [
     links: [
       {
         label: 'Explore SIRIS architecture case study',
-        href: 'https://dhruvkithany.github.io/siris.html',
+        href: portfolioUrl('siris.html'),
         external: true,
       },
       {
         label: 'Full experience',
-        href: 'https://dhruvkithany.github.io/experience.html',
+        href: portfolioUrl('experience.html'),
         external: true,
       },
     ],
@@ -53,7 +54,7 @@ export const ROLES: Role[] = [
     links: [
       {
         label: 'Full experience',
-        href: 'https://dhruvkithany.github.io/experience.html',
+        href: portfolioUrl('experience.html'),
         external: true,
       },
     ],
@@ -79,7 +80,7 @@ export const ROLES: Role[] = [
     links: [
       {
         label: 'Full experience',
-        href: 'https://dhruvkithany.github.io/experience.html',
+        href: portfolioUrl('experience.html'),
         external: true,
       },
     ],
@@ -106,7 +107,7 @@ export const ROLES: Role[] = [
     links: [
       {
         label: 'Full experience',
-        href: 'https://dhruvkithany.github.io/experience.html',
+        href: portfolioUrl('experience.html'),
         external: true,
       },
     ],
@@ -132,7 +133,7 @@ export const ROLES: Role[] = [
     links: [
       {
         label: 'Full experience',
-        href: 'https://dhruvkithany.github.io/experience.html',
+        href: portfolioUrl('experience.html'),
         external: true,
       },
     ],
@@ -158,7 +159,7 @@ export const ROLES: Role[] = [
     links: [
       {
         label: 'Full experience',
-        href: 'https://dhruvkithany.github.io/experience.html',
+        href: portfolioUrl('experience.html'),
         external: true,
       },
     ],
