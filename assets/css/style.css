@@ -5345,6 +5345,11 @@ h1, h2, h3, h4, h5, h6 {
   border-color: var(--text-primary);
 }
 
+.header-lab-btn {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 .hero-btn,
 .hero-btn-primary,
 .hero-btn-secondary {
@@ -5370,7 +5375,8 @@ h1, h2, h3, h4, h5, h6 {
    ========================================================================== */
 .site-header,
 .site-header.scrolled {
-  position: static;
+  position: relative;
+  z-index: 100;
   border-bottom: none;
   padding: 28px 0 16px;
 }

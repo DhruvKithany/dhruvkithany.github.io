@@ -8,6 +8,7 @@ import { PresetNav } from './ui/PresetNav';
 import { ZoomControls } from './ui/ZoomControls';
 import { DetailPanel } from './ui/DetailPanel';
 import { AccessibleOutline } from './ui/AccessibleOutline';
+import { SITE } from './content/site';
 import { useLabStore } from './store/useLabStore';
 import { detectCapabilities } from './utils/capabilities';
 
@@ -110,23 +111,28 @@ export function App() {
         <>
           <ContentsIndex />
           {!seated && !contentsOpen && (
-            <div className="lighting-corner-seg" role="group" aria-label="Lighting shift">
-              <button
-                type="button"
-                className="lighting-seg-btn"
-                aria-pressed={lightingPreset === 'night'}
-                onClick={() => setLightingPreset('night')}
-              >
-                Night
-              </button>
-              <button
-                type="button"
-                className="lighting-seg-btn"
-                aria-pressed={lightingPreset === 'day'}
-                onClick={() => setLightingPreset('day')}
-              >
-                Day
-              </button>
+            <div className="top-corner-bar">
+              <div className="lighting-corner-seg" role="group" aria-label="Lighting shift">
+                <button
+                  type="button"
+                  className="lighting-seg-btn"
+                  aria-pressed={lightingPreset === 'night'}
+                  onClick={() => setLightingPreset('night')}
+                >
+                  Night
+                </button>
+                <button
+                  type="button"
+                  className="lighting-seg-btn"
+                  aria-pressed={lightingPreset === 'day'}
+                  onClick={() => setLightingPreset('day')}
+                >
+                  Day
+                </button>
+              </div>
+              <a className="classic-corner-btn" href={SITE.classicViewUrl} title="Switch to Classic 2D portfolio">
+                Classic view ↗
+              </a>
             </div>
           )}
           {idleHint && (

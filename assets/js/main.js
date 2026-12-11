@@ -19,8 +19,25 @@
   let prefersReducedMotion = motionQuery ? motionQuery.matches : false;
   let isGlobalStaticView = false;
 
-  // Theme toggle (dark default / light mode)
+  // Inject 3D Lab switcher across all 2D portfolio pages if not statically present
   const themeBtn = document.getElementById('theme-toggle');
+  if (themeBtn && !document.querySelector('.header-lab-btn')) {
+    const labHref = window.location.pathname.indexOf('/writing/') !== -1 ? '../../lab/' : 'lab/';
+    const labLink = document.createElement('a');
+    labLink.className = 'header-btn header-lab-btn';
+    labLink.href = labHref;
+    labLink.title = 'Open interactive 3D research lab';
+    labLink.textContent = '3D Lab ↗';
+    if (themeBtn.parentElement && themeBtn.parentElement.classList.contains('header-controls')) {
+      themeBtn.parentElement.insertBefore(labLink, themeBtn);
+    } else if (themeBtn.parentElement) {
+      const wrap = document.createElement('div');
+      wrap.className = 'header-controls';
+      themeBtn.parentElement.insertBefore(wrap, themeBtn);
+      wrap.appendChild(labLink);
+      wrap.appendChild(themeBtn);
+    }
+  }
   function syncThemeButton() {
     if (!themeBtn) return;
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
