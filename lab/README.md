@@ -23,12 +23,14 @@ npm run build
 - Deploy to a root subdomain: `VITE_BASE_PATH=/ npm run build`.
 - `SITE.classicViewUrl`, case studies, reading links, and resume PDF URLs derive via `PORTFOLIO_BASE = import.meta.env.VITE_PORTFOLIO_BASE || '/'` so local/staging builds stay local instead of navigating to production.
 
-## Architecture & Deliberate Navigation Decisions (Section 13)
-- **Single source of truth (`src/content/`)**: All scene notebooks (`ROLES.length = 6`), prototype pedestals (`PROJECTS.length = 8`), reading spines (`REFLECTIONS.length = 20`), loader counts, and Contents counts derive dynamically from `src/content/` (`tourOrder` follows Contents index order `01..09`).
-- **Single-open Contents accordion + Panel tabs**: Experience (`6`) and Projects (`8`) expand one group at a time in Contents (`#/` parent opens first item, matching presets) and mirror active tabs inside the detail panel.
+## Architecture & Deliberate Navigation Decisions (Pass 3)
+- **Single source of truth (`src/content/`)**: All scene notebooks (`ROLES.length = 6`), prototype pedestals (`PROJECTS.length = 8`), reading spines (`REFLECTIONS.length = 20`), loader counts, and Contents counts derive dynamically from `src/content/` (`tourOrder` follows Contents index order `01..10`, separating `01 About` at `#/about` from `02 Computer Science` at `#/cs`).
+- **Expand-only single-open Contents accordion (`232px` index card)**: Experience (`6`), Projects (`8`), and Reading (`20`) expand one group at a time (synced on route changes); parent rows toggle expansion only, while child items navigate and mirror underline tabs inside the detail panel.
+- **Standalone chrome + `sessionStorage` persistence**: Top-left standalone bar exposes `CONTENTS`, `LABELS: ON/OFF`, `Night | Day` lighting toggle, and `CLASSIC VIEW ↗` permanently even when Contents is collapsed (collapsed by default on load). Entry state persists in `sessionStorage`.
+- **Zoom retargeting, clamps & seated terminal**: `+` / `−` dolly by multiplicative `0.9x` steps toward dynamic per-item targets (including individual `experience-shelf` binders and `projects-table` pedestals), bounded by per-section `[minDist, maxDist]` and interior wall clamps (`x >= -3.22, z >= -2.12`). Clicking **Take the stool** enters interactive CRT shell mode (`help`, `whoami`, `ls`, `skills`, `cat about.txt`, `clear`).
 - **In-panel Resume Viewer (`pdfjs-dist`)**: Page 1 renders to a HiDPI `<canvas>` with cached document loading, `Fit`, `60%–240%` zoom + scroll/pan, `Text` transcript toggle, and `Open PDF ↗`.
-- **Predictable Close/Escape rule**: Closing any panel or pressing `Escape` returns the camera to the preset view from which the visitor opened panels, with preset pressed state and URL hash synchronized (`Skills`, `Education`, `Resume`, and `Connectome` clear unrelated preset active states). Standing from the CS stool (`Escape`) returns directly to the `CS` bench preset framing (`#/cs`, clicking any preset always re-flies via `flyNonce`). Clicking `Lab` or Reset (`↺`) always returns to the overview (`#/`).
-- **UI & Typography (`Section 9`)**: Self-hosted via `@fontsource/jetbrains-mono`, `@fontsource/instrument-serif`, and `@fontsource/inter` (zero external font or HDRI CDN requests). `Inter` is restricted strictly to panel narrative body prose; `Instrument Serif` is used for panel/Contents headings; `JetBrains Mono` drives all labels, buttons, tabs, badges, and numerals.
+- **Predictable Close/Escape rule & Arrow keys**: `ArrowLeft` / `ArrowRight` step through the panel tour; closing any panel or `Escape` returns to the previous preset view with lighting, preset pressed state, and URL hash synchronized (`Skills`, `Education`, `Resume`, and `Connectome` clear unrelated preset active states; manual orbit dims the active preset). Standing from the stool (`Escape`) restores both the `CS` bench framing and active `Night | Day` lighting.
+- **UI & Typography (`Pass 3 De-AI`)**: Self-hosted via `@fontsource/jetbrains-mono`, `@fontsource/instrument-serif`, and `@fontsource/inter` (zero external font or HDRI CDN requests). `Instrument Serif` is restricted solely to loader/Contents/panel headings; `Inter` strictly to panel narrative body prose; `JetBrains Mono` drives all UI chrome, labels, buttons, underline tabs, and tabular counts under a single `#22d3ee` cyan active accent and `<= 4px` border radius.
 
 ## Sourced 3D Assets & Recorded Licenses
 
@@ -56,6 +58,6 @@ All `.glb` assets are compressed under `public/models/` (normalized to real-worl
 - **Anatomical Connectome Easter Egg**: Sculpted matte cream cerebral hemispheres + brass spinal arc on Front Desk (`src/scene/LabScene.tsx`).
 
 ## Performance & Verification Metrics
-- **Production `dist/` bundle**: `4.23 MB` (`4,433,546 bytes` total on disk including lazy-loaded `pdfjs-dist` worker `1.27 MB`, all `.glb` models, bundled fonts, and PDF — `< 5 MB`).
-- **Initial network transfer (`1708×1080`)**: `1,502 KB` (~`1.47 MB`, `0` external network requests; `pdfjs-dist` lazy-loads only when opening Resume).
-- **Measured frame rate (`1708×1080` ANGLE D3D11)**: `59–60 FPS` steady state (with baked `ContactShadows` over initial 40 frames and procedural `<Environment resolution={128} frames={1}>`).
+- **Production `dist/` bundle**: `4.24 MB` (`4,441,031 bytes` total on disk including lazy-loaded `pdfjs-dist` worker, all `.glb` models, bundled fonts, and PDF — `< 5 MB`).
+- **Initial network transfer (`1708×1080`)**: `1,487.5 KB` (`1,523,190 bytes` across `17` requests, `0` external network requests; `pdfjs-dist` lazy-loads only when opening Resume).
+- **Measured frame rate (`1708×1080` ANGLE D3D11)**: `60 FPS` steady state (with baked `ContactShadows` over initial 40 frames and procedural `<Environment resolution={128} frames={1}>`).

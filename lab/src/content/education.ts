@@ -35,11 +35,12 @@ export const EDUCATION = {
     title: 'Eagle Scout, Boy Scouts of America',
     dates: 'May 2020 – Feb 2025',
     summary:
-      'Led an 11-person team across 165 hours to build 10 wildlife rehabilitation shelters and a turtle habitat ($380.30 outlay vs. $1,200+ retail, zero public fundraising).',
+      'Led a conservation construction project building wildlife rehabilitation enclosures and a turtle habitat at $820+ below retail cost with zero public fundraising.',
     stats: [
       { value: '165 hrs', label: 'service' },
       { value: '11', label: 'team members' },
       { value: '10', label: 'wildlife shelters' },
+      { value: '$380.30', label: 'material outlay' },
     ],
     caseStudyUrl: portfolioUrl('eagle.html'),
   },

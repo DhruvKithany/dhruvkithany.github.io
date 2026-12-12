@@ -345,14 +345,15 @@ export function LabScene() {
     return new THREE.TubeGeometry(curve, 24, 0.008, 8, false);
   }, []);
 
-  // Connectome delicate spinal arc
+  // Connectome delicate spinal arc connecting flush into pedestal base disc (y=-0.08 -> top=-0.07)
   const spineTubeGeo = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0.09, 0.02),
-      new THREE.Vector3(0, 0.04, 0.05),
-      new THREE.Vector3(0, -0.02, 0.03),
+      new THREE.Vector3(0, 0.042, 0.004),
+      new THREE.Vector3(0, 0.01, 0.014),
+      new THREE.Vector3(0, -0.03, 0.008),
+      new THREE.Vector3(0, -0.075, 0),
     ]);
-    return new THREE.TubeGeometry(curve, 12, 0.009, 8, false);
+    return new THREE.TubeGeometry(curve, 16, 0.01, 8, false);
   }, []);
 
   // Refs for animated lights & blinds (800ms shift transition)
@@ -374,32 +375,50 @@ export function LabScene() {
   const dayCeilingFillRef = useRef<THREE.DirectionalLight>(null);
   const dayBouncePointRef = useRef<THREE.PointLight>(null);
 
+  // B2: Guarantee single-source-of-truth immediate light sync whenever lightingPreset or seated changes
+  useEffect(() => {
+    if (hemiRef.current) {
+      hemiRef.current.intensity = isDay ? 1.42 : 0.52;
+      hemiRef.current.color.set(isDay ? '#e2eeff' : '#3a465e');
+    }
+    if (windowLightRef.current) {
+      windowLightRef.current.intensity = isDay ? 4.0 : 1.4;
+      windowLightRef.current.color.set(isDay ? '#fff6e5' : '#7fa8d9');
+    }
+    if (dayCeilingFillRef.current) {
+      dayCeilingFillRef.current.intensity = isDay ? 1.25 : 0.38;
+    }
+    if (dayBouncePointRef.current) {
+      dayBouncePointRef.current.intensity = isDay ? 3.6 : 1.35;
+    }
+  }, [isDay]);
+
   useFrame((state, delta) => {
     const reduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const step = reduced ? 1 : Math.min(1, delta * 3.8);
 
-    // P3: Real bright daylight vs atmospheric night shift
+    // P3 + Section 7 + B9: Real daylight vs clearly-lit Night shift (ambient raised so plaster walls never turn black)
     state.gl.toneMappingExposure = THREE.MathUtils.lerp(
       state.gl.toneMappingExposure,
-      isDay ? 1.24 : 1.15,
+      isDay ? 1.26 : 1.18,
       step
     );
 
     if (hemiRef.current) {
-      hemiRef.current.intensity = THREE.MathUtils.lerp(hemiRef.current.intensity, isDay ? 1.28 : 0.28, step);
-      hemiRef.current.color.lerp(new THREE.Color(isDay ? '#e2eeff' : '#2a3448'), step);
+      hemiRef.current.intensity = THREE.MathUtils.lerp(hemiRef.current.intensity, isDay ? 1.42 : 0.52, step);
+      hemiRef.current.color.lerp(new THREE.Color(isDay ? '#e2eeff' : '#3a465e'), step);
     }
     if (windowLightRef.current) {
-      windowLightRef.current.intensity = THREE.MathUtils.lerp(windowLightRef.current.intensity, isDay ? 3.8 : 1.4, step);
+      windowLightRef.current.intensity = THREE.MathUtils.lerp(windowLightRef.current.intensity, isDay ? 4.0 : 1.4, step);
       windowLightRef.current.color.lerp(new THREE.Color(isDay ? '#fff6e5' : '#7fa8d9'), step);
     }
     if (dayCeilingFillRef.current) {
-      dayCeilingFillRef.current.intensity = THREE.MathUtils.lerp(dayCeilingFillRef.current.intensity, isDay ? 1.1 : 0.0, step);
+      dayCeilingFillRef.current.intensity = THREE.MathUtils.lerp(dayCeilingFillRef.current.intensity, isDay ? 1.25 : 0.38, step);
     }
     if (dayBouncePointRef.current) {
-      dayBouncePointRef.current.intensity = THREE.MathUtils.lerp(dayBouncePointRef.current.intensity, isDay ? 3.2 : 0.45, step);
+      dayBouncePointRef.current.intensity = THREE.MathUtils.lerp(dayBouncePointRef.current.intensity, isDay ? 3.6 : 1.35, step);
     }
     if (deskLampLightRef.current) {
       deskLampLightRef.current.intensity = THREE.MathUtils.lerp(deskLampLightRef.current.intensity, isDay ? 3.0 : 12.5, step);
@@ -455,22 +474,26 @@ export function LabScene() {
       <CameraRig />
       <HotspotLabels />
 
-      {/* Procedural studio/window environment (zero external HDRI fetch; gives metals/Bakelite real specular edge highlights) */}
-      <Environment resolution={128} frames={1} environmentIntensity={isDay ? 0.72 : 0.36}>
+      {/* Procedural studio/window environment re-baked per lighting shift (zero external HDRI fetch) */}
+      <Environment key={lightingPreset} resolution={128} frames={1} environmentIntensity={isDay ? 0.72 : 0.42}>
         <Lightformer form="rect" intensity={1.8} color="#7fa8d9" position={[0.45, 2.2, -3.5]} scale={[2.5, 2.0, 1]} />
         <Lightformer form="circle" intensity={2.2} color="#ffb454" position={[3.0, 2.5, 1.0]} scale={2} />
         <Lightformer form="rect" intensity={0.8} color="#f4f3ef" position={[-3.0, 4.0, 2.0]} rotation={[Math.PI / 2, 0, 0]} scale={[4, 4, 1]} />
       </Environment>
 
-      {/* Section 6 + P3 Lighting Rig */}
-      <hemisphereLight ref={hemiRef} args={['#2a3448', '#1a140e', isDay ? 1.28 : 0.28]} />
+      {/* Section 6 + Section 7 + P3 Lighting Rig (ensuring back & left plaster walls stay clearly visible in both shifts) */}
+      <hemisphereLight ref={hemiRef} args={['#3a465e', '#1a140e', isDay ? 1.42 : 0.52]} />
       <directionalLight
         ref={dayCeilingFillRef}
         position={[1.8, 5.2, 3.2]}
-        intensity={isDay ? 1.1 : 0.0}
+        intensity={isDay ? 1.25 : 0.38}
         color="#fff8ee"
       />
-      <pointLight ref={dayBouncePointRef} position={[0, 2.2, 0]} intensity={isDay ? 3.2 : 0.45} color="#f5ede0" distance={9} decay={2} />
+      <pointLight ref={dayBouncePointRef} position={[0, 2.4, 0.4]} intensity={isDay ? 3.6 : 1.35} color="#f5ede0" distance={10} decay={2} />
+      {/* Dedicated interior plaster wash along Back Wall so no corner turns black */}
+      <pointLight position={[0.45, 1.75, -2.08]} intensity={isDay ? 2.6 : 0.85} color={isDay ? '#fff6e5' : '#8ab0de'} distance={5.0} decay={2} />
+      <pointLight position={[-1.8, 2.15, -1.25]} intensity={isDay ? 1.8 : 1.05} color="#f0dfc6" distance={5.5} decay={2} />
+      <pointLight position={[1.95, 2.15, -1.25]} intensity={isDay ? 1.8 : 1.05} color="#f0dfc6" distance={5.5} decay={2} />
 
       {/* Window moonlight / daylight casting shadows through open window + blinds */}
       <primitive object={windowTargetObj} />
@@ -808,7 +831,7 @@ export function LabScene() {
             roleId={nb.id}
             orgShort={nb.orgShort}
             color={nb.spineColor}
-            zPos={-0.45 + i * 0.18}
+            zPos={-0.375 + i * 0.15}
             thickness={0.044 + (i % 2) * 0.008}
             selected={activeObject === 'experience-shelf' && activeRoleId === nb.id}
             onSelect={() => selectRole(nb.id)}
@@ -1030,8 +1053,8 @@ export function LabScene() {
           <NormalizedGLB
             url="./models/Light_Desk.glb"
             targetHeight={0.44}
-            position={[-0.12, 0.9, 0.52]}
-            rotation={[0, -2.3, 0]}
+            position={[-0.12, 0.9, 0.62]}
+            rotation={[0, -2.55, 0]}
             overrides={[
               { match: 'white', color: '#fff3d6', emissive: '#ffb454', emissiveIntensity: isDay ? 0.3 : 1.0 },
               { match: 'metal', color: '#9aa0a6', metalness: 0.85, roughness: 0.35 },
@@ -1071,14 +1094,19 @@ export function LabScene() {
               url="./models/Stool.glb"
               targetHeight={0.65}
               overrides={[
-                { match: 'wood', color: '#7a5840', roughness: 0.6 },
-                { match: 'cushin', color: '#3b4e6b', roughness: 0.9 },
+                { match: 'wood', color: '#8a664c', roughness: 0.56 },
+                { match: 'cushin', color: '#475e80', roughness: 0.85 },
               ]}
             />
           </Suspense>
           <mesh position={[0, 0.22, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
             <torusGeometry args={[0.16, 0.011, 10, 24]} />
-            <meshStandardMaterial color="#9aa0a6" metalness={0.88} roughness={0.32} />
+            <meshStandardMaterial color="#b4bac2" metalness={0.88} roughness={0.3} />
+          </mesh>
+          {/* Subtle seat edge piping so stool reads distinctly in Night shift (B12) */}
+          <mesh position={[0, 0.628, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.165, 0.006, 8, 24]} />
+            <meshStandardMaterial color="#d4c7af" roughness={0.5} />
           </mesh>
           {/* Generous invisible hit cylinder so clicking any part of stool enters seated mode reliably */}
           <mesh position={[0, 0.34, 0]}>
@@ -1092,10 +1120,10 @@ export function LabScene() {
           )}
         </group>
 
-        {/* N7 + P2: Detailed open-frame 19" Server Rack parked at far-right back corner facing lab overview & unobstructed from front */}
+        {/* N7 + P2 + Section 7: Detailed open-frame 19" Server Rack facing SSW so Back Wall plaster sits behind it */}
         <group
-          position={[0.93, 0.82, -0.87]}
-          rotation={[0, 0.42, 0]}
+          position={[0.9, 0.82, -0.81]}
+          rotation={[0, 0.95, 0]}
           onClick={(e) => {
             e.stopPropagation();
             selectObject('cs-rack');
@@ -1334,7 +1362,7 @@ export function LabScene() {
           </RoundedBox>
         </group>
 
-        {/* N9: Connectome base disc flush at y=1.050 (group y=1.140, base y=-0.08, h=0.02 -> bottom=1.050) */}
+        {/* N9 + B9: Connectome hemispheres resting on brass cup + spinal stem flush to desk y=1.050 */}
         <group
           position={[0.48, 1.14, -0.05]}
           onClick={(e) => {
@@ -1342,19 +1370,23 @@ export function LabScene() {
             selectObject('connectome-easter-egg');
           }}
         >
-          <mesh position={[-0.036, 0.035, 0]} scale={[0.9, 1.0, 1.2]} castShadow>
-            <sphereGeometry args={[0.044, 16, 16]} />
+          <mesh position={[-0.033, 0.044, 0]} scale={[0.9, 1.0, 1.18]} castShadow>
+            <sphereGeometry args={[0.042, 16, 16]} />
             <meshStandardMaterial color="#e8e0cc" roughness={0.65} />
           </mesh>
-          <mesh position={[0.036, 0.035, 0]} scale={[0.9, 1.0, 1.2]} castShadow>
-            <sphereGeometry args={[0.044, 16, 16]} />
+          <mesh position={[0.033, 0.044, 0]} scale={[0.9, 1.0, 1.18]} castShadow>
+            <sphereGeometry args={[0.042, 16, 16]} />
             <meshStandardMaterial color="#e8e0cc" roughness={0.65} />
+          </mesh>
+          <mesh position={[0, 0.012, 0]} castShadow>
+            <cylinderGeometry args={[0.036, 0.014, 0.022, 16]} />
+            <meshStandardMaterial color="#b3883b" metalness={0.78} roughness={0.32} />
           </mesh>
           <mesh geometry={spineTubeGeo} castShadow>
             <meshStandardMaterial color="#b3883b" metalness={0.75} roughness={0.35} />
           </mesh>
           <mesh position={[0, -0.08, 0]} castShadow>
-            <cylinderGeometry args={[0.032, 0.048, 0.02, 16]} />
+            <cylinderGeometry args={[0.034, 0.05, 0.02, 16]} />
             <meshStandardMaterial color="#17181a" roughness={0.4} />
           </mesh>
         </group>

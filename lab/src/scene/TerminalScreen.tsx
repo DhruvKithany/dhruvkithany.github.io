@@ -70,12 +70,61 @@ export function TerminalScreen({
     typedChars: 0,
     scrollOffset: 0,
     blinkTimer: 0,
+    input: '',
+    extraLines: [] as string[],
   });
 
   const totalChars = useMemo(
     () => fullBody.reduce((acc, l) => acc + l.length + 1, 0),
     [fullBody]
   );
+
+  // B9: Interactive shell commands when seated at terminal
+  useEffect(() => {
+    if (!seated) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') return;
+      const st = stateRef.current;
+      if (!st.done) {
+        st.typedChars = totalChars;
+        st.done = true;
+      }
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        st.input = st.input.slice(0, -1);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const cmd = st.input.trim();
+        st.extraLines.push(`dhruv@uw-madison ~ % ${cmd}`);
+        if (cmd === 'help') {
+          st.extraLines.push('Commands: help, cat about.txt, ls, whoami, skills, clear');
+        } else if (cmd === 'whoami') {
+          st.extraLines.push('dhruv kithany — cs / stats / math @ uw-madison (dec 2027)');
+        } else if (cmd === 'ls') {
+          st.extraLines.push('about.txt  projects/  experience/  writing/');
+        } else if (cmd === 'skills') {
+          st.extraLines.push('Python, C/C++, Rust, TypeScript, PyTorch, Azure OpenAI');
+        } else if (cmd === 'cat about.txt') {
+          st.extraLines.push(...wrapText(ABOUT.terminalIntro, 38));
+        } else if (cmd === 'clear') {
+          st.extraLines = [];
+        } else if (cmd.length > 0) {
+          st.extraLines.push(`zsh: command not found: ${cmd}`);
+        }
+        st.input = '';
+        if (st.extraLines.length > 8) {
+          st.extraLines = st.extraLines.slice(-8);
+        }
+        st.scrollOffset = Math.min(200, st.extraLines.length * 24);
+      } else if (e.key.length === 1) {
+        e.preventDefault();
+        if (st.input.length < 28) st.input += e.key;
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [seated, totalChars]);
 
   useEffect(() => {
     const reduced =
@@ -133,19 +182,24 @@ export function TerminalScreen({
     }
 
     ctx.font = '18px monospace';
-    let remaining = Math.floor(st.typedChars);
+    const linesToDraw = st.done
+      ? [...fullBody.slice(0, -1), ...st.extraLines, `dhruv@uw-madison ~ % ${st.input}`]
+      : fullBody;
+
+    let remaining = st.done ? 99999 : Math.floor(st.typedChars);
     let y = 40 - st.scrollOffset;
 
-    for (let i = 0; i < fullBody.length; i++) {
-      const line = fullBody[i];
+    for (let i = 0; i < linesToDraw.length; i++) {
+      const line = linesToDraw[i];
       if (remaining <= 0) break;
       const slice = line.slice(0, remaining);
       remaining -= line.length + 1;
 
-      ctx.fillStyle = i === 0 || i === fullBody.length - 1 ? '#ffb454' : '#f4f3ef';
+      const isPrompt = line.startsWith('dhruv@uw-madison');
+      ctx.fillStyle = isPrompt ? '#ffb454' : '#f4f3ef';
       ctx.fillText(slice, 24, y);
 
-      if (remaining <= 0 && Math.floor(st.blinkTimer * 2) % 2 === 0) {
+      if ((i === linesToDraw.length - 1 || remaining <= 0) && Math.floor(st.blinkTimer * 2) % 2 === 0) {
         const w = ctx.measureText(slice).width;
         ctx.fillStyle = '#f4f3ef';
         ctx.fillRect(26 + w, y - 15, 10, 18);

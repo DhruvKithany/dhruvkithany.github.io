@@ -4,8 +4,7 @@ import { portfolioUrl } from './site';
 export const WRITING_META = {
   eyebrow: "WRITING // THE LANGUAGES THAT DON'T COMPILE",
   heading: "The Languages That Don't Compile",
-  tagline:
-    "Not everything worth reading compiles. A running journal of what's stuck with me over the years, and why it still matters when everything else is a scroll.",
+  tagline: 'Notes on twenty books, plays, and poems alongside engineering work.',
   indexUrl: portfolioUrl('writing.html'),
 };
 

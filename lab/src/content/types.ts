@@ -20,6 +20,7 @@ export type PresetKey =
   | 'desk';
 
 export type ObjectKey =
+  | 'about-overview'
   | 'cs-terminal'
   | 'cs-rack'
   | 'cs-stool'

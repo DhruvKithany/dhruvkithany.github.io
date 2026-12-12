@@ -1,7 +1,6 @@
 import { PanelLink, StatItem } from './types';
 import { ROLES } from './roles';
 import { PROJECTS } from './projects';
-import { portfolioUrl } from './site';
 
 export interface SkillGroup {
   name: string;
@@ -9,33 +8,26 @@ export interface SkillGroup {
 }
 
 export const ABOUT = {
-  eyebrow: 'ABOUT // UW-MADISON',
-  heading: 'I build multi-agent systems and ML pipelines.',
-  bio: 'Undergraduate researcher at UW–Madison (Aug 2025 – Dec 2027) pursuing a triple major in B.S. Computer Science, B.S. Statistics, and B.S. Mathematics with a concentration in Programming and Computing, plus a Certificate in Data Science.',
+  eyebrow: 'ABOUT // DHRUV KITHANY',
+  heading: 'Triple-major systems and machine learning researcher.',
+  bio: 'Undergraduate researcher at UW–Madison (Aug 2025 – Dec 2027) pursuing a B.S. in Computer Science, Statistics, and Mathematics (Programming & Computing concentration), plus a Certificate in Data Science.',
   nowLine:
-    'Now: ML research at AEPO Lab (cochlear implants), IDiA Lab (stroke MRI), and WISCURDS (LLM proxies).',
+    'Active research covers cochlear-implant speech masking at AEPO Lab, stroke MRI segmentation at IDiA Lab, and LLM evaluation pipelines at WISCURDS.',
   terminalIntro:
     'Undergraduate researcher at UW-Madison building multi-agent systems, neural signal processing pipelines, and low-level runtime engines.',
   terminalNow:
-    'Now: ML research at AEPO Lab (cochlear implants), IDiA Lab (stroke MRI), and WISCURDS (LLM proxies).',
-  coursework: [
-    'Data Structures & Algorithms',
-    'Intro to Artificial Intelligence',
-    'Computer Architecture & Computer Engineering',
-    'CMU 15-122 Principles of Imperative Computation',
-    'CMU 15-112',
-  ],
+    'Labs: AEPO Lab (speech masking), IDiA Lab (stroke MRI), WISCURDS (LLM evals). Type "help" to explore.',
   stats: [
     { value: '3 + Cert', label: 'CS · Stats · Math + DS' },
-    { value: 'Dec 2027', label: 'UW–Madison grad' },
-    { value: String(ROLES.length), label: 'Research & Eng roles' },
-    { value: String(PROJECTS.length), label: 'Systems built' },
+    { value: 'Dec 2027', label: 'UW–Madison' },
+    { value: String(ROLES.length), label: 'Research & eng roles' },
+    { value: String(PROJECTS.length), label: 'Shipped systems' },
   ] as StatItem[],
   links: [
     {
-      label: 'Read the SIRIS case study',
-      href: portfolioUrl('siris.html'),
-      external: true,
+      label: 'Computer Science bench',
+      href: '#/cs',
+      flyTo: 'cs-terminal',
     },
     {
       label: 'See experience',

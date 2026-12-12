@@ -19,6 +19,8 @@ export function App() {
   const applyHash = useLabStore((s) => s.applyHash);
   const lightingPreset = useLabStore((s) => s.lightingPreset);
   const setLightingPreset = useLabStore((s) => s.setLightingPreset);
+  const labelsOn = useLabStore((s) => s.labelsOn);
+  const toggleLabels = useLabStore((s) => s.toggleLabels);
   const seated = useLabStore((s) => s.seated);
   const contentsOpen = useLabStore((s) => s.contentsOpen);
   const cameraPreset = useLabStore((s) => s.cameraPreset);
@@ -112,6 +114,14 @@ export function App() {
           <ContentsIndex />
           {!seated && !contentsOpen && (
             <div className="top-corner-bar">
+              <button
+                type="button"
+                className="corner-ctrl-btn"
+                aria-pressed={labelsOn}
+                onClick={toggleLabels}
+              >
+                Labels: {labelsOn ? 'On' : 'Off'}
+              </button>
               <div className="lighting-corner-seg" role="group" aria-label="Lighting shift">
                 <button
                   type="button"

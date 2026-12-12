@@ -19,7 +19,7 @@ export const CONTACT = {
   ],
   resume: {
     eyebrow: 'RESUME // DOCUMENT',
-    heading: 'Dhruv Kithany — Resume',
+    heading: 'Resume',
     localPdfPath: SITE.resumeLocalUrl,
     transcript: `DHRUV KITHANY
 kithany@wisc.edu | github.com/DhruvKithany | linkedin.com/in/dhruvkithany

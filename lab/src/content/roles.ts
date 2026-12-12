@@ -10,15 +10,14 @@ export const ROLES: Role[] = [
     location: 'Pittsburgh, PA',
     dates: 'May 2026 – Aug 2026',
     paragraphs: [
-      'Built SIRIS, a company-wide production multi-agent RAG assistant (Copilot Studio, Azure OpenAI/GPT-5.5, Entra ID, SharePoint, Dataverse) with a router to 6 independently-grounded specialist agents and identity-scoped retrieval with zero net-new access permissions.',
-      'Authored 165+ rubric evaluation cases across 5 suites with a 20/20 Compliance PoC, and built the OneView Power BI report consolidating 2,500+ governance artifacts.',
+      'Built SIRIS, a production multi-agent RAG assistant (Copilot Studio, Azure OpenAI/GPT-5.5, Entra ID, SharePoint, Dataverse) routing queries to isolated specialist agents with zero net-new access permissions.',
+      'Authored rubric evaluations across five suites for enterprise compliance governance, alongside the OneView Power BI report across ~4,000 employees.',
     ],
     stats: [
       { value: '165+', label: 'eval cases' },
       { value: '6', label: 'specialist agents' },
       { value: '20/20', label: 'compliance' },
       { value: '2,500+', label: 'OneView artifacts' },
-      { value: '~4,000', label: 'employees' },
     ],
     links: [
       {
@@ -43,7 +42,7 @@ export const ROLES: Role[] = [
     dates: 'Sept 2026 – Present',
     paragraphs: [
       'Built a dual-pipeline speech-masking engine in BubbleMixer combining LibriSpeech speech-in-speech masking with bubble noise and a PyTorch Dataset-compatible worker.',
-      'Parallelized synthesis with asyncio and an 8-task lookahead generator, raising throughput from 1.5 to 12 files/sec at ~17 MB in-flight memory, and fit R mixed-effects models across a 10-figure deck on 16 human subjects.',
+      'Parallelized synthesis with asyncio and an 8-task lookahead generator (up from 1.5 files/s baseline) and fit R mixed-effects models across a 10-figure study deck.',
     ],
     stats: [
       { value: '12 files/s', label: 'throughput' },
@@ -94,13 +93,12 @@ export const ROLES: Role[] = [
     location: 'Madison, WI',
     dates: 'June 2026 – Oct 2026',
     paragraphs: [
-      'Developed backend infrastructure for an open-source Ruby on Rails web application supporting 100+ specialty crop farmers across 5 states in a multi-institutional NSF/USDA consortium.',
-      'Streamlined USDA grant reporting and integrated Wisconsin Mesonet weather REST APIs.',
+      'Developed backend infrastructure for an open-source Ruby on Rails web platform serving specialty crop growers across an NSF/USDA multi-institutional consortium.',
+      'Streamlined USDA grant reporting workflows and integrated Wisconsin Mesonet weather REST APIs.',
     ],
     stats: [
       { value: '100+', label: 'farmers' },
       { value: '5', label: 'states' },
-      { value: 'NSF/USDA', label: 'consortium' },
       { value: 'Mesonet', label: 'REST APIs' },
       { value: 'Ruby on Rails', label: 'stack' },
     ],
@@ -121,8 +119,8 @@ export const ROLES: Role[] = [
     location: 'Madison, WI',
     dates: 'Nov 2025 – Present',
     paragraphs: [
-      'Chief Data Manager and Principal Architect of SurveyResponder data flows, building Python pipelines for automated cleaning, NaN auditing, and lineage receipts across 66+ datasets and 133,000+ data cells.',
-      'Authored 11 reproducible Quarto memos on PRCA-24 across 25+ models and built a from-scratch JavaScript EFA engine using Jacobi eigendecomposition, Horn’s Parallel Analysis, and Promax rotation.',
+      'Chief Data Manager and Principal Architect of SurveyResponder data flows, building Python pipelines for automated cleaning, NaN auditing, and lineage receipts.',
+      'Authored reproducible Quarto evaluation memos on PRCA-24 and built a JavaScript EFA engine using Jacobi eigendecomposition, Horn’s Parallel Analysis, and Promax rotation.',
     ],
     stats: [
       { value: '133,000+', label: 'data cells' },

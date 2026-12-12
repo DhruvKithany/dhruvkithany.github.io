@@ -44,9 +44,15 @@ export function CameraRig() {
   const zoomDelta = useLabStore((s) => s.zoomDelta);
   const resetCounter = useLabStore((s) => s.resetCounter);
   const flyNonce = useLabStore((s) => s.flyNonce);
+  const setManualOrbit = useLabStore((s) => s.setManualOrbit);
 
   const isOverview = cameraPreset === 'lab' && !activeObject && !seated;
   const aspect = size.width / Math.max(1, size.height);
+
+  const objCfg = activeObject && OBJECT_MAP[activeObject] ? OBJECT_MAP[activeObject] : null;
+  const presetCfg = CAMERA_PRESETS.find((p) => p.key === cameraPreset) || CAMERA_PRESETS[0];
+  const minDist = objCfg ? objCfg.minDist : presetCfg.minDist;
+  const maxDist = isOverview && aspect < 0.9 ? Math.max(20.0, presetCfg.maxDist) : objCfg ? objCfg.maxDist : presetCfg.maxDist;
 
   const animRef = useRef<{
     active: boolean;
@@ -82,23 +88,24 @@ export function CameraRig() {
       rawPos = [...OBJECT_MAP[activeObject].position];
       rawTarget = [...OBJECT_MAP[activeObject].target];
 
-      // P1: Subtle per-item camera tracking inside Experience and Projects
+      // Section 3 + P1: Per-item exact model coordinates inside Experience & Projects so zoom lands dead-center on selected model
       if (activeObject === 'experience-shelf') {
         const ri = Math.max(0, ROLES.findIndex((r) => r.id === activeRoleId));
-        const dz = (ri - (ROLES.length - 1) / 2) * 0.08;
-        rawPos[2] += dz * 0.5;
-        rawTarget[2] += dz;
+        const dz = -0.375 + ri * 0.15;
+        rawPos[2] = -1.0 + dz * 0.35;
+        rawTarget[2] = -1.0 + dz * 0.4;
       } else if (activeObject === 'projects-table') {
         const pi = Math.max(0, PROJECTS.findIndex((p) => p.id === activeProjectId));
         const cols = Math.ceil(PROJECTS.length / 2);
         const row = pi < cols ? 0 : 1;
         const col = pi % cols;
-        const dx = ((col / Math.max(1, cols - 1)) - 0.5) * 0.45;
-        const dz = (row - 0.5) * 0.14;
-        rawPos[0] += dx * 0.55;
-        rawPos[2] += dz * 0.55;
-        rawTarget[0] += dx;
-        rawTarget[2] += dz;
+        const worldX = -0.35 + (cols > 1 ? -0.86 + (col / (cols - 1)) * 1.72 : 0);
+        const worldZ = 0.25 + (-0.22 + row * 0.44);
+        rawTarget[0] = worldX;
+        rawTarget[2] = worldZ;
+        rawPos[0] = worldX + 0.72;
+        rawPos[1] = 1.8;
+        rawPos[2] = worldZ + 1.52;
       }
     } else {
       const preset = CAMERA_PRESETS.find((p) => p.key === cameraPreset) || CAMERA_PRESETS[0];
@@ -123,11 +130,11 @@ export function CameraRig() {
     const endPos = getAspectAdaptedPos(rawPos, adaptedTarget, aspect, isOverview);
     const endTarget = new THREE.Vector3(...adaptedTarget);
 
-    // P1 + N7 + Previous-16 #1: Shift camera lateral plane cleanly into the visible gap between Contents (left) and DetailPanel (right)
+    // Section 3: Center inside visible middle gap when Contents (232px) or DetailPanel are open
     if (!seated && size.width >= 900) {
-      const leftBlocked = contentsOpen ? 264 : 0;
+      const leftBlocked = contentsOpen ? 248 : 0;
       const rightBlocked = panelOpen
-        ? (activeObject === 'resume-clipboard' ? Math.min(size.width * 0.5, 680) + 16 : Math.min(size.width * 0.35, 460) + 16)
+        ? (activeObject === 'resume-clipboard' ? Math.min(size.width * 0.54, 720) + 16 : Math.min(size.width * 0.35, 456) + 16)
         : 0;
       const offsetRatio = (rightBlocked - leftBlocked) / (2 * size.width);
       if (Math.abs(offsetRatio) > 0.005) {
@@ -137,7 +144,7 @@ export function CameraRig() {
         const rightVec = new THREE.Vector3().crossVectors(viewDir, new THREE.Vector3(0, 1, 0)).normalize();
         const halfH = Math.tan(THREE.MathUtils.degToRad(nextFov) * 0.5) * dist;
         const halfW = halfH * aspect;
-        const shiftMeters = offsetRatio * halfW * 1.92;
+        const shiftMeters = offsetRatio * halfW * 1.95;
         endPos.addScaledVector(rightVec, shiftMeters);
         endTarget.addScaledVector(rightVec, shiftMeters);
       }
@@ -211,7 +218,7 @@ export function CameraRig() {
     };
   }, [seated]);
 
-  // Handle + / - zoom buttons
+  // Section 3: Smooth multiplicative 0.9x step zoom per button click, clamped strictly per-section
   useEffect(() => {
     const controls = controlsRef.current;
     if (!controls || zoomDelta === lastZoomRef.current) return;
@@ -220,13 +227,15 @@ export function CameraRig() {
 
     const dir = new THREE.Vector3().subVectors(camera.position, controls.target);
     const dist = dir.length();
-    const minD = isOverview ? 4.2 : 1.0;
-    const maxD = isOverview ? (aspect < 0.9 ? 26.0 : 15.5) : 9.0;
-    const nextDist = THREE.MathUtils.clamp(dist + diff * 1.0, minD, maxD);
+    // diff < 0 => Zoom IN (* 0.9), diff > 0 => Zoom OUT (/ 0.9)
+    const factor = diff < 0 ? Math.pow(0.9, -diff) : Math.pow(1 / 0.9, diff);
+    const nextDist = THREE.MathUtils.clamp(dist * factor, minDist, maxDist);
     dir.normalize().multiplyScalar(nextDist);
     camera.position.copy(controls.target).add(dir);
+    camera.position.x = Math.max(-3.2, camera.position.x);
+    camera.position.z = Math.max(-2.1, camera.position.z);
     controls.update();
-  }, [zoomDelta, camera, isOverview, aspect]);
+  }, [zoomDelta, camera, minDist, maxDist]);
 
   useFrame((_, delta) => {
     const controls = controlsRef.current;
@@ -254,6 +263,13 @@ export function CameraRig() {
         baseTargetRef.current.z + s.yaw
       );
       controls.update();
+    } else {
+      // Section 7 + Section 3: Prevent camera from ever crossing behind left wall (-3.66) or back wall (-2.46)
+      if (camera.position.x < -3.22 || camera.position.z < -2.12 || camera.position.y < 0.35) {
+        camera.position.x = Math.max(-3.22, camera.position.x);
+        camera.position.z = Math.max(-2.12, camera.position.z);
+        camera.position.y = Math.max(0.35, camera.position.y);
+      }
     }
   });
 
@@ -266,14 +282,16 @@ export function CameraRig() {
       dampingFactor={0.08}
       enableRotate={!seated}
       enableZoom={!seated}
-      minDistance={isOverview ? 4.2 : 1.0}
-      maxDistance={isOverview ? (aspect < 0.9 ? 26.0 : 15.5) : 9.0}
-      minAzimuthAngle={isOverview ? 0.18 : -Infinity}
-      maxAzimuthAngle={isOverview ? 1.36 : Infinity}
-      minPolarAngle={isOverview ? 0.42 : 0.2}
-      maxPolarAngle={isOverview ? 1.22 : 1.45}
+      zoomSpeed={0.5}
+      minDistance={minDist}
+      maxDistance={maxDist}
+      minAzimuthAngle={isOverview ? 0.18 : -0.9}
+      maxAzimuthAngle={isOverview ? 1.36 : 1.55}
+      minPolarAngle={isOverview ? 0.42 : 0.28}
+      maxPolarAngle={isOverview ? 1.22 : 1.38}
       onStart={() => {
         animRef.current.active = false;
+        setManualOrbit(true);
       }}
     />
   );

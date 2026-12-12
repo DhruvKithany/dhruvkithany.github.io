@@ -69,14 +69,19 @@ export function HotspotLabels() {
     return () => window.removeEventListener('keydown', onGlobalKey);
   }, [entered, labelsOn, seated, panelOpen, cameraPreset]);
 
-  // N8 + P4: Shrink 3D marker discs with camera distance so they never balloon, and edge-clamp every pill safely inside viewport & away from open Contents drawer
+  // N8 + P4 + Section 3: Distance-normalized markers, edge-clamping, and extreme zoom-out fade so labels never overlap at min zoom
   useFrame(({ camera }) => {
     if (!entered || !labelsOn || seated || panelOpen || cameraPreset !== 'lab') return;
 
-    const minX = !isNarrow && contentsOpen ? 276 : 12;
+    const minX = !isNarrow && contentsOpen ? 260 : 12;
     const maxX = size.width - 12;
-    const minY = 56;
-    const maxY = size.height - 76;
+    const minY = 58;
+    const maxY = size.height - 74;
+
+    const roomDist = camera.position.length();
+    const overviewScale = isNarrow ? 1.0 : THREE.MathUtils.clamp(9.0 / Math.max(4.5, roomDist), 0.78, 1.0);
+    const fadeStart = isNarrow ? 26.0 : 12.1;
+    const fadeOpacity = roomDist > fadeStart ? THREE.MathUtils.clamp(1.0 - (roomDist - fadeStart) * 0.5, 0.25, 1.0) : 1.0;
 
     for (const key of ORDERED_OVERVIEW_OBJECTS) {
       const cfg = OBJECT_MAP[key];
@@ -98,8 +103,8 @@ export function HotspotLabels() {
         projVec.set(p2x, p2y, p2z).project(camera);
         const sx = (projVec.x * 0.5 + 0.5) * size.width;
         const sy = (-projVec.y * 0.5 + 0.5) * size.height;
-        const halfW = (btn.offsetWidth || 86) / 2;
-        const halfH = (btn.offsetHeight || 26) / 2;
+        const halfW = ((btn.offsetWidth || 86) * overviewScale) / 2;
+        const halfH = ((btn.offsetHeight || 26) * overviewScale) / 2;
 
         let dx = 0;
         let dy = 0;
@@ -110,6 +115,8 @@ export function HotspotLabels() {
         else if (sy + halfH > maxY) dy = maxY - (sy + halfH);
 
         btn.style.translate = dx !== 0 || dy !== 0 ? `${Math.round(dx)}px ${Math.round(dy)}px` : '0px 0px';
+        btn.style.scale = overviewScale < 0.98 ? String(overviewScale.toFixed(2)) : '1';
+        btn.style.opacity = String(fadeOpacity.toFixed(2));
       }
     }
   });
@@ -181,7 +188,6 @@ export function HotspotLabels() {
               >
                 <span className="hotspot-dot" />
                 <span>{cfg.label}</span>
-                <span aria-hidden="true">↗</span>
               </button>
             </Html>
           </group>

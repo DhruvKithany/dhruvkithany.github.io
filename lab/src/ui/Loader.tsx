@@ -82,6 +82,10 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
       }}
     >
       <div className="loader-box">
+        <div className="loader-brand">
+          <div className="loader-eyebrow">// THE LAB — DHRUV KITHANY</div>
+          <h1 className="loader-title">Research Lab</h1>
+        </div>
         {BOOT_LINES.slice(0, visibleLines).map((line, i) => (
           <div key={i} className={`loader-line ${line.endsWith('ok') ? 'ok' : ''}`}>
             {line}

@@ -14,6 +14,9 @@ export function AccessibleOutline() {
       <p>{ABOUT.bio}</p>
       <p>{ABOUT.nowLine}</p>
 
+      <h2>Computer Science</h2>
+      <p>{BENCHES.cs.paragraphs.join(' ')}</p>
+
       <h2>Statistics</h2>
       <p>{BENCHES.stats.paragraphs.join(' ')}</p>
 

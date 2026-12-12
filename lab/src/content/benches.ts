@@ -4,28 +4,35 @@ import { portfolioUrl } from './site';
 export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
   cs: {
     id: 'cs',
-    eyebrow: 'ABOUT // UW-MADISON',
-    heading: 'I build multi-agent systems and ML pipelines.',
+    eyebrow: 'COMPUTER SCIENCE // B.S. + SYSTEMS & ML',
+    heading: 'Computer Science and systems engineering.',
     paragraphs: [
-      'Undergraduate researcher at UW–Madison building multi-agent systems, neural signal processing pipelines, and low-level runtime engines.',
-      'Now: ML research at AEPO Lab (cochlear implants), IDiA Lab (stroke MRI), and WISCURDS (LLM proxies).',
+      'B.S. Computer Science at UW–Madison centered on bytecode virtual machines, SIMD inference runtimes, parallel search engines, and identity-scoped enterprise RAG pipelines.',
+      'Key systems span StackScope (ANSI C99 VM and disassembler), NanoInfer (C++20 AVX2 GPT-2 engine), LobSim (Rust matching engine in WebAssembly), and SIRIS.',
     ],
     stats: [
-      { value: '165+', label: 'eval cases' },
-      { value: '6', label: 'specialist agents' },
-      { value: '20/20', label: 'compliance verified' },
-      { value: '~525 MIPS', label: 'throughput' },
+      { value: '~525.3 MIPS', label: 'StackScope C0 VM' },
+      { value: '62.09 tok/s', label: 'NanoInfer GPT-2' },
+      { value: '10.6M/s', label: 'LobSim Rust LOB' },
+      { value: '4.14M/s', label: 'BitCheckers PVS' },
+    ],
+    coursework: [
+      'Data Structures & Algorithms',
+      'Intro to Artificial Intelligence',
+      'Computer Architecture & Computer Engineering',
+      'CMU 15-122 Principles of Imperative Computation',
+      'CMU 15-112',
     ],
     links: [
       {
-        label: 'Read the SIRIS case study',
+        label: 'Read SIRIS case study',
         href: portfolioUrl('siris.html'),
         external: true,
       },
       {
-        label: 'See experience',
-        href: '#/experience',
-        flyTo: 'experience-shelf',
+        label: 'Inspect StackScope',
+        href: '#/projects/stackscope',
+        flyTo: 'projects-table',
       },
     ],
   },
@@ -34,8 +41,8 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
     eyebrow: 'STATISTICS // B.S. + DATA SCIENCE CERTIFICATE',
     heading: 'Applied statistics, modeling, and probability.',
     paragraphs: [
-      'B.S. Statistics and Certificate in Data Science at UW–Madison, spanning R for Statistics I & II, Data Science Modeling I & II, and Theory of Probability.',
-      'Applied directly in WISCURDS research across 133,000+ data cells and 66+ datasets: 11 reproducible Quarto memos on PRCA-24 across 25+ models, plus a from-scratch exploratory factor analysis engine.',
+      'B.S. Statistics and Data Science Certificate at UW–Madison covering linear models, mixed-effects inference, data management, and mathematical probability.',
+      'Applied at WISCURDS across SurveyResponder telemetry flows and large-scale LLM behavioral benchmarks paired with a from-scratch exploratory factor analysis engine.',
     ],
     stats: [
       { value: '133,000+', label: 'data cells' },
@@ -59,11 +66,11 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
   },
   math: {
     id: 'math',
-    eyebrow: 'MATHEMATICS // B.S. + PROGRAMMING & COMPUTING CONCENTRATION',
-    heading: 'Mathematics major with concentration in Programming and Computing.',
+    eyebrow: 'MATHEMATICS // B.S. + PROGRAMMING & COMPUTING',
+    heading: 'Mathematics with Programming and Computing.',
     paragraphs: [
-      'B.S. Mathematics with concentration in Programming and Computing at UW–Madison, covering Multivariable Calculus & Linear Algebra, Discrete Mathematics, and Theory of Probability.',
-      'The math surfaces directly in systems and ML work: Jacobi eigendecomposition, Horn’s Parallel Analysis, and Promax rotation in the WISCURDS EFA engine; planar homography in the Football Pre-Snap Defensive Predictor; and Representational Similarity Analysis (RSA) and manifold geometry in MindMesh.',
+      'B.S. Mathematics concentration bridging multivariable calculus, linear algebra, discrete structures, and probability with numerical ML systems.',
+      'Applied in Jacobi eigendecomposition and Promax rotation for WISCURDS factor analysis, planar homography in sports computer vision, and manifold geometry / RSA in EEG decoding.',
     ],
     coursework: [
       'Multivariable Calculus & Linear Algebra',
@@ -72,12 +79,12 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
     ],
     links: [
       {
-        label: 'WISCURDS EFA in Experience',
+        label: 'WISCURDS in Experience',
         href: '#/experience/wiscurds',
         flyTo: 'experience-shelf',
       },
       {
-        label: 'MindMesh & Defensive Predictor',
+        label: 'Projects bench',
         href: '#/projects',
         flyTo: 'projects-table',
       },

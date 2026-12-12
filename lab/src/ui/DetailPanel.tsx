@@ -24,6 +24,7 @@ function StatStrip({ stats }: { stats: StatItem[] }) {
 }
 
 function PanelLinksRow({ links }: { links: PanelLink[] }) {
+  const applyHash = useLabStore((s) => s.applyHash);
   const selectObject = useLabStore((s) => s.selectObject);
   return (
     <div className="panel-actions">
@@ -33,9 +34,12 @@ function PanelLinksRow({ links }: { links: PanelLink[] }) {
             key={lk.label}
             type="button"
             className="panel-btn"
-            onClick={() => selectObject(lk.flyTo!)}
+            onClick={() => {
+              if (lk.href.startsWith('#/') && applyHash(lk.href)) return;
+              selectObject(lk.flyTo!);
+            }}
           >
-            {lk.label} →
+            {lk.label}
           </button>
         ) : (
           <a
@@ -199,11 +203,27 @@ export function DetailPanel() {
       if (e.key === 'Escape') {
         if (seated) standUp();
         else if (panelOpen) closePanel();
+        return;
+      }
+      // B9: Left/Right arrows drive Prev/Next tour when panel is open
+      if (panelOpen && !seated && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+        const activeEl = document.activeElement;
+        if (
+          activeEl &&
+          (activeEl.tagName === 'INPUT' ||
+            activeEl.tagName === 'TEXTAREA' ||
+            activeEl.classList.contains('hotspot-pill'))
+        ) {
+          return;
+        }
+        e.preventDefault();
+        if (e.key === 'ArrowRight') nextObject();
+        else prevObject();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [seated, panelOpen, standUp, closePanel]);
+  }, [seated, panelOpen, standUp, closePanel, nextObject, prevObject]);
 
   useEffect(() => {
     if (activeObject === 'reading-shelf' && activeReflectionSlug && scrollRef.current) {
@@ -231,7 +251,7 @@ export function DetailPanel() {
   let body: React.ReactNode = null;
 
   switch (activeObject) {
-    case 'cs-terminal': {
+    case 'about-overview': {
       eyebrow = ABOUT.eyebrow;
       heading = ABOUT.heading;
       body = (
@@ -239,17 +259,31 @@ export function DetailPanel() {
           <p className="panel-p">{ABOUT.bio}</p>
           <p className="panel-p">{ABOUT.nowLine}</p>
           <StatStrip stats={ABOUT.stats} />
-          <div className="coursework-block">
-            <div className="sub-label">Computer Science coursework</div>
-            <div className="chip-list">
-              {ABOUT.coursework.map((c) => (
-                <span key={c} className="mono-chip">
-                  {c}
-                </span>
-              ))}
-            </div>
-          </div>
           <PanelLinksRow links={ABOUT.links} />
+        </>
+      );
+      break;
+    }
+
+    case 'cs-terminal': {
+      const b = BENCHES.cs;
+      eyebrow = b.eyebrow;
+      heading = b.heading;
+      body = (
+        <>
+          {b.paragraphs.map((p, i) => (
+            <p key={i} className="panel-p">
+              {p}
+            </p>
+          ))}
+          {b.stats && <StatStrip stats={b.stats} />}
+          {b.coursework && (
+            <div className="coursework-block">
+              <div className="sub-label">Computer Science coursework</div>
+              <p className="mono-comma-list">{b.coursework.join(', ')}</p>
+            </div>
+          )}
+          <PanelLinksRow links={b.links} />
         </>
       );
       break;
@@ -263,13 +297,7 @@ export function DetailPanel() {
           {SKILLS.groups.map((grp) => (
             <div key={grp.name} className="skill-group">
               <div className="skill-group-title">{grp.name}</div>
-              <div className="chip-list">
-                {grp.items.map((item) => (
-                  <span key={item} className="mono-chip">
-                    {item}
-                  </span>
-                ))}
-              </div>
+              <p className="mono-comma-list">{grp.items.join(', ')}</p>
             </div>
           ))}
         </div>
@@ -292,13 +320,7 @@ export function DetailPanel() {
           {b.coursework && (
             <div className="coursework-block">
               <div className="sub-label">Statistics coursework</div>
-              <div className="chip-list">
-                {b.coursework.map((c) => (
-                  <span key={c} className="mono-chip">
-                    {c}
-                  </span>
-                ))}
-              </div>
+              <p className="mono-comma-list">{b.coursework.join(', ')}</p>
             </div>
           )}
           <div className="panel-actions">
@@ -307,7 +329,7 @@ export function DetailPanel() {
               className="panel-btn"
               onClick={() => selectRole('wiscurds')}
             >
-              WISCURDS in Experience →
+              WISCURDS in Experience
             </button>
           </div>
         </>
@@ -329,13 +351,7 @@ export function DetailPanel() {
           {b.coursework && (
             <div className="coursework-block">
               <div className="sub-label">Mathematics coursework</div>
-              <div className="chip-list">
-                {b.coursework.map((c) => (
-                  <span key={c} className="mono-chip">
-                    {c}
-                  </span>
-                ))}
-              </div>
+              <p className="mono-comma-list">{b.coursework.join(', ')}</p>
             </div>
           )}
           <div className="panel-actions">
@@ -344,21 +360,21 @@ export function DetailPanel() {
               className="panel-btn"
               onClick={() => selectRole('wiscurds')}
             >
-              WISCURDS EFA in Experience →
+              WISCURDS EFA in Experience
             </button>
             <button
               type="button"
               className="panel-btn"
               onClick={() => selectProject('mindmesh')}
             >
-              MindMesh →
+              MindMesh
             </button>
             <button
               type="button"
               className="panel-btn"
               onClick={() => selectProject('defensive-predictor')}
             >
-              Defensive Predictor →
+              Defensive Predictor
             </button>
           </div>
         </>
@@ -390,7 +406,7 @@ export function DetailPanel() {
             <span>
               {role.org} · {role.location}
             </span>
-            <span className="date-badge">{role.dates}</span>
+            <span className="date-plain">{role.dates}</span>
           </div>
           {role.paragraphs.map((p, i) => (
             <p key={i} className="panel-p">
@@ -425,9 +441,8 @@ export function DetailPanel() {
             ))}
           </div>
           {proj.inDevelopment && <div className="dev-badge">In development</div>}
-          <p className="panel-lede">{proj.lede}</p>
-          <StatStrip stats={proj.stats} />
           <p className="panel-p">{proj.paragraph}</p>
+          <StatStrip stats={proj.stats} />
           <div className="panel-actions">
             <a
               className="panel-link-btn"
@@ -468,7 +483,7 @@ export function DetailPanel() {
       heading = `${WRITING_META.heading} (${REFLECTIONS.length})`;
       body = (
         <>
-          <p className="panel-lede">{WRITING_META.tagline}</p>
+          <p className="panel-p">{WRITING_META.tagline}</p>
           <div className="reading-list">
             {REFLECTIONS.map((ref, idx) => {
               const isHighlighted = activeReflectionSlug === ref.slug;
@@ -515,23 +530,17 @@ export function DetailPanel() {
           <div className="edu-block">
             <div className="edu-head">
               <span className="edu-org">{EDUCATION.uwMadison.institution}</span>
-              <span className="date-badge">{EDUCATION.uwMadison.dates}</span>
+              <span className="date-plain">{EDUCATION.uwMadison.dates}</span>
             </div>
             <p className="panel-p">{EDUCATION.uwMadison.degrees}</p>
             <p className="panel-p">{EDUCATION.uwMadison.certificate}</p>
-            <div className="chip-list">
-              {EDUCATION.uwMadison.coursework.map((c) => (
-                <span key={c} className="mono-chip">
-                  {c}
-                </span>
-              ))}
-            </div>
+            <p className="mono-comma-list">{EDUCATION.uwMadison.coursework.join(', ')}</p>
           </div>
 
           <div className="edu-block">
             <div className="edu-head">
               <span className="edu-org">{EDUCATION.cmu.institution}</span>
-              <span className="date-badge">{EDUCATION.cmu.dates}</span>
+              <span className="date-plain">{EDUCATION.cmu.dates}</span>
             </div>
             <p className="panel-p">
               {EDUCATION.cmu.program} · {EDUCATION.cmu.course}
@@ -541,7 +550,7 @@ export function DetailPanel() {
           <div className="edu-block">
             <div className="edu-head">
               <span className="edu-org">{EDUCATION.eagleScout.title}</span>
-              <span className="date-badge">{EDUCATION.eagleScout.dates}</span>
+              <span className="date-plain">{EDUCATION.eagleScout.dates}</span>
             </div>
             <p className="panel-p">{EDUCATION.eagleScout.summary}</p>
             <StatStrip stats={EDUCATION.eagleScout.stats} />
@@ -578,7 +587,6 @@ export function DetailPanel() {
       body = (
         <>
           <p className="panel-p">{CONTACT.body}</p>
-          {/* N6: All primary CTAs (Email/Copy, GitHub, LinkedIn, Open Resume) prioritized cleanly above fold */}
           <div className="email-row">
             <span className="email-primary">{CONTACT.email}</span>
             <button
@@ -613,7 +621,7 @@ export function DetailPanel() {
               className="panel-btn primary-cta"
               onClick={() => selectObject('resume-clipboard')}
             >
-              Open Resume →
+              Open Resume
             </button>
           </div>
           <StatStrip stats={CONTACT.stats} />

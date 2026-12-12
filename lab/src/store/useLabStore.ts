@@ -14,17 +14,20 @@ interface LabState {
   activeReflectionSlug: string | null;
   cameraPreset: PresetKey;
   previousPreset: PresetKey;
+  manualOrbit: boolean;
   labelsOn: boolean;
   lightingPreset: 'night' | 'day';
   seated: boolean;
   panelOpen: boolean;
   contentsOpen: boolean;
+  openAccordion: string | null;
   zoomDelta: number;
   resetCounter: number;
   flyNonce: number;
   announcementText: string;
 
   setEntered: (v: boolean) => void;
+  setManualOrbit: (v: boolean) => void;
   selectPreset: (preset: PresetKey) => void;
   selectObject: (obj: ObjectKey, subId?: string) => void;
   selectRole: (roleId: string) => void;
@@ -37,11 +40,21 @@ interface LabState {
   setLightingPreset: (preset: 'night' | 'day') => void;
   toggleContents: () => void;
   setContentsOpen: (v: boolean) => void;
+  toggleAccordion: (group: string) => void;
   requestZoom: (delta: number) => void;
+  resetSectionView: () => void;
   resetView: () => void;
   nextObject: () => void;
   prevObject: () => void;
   applyHash: (hash: string) => boolean;
+}
+
+function accordionForObject(obj: ObjectKey): string | null {
+  if (obj === 'experience-shelf') return '06';
+  if (obj === 'projects-table') return '07';
+  if (obj === 'reading-shelf') return '08';
+  if (obj === 'front-desk' || obj === 'resume-clipboard') return '10';
+  return null;
 }
 
 function syncHash(hash: string) {
@@ -57,6 +70,8 @@ function presetToHash(preset: PresetKey): string {
 
 function objectToHash(obj: ObjectKey, state: LabState): string {
   switch (obj) {
+    case 'about-overview':
+      return '#/about';
     case 'cs-terminal':
       return '#/cs';
     case 'cs-rack':
@@ -85,7 +100,10 @@ function objectToHash(obj: ObjectKey, state: LabState): string {
 }
 
 export const useLabStore = create<LabState>((set, get) => ({
-  entered: false,
+  // B7: Preserve entered state in sessionStorage across accidental reloads/chrome toggles
+  entered:
+    typeof window !== 'undefined' &&
+    window.sessionStorage.getItem('lab.entered') === 'true',
   activeSection: 'neutral',
   activeObject: null,
   activeRoleId: ROLES[0].id,
@@ -93,6 +111,7 @@ export const useLabStore = create<LabState>((set, get) => ({
   activeReflectionSlug: null,
   cameraPreset: 'lab',
   previousPreset: 'lab',
+  manualOrbit: false,
   labelsOn: true,
   lightingPreset:
     typeof window !== 'undefined' &&
@@ -101,13 +120,24 @@ export const useLabStore = create<LabState>((set, get) => ({
       : 'night',
   seated: false,
   panelOpen: false,
-  contentsOpen: typeof window !== 'undefined' ? window.innerWidth >= 900 : true,
+  // B9: Keep Contents collapsed by default so it does not auto-cover 22% of desktop scene
+  contentsOpen: false,
+  openAccordion: null,
   zoomDelta: 0,
   resetCounter: 0,
   flyNonce: 0,
   announcementText: '',
 
-  setEntered: (v) => set({ entered: v }),
+  setEntered: (v) => {
+    try {
+      window.sessionStorage.setItem('lab.entered', v ? 'true' : 'false');
+    } catch {
+      // ignore storage errors
+    }
+    set({ entered: v });
+  },
+
+  setManualOrbit: (v) => set({ manualOrbit: v }),
 
   selectPreset: (preset) => {
     const cfg = CAMERA_PRESETS.find((p) => p.key === preset);
@@ -121,6 +151,8 @@ export const useLabStore = create<LabState>((set, get) => ({
         activeObject: null,
         panelOpen: false,
         seated: false,
+        manualOrbit: false,
+        openAccordion: null,
         resetCounter: s.resetCounter + 1,
         flyNonce: s.flyNonce + 1,
         announcementText: 'Returned to Lab overview',
@@ -136,6 +168,8 @@ export const useLabStore = create<LabState>((set, get) => ({
       activeObject: nextObj,
       panelOpen: Boolean(nextObj),
       seated: false,
+      manualOrbit: false,
+      openAccordion: nextObj ? accordionForObject(nextObj) : null,
       flyNonce: get().flyNonce + 1,
       announcementText: nextObj ? `Opened ${OBJECT_MAP[nextObj].label}` : `Moved to ${cfg.label}`,
     };
@@ -153,7 +187,6 @@ export const useLabStore = create<LabState>((set, get) => ({
     const cfg = OBJECT_MAP[obj];
     if (!cfg) return;
     const isStool = obj === 'cs-stool';
-    // One rule everywhere: preserve the preset user started from before opening panels
     const prevPreset = isStool
       ? 'lab'
       : get().panelOpen
@@ -167,10 +200,11 @@ export const useLabStore = create<LabState>((set, get) => ({
       activeObject: obj,
       panelOpen: !isStool,
       seated: isStool,
+      manualOrbit: false,
+      openAccordion: accordionForObject(obj),
       flyNonce: get().flyNonce + 1,
-      announcementText: isStool ? 'Seated at CS terminal. Press Escape to stand up.' : `Opened ${cfg.label}`,
+      announcementText: isStool ? 'Seated at CS terminal. Type "help" or press Escape to stand.' : `Opened ${cfg.label}`,
     };
-    // N4: Parent click without explicit subId always opens first role/project (matching presets)
     if (obj === 'experience-shelf') patch.activeRoleId = subId || ROLES[0].id;
     else if (obj === 'projects-table') patch.activeProjectId = subId || PROJECTS[0].id;
     else if (obj === 'reading-shelf') patch.activeReflectionSlug = subId || null;
@@ -194,7 +228,7 @@ export const useLabStore = create<LabState>((set, get) => ({
     get().selectObject('reading-shelf', slug);
   },
 
-  // QA #4: One rule everywhere — close/Escape returns camera to previousPreset, preset pressed state & hash synced
+  // Close/Escape returns camera cleanly to previousPreset, preset pressed state & hash synced
   closePanel: () => {
     const prev = get().previousPreset || 'lab';
     const prevCfg = CAMERA_PRESETS.find((p) => p.key === prev);
@@ -203,6 +237,8 @@ export const useLabStore = create<LabState>((set, get) => ({
       panelOpen: false,
       activeObject: null,
       seated: false,
+      manualOrbit: false,
+      openAccordion: null,
       cameraPreset: prev,
       activeSection: prevCfg ? prevCfg.accent : 'neutral',
       flyNonce: s.flyNonce + 1,
@@ -210,7 +246,7 @@ export const useLabStore = create<LabState>((set, get) => ({
     }));
   },
 
-  // N2: Standing from stool reliably returns to CS preset framing with About panel state consistent
+  // Standing from stool returns to CS bench preset framing with CS panel & preserves lightingPreset (B1+B2)
   standUp: () => {
     syncHash('#/cs');
     set((s) => ({
@@ -220,8 +256,10 @@ export const useLabStore = create<LabState>((set, get) => ({
       cameraPreset: 'cs',
       previousPreset: 'lab',
       activeSection: 'cs',
+      manualOrbit: false,
+      openAccordion: null,
       flyNonce: s.flyNonce + 1,
-      announcementText: 'Stood up to CS bench preset',
+      announcementText: 'Stood up to Computer Science bench',
     }));
   },
 
@@ -252,7 +290,21 @@ export const useLabStore = create<LabState>((set, get) => ({
   toggleContents: () => set((s) => ({ contentsOpen: !s.contentsOpen })),
   setContentsOpen: (v) => set({ contentsOpen: v }),
 
+  // B4 + B5: Expand/collapse only (zero navigation/camera jump), single accordion at a time
+  toggleAccordion: (group) =>
+    set((s) => ({ openAccordion: s.openAccordion === group ? null : group })),
+
   requestZoom: (delta) => set((s) => ({ zoomDelta: s.zoomDelta + delta })),
+
+  // B8: Reset framing inside active section without returning to overview or closing panel
+  resetSectionView: () =>
+    set((s) => ({
+      manualOrbit: false,
+      flyNonce: s.flyNonce + 1,
+      announcementText: s.activeObject
+        ? `Re-centered ${OBJECT_MAP[s.activeObject].label}`
+        : 'Re-centered camera',
+    })),
 
   resetView: () => {
     syncHash('#/');
@@ -263,6 +315,8 @@ export const useLabStore = create<LabState>((set, get) => ({
       activeObject: null,
       panelOpen: false,
       seated: false,
+      manualOrbit: false,
+      openAccordion: null,
       resetCounter: s.resetCounter + 1,
       flyNonce: s.flyNonce + 1,
       announcementText: 'Reset camera to Lab overview',
@@ -322,6 +376,8 @@ export const useLabStore = create<LabState>((set, get) => ({
         panelOpen: false,
         activeObject: null,
         seated: false,
+        manualOrbit: false,
+        openAccordion: null,
         cameraPreset: 'lab',
         previousPreset: 'lab',
         activeSection: 'neutral',
@@ -330,6 +386,9 @@ export const useLabStore = create<LabState>((set, get) => ({
     }
     const [seg, sub] = clean.split('/');
     switch (seg) {
+      case 'about':
+        get().selectObject('about-overview');
+        return true;
       case 'cs':
         if (sub === 'stool') get().selectObject('cs-stool');
         else get().selectObject('cs-terminal');
