@@ -5,9 +5,9 @@ export const ROLES: Role[] = [
   {
     id: 'federated-hermes-intern',
     org: 'Federated Hermes',
-    orgShort: 'FEDERATED HERMES (intern)',
-    title: 'Software Developer Intern, Enterprise Architecture',
-    location: 'Pittsburgh, PA',
+    orgShort: 'FEDERATED HERMES · INTERN',
+    title: 'Software Developer Intern',
+    location: 'Pittsburgh, PA · Enterprise Architecture',
     dates: 'May 2026 – Aug 2026',
     paragraphs: [
       'Built SIRIS, a production multi-agent RAG assistant (Copilot Studio, Azure OpenAI/GPT-5.5, Entra ID, SharePoint, Dataverse) routing queries to isolated specialist agents with zero net-new access permissions.',
@@ -71,10 +71,10 @@ export const ROLES: Role[] = [
       'Enforces frozen patient-level splits and a locked UW holdout, running reproducible Docker-based training on CHTC with Dice, lesion-wise F1, and HD95 evaluation.',
     ],
     stats: [
-      { value: 'nnU-Net v2 & SwinUNETR', label: 'architectures' },
-      { value: 'ISLES 2022 & SOOP', label: 'datasets' },
+      { value: 'nnU-Net v2', label: 'primary model' },
+      { value: 'ISLES + SOOP', label: 'datasets' },
       { value: 'CHTC Docker', label: 'runtime' },
-      { value: 'HD95 & Dice', label: 'metrics' },
+      { value: 'Dice & HD95', label: 'metrics' },
     ],
     links: [
       {
@@ -115,7 +115,7 @@ export const ROLES: Role[] = [
     id: 'wiscurds',
     org: 'WISCURDS',
     orgShort: 'WISCURDS',
-    title: 'Undergraduate Researcher & Chief Data Manager',
+    title: 'Chief Data Manager & Architect',
     location: 'Madison, WI',
     dates: 'Nov 2025 – Present',
     paragraphs: [
@@ -140,7 +140,7 @@ export const ROLES: Role[] = [
   {
     id: 'federated-hermes-shadow',
     org: 'Federated Hermes',
-    orgShort: 'FEDERATED HERMES (shadow)',
+    orgShort: 'FEDERATED HERMES · SHADOW',
     title: 'Shadow Software Developer',
     location: 'Pittsburgh, PA',
     dates: 'May 2023 – Aug 2025',

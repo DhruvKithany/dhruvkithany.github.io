@@ -1,7 +1,7 @@
 import { portfolioUrl } from './site';
 
 export const EDUCATION = {
-  eyebrow: 'EDUCATION // BACKGROUND',
+  eyebrow: '// EDUCATION · UW–MADISON & CERTS',
   heading: 'Education, Leadership & Certifications.',
   uwMadison: {
     institution: 'University of Wisconsin–Madison',

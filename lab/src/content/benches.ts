@@ -4,11 +4,11 @@ import { portfolioUrl } from './site';
 export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
   cs: {
     id: 'cs',
-    eyebrow: 'COMPUTER SCIENCE // B.S. + SYSTEMS & ML',
+    eyebrow: '// COMPUTER SCIENCE · B.S.',
     heading: 'Computer Science and systems engineering.',
     paragraphs: [
-      'B.S. Computer Science at UW–Madison centered on bytecode virtual machines, SIMD inference runtimes, parallel search engines, and identity-scoped enterprise RAG pipelines.',
-      'Key systems span StackScope (ANSI C99 VM and disassembler), NanoInfer (C++20 AVX2 GPT-2 engine), LobSim (Rust matching engine in WebAssembly), and SIRIS.',
+      'B.S. Computer Science at UW–Madison focused on bytecode virtual machines, SIMD inference runtimes, parallel search engines, and identity-scoped enterprise RAG pipelines.',
+      'Flagship implementations include StackScope (ANSI C99 VM and disassembler), NanoInfer (C++20 AVX2 GPT-2 engine), LobSim (Rust matching engine in WebAssembly), and SIRIS.',
     ],
     stats: [
       { value: '~525.3 MIPS', label: 'StackScope C0 VM' },
@@ -38,11 +38,11 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
   },
   stats: {
     id: 'stats',
-    eyebrow: 'STATISTICS // B.S. + DATA SCIENCE CERTIFICATE',
+    eyebrow: '// STATISTICS · B.S. + DS CERT',
     heading: 'Applied statistics, modeling, and probability.',
     paragraphs: [
-      'B.S. Statistics and Data Science Certificate at UW–Madison covering linear models, mixed-effects inference, data management, and mathematical probability.',
-      'Applied at WISCURDS across SurveyResponder telemetry flows and large-scale LLM behavioral benchmarks paired with a from-scratch exploratory factor analysis engine.',
+      'B.S. Statistics and Certificate in Data Science at UW–Madison covering linear models, mixed-effects inference, data management, and mathematical probability.',
+      'Applied at WISCURDS across SurveyResponder telemetry flows and LLM behavioral benchmarks paired with a from-scratch exploratory factor analysis engine.',
     ],
     stats: [
       { value: '133,000+', label: 'data cells' },
@@ -66,11 +66,11 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
   },
   math: {
     id: 'math',
-    eyebrow: 'MATHEMATICS // B.S. + PROGRAMMING & COMPUTING',
+    eyebrow: '// MATHEMATICS · PROG & COMPUTING',
     heading: 'Mathematics with Programming and Computing.',
     paragraphs: [
-      'B.S. Mathematics concentration bridging multivariable calculus, linear algebra, discrete structures, and probability with numerical ML systems.',
-      'Applied in Jacobi eigendecomposition and Promax rotation for WISCURDS factor analysis, planar homography in sports computer vision, and manifold geometry / RSA in EEG decoding.',
+      'B.S. Mathematics concentration connecting multivariable calculus, linear algebra, discrete structures, and probability to numerical machine learning systems.',
+      'Applied in Jacobi eigendecomposition and Promax rotation for WISCURDS factor analysis, planar homography in computer vision, and manifold geometry in EEG decoding.',
     ],
     coursework: [
       'Multivariable Calculus & Linear Algebra',

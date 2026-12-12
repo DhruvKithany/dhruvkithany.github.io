@@ -78,7 +78,11 @@ function PrototypeMesh({
                     <cylinderGeometry args={[0.004, 0.004, 0.075, 8]} />
                     <meshStandardMaterial color="#9aa0a6" metalness={0.85} roughness={0.35} />
                   </mesh>
-                  <RoundedBox args={[0.032, 0.03, 0.032]} radius={0.004} position={[0.084, 0, 0]} castShadow>
+                  <mesh position={[0.082, -0.015, 0]} castShadow>
+                    <cylinderGeometry args={[0.004, 0.004, 0.024, 8]} />
+                    <meshStandardMaterial color="#b3883b" metalness={0.78} roughness={0.32} />
+                  </mesh>
+                  <RoundedBox args={[0.032, 0.03, 0.032]} radius={0.004} position={[0.082, 0, 0]} castShadow>
                     <meshStandardMaterial color="#2c3a55" roughness={0.5} metalness={0.22} />
                   </RoundedBox>
                 </group>
@@ -117,7 +121,7 @@ function PrototypeMesh({
             ))}
             {/* PC pointer collar on left rod */}
             <RoundedBox args={[0.032, 0.01, 0.018]} radius={0.002} position={[-0.078, 0.118, 0]} castShadow>
-              <meshStandardMaterial color="#38BDF8" roughness={0.35} />
+              <meshStandardMaterial color="#d8a24a" roughness={0.35} />
             </RoundedBox>
           </group>
         );
@@ -322,7 +326,7 @@ function PrototypeMesh({
       {/* N7 + P1: Unmistakable subtle amber accent trim ring on selected prototype plinth */}
       {isSelected && (
         <RoundedBox args={[0.232, 0.006, 0.232]} radius={0.003} position={[0, 0.003, 0]}>
-          <meshStandardMaterial color="#f59e0b" emissive="#f59e0b" emissiveIntensity={0.65} roughness={0.35} />
+          <meshStandardMaterial color="#d8a24a" emissive="#d8a24a" emissiveIntensity={0.65} roughness={0.35} />
         </RoundedBox>
       )}
 

@@ -930,7 +930,7 @@
     const BANNER_HTML = '<div class="term-banner">Windows PowerShell<br>Copyright (C) Microsoft Corporation. All rights reserved.</div>';
 
     const termScript = [
-      { cmd: 'whoami', out: 'madison\\dhruv  [CS + Statistics, UW-Madison]' },
+      { cmd: 'whoami', out: 'madison\\dhruv  [B.S. CS · Statistics · Math, UW-Madison, Dec 2027]' },
       { cmd: 'Get-ChildItem .\\systems', out: 'Mode   Name:  d----  siris\\   d----  stackscope\\   d----  mindmesh\\   d----  lumina-presenter\\' },
       { cmd: 'Get-Content .\\siris.stack', out: '-> multi-agent RAG, copilot studio, azure openai, entra id' },
       { cmd: 'Get-Content .\\research.focus', out: '-> llm psychometrics, medical imaging, speech / asr' },

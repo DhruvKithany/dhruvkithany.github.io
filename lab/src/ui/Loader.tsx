@@ -111,7 +111,7 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
             <p className="gate-reason">{caps.gateReason}</p>
             <div className="gate-links">
               <a className="gate-primary-link" href={SITE.classicViewUrl}>
-                Classic view ↗
+                CLASSIC VIEW ↗
               </a>
               <a
                 className="gate-secondary-link"
@@ -119,10 +119,10 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Resume PDF ↗
+                RESUME PDF ↗
               </a>
               <a className="gate-secondary-link" href={`mailto:${CONTACT.email}`}>
-                {CONTACT.email}
+                {CONTACT.email.toUpperCase()}
               </a>
             </div>
             {caps.webglAvailable && (
@@ -133,7 +133,7 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
                 aria-label="Dhruv Kithany's research lab — press Enter to start"
               >
                 <span className="cursor-block" aria-hidden="true" />
-                <span>Press Enter to enter the lab</span>
+                <span>PRESS ENTER TO ENTER LAB</span>
               </button>
             )}
           </div>
@@ -147,15 +147,15 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
                 aria-label="Dhruv Kithany's research lab — press Enter to start"
               >
                 <span className="cursor-block" aria-hidden="true" />
-                <span>Press Enter to enter the lab</span>
+                <span>PRESS ENTER TO ENTER LAB</span>
               </button>
             ) : (
               <span className="loader-pct" aria-live="polite">
-                Initializing 3D lab…
+                INITIALIZING 3D LAB…
               </span>
             )}
             <a className="loader-inline-classic" href={SITE.classicViewUrl}>
-              Classic view ↗
+              CLASSIC VIEW ↗
             </a>
           </div>
         )}

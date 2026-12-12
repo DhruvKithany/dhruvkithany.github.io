@@ -22,6 +22,9 @@ export function App() {
   const labelsOn = useLabStore((s) => s.labelsOn);
   const toggleLabels = useLabStore((s) => s.toggleLabels);
   const seated = useLabStore((s) => s.seated);
+  const toggleContents = useLabStore((s) => s.toggleContents);
+  const startTour = useLabStore((s) => s.startTour);
+  const setEntered = useLabStore((s) => s.setEntered);
   const contentsOpen = useLabStore((s) => s.contentsOpen);
   const cameraPreset = useLabStore((s) => s.cameraPreset);
 
@@ -35,6 +38,9 @@ export function App() {
   const [idleHint, setIdleHint] = useState(false);
 
   useEffect(() => {
+    if (caps.webglAvailable && window.location.hash.length > 2) {
+      applyHash(window.location.hash);
+    }
     const onVis = () => setTabVisible(document.visibilityState === 'visible');
     const onResize = () => setIsMobileViewport(window.innerWidth <= 900);
     const onHash = () => applyHash(window.location.hash);
@@ -47,7 +53,7 @@ export function App() {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('hashchange', onHash);
     };
-  }, [applyHash]);
+  }, [applyHash, caps.webglAvailable]);
 
   // P9: Subtle idle attract hint after inactivity in overview (disappears on interaction, reduced-motion safe)
   useEffect(() => {
@@ -112,42 +118,67 @@ export function App() {
       {entered && (
         <>
           <ContentsIndex />
-          {!seated && !contentsOpen && (
-            <div className="top-corner-bar">
+          {!seated && (
+            <div className="top-toolbar" role="toolbar" aria-label="Lab controls">
               <button
                 type="button"
-                className="corner-ctrl-btn"
+                className="toolbar-btn"
+                aria-expanded={contentsOpen}
+                aria-pressed={contentsOpen}
+                onClick={toggleContents}
+              >
+                CONTENTS
+              </button>
+              <button
+                type="button"
+                className="toolbar-btn"
                 aria-pressed={labelsOn}
                 onClick={toggleLabels}
               >
-                Labels: {labelsOn ? 'On' : 'Off'}
+                LABELS: {labelsOn ? 'ON' : 'OFF'}
               </button>
-              <div className="lighting-corner-seg" role="group" aria-label="Lighting shift">
+              <div className="toolbar-seg" role="group" aria-label="Lighting shift">
                 <button
                   type="button"
-                  className="lighting-seg-btn"
+                  className="toolbar-seg-btn"
                   aria-pressed={lightingPreset === 'night'}
                   onClick={() => setLightingPreset('night')}
                 >
-                  Night
+                  NIGHT
                 </button>
                 <button
                   type="button"
-                  className="lighting-seg-btn"
+                  className="toolbar-seg-btn"
                   aria-pressed={lightingPreset === 'day'}
                   onClick={() => setLightingPreset('day')}
                 >
-                  Day
+                  DAY
                 </button>
               </div>
-              <a className="classic-corner-btn" href={SITE.classicViewUrl} title="Switch to Classic 2D portfolio">
-                Classic view ↗
+              <button
+                type="button"
+                className="toolbar-btn"
+                onClick={startTour}
+                title="Start guided lab tour"
+              >
+                TOUR
+              </button>
+              <button
+                type="button"
+                className="toolbar-btn"
+                onClick={() => setEntered(false)}
+                title="Show boot sequence"
+              >
+                BOOT
+              </button>
+              <a className="toolbar-btn toolbar-link" href={SITE.classicViewUrl} title="Switch to Classic 2D portfolio">
+                CLASSIC VIEW ↗
               </a>
             </div>
           )}
           {idleHint && (
             <div className="idle-hint" aria-hidden="true">
-              Drag to orbit · Click any bench or use ←/→
+              DRAG TO ORBIT · CLICK BENCH OR PRESS TOUR
             </div>
           )}
           <PresetNav />

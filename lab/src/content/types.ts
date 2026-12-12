@@ -37,6 +37,8 @@ export type ObjectKey =
 export interface StatItem {
   value: string;
   label: string;
+  href?: string;
+  flyTo?: ObjectKey;
 }
 
 export interface PanelLink {

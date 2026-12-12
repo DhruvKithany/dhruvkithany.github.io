@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html, Line } from '@react-three/drei';
 import * as THREE from 'three';
-import { ACCENTS, OBJECT_MAP } from '../content/site';
+import { OBJECT_MAP } from '../content/site';
 import { ObjectKey } from '../content/types';
 import { useLabStore } from '../store/useLabStore';
 
@@ -48,10 +48,8 @@ export function HotspotLabels() {
   const isNarrow = size.width < 760;
 
   const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const dotRefs = useRef<Record<string, THREE.Mesh | null>>({});
   const projVec = useMemo(() => new THREE.Vector3(), []);
 
-  // P4 + Global Arrow key helper: pressing ArrowRight/Left from canvas or preset focus jumps into the hotspot tour
   useEffect(() => {
     if (!entered || !labelsOn || seated || panelOpen || cameraPreset !== 'lab') return;
     const onGlobalKey = (e: KeyboardEvent) => {
@@ -69,18 +67,17 @@ export function HotspotLabels() {
     return () => window.removeEventListener('keydown', onGlobalKey);
   }, [entered, labelsOn, seated, panelOpen, cameraPreset]);
 
-  // N8 + P4 + Section 3: Distance-normalized markers, edge-clamping, and extreme zoom-out fade so labels never overlap at min zoom
   useFrame(({ camera }) => {
     if (!entered || !labelsOn || seated || panelOpen || cameraPreset !== 'lab') return;
 
     const minX = !isNarrow && contentsOpen ? 260 : 12;
     const maxX = size.width - 12;
-    const minY = 58;
+    const minY = 62;
     const maxY = size.height - 74;
 
     const roomDist = camera.position.length();
     const overviewScale = isNarrow ? 1.0 : THREE.MathUtils.clamp(9.0 / Math.max(4.5, roomDist), 0.78, 1.0);
-    const fadeStart = isNarrow ? 26.0 : 12.1;
+    const fadeStart = isNarrow ? 26.0 : 11.4;
     const fadeOpacity = roomDist > fadeStart ? THREE.MathUtils.clamp(1.0 - (roomDist - fadeStart) * 0.5, 0.25, 1.0) : 1.0;
 
     for (const key of ORDERED_OVERVIEW_OBJECTS) {
@@ -90,13 +87,6 @@ export function HotspotLabels() {
       const p2x = p1[0] + offset[0];
       const p2y = p1[1] + offset[1];
       const p2z = p1[2] + offset[2];
-
-      const dot = dotRefs.current[key];
-      if (dot) {
-        const dist = camera.position.distanceTo(projVec.set(p1[0], p1[1], p1[2]));
-        const s = THREE.MathUtils.clamp(dist * 0.0042, 0.25, 1.05);
-        dot.scale.setScalar(s);
-      }
 
       const btn = btnRefs.current[key];
       if (btn) {
@@ -121,7 +111,6 @@ export function HotspotLabels() {
     }
   });
 
-  // N2 + N8 + P4: Suppress stray labels & marker discs in seated mode and non-overview closeups
   if (!entered || !labelsOn || seated || panelOpen || cameraPreset !== 'lab') {
     return null;
   }
@@ -144,7 +133,6 @@ export function HotspotLabels() {
     <group>
       {visibleKeys.map((key, idx) => {
         const cfg = OBJECT_MAP[key];
-        const accent = ACCENTS[cfg.section];
         const p1 = cfg.hotspotPos;
         const offset = (isNarrow && NARROW_OFFSETS[key]) || cfg.leaderOffset;
         const p2: [number, number, number] = [
@@ -155,18 +143,9 @@ export function HotspotLabels() {
 
         return (
           <group key={key}>
-            <mesh
-              ref={(el) => {
-                dotRefs.current[key] = el;
-              }}
-              position={p1}
-            >
-              <sphereGeometry args={[0.024, 12, 12]} />
-              <meshBasicMaterial color={accent} />
-            </mesh>
             <Line
               points={[p1, p2]}
-              color="#F4F3EF"
+              color="#c9c6c0"
               lineWidth={1}
               transparent
               opacity={0.35}
@@ -178,7 +157,6 @@ export function HotspotLabels() {
                 }}
                 type="button"
                 className="hotspot-pill"
-                style={{ '--pill-accent': accent } as React.CSSProperties}
                 onClick={(e) => {
                   e.stopPropagation();
                   selectObject(key);
@@ -186,8 +164,7 @@ export function HotspotLabels() {
                 onKeyDown={(e) => onPillKeyDown(e, idx)}
                 aria-label={`Inspect ${cfg.label}`}
               >
-                <span className="hotspot-dot" />
-                <span>{cfg.label}</span>
+                {cfg.label.toUpperCase()}
               </button>
             </Html>
           </group>

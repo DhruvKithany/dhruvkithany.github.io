@@ -1,14 +1,14 @@
-import { ACCENTS, SITE } from '../content/site';
+import { SITE } from '../content/site';
 import { ROLES } from '../content/roles';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS } from '../content/reflections';
-import { AccentKey, ObjectKey } from '../content/types';
+import { EDUCATION } from '../content/education';
+import { ObjectKey } from '../content/types';
 import { useLabStore } from '../store/useLabStore';
 
 interface ContentsSubItem {
   id: string;
   label: string;
-  meta?: string;
   isActive: boolean;
   onClick: () => void;
 }
@@ -17,7 +17,6 @@ interface ContentsEntry {
   num: string;
   label: string;
   count?: number;
-  accent: AccentKey;
   objectKey: ObjectKey;
   matchObjects?: ObjectKey[];
   subItems?: ContentsSubItem[];
@@ -32,30 +31,26 @@ export function ContentsIndex() {
   const selectRole = useLabStore((s) => s.selectRole);
   const selectProject = useLabStore((s) => s.selectProject);
   const selectReflection = useLabStore((s) => s.selectReflection);
+  const startTour = useLabStore((s) => s.startTour);
   const activeObject = useLabStore((s) => s.activeObject);
   const activeRoleId = useLabStore((s) => s.activeRoleId);
   const activeProjectId = useLabStore((s) => s.activeProjectId);
   const activeReflectionSlug = useLabStore((s) => s.activeReflectionSlug);
   const panelOpen = useLabStore((s) => s.panelOpen);
-  const labelsOn = useLabStore((s) => s.labelsOn);
-  const toggleLabels = useLabStore((s) => s.toggleLabels);
-  const lightingPreset = useLabStore((s) => s.lightingPreset);
-  const setLightingPreset = useLabStore((s) => s.setLightingPreset);
   const seated = useLabStore((s) => s.seated);
 
-  if (seated) return null;
+  if (seated || !contentsOpen) return null;
 
   const items: ContentsEntry[] = [
-    { num: '01', label: 'About', accent: 'neutral', objectKey: 'about-overview' },
-    { num: '02', label: 'Computer Science', accent: 'cs', objectKey: 'cs-terminal' },
-    { num: '03', label: 'Statistics', accent: 'stats', objectKey: 'stats-table' },
-    { num: '04', label: 'Mathematics', accent: 'math', objectKey: 'math-chalkboard' },
-    { num: '05', label: 'Skills', accent: 'cs', objectKey: 'cs-rack' },
+    { num: '01', label: 'ABOUT', objectKey: 'about-overview' },
+    { num: '02', label: 'COMPUTER SCIENCE', objectKey: 'cs-terminal' },
+    { num: '03', label: 'STATISTICS', objectKey: 'stats-table' },
+    { num: '04', label: 'MATHEMATICS', objectKey: 'math-chalkboard' },
+    { num: '05', label: 'SKILLS', objectKey: 'cs-rack' },
     {
       num: '06',
-      label: 'Experience',
+      label: 'EXPERIENCE',
       count: ROLES.length,
-      accent: 'experience',
       objectKey: 'experience-shelf',
       subItems: ROLES.map((r) => ({
         id: r.id,
@@ -66,55 +61,57 @@ export function ContentsIndex() {
     },
     {
       num: '07',
-      label: 'Projects',
+      label: 'PROJECTS',
       count: PROJECTS.length,
-      accent: 'projects',
       objectKey: 'projects-table',
       subItems: PROJECTS.map((p) => ({
         id: p.id,
-        label: p.name.split(':')[0],
+        label: p.name.split(':')[0].toUpperCase(),
         isActive: panelOpen && activeObject === 'projects-table' && activeProjectId === p.id,
         onClick: () => selectProject(p.id),
       })),
     },
     {
       num: '08',
-      label: 'Reading',
+      label: 'READING',
       count: REFLECTIONS.length,
-      accent: 'reading',
       objectKey: 'reading-shelf',
       subItems: [
         {
           id: 'all',
-          label: 'All journal entries',
+          label: 'ALL REFLECTIONS',
           isActive: panelOpen && activeObject === 'reading-shelf' && !activeReflectionSlug,
           onClick: () => selectObject('reading-shelf'),
         },
         ...REFLECTIONS.map((ref, idx) => ({
           id: ref.slug,
-          label: `${String(idx + 1).padStart(2, '0')} ${ref.title}`,
+          label: `${String(idx + 1).padStart(2, '0')} ${ref.title.toUpperCase()}`,
           isActive: panelOpen && activeObject === 'reading-shelf' && activeReflectionSlug === ref.slug,
           onClick: () => selectReflection(ref.slug),
         })),
       ],
     },
-    { num: '09', label: 'Education', accent: 'education', objectKey: 'wall-frames' },
+    {
+      num: '09',
+      label: 'EDUCATION + CERTS',
+      count: EDUCATION.certifications.length,
+      objectKey: 'wall-frames',
+    },
     {
       num: '10',
-      label: 'Contact & Resume',
-      accent: 'contact',
+      label: 'CONTACT & RESUME',
       objectKey: 'front-desk',
       matchObjects: ['front-desk', 'resume-clipboard'],
       subItems: [
         {
           id: 'contact',
-          label: 'Contact',
+          label: 'CONTACT',
           isActive: panelOpen && activeObject === 'front-desk',
           onClick: () => selectObject('front-desk'),
         },
         {
           id: 'resume',
-          label: 'Resume',
+          label: 'RESUME',
           isActive: panelOpen && activeObject === 'resume-clipboard',
           onClick: () => selectObject('resume-clipboard'),
         },
@@ -124,18 +121,7 @@ export function ContentsIndex() {
 
   return (
     <aside className="contents-shell" id="lab-nav" aria-label="Lab contents index">
-      {!contentsOpen && (
-        <button
-          type="button"
-          className="contents-tab-btn"
-          onClick={toggleContents}
-          aria-expanded="false"
-        >
-          Contents
-        </button>
-      )}
-
-      <div className={`contents-panel ${contentsOpen ? '' : 'collapsed'}`}>
+      <div className="contents-panel">
         <div className="contents-header">
           <div>
             <div className="contents-eyebrow">// INDEX — DHRUV KITHANY</div>
@@ -146,7 +132,7 @@ export function ContentsIndex() {
             className="contents-close-btn"
             onClick={toggleContents}
             aria-label="Collapse contents index"
-            aria-expanded={contentsOpen}
+            aria-expanded="true"
           >
             ×
           </button>
@@ -163,17 +149,13 @@ export function ContentsIndex() {
 
             return (
               <div key={item.num} className="contents-group">
-                <div
-                  className={`contents-row ${isActiveRow ? 'active' : ''}`}
-                  style={{ '--row-accent': ACCENTS[item.accent] } as React.CSSProperties}
-                >
+                <div className={`contents-row ${isActiveRow ? 'active' : ''}`}>
                   <button
                     type="button"
                     className="contents-row-btn"
                     aria-current={isActiveRow ? 'true' : undefined}
                     aria-expanded={hasSub ? isOpen : undefined}
                     onClick={() => {
-                      // B4: Parent rows expand-only; leaf rows navigate
                       if (hasSub) toggleAccordion(item.num);
                       else selectObject(item.objectKey);
                     }}
@@ -217,36 +199,11 @@ export function ContentsIndex() {
         </div>
 
         <div className="contents-footer">
-          <div className="contents-toggles">
-            <button
-              type="button"
-              className="labels-toggle-btn"
-              aria-pressed={labelsOn}
-              onClick={toggleLabels}
-            >
-              Labels: {labelsOn ? 'On' : 'Off'}
-            </button>
-          </div>
-          <div className="lighting-seg-group" role="group" aria-label="Lighting shift">
-            <button
-              type="button"
-              className="lighting-seg-btn"
-              aria-pressed={lightingPreset === 'night'}
-              onClick={() => setLightingPreset('night')}
-            >
-              Night
-            </button>
-            <button
-              type="button"
-              className="lighting-seg-btn"
-              aria-pressed={lightingPreset === 'day'}
-              onClick={() => setLightingPreset('day')}
-            >
-              Day
-            </button>
-          </div>
-          <a className="classic-link" href={SITE.classicViewUrl}>
-            Classic view ↗
+          <button type="button" className="contents-footer-btn" onClick={startTour}>
+            GUIDED TOUR
+          </button>
+          <a className="contents-footer-link" href={SITE.classicViewUrl}>
+            CLASSIC VIEW ↗
           </a>
         </div>
       </div>

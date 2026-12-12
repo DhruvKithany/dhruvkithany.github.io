@@ -7,19 +7,20 @@ import { ROLES } from '../content/roles';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS } from '../content/reflections';
 import { SKILLS } from '../content/about';
-import { ACCENTS } from '../content/site';
 import { CameraRig } from './CameraRig';
 import { HotspotLabels } from './HotspotLabels';
 import { TerminalScreen } from './TerminalScreen';
 import { PrototypeModels } from './PrototypeModels';
 import { NormalizedGLB } from './NormalizedGLB';
 import {
+  clearTypographyTextures,
   makeBrushedSteelTexture,
   makeChalkboardTexture,
   makeClockFaceTexture,
   makeFrameTexture,
+  makeNotebookSpineTexture,
   makePlacardTexture,
-  makeRackTexture,
+  makeRackPlateTexture,
   makeResumeClipboardTexture,
   makeSpineLabelTexture,
   makeStatsPlotTexture,
@@ -28,26 +29,33 @@ import {
   makeWindowExteriorTexture,
   makeWoodTexture,
 } from './textures';
+import { EDUCATION } from '../content/education';
 
 const SPINE_PALETTE = [
-  '#2c3a55', '#5c2e35', '#2e4a3a', '#a68a64', '#33363b', '#4a5560',
+  '#2c3a55', '#5c2e35', '#2e4a3a', '#33363b', '#4a5560',
 ];
 
 function NotebookMesh({
+  indexNum,
   roleId,
   orgShort,
+  roleTitle,
   color,
   zPos,
   thickness,
   selected,
+  fontRev,
   onSelect,
 }: {
+  indexNum: number;
   roleId: string;
   orgShort: string;
+  roleTitle: string;
   color: string;
   zPos: number;
   thickness: number;
   selected: boolean;
+  fontRev: number;
   onSelect: () => void;
 }) {
   const ref = useRef<THREE.Group | null>(null);
@@ -55,7 +63,10 @@ function NotebookMesh({
   const activeObject = useLabStore((s) => s.activeObject);
   const cameraPreset = useLabStore((s) => s.cameraPreset);
   const panelOpen = useLabStore((s) => s.panelOpen);
-  const spineTex = useMemo(() => makeSpineLabelTexture(orgShort, color), [orgShort, color]);
+  const spineTex = useMemo(
+    () => makeNotebookSpineTexture(indexNum, orgShort, roleTitle, color),
+    [indexNum, orgShort, roleTitle, color, fontRev]
+  );
 
   useEffect(() => {
     setHovered(false);
@@ -68,14 +79,12 @@ function NotebookMesh({
     const reduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const tx = selected ? 0.15 : hovered ? 0.05 : 0;
-    const tr = selected ? 0.14 : 0;
+    // Pull forward along +X ONLY on shelf plane (zero tilt or drop below shelf)
+    const tx = selected ? 0.08 : hovered ? 0.032 : 0;
     if (reduced) {
       g.position.x = tx;
-      g.rotation.z = tr;
     } else {
       g.position.x = THREE.MathUtils.lerp(g.position.x, tx, Math.min(1, delta * 9));
-      g.rotation.z = THREE.MathUtils.lerp(g.rotation.z, tr, Math.min(1, delta * 9));
     }
   });
 
@@ -106,9 +115,9 @@ function NotebookMesh({
         <meshStandardMaterial map={spineTex} roughness={0.9} />
       </mesh>
       {selected && (
-        <mesh position={[0.107, 0.122, 0]}>
-          <boxGeometry args={[0.012, 0.022, thickness * 0.92]} />
-          <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={0.65} />
+        <mesh position={[0.107, 0.128, 0]}>
+          <boxGeometry args={[0.01, 0.014, thickness * 0.92]} />
+          <meshStandardMaterial color="#d8a24a" emissive="#d8a24a" emissiveIntensity={0.65} />
         </mesh>
       )}
       {hovered && (
@@ -121,6 +130,7 @@ function NotebookMesh({
 }
 
 function SpineMesh({
+  indexNum,
   slug,
   label,
   color,
@@ -128,8 +138,10 @@ function SpineMesh({
   dims,
   tilt,
   selected,
+  fontRev,
   onSelect,
 }: {
+  indexNum: number;
   slug: string;
   label: string;
   color: string;
@@ -137,6 +149,7 @@ function SpineMesh({
   dims: [number, number, number];
   tilt: number;
   selected: boolean;
+  fontRev: number;
   onSelect: () => void;
 }) {
   const ref = useRef<THREE.Group | null>(null);
@@ -144,7 +157,10 @@ function SpineMesh({
   const activeObject = useLabStore((s) => s.activeObject);
   const cameraPreset = useLabStore((s) => s.cameraPreset);
   const panelOpen = useLabStore((s) => s.panelOpen);
-  const spineTex = useMemo(() => makeSpineLabelTexture(label, color), [label, color]);
+  const spineTex = useMemo(
+    () => makeSpineLabelTexture(indexNum, label, color),
+    [indexNum, label, color, fontRev]
+  );
 
   useEffect(() => {
     setHovered(false);
@@ -157,7 +173,8 @@ function SpineMesh({
     const reduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const tx = selected ? 0.12 : hovered ? 0.04 : 0;
+    // Pull forward cleanly onto front lip of shelf ONLY (stays resting solidly on board)
+    const tx = selected ? 0.062 : hovered ? 0.028 : 0;
     if (reduced) g.position.x = position[0] + tx;
     else g.position.x = THREE.MathUtils.lerp(g.position.x, position[0] + tx, Math.min(1, delta * 9));
   });
@@ -167,7 +184,7 @@ function SpineMesh({
       ref={ref}
       key={slug}
       position={position}
-      rotation={[tilt, 0, 0]}
+      rotation={[tilt * 0.4, 0, 0]}
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);
@@ -190,14 +207,14 @@ function SpineMesh({
         <meshStandardMaterial map={spineTex} roughness={0.92} />
       </mesh>
       {selected && (
-        <mesh position={[dims[0] / 2 + 0.002, dims[1] / 2 - 0.014, 0]}>
-          <boxGeometry args={[0.01, 0.018, dims[2] * 0.92]} />
-          <meshStandardMaterial color="#A78BFA" emissive="#A78BFA" emissiveIntensity={0.65} />
+        <mesh position={[dims[0] / 2 + 0.002, dims[1] / 2 - 0.012, 0]}>
+          <boxGeometry args={[0.01, 0.014, dims[2] * 0.92]} />
+          <meshStandardMaterial color="#d8a24a" emissive="#d8a24a" emissiveIntensity={0.65} />
         </mesh>
       )}
       {hovered && (
         <Html position={[0.15, dims[1] / 2 + 0.06, 0]} center>
-          <div className="hover-tooltip">{label}</div>
+          <div className="hover-tooltip">{String(indexNum).padStart(2, '0')} {label.toUpperCase()}</div>
         </Html>
       )}
     </group>
@@ -262,9 +279,11 @@ function DirectedSpot({
 export function LabScene() {
   const selectObject = useLabStore((s) => s.selectObject);
   const selectRole = useLabStore((s) => s.selectRole);
+  const selectSkillGroup = useLabStore((s) => s.selectSkillGroup);
   const selectReflection = useLabStore((s) => s.selectReflection);
   const activeObject = useLabStore((s) => s.activeObject);
   const activeRoleId = useLabStore((s) => s.activeRoleId);
+  const activeSkillGroupId = useLabStore((s) => s.activeSkillGroupId);
   const activeReflectionSlug = useLabStore((s) => s.activeReflectionSlug);
   const cameraPreset = useLabStore((s) => s.cameraPreset);
   const panelOpen = useLabStore((s) => s.panelOpen);
@@ -273,62 +292,98 @@ export function LabScene() {
 
   const [windowHovered, setWindowHovered] = useState(false);
   const [stoolHovered, setStoolHovered] = useState(false);
+  const [hoveredSkillId, setHoveredSkillId] = useState<string | null>(null);
   const [clockTick, setClockTick] = useState(() => new Date());
+  const [fontRev, setFontRev] = useState(0);
 
   useEffect(() => {
     setWindowHovered(false);
     setStoolHovered(false);
+    setHoveredSkillId(null);
   }, [activeObject, cameraPreset, panelOpen]);
 
   useEffect(() => {
+    let alive = true;
+    if (typeof document !== 'undefined' && document.fonts) {
+      Promise.all([
+        document.fonts.ready,
+        document.fonts.load('400 32px "Instrument Serif"'),
+        document.fonts.load('500 24px "JetBrains Mono"'),
+      ])
+        .then(() => {
+          if (!alive) return;
+          clearTypographyTextures();
+          setFontRev((v) => v + 1);
+        })
+        .catch(() => {});
+    }
     const id = window.setInterval(() => setClockTick(new Date()), 30000);
-    return () => window.clearInterval(id);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
   }, []);
 
   const isDay = lightingPreset === 'day';
 
-  // Cached procedural textures (Section 7)
+  // Cached procedural textures refreshed cleanly after JetBrains Mono + Instrument Serif font load
   const floorTex = useMemo(() => makeWalnutFloorTexture(), []);
   const wallTex = useMemo(() => makeWallPlasterTexture(), []);
   const woodTex = useMemo(() => makeWoodTexture('#5e4332'), []);
   const steelTex = useMemo(() => makeBrushedSteelTexture(), []);
-  const chalkboardTex = useMemo(() => makeChalkboardTexture(), []);
-  const statsTex = useMemo(() => makeStatsPlotTexture('drafting'), []);
-  const plotterTex = useMemo(() => makeStatsPlotTexture('plotter'), []);
-  const statsPlacardTex = useMemo(() => makePlacardTexture('WISCURDS', '133,000+ cells · 66+ datasets'), []);
-  const rackTex = useMemo(() => makeRackTexture([...SKILLS.rackLabels, 'SIRIS', 'StackScope']), []);
+  const chalkboardTex = useMemo(() => makeChalkboardTexture(), [fontRev]);
+  const statsTex = useMemo(() => makeStatsPlotTexture('drafting'), [fontRev]);
+  const plotterTex = useMemo(() => makeStatsPlotTexture('plotter'), [fontRev]);
+  const statsPlacardTex = useMemo(() => makePlacardTexture('WISCURDS', '133,000+ cells · 66+ datasets'), [fontRev]);
+  const rackPlateTextures = useMemo(
+    () =>
+      SKILLS.groups.map((grp) =>
+        makeRackPlateTexture(grp, activeObject === 'cs-rack' && activeSkillGroupId === grp.id)
+      ),
+    [activeObject, activeSkillGroupId, fontRev]
+  );
   const clockTex = useMemo(() => makeClockFaceTexture(clockTick), [clockTick]);
-  const resumeTex = useMemo(() => makeResumeClipboardTexture(), []);
-  const contactCardTex = useMemo(() => makePlacardTexture('CONTACT', 'kithany@wisc.edu'), []);
-  const extNightTex = useMemo(() => makeWindowExteriorTexture(false), []);
-  const extDayTex = useMemo(() => makeWindowExteriorTexture(true), []);
+  const resumeTex = useMemo(() => makeResumeClipboardTexture(), [fontRev]);
+  const contactCardTex = useMemo(() => makePlacardTexture('CONTACT', 'kithany@wisc.edu'), [fontRev]);
+  const extNightSkyTex = useMemo(() => makeWindowExteriorTexture(false, 'sky'), []);
+  const extNightHorizonTex = useMemo(() => makeWindowExteriorTexture(false, 'horizon'), []);
+  const extDaySkyTex = useMemo(() => makeWindowExteriorTexture(true, 'sky'), []);
+  const extDayHorizonTex = useMemo(() => makeWindowExteriorTexture(true, 'horizon'), []);
 
   const frameTextures = useMemo(
     () => [
       makeFrameTexture(
         'UW–Madison',
         ['B.S. Computer Science', 'B.S. Statistics', 'B.S. Mathematics', 'Prog & Computing', 'Cert: Data Science', 'Aug 2025 – Dec 2027'],
-        ACCENTS.education
+        '#d8a24a'
       ),
       makeFrameTexture(
         'Eagle Scout',
         ['Boy Scouts of America', '165 service hours', '11-person team', '10 wildlife shelters', 'May 2020 – Feb 2025'],
-        ACCENTS.education
+        '#d8a24a'
       ),
       makeFrameTexture(
-        'Certifications',
-        ['GCP Research (CITI)', 'AI Literacy (IBM)', 'Google Cloud', 'Cybersecurity (IBM)', 'Design Thinking (IBM)', 'UW CITI (2x)'],
-        ACCENTS.education
+        `Certifications (${EDUCATION.certifications.length})`,
+        [
+          'GCP Clinical (CITI)',
+          'AI Literacy (IBM)',
+          'Google Cloud (Google)',
+          'Cybersecurity (IBM)',
+          'Design Thinking (IBM)',
+          'Internet/Records (CITI)',
+          'Human Subjects (CITI)',
+        ],
+        '#d8a24a'
       ),
     ],
-    []
+    [fontRev]
   );
 
-  // Power cables from CS bench/rack to wall outlet (Section 5: TubeGeometry r=0.008m)
+  // Power cables from rotated CS bench/rack to wall outlet
   const cableGeo1 = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(3.18, 0.24, -1.92),
-      new THREE.Vector3(2.85, 0.04, -2.18),
+      new THREE.Vector3(3.02, 0.24, -1.86),
+      new THREE.Vector3(2.8, 0.04, -2.18),
       new THREE.Vector3(2.55, 0.14, -2.34),
       new THREE.Vector3(2.32, 0.34, -2.38),
     ]);
@@ -337,9 +392,9 @@ export function LabScene() {
 
   const cableGeo2 = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(2.38, 0.88, -1.15),
-      new THREE.Vector3(2.58, 0.32, -1.45),
-      new THREE.Vector3(2.52, 0.04, -2.0),
+      new THREE.Vector3(1.86, 0.88, -1.68),
+      new THREE.Vector3(2.14, 0.36, -1.98),
+      new THREE.Vector3(2.28, 0.06, -2.22),
       new THREE.Vector3(2.36, 0.34, -2.38),
     ]);
     return new THREE.TubeGeometry(curve, 24, 0.008, 8, false);
@@ -547,8 +602,8 @@ export function LabScene() {
       {/* CS Desk Lamp practical */}
       <DirectedSpot
         lightRef={deskLampLightRef}
-        position={[2.0, 1.38, -0.78]}
-        target={[2.3, 0.9, -1.15]}
+        position={[2.12, 1.38, -1.36]}
+        target={[1.84, 0.9, -1.6]}
         color="#ffb454"
         intensity={12.5}
         distance={4.2}
@@ -557,7 +612,7 @@ export function LabScene() {
         castShadow
         shadowMapSize={512}
       />
-      <pointLight position={[2.0, 1.35, -0.82]} color="#ffb454" intensity={isDay ? 0.5 : 1.6} distance={2.2} decay={2} />
+      <pointLight position={[2.12, 1.35, -1.36]} color="#ffb454" intensity={isDay ? 0.5 : 1.6} distance={2.2} decay={2} />
 
       {/* Floor Lamp practical (Reading corner) */}
       <DirectedSpot
@@ -602,9 +657,9 @@ export function LabScene() {
       />
 
       {/* Subtle rack, terminal & stool fill */}
-      <pointLight position={[2.75, 1.18, -1.78]} color="#38BDF8" intensity={0.75} distance={2.0} decay={2} />
-      <pointLight position={[1.95, 1.15, -1.15]} color="#ffe6c4" intensity={0.5} distance={1.4} decay={2} />
-      <pointLight position={[1.47, 1.05, -1.07]} color="#f5dfc0" intensity={isDay ? 0.3 : 1.05} distance={1.6} decay={2} />
+      <pointLight position={[2.75, 1.18, -1.65]} color="#d8a24a" intensity={0.7} distance={2.0} decay={2} />
+      <pointLight position={[1.84, 1.18, -1.25]} color="#ffe6c4" intensity={0.55} distance={1.6} decay={2} />
+      <pointLight position={[1.74, 1.05, -0.8]} color="#f5dfc0" intensity={isDay ? 0.35 : 1.1} distance={1.8} decay={2} />
 
       {/* Grounding ContactShadows (baked in first 40 frames so runtime stays 60fps) */}
       <ContactShadows position={[0, 0.003, 0]} opacity={0.5} scale={9} blur={2.2} far={2.2} resolution={512} frames={40} />
@@ -729,10 +784,14 @@ export function LabScene() {
           toggleLighting();
         }}
       >
-        {/* Outer parallax sky + distant horizon layer */}
-        <mesh position={[0, 0, -0.52]}>
-          <planeGeometry args={[1.95, 2.25]} />
-          <meshBasicMaterial map={isDay ? extDayTex : extNightTex} />
+        {/* Two-layer exterior parallax: distant sky wash + mid-height campus/foliage horizon */}
+        <mesh position={[0, 0, -0.78]}>
+          <planeGeometry args={[2.3, 2.5]} />
+          <meshBasicMaterial map={isDay ? extDaySkyTex : extNightSkyTex} />
+        </mesh>
+        <mesh position={[0, -0.02, -0.42]}>
+          <planeGeometry args={[1.8, 1.9]} />
+          <meshBasicMaterial map={isDay ? extDayHorizonTex : extNightHorizonTex} transparent />
         </mesh>
         {/* Deep window reveal casing + mullions */}
         <RoundedBox args={[1.28, 0.05, 0.16]} radius={0.006} position={[0, -0.75, 0.03]} castShadow receiveShadow>
@@ -771,7 +830,7 @@ export function LabScene() {
         {windowHovered && (
           <Html position={[0, 0.6, 0.14]} center>
             <div className="hover-tooltip">
-              {isDay ? 'Switch to Night shift' : 'Switch to Day shift'}
+              {isDay ? 'SWITCH TO NIGHT SHIFT' : 'SWITCH TO DAY SHIFT'}
             </div>
           </Html>
         )}
@@ -828,12 +887,15 @@ export function LabScene() {
         {ROLES.map((nb, i) => (
           <NotebookMesh
             key={nb.id}
+            indexNum={i + 1}
             roleId={nb.id}
             orgShort={nb.orgShort}
+            roleTitle={nb.title}
             color={nb.spineColor}
-            zPos={-0.375 + i * 0.15}
+            zPos={0.375 - i * 0.15}
             thickness={0.044 + (i % 2) * 0.008}
             selected={activeObject === 'experience-shelf' && activeRoleId === nb.id}
+            fontRev={fontRev}
             onSelect={() => selectRole(nb.id)}
           />
         ))}
@@ -873,8 +935,8 @@ export function LabScene() {
           <NormalizedGLB
             url="./models/Chair_3.glb"
             targetHeight={0.85}
-            position={[1.05, 0, 0.35]}
-            rotation={[0, 2.25, 0]}
+            position={[1.12, 0, 0.98]}
+            rotation={[0, 2.45, 0]}
             overrides={[
               { match: 'wood', color: '#4f3828', roughness: 0.65 },
               { match: 'cushin', color: '#2c3a55', roughness: 0.95 },
@@ -883,7 +945,7 @@ export function LabScene() {
           <NormalizedGLB
             url="./models/Light_Floor1.glb"
             targetHeight={1.6}
-            position={[0.45, 0, 0.92]}
+            position={[0.45, 0, 1.02]}
             overrides={[
               { match: 'light', color: '#fff3d6', emissive: '#ffc27a', emissiveIntensity: isDay ? 0.25 : 1.0 },
               { match: 'metal', color: '#9aa0a6', metalness: 0.85, roughness: 0.38 },
@@ -892,16 +954,17 @@ export function LabScene() {
           />
         </Suspense>
 
-        {/* N9: Exact measured Bookshelf.glb shelf surfaces (1.314m upper, 1.052m lower -> books sit flush with >=2cm top gap) */}
+        {/* Books #01 -> #20 left-to-right (+0.34 -> -0.308), sitting flush on 1.314m & 1.052m shelf surfaces */}
         {bookSpecs.map(({ r, h, t, d, tilt, color }, i) => {
           const perRow = Math.ceil(bookSpecs.length / 2);
           const row = i < perRow ? 0 : 1;
           const col = i % perRow;
           const shelfTopY = row === 0 ? 1.314 : 1.052;
-          const sz = -0.34 + col * 0.072;
+          const sz = 0.34 - col * 0.072;
           return (
             <SpineMesh
               key={r.slug}
+              indexNum={i + 1}
               slug={r.slug}
               label={r.spineLabel}
               color={color}
@@ -909,21 +972,11 @@ export function LabScene() {
               dims={[d, h, t]}
               tilt={tilt}
               selected={activeObject === 'reading-shelf' && activeReflectionSlug === r.slug}
+              fontRev={fontRev}
               onSelect={() => selectReflection(r.slug)}
             />
           );
         })}
-
-        {/* Shelf set dressing: stacked archive box on shelf 6 (1.575m) and ledger stack on shelf 2 (0.529m) */}
-        <RoundedBox args={[0.19, 0.14, 0.28]} radius={0.004} position={[0.02, 1.575 + 0.07, -0.18]} castShadow>
-          <meshStandardMaterial color="#e8e0cc" roughness={0.85} />
-        </RoundedBox>
-        <RoundedBox args={[0.18, 0.04, 0.24]} radius={0.004} position={[0.02, 0.529 + 0.02, 0.18]} castShadow>
-          <meshStandardMaterial color="#2e4a3a" roughness={0.88} />
-        </RoundedBox>
-        <RoundedBox args={[0.17, 0.036, 0.22]} radius={0.004} position={[0.02, 0.529 + 0.058, 0.17]} rotation={[0, 0.1, 0]} castShadow>
-          <meshStandardMaterial color="#5c2e35" roughness={0.88} />
-        </RoundedBox>
       </group>
 
       {/* =================== PROTOTYPE DISPLAY TABLE (2.4 x 0.9 m, h=0.85m, museum style) =================== */}
@@ -953,8 +1006,8 @@ export function LabScene() {
         <PrototypeModels projects={PROJECTS} />
       </group>
 
-      {/* =================== CS BENCH (Standing desk 0.90m, CRT, keyboard, mouse, lamp, rack, stool) =================== */}
-      <group position={[2.25, 0, -1.15]}>
+      {/* =================== CS BENCH rotated South toward Back Plaster Wall (zero void on CS / Stool) =================== */}
+      <group position={[1.78, 0, -1.58]} rotation={[0, 1.42, 0]}>
         {/* Standing walnut bench top (1.5 x 0.75 m, top at 0.90m) */}
         <RoundedBox args={[0.75, 0.04, 1.5]} radius={0.01} position={[0, 0.88, 0]} castShadow receiveShadow>
           <meshStandardMaterial map={woodTex} roughness={0.65} />
@@ -1053,7 +1106,7 @@ export function LabScene() {
           <NormalizedGLB
             url="./models/Light_Desk.glb"
             targetHeight={0.44}
-            position={[-0.12, 0.9, 0.62]}
+            position={[0.04, 0.9, 0.62]}
             rotation={[0, -2.55, 0]}
             overrides={[
               { match: 'white', color: '#fff3d6', emissive: '#ffb454', emissiveIntensity: isDay ? 0.3 : 1.0 },
@@ -1115,60 +1168,82 @@ export function LabScene() {
           </mesh>
           {stoolHovered && (
             <Html position={[0, 0.78, 0]} center>
-              <div className="hover-tooltip">Sit at terminal</div>
+              <div className="hover-tooltip">SIT AT TERMINAL</div>
             </Html>
           )}
         </group>
+      </group>
 
-        {/* N7 + P2 + Section 7: Detailed open-frame 19" Server Rack facing SSW so Back Wall plaster sits behind it */}
-        <group
-          position={[0.9, 0.82, -0.81]}
-          rotation={[0, 0.95, 0]}
-          onClick={(e) => {
-            e.stopPropagation();
-            selectObject('cs-rack');
-          }}
-        >
-          <RoundedBox args={[0.62, 1.64, 0.54]} radius={0.012} castShadow receiveShadow>
-            <meshStandardMaterial color="#313640" metalness={0.55} roughness={0.48} />
-          </RoundedBox>
-          {/* Brushed steel front bezel surround & top plate so rack never reads as a black box */}
-          <RoundedBox args={[0.65, 0.04, 0.56]} radius={0.006} position={[0, 0.82, 0]} castShadow>
-            <meshStandardMaterial map={steelTex} color="#8b929c" metalness={0.78} roughness={0.38} />
-          </RoundedBox>
-          <RoundedBox args={[0.04, 1.62, 0.56]} radius={0.005} position={[-0.3, 0, 0]} castShadow>
-            <meshStandardMaterial map={steelTex} color="#767d87" metalness={0.75} roughness={0.4} />
-          </RoundedBox>
-          <mesh position={[-0.322, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
-            <planeGeometry args={[0.48, 1.54]} />
-            <meshStandardMaterial map={rackTex} roughness={0.45} metalness={0.45} />
-          </mesh>
-          {/* Side steel louver strips on +z side visible in overview */}
-          {[-0.45, 0.05, 0.48].map((vy, li) => (
-            <RoundedBox key={li} args={[0.38, 0.035, 0.012]} radius={0.002} position={[0.04, vy, 0.272]}>
-              <meshStandardMaterial color="#7d848e" metalness={0.78} roughness={0.38} />
-            </RoundedBox>
-          ))}
-          {/* Brushed aluminum rack handles + telemetry LEDs */}
-          {[0.58, 0.28, -0.02, -0.32, -0.62].map((ry, i) => (
-            <group key={i} position={[-0.32, ry, 0]}>
-              <RoundedBox args={[0.02, 0.014, 0.09]} radius={0.002} position={[0, 0, -0.18]} castShadow>
+      {/* =================== MACHINE RACK (4 Clickable Category Plates matching 32/32 Skills, aimed SW for full back-wall backing) =================== */}
+      <group
+        position={[3.02, 0.82, -1.86]}
+        rotation={[0, 1.62, 0]}
+        onClick={(e) => {
+          e.stopPropagation();
+          selectObject('cs-rack');
+        }}
+      >
+        <RoundedBox args={[0.62, 1.64, 0.54]} radius={0.012} castShadow receiveShadow>
+          <meshStandardMaterial color="#313640" metalness={0.55} roughness={0.48} />
+        </RoundedBox>
+        <RoundedBox args={[0.65, 0.04, 0.56]} radius={0.006} position={[0, 0.82, 0]} castShadow>
+          <meshStandardMaterial map={steelTex} color="#8b929c" metalness={0.78} roughness={0.38} />
+        </RoundedBox>
+        <RoundedBox args={[0.04, 1.62, 0.56]} radius={0.005} position={[-0.3, 0, 0]} castShadow>
+          <meshStandardMaterial map={steelTex} color="#767d87" metalness={0.75} roughness={0.4} />
+        </RoundedBox>
+        {SKILLS.groups.map((grp, gi) => {
+          const py = 0.52 - gi * 0.34;
+          const isGroupSelected = activeObject === 'cs-rack' && activeSkillGroupId === grp.id;
+          return (
+            <group
+              key={grp.id}
+              position={[-0.322, py, 0]}
+              onPointerOver={(e) => {
+                e.stopPropagation();
+                setHoveredSkillId(grp.id);
+                document.body.style.cursor = 'pointer';
+              }}
+              onPointerOut={() => {
+                setHoveredSkillId(null);
+                document.body.style.cursor = 'auto';
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                selectSkillGroup(grp.id);
+              }}
+            >
+              <mesh rotation={[0, -Math.PI / 2, 0]}>
+                <planeGeometry args={[0.48, 0.24]} />
+                <meshStandardMaterial map={rackPlateTextures[gi]} roughness={0.45} metalness={0.4} />
+              </mesh>
+              <RoundedBox args={[0.018, 0.014, 0.09]} radius={0.002} position={[0.002, 0, -0.18]} castShadow>
                 <meshStandardMaterial color="#9aa0a6" metalness={0.85} roughness={0.32} />
               </RoundedBox>
-              <mesh position={[0, 0, 0.2]}>
-                <sphereGeometry args={[0.009, 8, 8]} />
+              <mesh position={[0.002, 0, 0.2]}>
+                <sphereGeometry args={[0.008, 8, 8]} />
                 <meshStandardMaterial
                   ref={(el) => {
-                    rackLedsRef.current[i] = el;
+                    rackLedsRef.current[gi] = el;
                   }}
-                  color={i % 2 === 0 ? '#38BDF8' : '#ffb454'}
-                  emissive={i % 2 === 0 ? '#38BDF8' : '#ffb454'}
-                  emissiveIntensity={0.8}
+                  color={isGroupSelected ? '#d8a24a' : '#b89658'}
+                  emissive={isGroupSelected ? '#d8a24a' : '#b89658'}
+                  emissiveIntensity={isGroupSelected ? 1.1 : 0.6}
                 />
               </mesh>
+              {hoveredSkillId === grp.id && (
+                <Html position={[-0.14, 0.14, 0]} center>
+                  <div className="hover-tooltip">{grp.rackLabel}</div>
+                </Html>
+              )}
             </group>
-          ))}
-        </group>
+          );
+        })}
+        {[-0.45, 0.05, 0.48].map((vy, li) => (
+          <RoundedBox key={li} args={[0.38, 0.035, 0.012]} radius={0.002} position={[0.04, vy, 0.272]}>
+            <meshStandardMaterial color="#7d848e" metalness={0.78} roughness={0.38} />
+          </RoundedBox>
+        ))}
       </group>
 
       {/* =================== STATS BENCH (Drafting table 1.2x0.85m tilted 15deg + Plotter) =================== */}
@@ -1263,7 +1338,7 @@ export function LabScene() {
             </RoundedBox>
             <mesh position={[-0.036, 0.01, 0]}>
               <sphereGeometry args={[0.007, 8, 8]} />
-              <meshStandardMaterial color="#10B981" emissive="#10B981" emissiveIntensity={0.85} />
+              <meshStandardMaterial color="#d8a24a" emissive="#d8a24a" emissiveIntensity={0.85} />
             </mesh>
           </group>
         </group>
@@ -1392,18 +1467,6 @@ export function LabScene() {
         </group>
       </group>
 
-      {/* Wall Coat Rack */}
-      <Suspense fallback={null}>
-        <NormalizedGLB
-          url="./models/coatRack.glb"
-          targetWidth={0.45}
-          position={[-3.32, 1.55, -2.35]}
-          overrides={[
-            { match: 'wood', color: '#5a4030', roughness: 0.65 },
-            { match: 'metal', color: '#9aa0a6', metalness: 0.85, roughness: 0.35 },
-          ]}
-        />
-      </Suspense>
     </>
   );
 }

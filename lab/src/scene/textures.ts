@@ -1,6 +1,17 @@
 import * as THREE from 'three';
+import { SkillGroup } from '../content/about';
 
 const CACHE = new Map<string, THREE.CanvasTexture>();
+
+export function clearTypographyTextures(): void {
+  const prefixes = ['chalkboard', 'placard-', 'spine-', 'binder-', 'rack-plate-', 'frame-', 'resume-clipboard'];
+  for (const [k, tex] of CACHE.entries()) {
+    if (prefixes.some((p) => k.startsWith(p))) {
+      tex.dispose();
+      CACHE.delete(k);
+    }
+  }
+}
 
 function finalizeTex(key: string, canvas: HTMLCanvasElement, repeatX = 1, repeatY = 1): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas);
@@ -15,7 +26,6 @@ function finalizeTex(key: string, canvas: HTMLCanvasElement, repeatX = 1, repeat
   return tex;
 }
 
-// Section 7: Walnut floor (staggered hardwood planks, continuous subtle grain, no repetitive tick-marks)
 export function makeWalnutFloorTexture(): THREE.CanvasTexture {
   const key = 'walnut-floor';
   if (CACHE.has(key)) return CACHE.get(key)!;
@@ -46,7 +56,6 @@ export function makeWalnutFloorTexture(): THREE.CanvasTexture {
       ctx.fillStyle = `rgb(${r},${g},${b})`;
       ctx.fillRect(cursor, y, segW, plankH);
 
-      // Long grain streaks across entire plank length
       for (let s = 0; s < 10; s++) {
         const sy = y + 3 + rand() * (plankH - 6);
         ctx.strokeStyle = rand() > 0.48 ? 'rgba(28, 17, 10, 0.14)' : 'rgba(148, 108, 76, 0.08)';
@@ -60,14 +69,12 @@ export function makeWalnutFloorTexture(): THREE.CanvasTexture {
         ctx.stroke();
       }
 
-      // Subtle thin cross joint between planks
       if (cursor > 0) {
         ctx.fillStyle = 'rgba(24, 14, 8, 0.42)';
         ctx.fillRect(cursor, y, 1.5, plankH);
       }
       cursor += segW;
     }
-    // Thin horizontal plank groove
     ctx.fillStyle = 'rgba(20, 12, 7, 0.52)';
     ctx.fillRect(0, y, w, 1.2);
   }
@@ -98,7 +105,6 @@ export function makeWoodTexture(baseHex = '#5f4332'): THREE.CanvasTexture {
   return finalizeTex(key, c);
 }
 
-// Section 7: Wall plaster (#cfc4ae, organic fine stipple without periodic vertical striping)
 export function makeWallPlasterTexture(): THREE.CanvasTexture {
   const key = 'wall-plaster';
   if (CACHE.has(key)) return CACHE.get(key)!;
@@ -140,49 +146,47 @@ export function makeBrushedSteelTexture(): THREE.CanvasTexture {
   return finalizeTex(key, c);
 }
 
-// Section 7 + 8: Chalkboard (base #232b28, dust noise, smudge ellipses, jittered chalk)
+// Section 1: Chalkboard rendered in Instrument Serif section headings + JetBrains Mono notes (no fake oblique comic chalk)
 export function makeChalkboardTexture(): THREE.CanvasTexture {
-  const key = 'chalkboard';
+  const key = 'chalkboard-v2';
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 512;
+  c.width = 1536;
+  c.height = 768;
   const ctx = c.getContext('2d')!;
 
-  ctx.fillStyle = '#232b28';
-  ctx.fillRect(0, 0, 1024, 512);
+  ctx.fillStyle = '#212925';
+  ctx.fillRect(0, 0, 1536, 768);
 
-  // Erased smudge ellipses
-  for (let i = 0; i < 12; i++) {
-    ctx.fillStyle = 'rgba(244, 243, 239, 0.035)';
+  for (let i = 0; i < 14; i++) {
+    ctx.fillStyle = 'rgba(242, 239, 233, 0.032)';
     ctx.beginPath();
-    ctx.ellipse(90 + i * 78, 140 + ((i * 53) % 240), 75, 28, (i % 5) * 0.2, 0, Math.PI * 2);
+    ctx.ellipse(120 + i * 105, 190 + ((i * 73) % 380), 95, 34, (i % 5) * 0.2, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Dust specks (heavier near bottom tray)
   let s = 91;
   const rand = () => {
     s = (s * 48271) % 2147483647;
     return s / 2147483647;
   };
-  for (let i = 0; i < 2400; i++) {
-    const x = rand() * 1024;
-    const y = Math.pow(rand(), 0.72) * 512;
-    ctx.fillStyle = `rgba(244, 243, 239, ${(0.02 + rand() * 0.06).toFixed(3)})`;
-    ctx.fillRect(x, y, 1.5, 1.5);
+  for (let i = 0; i < 3600; i++) {
+    const x = rand() * 1536;
+    const y = Math.pow(rand(), 0.72) * 768;
+    ctx.fillStyle = `rgba(242, 239, 233, ${(0.018 + rand() * 0.05).toFixed(3)})`;
+    ctx.fillRect(x, y, 1.8, 1.8);
   }
 
-  ctx.strokeStyle = 'rgba(244, 243, 239, 0.14)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(242, 239, 233, 0.14)';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(340, 32);
-  ctx.lineTo(340, 480);
-  ctx.moveTo(680, 32);
-  ctx.lineTo(680, 480);
+  ctx.moveTo(510, 48);
+  ctx.lineTo(510, 720);
+  ctx.moveTo(1024, 48);
+  ctx.lineTo(1024, 720);
   ctx.stroke();
 
-  const drawJitterLine = (text: string, x: number, y: number, color: string, font: string, angleJitter: number) => {
+  const drawChalkLine = (text: string, x: number, y: number, color: string, font: string, angleJitter: number) => {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate((angleJitter * Math.PI) / 180);
@@ -193,63 +197,61 @@ export function makeChalkboardTexture(): THREE.CanvasTexture {
   };
 
   const drawBlock = (x: number, title: string, lines: string[]) => {
-    drawJitterLine(title, x, 66, 'rgba(245, 200, 110, 0.88)', 'bold 23px "Segoe Print", "Comic Sans MS", monospace', -0.35);
-    ctx.strokeStyle = 'rgba(245, 200, 110, 0.45)';
-    ctx.lineWidth = 2;
+    drawChalkLine(title, x, 102, 'rgba(216, 162, 74, 0.92)', '400 44px "Instrument Serif", Georgia, serif', -0.12);
+    ctx.strokeStyle = 'rgba(216, 162, 74, 0.48)';
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(x, 76);
-    ctx.lineTo(x + 250, 77);
+    ctx.moveTo(x, 118);
+    ctx.lineTo(x + 390, 119);
     ctx.stroke();
 
     lines.forEach((ln, idx) => {
-      const jit = ((idx % 2 === 0 ? 1 : -1) * 0.35);
-      drawJitterLine(ln, x, 122 + idx * 42, 'rgba(244, 243, 239, 0.85)', '20px "Segoe Print", "Bradley Hand", monospace', jit);
+      const jit = idx % 2 === 0 ? 0.14 : -0.14;
+      drawChalkLine(ln, x, 186 + idx * 64, 'rgba(242, 239, 233, 0.88)', '500 24px "JetBrains Mono", monospace', jit);
     });
   };
 
-  drawBlock(34, 'LINEAR ALGEBRA', [
+  drawBlock(48, 'Linear Algebra', [
     'A = Q Λ Q⁻¹',
-    'Avᵢ = λᵢ vᵢ',
+    'A vᵢ = λᵢ vᵢ',
     'Jacobi rotations (EFA)',
     "Horn's Parallel Analysis",
     'Promax oblique rotation',
   ]);
 
-  drawBlock(368, 'PROBABILITY', [
+  drawBlock(548, 'Probability', [
     'P(A|B) = P(B|A)P(A)/P(B)',
     'E[X] = Σ x · p(x)',
     'Var(X) = E[X²] − E[X]²',
     'W₁(P, Q) Wasserstein',
   ]);
 
-  drawBlock(704, 'DISCRETE MATH', [
+  drawBlock(1062, 'Discrete Math', [
     'G = (V, E)',
     'Base: P(0)',
     'Step: P(k) → P(k+1)',
     '∴ ∀n ∈ ℕ, P(n)',
   ]);
 
-  // Graph sketch in discrete column
-  const nodes: [number, number][] = [[750, 355], [860, 330], [940, 405], [795, 445]];
-  ctx.strokeStyle = 'rgba(244, 243, 239, 0.65)';
-  ctx.lineWidth = 2;
+  const nodes: [number, number][] = [[1130, 525], [1295, 495], [1410, 610], [1195, 668]];
+  ctx.strokeStyle = 'rgba(242, 239, 233, 0.62)';
+  ctx.lineWidth = 2.5;
   [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]].forEach(([a, b]) => {
     ctx.beginPath();
     ctx.moveTo(nodes[a][0], nodes[a][1]);
     ctx.lineTo(nodes[b][0], nodes[b][1]);
     ctx.stroke();
   });
-  ctx.fillStyle = 'rgba(244, 243, 239, 0.85)';
+  ctx.fillStyle = 'rgba(216, 162, 74, 0.9)';
   nodes.forEach(([nx, ny]) => {
     ctx.beginPath();
-    ctx.arc(nx, ny, 5.5, 0, Math.PI * 2);
+    ctx.arc(nx, ny, 7, 0, Math.PI * 2);
     ctx.fill();
   });
 
   return finalizeTex(key, c);
 }
 
-// Section 7 + 8: Paper plots for Stats bench & plotter
 export function makeStatsPlotTexture(kind: 'drafting' | 'plotter' = 'drafting'): THREE.CanvasTexture {
   const key = `stats-plot-${kind}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
@@ -261,7 +263,6 @@ export function makeStatsPlotTexture(kind: 'drafting' | 'plotter' = 'drafting'):
   ctx.fillStyle = '#f2ecdc';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Faint millimeter grid
   ctx.strokeStyle = 'rgba(43, 43, 43, 0.08)';
   ctx.lineWidth = 1;
   for (let p = 32; p < 490; p += 24) {
@@ -275,10 +276,10 @@ export function makeStatsPlotTexture(kind: 'drafting' | 'plotter' = 'drafting'):
     ctx.stroke();
   }
 
-  ctx.fillStyle = '#2b2b2b';
-  ctx.font = 'bold 14px monospace';
+  ctx.fillStyle = '#181816';
+  ctx.font = '500 13px "JetBrains Mono", monospace';
   if (kind === 'plotter') {
-    ctx.fillText('RESIDUALS vs FITTED // PRCA-24', 36, 36);
+    ctx.fillText('RESIDUALS VS FITTED // PRCA-24', 36, 36);
     ctx.strokeStyle = '#2b2b2b';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(40, 56, 432, 410);
@@ -292,14 +293,13 @@ export function makeStatsPlotTexture(kind: 'drafting' | 'plotter' = 'drafting'):
       const fx = 58 + (i / 65) * 395;
       const spread = 20 + (i / 65) * 110;
       const y = 261 + Math.sin(i * 2.3) * spread * 0.7 + Math.cos(i * 5.1) * spread * 0.3;
-      ctx.fillStyle = i % 5 === 0 ? '#10b981' : '#2b2b2b';
+      ctx.fillStyle = i % 5 === 0 ? '#a8782d' : '#2b2b2b';
       ctx.beginPath();
       ctx.arc(fx, y, 3.2, 0, Math.PI * 2);
       ctx.fill();
     }
   } else {
     ctx.fillText('N(0,1) DENSITY & REGRESSION // WISCURDS', 36, 36);
-    // Top: Normal bell curve
     ctx.strokeStyle = '#2b2b2b';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(36, 54, 440, 185);
@@ -312,18 +312,17 @@ export function makeStatsPlotTexture(kind: 'drafting' | 'plotter' = 'drafting'):
       if (px === 0) ctx.moveTo(sx, sy);
       else ctx.lineTo(sx, sy);
     }
-    ctx.strokeStyle = '#0f766e';
+    ctx.strokeStyle = '#a8782d';
     ctx.lineWidth = 2.2;
     ctx.stroke();
 
-    // Bottom: Scatter + regression line
     ctx.strokeStyle = '#2b2b2b';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(36, 265, 440, 210);
     ctx.beginPath();
     ctx.moveTo(54, 448);
     ctx.lineTo(458, 294);
-    ctx.strokeStyle = '#0f766e';
+    ctx.strokeStyle = '#a8782d';
     ctx.lineWidth = 1.8;
     ctx.stroke();
     ctx.fillStyle = '#2b2b2b';
@@ -340,28 +339,28 @@ export function makeStatsPlotTexture(kind: 'drafting' | 'plotter' = 'drafting'):
 }
 
 export function makePlacardTexture(title: string, metric: string, inDev = false): THREE.CanvasTexture {
-  const key = `placard-${title}-${metric}-${inDev}`;
+  const key = `placard-v2-${title}-${metric}-${inDev}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 280;
+  c.width = 768;
+  c.height = 420;
   const ctx = c.getContext('2d')!;
 
   ctx.fillStyle = '#f2ecdc';
-  ctx.fillRect(0, 0, 512, 280);
-  ctx.strokeStyle = 'rgba(24, 24, 28, 0.35)';
-  ctx.lineWidth = 5;
-  ctx.strokeRect(10, 10, 492, 260);
+  ctx.fillRect(0, 0, 768, 420);
+  ctx.strokeStyle = 'rgba(24, 24, 22, 0.36)';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(14, 14, 740, 392);
 
-  ctx.fillStyle = '#111827';
-  ctx.font = 'bold 40px "JetBrains Mono", monospace';
-  ctx.fillText(title.toUpperCase().slice(0, 16), 26, 76);
+  ctx.fillStyle = '#141412';
+  ctx.font = '500 58px "JetBrains Mono", monospace';
+  ctx.fillText(title.toUpperCase().slice(0, 16), 36, 112);
 
-  ctx.fillStyle = 'rgba(24, 24, 28, 0.42)';
-  ctx.fillRect(26, 98, 460, 3);
+  ctx.fillStyle = '#a8782d';
+  ctx.fillRect(36, 138, 696, 4);
 
-  ctx.fillStyle = '#1e293b';
-  ctx.font = '600 28px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#262624';
+  ctx.font = '500 38px "JetBrains Mono", monospace';
   const words = metric.split(' ');
   let line1 = '';
   let line2 = '';
@@ -369,190 +368,223 @@ export function makePlacardTexture(title: string, metric: string, inDev = false)
     if ((line1 + ' ' + w).trim().length <= 24) line1 = (line1 + ' ' + w).trim();
     else line2 = (line2 + ' ' + w).trim();
   }
-  ctx.fillText(line1, 26, 150);
-  if (line2) ctx.fillText(line2, 26, 188);
+  ctx.fillText(line1.toUpperCase(), 36, 212);
+  if (line2) ctx.fillText(line2.toUpperCase(), 36, 266);
 
   if (inDev) {
-    ctx.fillStyle = '#b45309';
-    ctx.font = 'bold 22px "JetBrains Mono", monospace';
-    ctx.fillText('IN DEVELOPMENT', 26, 242);
+    ctx.fillStyle = '#a8782d';
+    ctx.font = '500 30px "JetBrains Mono", monospace';
+    ctx.fillText('IN DEVELOPMENT', 36, 362);
   }
   return finalizeTex(key, c);
 }
 
-export function makeSpineLabelTexture(text: string, bgColor: string, textColor = '#f2ecdc'): THREE.CanvasTexture {
-  const key = `spine-v2-${text}-${bgColor}`;
-  if (CACHE.has(key)) return CACHE.get(key)!;
-  const c = document.createElement('canvas');
-  c.width = 384;
-  c.height = 768;
-  const ctx = c.getContext('2d')!;
-
-  ctx.fillStyle = bgColor;
-  ctx.fillRect(0, 0, 384, 768);
-
-  // Subtle cloth weave & raised leather bands
-  ctx.fillStyle = 'rgba(0,0,0,0.36)';
-  ctx.fillRect(0, 56, 384, 14);
-  ctx.fillRect(0, 698, 384, 14);
-
-  // High-contrast cream spine label plate
-  ctx.fillStyle = '#f2ecdc';
-  ctx.fillRect(42, 118, 300, 532);
-  ctx.strokeStyle = 'rgba(17, 24, 39, 0.55)';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(52, 128, 280, 512);
-
-  ctx.save();
-  ctx.translate(192, 384);
-  ctx.rotate(-Math.PI / 2);
-  ctx.fillStyle = '#111827';
-  ctx.font = 'bold 38px "JetBrains Mono", monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text.slice(0, 22), 0, 0);
-  ctx.restore();
-
-  void textColor;
-  return finalizeTex(key, c);
-}
-
-export function makeRackTexture(labels: string[]): THREE.CanvasTexture {
-  const key = 'rack-face';
+// Section 5 + 1: Legible cloth spine with cream vertical JetBrains Mono lettering (#e8e2d4) directly on cloth (no blank beige rectangles)
+export function makeSpineLabelTexture(indexNum: number, title: string, bgColor: string): THREE.CanvasTexture {
+  const key = `spine-v3-${indexNum}-${title}-${bgColor}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
   c.width = 512;
   c.height = 1024;
   const ctx = c.getContext('2d')!;
 
-  ctx.fillStyle = '#252930';
+  ctx.fillStyle = bgColor;
   ctx.fillRect(0, 0, 512, 1024);
 
-  const count = labels.length;
-  const slotH = Math.floor(960 / count);
-  labels.forEach((lbl, idx) => {
-    const y = 32 + idx * slotH;
-    ctx.fillStyle = '#313640';
-    ctx.fillRect(24, y, 464, slotH - 14);
-    ctx.strokeStyle = 'rgba(244, 243, 239, 0.16)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(24, y, 464, slotH - 14);
+  // Subtle top/bottom cloth binding rules
+  ctx.fillStyle = 'rgba(232, 226, 212, 0.35)';
+  ctx.fillRect(28, 52, 456, 8);
+  ctx.fillRect(28, 964, 456, 8);
 
-    // Mono label strip
-    ctx.fillStyle = '#f2ecdc';
-    ctx.fillRect(42, y + 18, 220, 34);
-    ctx.fillStyle = '#18181b';
-    ctx.font = 'bold 21px monospace';
-    ctx.fillText(lbl, 52, y + 42);
+  // Top catalog number in cream mono
+  ctx.fillStyle = '#e8e2d4';
+  ctx.font = '500 34px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(indexNum).padStart(2, '0'), 256, 104);
 
-    // Vent slits
-    ctx.fillStyle = '#14171c';
-    for (let v = 0; v < 5; v++) {
-      ctx.fillRect(290 + v * 26, y + 16, 12, slotH - 48);
-    }
-  });
+  // Vertical crisp book title in cream JetBrains Mono (#e8e2d4)
+  ctx.save();
+  ctx.translate(256, 540);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = '#e8e2d4';
+  ctx.font = '500 44px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(title.toUpperCase().slice(0, 18), 0, 0);
+  ctx.restore();
+
   return finalizeTex(key, c);
 }
 
-export function makeFrameTexture(title: string, lines: string[], accent: string): THREE.CanvasTexture {
-  const key = `frame-${title}`;
+// Section 5: Experience binder spine with legible JetBrains Mono Org + Role label
+export function makeNotebookSpineTexture(indexNum: number, orgShort: string, roleTitle: string, bgColor: string): THREE.CanvasTexture {
+  const key = `binder-v1-${indexNum}-${orgShort}-${bgColor}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
   c.width = 512;
-  c.height = 640;
+  c.height = 1024;
   const ctx = c.getContext('2d')!;
 
-  ctx.fillStyle = '#f2ecdc';
-  ctx.fillRect(0, 0, 512, 640);
-  ctx.strokeStyle = '#3a332a';
-  ctx.lineWidth = 8;
-  ctx.strokeRect(22, 22, 468, 596);
-  ctx.fillStyle = accent;
-  ctx.fillRect(46, 58, 110, 5);
-  ctx.fillStyle = '#18181b';
-  ctx.font = 'bold 30px Georgia, serif';
-  ctx.fillText(title, 46, 112);
-  ctx.fillStyle = '#334155';
-  ctx.font = '20px monospace';
-  lines.forEach((ln, i) => ctx.fillText(ln, 46, 174 + i * 44));
+  ctx.fillStyle = bgColor;
+  ctx.fillRect(0, 0, 512, 1024);
+
+  ctx.fillStyle = 'rgba(242, 236, 220, 0.92)';
+  ctx.fillRect(44, 110, 424, 796);
+  ctx.strokeStyle = '#262624';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(54, 120, 404, 776);
+
+  ctx.save();
+  ctx.translate(256, 508);
+  ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#141412';
+  ctx.font = '700 42px "JetBrains Mono", monospace';
+  ctx.fillText(`${String(indexNum).padStart(2, '0')} ${orgShort.toUpperCase().slice(0, 18)}`, 0, -24);
+  ctx.fillStyle = '#4a4742';
+  ctx.font = '500 28px "JetBrains Mono", monospace';
+  ctx.fillText(roleTitle.toUpperCase().slice(0, 24), 0, 34);
+  ctx.restore();
+
   return finalizeTex(key, c);
 }
 
-export function makeWindowExteriorTexture(isDay: boolean): THREE.CanvasTexture {
-  const key = `window-ext-${isDay ? 'day' : 'night'}`;
+// Section 5: Individual clickable category plate on Server Rack (LANGUAGES 9 / FRAMEWORKS 10 / CLOUD+DATA 7 / DEV TOOLS 6)
+export function makeRackPlateTexture(group: SkillGroup, isActive: boolean): THREE.CanvasTexture {
+  const key = `rack-plate-${group.id}-${isActive ? 'act' : 'idle'}`;
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const c = document.createElement('canvas');
+  c.width = 768;
+  c.height = 240;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = isActive ? '#221f1a' : '#262930';
+  ctx.fillRect(0, 0, 768, 240);
+  ctx.strokeStyle = isActive ? '#d8a24a' : 'rgba(242, 239, 233, 0.22)';
+  ctx.lineWidth = isActive ? 6 : 3;
+  ctx.strokeRect(8, 8, 752, 224);
+
+  // Cream mono category badge
+  ctx.fillStyle = isActive ? '#d8a24a' : '#f2ecdc';
+  ctx.fillRect(32, 34, 340, 58);
+  ctx.fillStyle = '#141412';
+  ctx.font = '700 32px "JetBrains Mono", monospace';
+  ctx.fillText(group.rackLabel, 50, 74);
+
+  // Preview of included tools on plate
+  ctx.fillStyle = '#c9c6c0';
+  ctx.font = '500 24px "JetBrains Mono", monospace';
+  const preview = group.items.slice(0, 4).join(' · ').toUpperCase();
+  ctx.fillText(preview.slice(0, 32), 32, 146);
+  const restCount = group.items.length > 4 ? `+${group.items.length - 4} MORE IN PANEL` : `${group.items.length} TOOLS TOTAL`;
+  ctx.fillStyle = '#8a8782';
+  ctx.font = '500 20px "JetBrains Mono", monospace';
+  ctx.fillText(restCount, 32, 194);
+
+  // Machined vent slits on right side
+  ctx.fillStyle = '#121316';
+  for (let v = 0; v < 5; v++) {
+    ctx.fillRect(580 + v * 30, 40, 14, 156);
+  }
+
+  return finalizeTex(key, c);
+}
+
+// Section 1 + 4: Wall frames in Instrument Serif + JetBrains Mono (shows all 7 certs legibly)
+export function makeFrameTexture(title: string, lines: string[], accent = '#d8a24a'): THREE.CanvasTexture {
+  const key = `frame-v2-${title}`;
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const c = document.createElement('canvas');
+  c.width = 768;
+  c.height = 960;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = '#f2ecdc';
+  ctx.fillRect(0, 0, 768, 960);
+  ctx.strokeStyle = '#3a332a';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(28, 28, 712, 904);
+  ctx.fillStyle = accent;
+  ctx.fillRect(62, 74, 140, 6);
+
+  ctx.fillStyle = '#141412';
+  ctx.font = '400 62px "Instrument Serif", Georgia, serif';
+  ctx.fillText(title, 62, 152);
+
+  ctx.fillStyle = '#262624';
+  const fontSize = lines.length >= 7 ? 24 : 28;
+  const stepY = lines.length >= 7 ? 88 : 96;
+  ctx.font = `500 ${fontSize}px "JetBrains Mono", monospace`;
+  lines.forEach((ln, i) => ctx.fillText(ln, 62, 244 + i * stepY));
+  return finalizeTex(key, c);
+}
+
+// Med #12: Soft architectural window sky + campus horizon parallax instead of cartoon triangle mountain poster
+export function makeWindowExteriorTexture(isDay: boolean, layer: 'sky' | 'horizon' = 'sky'): THREE.CanvasTexture {
+  const key = `window-ext-v2-${isDay ? 'day' : 'night'}-${layer}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
   c.width = 512;
   c.height = 512;
   const ctx = c.getContext('2d')!;
 
-  const grad = ctx.createLinearGradient(0, 0, 0, 512);
-  if (isDay) {
-    grad.addColorStop(0, '#93c5fd');
-    grad.addColorStop(0.75, '#dbeafe');
-    grad.addColorStop(1, '#f8fafc');
-  } else {
-    grad.addColorStop(0, '#0b1a33');
-    grad.addColorStop(0.72, '#274b73');
-    grad.addColorStop(1, '#b35c2e');
-  }
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 512, 512);
-
-  if (!isDay) {
-    // Stars + soft moon halo
-    ctx.fillStyle = 'rgba(244, 243, 239, 0.75)';
-    for (let i = 0; i < 45; i++) {
-      ctx.fillRect((i * 97) % 500, (i * 53) % 240, 2, 2);
+  if (layer === 'sky') {
+    const grad = ctx.createLinearGradient(0, 0, 0, 512);
+    if (isDay) {
+      grad.addColorStop(0, '#7898b8');
+      grad.addColorStop(0.55, '#b6cade');
+      grad.addColorStop(1, '#dce3e8');
+    } else {
+      grad.addColorStop(0, '#071122');
+      grad.addColorStop(0.65, '#132744');
+      grad.addColorStop(1, '#2d3f54');
     }
-    const mg = ctx.createRadialGradient(360, 120, 18, 360, 120, 72);
-    mg.addColorStop(0, 'rgba(242, 236, 220, 0.95)');
-    mg.addColorStop(0.35, 'rgba(242, 236, 220, 0.35)');
-    mg.addColorStop(1, 'rgba(242, 236, 220, 0)');
-    ctx.fillStyle = mg;
-    ctx.beginPath();
-    ctx.arc(360, 120, 72, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#f2ecdc';
-    ctx.beginPath();
-    ctx.arc(360, 120, 22, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
+
+    if (!isDay) {
+      ctx.fillStyle = 'rgba(242, 239, 233, 0.55)';
+      for (let i = 0; i < 36; i++) {
+        ctx.fillRect((i * 113) % 490, (i * 61) % 240, 1.5, 1.5);
+      }
+      const mg = ctx.createRadialGradient(365, 118, 12, 365, 118, 68);
+      mg.addColorStop(0, 'rgba(242, 236, 220, 0.9)');
+      mg.addColorStop(0.35, 'rgba(242, 236, 220, 0.25)');
+      mg.addColorStop(1, 'rgba(242, 236, 220, 0)');
+      ctx.fillStyle = mg;
+      ctx.beginPath();
+      ctx.arc(365, 118, 68, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      const sg = ctx.createRadialGradient(370, 108, 16, 370, 108, 150);
+      sg.addColorStop(0, 'rgba(255, 250, 234, 0.9)');
+      sg.addColorStop(0.45, 'rgba(255, 244, 214, 0.35)');
+      sg.addColorStop(1, 'rgba(255, 244, 214, 0)');
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(370, 108, 150, 0, Math.PI * 2);
+      ctx.fill();
+    }
   } else {
-    // Bright morning sun glow & soft atmospheric cloud haze for real daylight
-    const sg = ctx.createRadialGradient(370, 110, 16, 370, 110, 130);
-    sg.addColorStop(0, 'rgba(255, 250, 232, 0.98)');
-    sg.addColorStop(0.4, 'rgba(255, 240, 200, 0.45)');
-    sg.addColorStop(1, 'rgba(255, 240, 200, 0)');
-    ctx.fillStyle = sg;
-    ctx.beginPath();
-    ctx.arc(370, 110, 130, 0, Math.PI * 2);
-    ctx.fill();
+    // Distant subtle architectural silhouette + oak tree crown masses (no sharp triangle poster)
+    ctx.clearRect(0, 0, 512, 512);
+    ctx.fillStyle = isDay ? '#566473' : '#0f1b2c';
+    ctx.fillRect(0, 392, 512, 120);
+    // Low lab hall roof blocks
+    ctx.fillRect(28, 344, 110, 52);
+    ctx.fillRect(160, 360, 74, 38);
+    ctx.fillRect(360, 336, 122, 60);
+    // Organic rounded tree canopy border
+    ctx.fillStyle = isDay ? '#3c4b42' : '#0a1320';
+    for (let cx = 20; cx < 520; cx += 48) {
+      const r = 28 + ((cx * 17) % 16);
+      ctx.beginPath();
+      ctx.arc(cx, 398, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillRect(0, 410, 512, 102);
   }
-
-  // Far mountain silhouette
-  ctx.fillStyle = isDay ? '#64748b' : '#16283f';
-  ctx.beginPath();
-  ctx.moveTo(0, 410);
-  ctx.lineTo(120, 320);
-  ctx.lineTo(260, 385);
-  ctx.lineTo(390, 310);
-  ctx.lineTo(512, 370);
-  ctx.lineTo(512, 512);
-  ctx.lineTo(0, 512);
-  ctx.closePath();
-  ctx.fill();
-
-  // Near mountain silhouette
-  ctx.fillStyle = isDay ? '#475569' : '#0e1c2e';
-  ctx.beginPath();
-  ctx.moveTo(0, 445);
-  ctx.lineTo(180, 375);
-  ctx.lineTo(320, 425);
-  ctx.lineTo(512, 390);
-  ctx.lineTo(512, 512);
-  ctx.lineTo(0, 512);
-  ctx.closePath();
-  ctx.fill();
 
   return finalizeTex(key, c);
 }
@@ -602,32 +634,32 @@ export function makeClockFaceTexture(date: Date): THREE.CanvasTexture {
 }
 
 export function makeResumeClipboardTexture(): THREE.CanvasTexture {
-  const key = 'resume-clipboard';
+  const key = 'resume-clipboard-v2';
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 340;
+  c.width = 512;
+  c.height = 680;
   const ctx = c.getContext('2d')!;
   ctx.fillStyle = '#f2ecdc';
-  ctx.fillRect(0, 0, 256, 340);
+  ctx.fillRect(0, 0, 512, 680);
 
-  ctx.fillStyle = '#18181b';
-  ctx.font = 'bold 20px Georgia, serif';
-  ctx.fillText('Dhruv Kithany', 20, 48);
-  ctx.font = '10px monospace';
-  ctx.fillStyle = '#475569';
-  ctx.fillText('CS · Statistics · Math', 20, 68);
-  ctx.fillRect(20, 80, 216, 2);
+  ctx.fillStyle = '#141412';
+  ctx.font = '400 44px "Instrument Serif", Georgia, serif';
+  ctx.fillText('Dhruv Kithany', 40, 96);
+  ctx.font = '500 20px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#4a4742';
+  ctx.fillText('CS · STATS · MATH | DEC 2027', 40, 134);
+  ctx.fillRect(40, 156, 432, 4);
 
   ['EDUCATION', 'EXPERIENCE', 'PROJECTS', 'SKILLS'].forEach((hdr, i) => {
-    const y = 108 + i * 56;
-    ctx.fillStyle = '#18181b';
-    ctx.font = 'bold 11px monospace';
-    ctx.fillText(hdr, 20, y);
-    ctx.fillStyle = 'rgba(24,24,28,0.22)';
-    ctx.fillRect(20, y + 10, 195, 4);
-    ctx.fillRect(20, y + 20, 175, 4);
-    ctx.fillRect(20, y + 30, 188, 4);
+    const y = 216 + i * 110;
+    ctx.fillStyle = '#141412';
+    ctx.font = '500 22px "JetBrains Mono", monospace';
+    ctx.fillText(hdr, 40, y);
+    ctx.fillStyle = 'rgba(20, 20, 18, 0.22)';
+    ctx.fillRect(40, y + 18, 390, 8);
+    ctx.fillRect(40, y + 38, 350, 8);
+    ctx.fillRect(40, y + 58, 376, 8);
   });
   return finalizeTex(key, c);
 }

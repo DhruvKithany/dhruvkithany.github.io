@@ -2,9 +2,9 @@ import { Reflection } from './types';
 import { portfolioUrl } from './site';
 
 export const WRITING_META = {
-  eyebrow: "WRITING // THE LANGUAGES THAT DON'T COMPILE",
+  eyebrow: '// WRITING · 20 REFLECTIONS',
   heading: "The Languages That Don't Compile",
-  tagline: 'Notes on twenty books, plays, and poems alongside engineering work.',
+  tagline: 'Critical notes on twenty books, plays, and poems read alongside engineering work.',
   indexUrl: portfolioUrl('writing.html'),
 };
 

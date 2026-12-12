@@ -1,14 +1,16 @@
 import { PanelLink, StatItem } from './types';
 import { ROLES } from './roles';
-import { PROJECTS } from './projects';
+import { EDUCATION } from './education';
 
 export interface SkillGroup {
+  id: string;
   name: string;
+  rackLabel: string;
   items: string[];
 }
 
 export const ABOUT = {
-  eyebrow: 'ABOUT // DHRUV KITHANY',
+  eyebrow: '// ABOUT · DHRUV KITHANY',
   heading: 'Triple-major systems and machine learning researcher.',
   bio: 'Undergraduate researcher at UW–Madison (Aug 2025 – Dec 2027) pursuing a B.S. in Computer Science, Statistics, and Mathematics (Programming & Computing concentration), plus a Certificate in Data Science.',
   nowLine:
@@ -19,9 +21,9 @@ export const ABOUT = {
     'Labs: AEPO Lab (speech masking), IDiA Lab (stroke MRI), WISCURDS (LLM evals). Type "help" to explore.',
   stats: [
     { value: '3 + Cert', label: 'CS · Stats · Math + DS' },
-    { value: 'Dec 2027', label: 'UW–Madison' },
-    { value: String(ROLES.length), label: 'Research & eng roles' },
-    { value: String(PROJECTS.length), label: 'Shipped systems' },
+    { value: 'Dec 2027', label: 'UW–Madison graduation' },
+    { value: String(ROLES.length), label: 'Research & Eng Roles', flyTo: 'experience-shelf', href: '#/experience' },
+    { value: String(EDUCATION.certifications.length), label: 'Certifications', flyTo: 'wall-frames', href: '#/education#certs' },
   ] as StatItem[],
   links: [
     {
@@ -30,32 +32,39 @@ export const ABOUT = {
       flyTo: 'cs-terminal',
     },
     {
-      label: 'See experience',
-      href: '#/experience',
-      flyTo: 'experience-shelf',
+      label: 'Education & Certifications',
+      href: '#/education#certs',
+      flyTo: 'wall-frames',
     },
   ] as PanelLink[],
 };
 
 export const SKILLS = {
-  eyebrow: 'TECHNICAL SKILLS // TOOLING',
+  eyebrow: '// TECHNICAL SKILLS · 32 TOOLS',
   heading: 'Languages, frameworks, cloud, and developer tools.',
-  rackLabels: ['PyTorch', 'Azure OpenAI', 'Databricks', 'C++20', 'R'],
   groups: [
     {
+      id: 'languages',
       name: 'Languages',
+      rackLabel: 'LANGUAGES · 9',
       items: ['Python', 'Java', 'C/C++', 'SQL', 'NoSQL', 'JavaScript/TypeScript', 'R', 'Ruby', 'HTML/CSS'],
     },
     {
+      id: 'frameworks',
       name: 'Frameworks & Libraries',
+      rackLabel: 'FRAMEWORKS · 10',
       items: ['TensorFlow', 'Keras', 'PyTorch', 'Scikit-learn', 'Pandas', 'NumPy', 'OpenCV', 'MediaPipe', 'React', 'Node.js'],
     },
     {
+      id: 'cloud-data',
       name: 'Cloud & Data',
+      rackLabel: 'CLOUD + DATA · 7',
       items: ['Azure', 'Azure OpenAI', 'Databricks', 'Power BI', 'Power Automate', 'MongoDB', 'MySQL'],
     },
     {
+      id: 'dev-tools',
       name: 'Dev Tools',
+      rackLabel: 'DEV TOOLS · 6',
       items: ['Git', 'GitHub Actions', 'pytest', 'REST APIs', 'Microsoft Graph API', 'Copilot Studio'],
     },
   ] as SkillGroup[],

@@ -4,6 +4,7 @@ import { CAMERA_PRESETS, OBJECT_MAP, TOUR_ORDER } from '../content/site';
 import { ROLES } from '../content/roles';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS } from '../content/reflections';
+import { SKILLS } from '../content/about';
 
 interface LabState {
   entered: boolean;
@@ -11,6 +12,9 @@ interface LabState {
   activeObject: ObjectKey | null;
   activeRoleId: string;
   activeProjectId: string;
+  projectsFocused: boolean;
+  activeSkillGroupId: string | null;
+  activePanelAnchor: string | null;
   activeReflectionSlug: string | null;
   cameraPreset: PresetKey;
   previousPreset: PresetKey;
@@ -29,10 +33,12 @@ interface LabState {
   setEntered: (v: boolean) => void;
   setManualOrbit: (v: boolean) => void;
   selectPreset: (preset: PresetKey) => void;
-  selectObject: (obj: ObjectKey, subId?: string) => void;
+  selectObject: (obj: ObjectKey, subId?: string, anchor?: string | null) => void;
   selectRole: (roleId: string) => void;
   selectProject: (projectId: string) => void;
+  selectSkillGroup: (groupId: string) => void;
   selectReflection: (slug: string) => void;
+  startTour: () => void;
   closePanel: () => void;
   standUp: () => void;
   toggleLabels: () => void;
@@ -75,7 +81,7 @@ function objectToHash(obj: ObjectKey, state: LabState): string {
     case 'cs-terminal':
       return '#/cs';
     case 'cs-rack':
-      return '#/skills';
+      return state.activeSkillGroupId ? `#/skills/${state.activeSkillGroupId}` : '#/skills';
     case 'cs-stool':
       return '#/cs/stool';
     case 'stats-table':
@@ -85,11 +91,11 @@ function objectToHash(obj: ObjectKey, state: LabState): string {
     case 'experience-shelf':
       return `#/experience/${state.activeRoleId}`;
     case 'projects-table':
-      return `#/projects/${state.activeProjectId}`;
+      return state.projectsFocused ? `#/projects/${state.activeProjectId}` : '#/projects';
     case 'reading-shelf':
       return state.activeReflectionSlug ? `#/reading/${state.activeReflectionSlug}` : '#/reading';
     case 'wall-frames':
-      return '#/education';
+      return state.activePanelAnchor ? `#/education#${state.activePanelAnchor}` : '#/education';
     case 'front-desk':
       return '#/contact';
     case 'resume-clipboard':
@@ -100,7 +106,6 @@ function objectToHash(obj: ObjectKey, state: LabState): string {
 }
 
 export const useLabStore = create<LabState>((set, get) => ({
-  // B7: Preserve entered state in sessionStorage across accidental reloads/chrome toggles
   entered:
     typeof window !== 'undefined' &&
     window.sessionStorage.getItem('lab.entered') === 'true',
@@ -108,6 +113,9 @@ export const useLabStore = create<LabState>((set, get) => ({
   activeObject: null,
   activeRoleId: ROLES[0].id,
   activeProjectId: PROJECTS[0].id,
+  projectsFocused: false,
+  activeSkillGroupId: null,
+  activePanelAnchor: null,
   activeReflectionSlug: null,
   cameraPreset: 'lab',
   previousPreset: 'lab',
@@ -120,7 +128,6 @@ export const useLabStore = create<LabState>((set, get) => ({
       : 'night',
   seated: false,
   panelOpen: false,
-  // B9: Keep Contents collapsed by default so it does not auto-cover 22% of desktop scene
   contentsOpen: false,
   openAccordion: null,
   zoomDelta: 0,
@@ -149,6 +156,9 @@ export const useLabStore = create<LabState>((set, get) => ({
         previousPreset: 'lab',
         activeSection: 'neutral',
         activeObject: null,
+        projectsFocused: false,
+        activeSkillGroupId: null,
+        activePanelAnchor: null,
         panelOpen: false,
         seated: false,
         manualOrbit: false,
@@ -166,6 +176,9 @@ export const useLabStore = create<LabState>((set, get) => ({
       previousPreset: prevPreset,
       activeSection: cfg.accent,
       activeObject: nextObj,
+      projectsFocused: false,
+      activeSkillGroupId: null,
+      activePanelAnchor: null,
       panelOpen: Boolean(nextObj),
       seated: false,
       manualOrbit: false,
@@ -183,7 +196,7 @@ export const useLabStore = create<LabState>((set, get) => ({
     }
   },
 
-  selectObject: (obj, subId) => {
+  selectObject: (obj, subId, anchor = null) => {
     const cfg = OBJECT_MAP[obj];
     if (!cfg) return;
     const isStool = obj === 'cs-stool';
@@ -198,6 +211,7 @@ export const useLabStore = create<LabState>((set, get) => ({
       cameraPreset: cfg.preset,
       activeSection: cfg.section,
       activeObject: obj,
+      activePanelAnchor: anchor,
       panelOpen: !isStool,
       seated: isStool,
       manualOrbit: false,
@@ -206,8 +220,14 @@ export const useLabStore = create<LabState>((set, get) => ({
       announcementText: isStool ? 'Seated at CS terminal. Type "help" or press Escape to stand.' : `Opened ${cfg.label}`,
     };
     if (obj === 'experience-shelf') patch.activeRoleId = subId || ROLES[0].id;
-    else if (obj === 'projects-table') patch.activeProjectId = subId || PROJECTS[0].id;
-    else if (obj === 'reading-shelf') patch.activeReflectionSlug = subId || null;
+    else if (obj === 'projects-table') {
+      patch.activeProjectId = subId || PROJECTS[0].id;
+      patch.projectsFocused = Boolean(subId);
+    } else if (obj === 'cs-rack') {
+      patch.activeSkillGroupId = subId || null;
+    } else if (obj === 'reading-shelf') {
+      patch.activeReflectionSlug = subId || null;
+    }
 
     set(patch);
     syncHash(objectToHash(obj, get()));
@@ -223,12 +243,21 @@ export const useLabStore = create<LabState>((set, get) => ({
     get().selectObject('projects-table', projectId);
   },
 
+  selectSkillGroup: (groupId) => {
+    if (!SKILLS.groups.some((g) => g.id === groupId)) return;
+    get().selectObject('cs-rack', groupId);
+  },
+
   selectReflection: (slug) => {
     if (!REFLECTIONS.some((r) => r.slug === slug)) return;
     get().selectObject('reading-shelf', slug);
   },
 
-  // Close/Escape returns camera cleanly to previousPreset, preset pressed state & hash synced
+  startTour: () => {
+    get().setEntered(true);
+    get().selectObject(TOUR_ORDER[0]);
+  },
+
   closePanel: () => {
     const prev = get().previousPreset || 'lab';
     const prevCfg = CAMERA_PRESETS.find((p) => p.key === prev);
@@ -236,6 +265,9 @@ export const useLabStore = create<LabState>((set, get) => ({
     set((s) => ({
       panelOpen: false,
       activeObject: null,
+      projectsFocused: false,
+      activeSkillGroupId: null,
+      activePanelAnchor: null,
       seated: false,
       manualOrbit: false,
       openAccordion: null,
@@ -246,7 +278,6 @@ export const useLabStore = create<LabState>((set, get) => ({
     }));
   },
 
-  // Standing from stool returns to CS bench preset framing with CS panel & preserves lightingPreset (B1+B2)
   standUp: () => {
     syncHash('#/cs');
     set((s) => ({
@@ -290,13 +321,11 @@ export const useLabStore = create<LabState>((set, get) => ({
   toggleContents: () => set((s) => ({ contentsOpen: !s.contentsOpen })),
   setContentsOpen: (v) => set({ contentsOpen: v }),
 
-  // B4 + B5: Expand/collapse only (zero navigation/camera jump), single accordion at a time
   toggleAccordion: (group) =>
     set((s) => ({ openAccordion: s.openAccordion === group ? null : group })),
 
   requestZoom: (delta) => set((s) => ({ zoomDelta: s.zoomDelta + delta })),
 
-  // B8: Reset framing inside active section without returning to overview or closing panel
   resetSectionView: () =>
     set((s) => ({
       manualOrbit: false,
@@ -313,6 +342,9 @@ export const useLabStore = create<LabState>((set, get) => ({
       previousPreset: 'lab',
       activeSection: 'neutral',
       activeObject: null,
+      projectsFocused: false,
+      activeSkillGroupId: null,
+      activePanelAnchor: null,
       panelOpen: false,
       seated: false,
       manualOrbit: false,
@@ -370,11 +402,16 @@ export const useLabStore = create<LabState>((set, get) => ({
   },
 
   applyHash: (rawHash: string) => {
-    const clean = rawHash.replace(/^#\/?/, '').trim();
+    const [routePart, anchorPart] = rawHash.replace(/^#\/?/, '').split('#');
+    const clean = (routePart || '').trim();
+    const anchor = anchorPart ? anchorPart.trim() : null;
     if (!clean) {
       set({
         panelOpen: false,
         activeObject: null,
+        projectsFocused: false,
+        activeSkillGroupId: null,
+        activePanelAnchor: null,
         seated: false,
         manualOrbit: false,
         openAccordion: null,
@@ -385,16 +422,17 @@ export const useLabStore = create<LabState>((set, get) => ({
       return false;
     }
     const [seg, sub] = clean.split('/');
+    get().setEntered(true);
     switch (seg) {
       case 'about':
-        get().selectObject('about-overview');
+        get().selectObject('about-overview', undefined, anchor);
         return true;
       case 'cs':
         if (sub === 'stool') get().selectObject('cs-stool');
         else get().selectObject('cs-terminal');
         return true;
       case 'skills':
-        get().selectObject('cs-rack');
+        get().selectObject('cs-rack', sub && SKILLS.groups.some((g) => g.id === sub) ? sub : undefined, anchor);
         return true;
       case 'stats':
         get().selectObject('stats-table');
@@ -406,13 +444,13 @@ export const useLabStore = create<LabState>((set, get) => ({
         get().selectObject('experience-shelf', sub && ROLES.some((r) => r.id === sub) ? sub : ROLES[0].id);
         return true;
       case 'projects':
-        get().selectObject('projects-table', sub && PROJECTS.some((p) => p.id === sub) ? sub : PROJECTS[0].id);
+        get().selectObject('projects-table', sub && PROJECTS.some((p) => p.id === sub) ? sub : undefined);
         return true;
       case 'reading':
         get().selectObject('reading-shelf', sub && REFLECTIONS.some((r) => r.slug === sub) ? sub : undefined);
         return true;
       case 'education':
-        get().selectObject('wall-frames');
+        get().selectObject('wall-frames', undefined, anchor);
         return true;
       case 'contact':
         get().selectObject('front-desk');

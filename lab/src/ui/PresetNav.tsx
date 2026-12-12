@@ -36,7 +36,6 @@ export function PresetNav() {
     <nav className="preset-nav" aria-label="Camera presets">
       {CAMERA_PRESETS.map((p) => {
         const active = pressedPreset === p.key;
-        const label = p.key === 'math' ? 'Σ MATH' : p.label.toUpperCase();
         return (
           <button
             key={p.key}
@@ -45,7 +44,7 @@ export function PresetNav() {
             aria-pressed={active}
             onClick={() => selectPreset(p.key)}
           >
-            {label}
+            {p.label.toUpperCase()}
           </button>
         );
       })}
