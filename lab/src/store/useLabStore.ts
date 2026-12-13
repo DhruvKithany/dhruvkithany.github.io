@@ -8,6 +8,9 @@ import { SKILLS } from '../content/about';
 
 interface LabState {
   entered: boolean;
+  loaderForced: boolean;
+  tourActive: boolean;
+  hintDismissed: boolean;
   activeSection: AccentKey;
   activeObject: ObjectKey | null;
   activeRoleId: string;
@@ -31,6 +34,8 @@ interface LabState {
   announcementText: string;
 
   setEntered: (v: boolean) => void;
+  openLoader: () => void;
+  dismissHint: () => void;
   setManualOrbit: (v: boolean) => void;
   selectPreset: (preset: PresetKey) => void;
   selectObject: (obj: ObjectKey, subId?: string, anchor?: string | null) => void;
@@ -39,6 +44,7 @@ interface LabState {
   selectSkillGroup: (groupId: string) => void;
   selectReflection: (slug: string) => void;
   startTour: () => void;
+  endTour: () => void;
   closePanel: () => void;
   standUp: () => void;
   toggleLabels: () => void;
@@ -109,6 +115,11 @@ export const useLabStore = create<LabState>((set, get) => ({
   entered:
     typeof window !== 'undefined' &&
     window.sessionStorage.getItem('lab.entered') === 'true',
+  loaderForced: false,
+  tourActive: false,
+  hintDismissed:
+    typeof window !== 'undefined' &&
+    window.sessionStorage.getItem('lab.hintDismissed') === 'true',
   activeSection: 'neutral',
   activeObject: null,
   activeRoleId: ROLES[0].id,
@@ -141,7 +152,19 @@ export const useLabStore = create<LabState>((set, get) => ({
     } catch {
       // ignore storage errors
     }
-    set({ entered: v });
+    set({ entered: v, loaderForced: false });
+  },
+
+  openLoader: () => set({ entered: false, loaderForced: true, announcementText: 'Opened lab boot sequence' }),
+
+  dismissHint: () => {
+    if (get().hintDismissed) return;
+    try {
+      window.sessionStorage.setItem('lab.hintDismissed', 'true');
+    } catch {
+      // ignore storage errors
+    }
+    set({ hintDismissed: true });
   },
 
   setManualOrbit: (v) => set({ manualOrbit: v }),
@@ -149,6 +172,7 @@ export const useLabStore = create<LabState>((set, get) => ({
   selectPreset: (preset) => {
     const cfg = CAMERA_PRESETS.find((p) => p.key === preset);
     if (!cfg) return;
+    get().dismissHint();
     if (preset === 'lab') {
       syncHash('#/');
       set((s) => ({
@@ -160,6 +184,7 @@ export const useLabStore = create<LabState>((set, get) => ({
         activeSkillGroupId: null,
         activePanelAnchor: null,
         panelOpen: false,
+        tourActive: false,
         seated: false,
         manualOrbit: false,
         openAccordion: null,
@@ -199,6 +224,7 @@ export const useLabStore = create<LabState>((set, get) => ({
   selectObject: (obj, subId, anchor = null) => {
     const cfg = OBJECT_MAP[obj];
     if (!cfg) return;
+    get().dismissHint();
     const isStool = obj === 'cs-stool';
     const prevPreset = isStool
       ? 'lab'
@@ -255,7 +281,13 @@ export const useLabStore = create<LabState>((set, get) => ({
 
   startTour: () => {
     get().setEntered(true);
+    set({ tourActive: true });
     get().selectObject(TOUR_ORDER[0]);
+  },
+
+  endTour: () => {
+    set({ tourActive: false, announcementText: 'Ended guided tour' });
+    get().closePanel();
   },
 
   closePanel: () => {
@@ -265,6 +297,7 @@ export const useLabStore = create<LabState>((set, get) => ({
     set((s) => ({
       panelOpen: false,
       activeObject: null,
+      tourActive: false,
       projectsFocused: false,
       activeSkillGroupId: null,
       activePanelAnchor: null,
@@ -342,6 +375,7 @@ export const useLabStore = create<LabState>((set, get) => ({
       previousPreset: 'lab',
       activeSection: 'neutral',
       activeObject: null,
+      tourActive: false,
       projectsFocused: false,
       activeSkillGroupId: null,
       activePanelAnchor: null,

@@ -6582,6 +6582,37 @@ html, body {
   transition: opacity 300ms ease;
 }
 
+.attn-caption {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.35;
+  color: var(--text-muted);
+  opacity: 0.72;
+  margin-bottom: 4px;
+}
+
+.hero-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.hero-quick-links a {
+  color: var(--text-primary);
+  text-decoration: none;
+  border-bottom: 1px solid var(--border-hairline-strong);
+  padding-bottom: 1px;
+}
+
+.hero-quick-links a:hover {
+  border-bottom-color: var(--text-primary);
+}
+
 @media (max-width: 767px) {
   .attention-hud {
     width: 140px;

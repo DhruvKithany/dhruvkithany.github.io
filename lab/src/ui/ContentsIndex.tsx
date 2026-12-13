@@ -1,16 +1,18 @@
-import { SITE } from '../content/site';
+import { useState } from 'react';
 import { ROLES } from '../content/roles';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS } from '../content/reflections';
 import { EDUCATION } from '../content/education';
+import { CONTACT } from '../content/contact';
 import { ObjectKey } from '../content/types';
 import { useLabStore } from '../store/useLabStore';
 
 interface ContentsSubItem {
   id: string;
   label: string;
-  isActive: boolean;
-  onClick: () => void;
+  isActive?: boolean;
+  href?: string;
+  onClick?: () => void;
 }
 
 interface ContentsEntry {
@@ -31,15 +33,21 @@ export function ContentsIndex() {
   const selectRole = useLabStore((s) => s.selectRole);
   const selectProject = useLabStore((s) => s.selectProject);
   const selectReflection = useLabStore((s) => s.selectReflection);
-  const startTour = useLabStore((s) => s.startTour);
   const activeObject = useLabStore((s) => s.activeObject);
   const activeRoleId = useLabStore((s) => s.activeRoleId);
   const activeProjectId = useLabStore((s) => s.activeProjectId);
   const activeReflectionSlug = useLabStore((s) => s.activeReflectionSlug);
   const panelOpen = useLabStore((s) => s.panelOpen);
   const seated = useLabStore((s) => s.seated);
+  const [copiedEmail, setCopiedEmail] = useState(false);
 
   if (seated || !contentsOpen) return null;
+
+  const handleCopyEmail = () => {
+    navigator.clipboard?.writeText(CONTACT.email).catch(() => {});
+    setCopiedEmail(true);
+    window.setTimeout(() => setCopiedEmail(false), 1800);
+  };
 
   const items: ContentsEntry[] = [
     { num: '01', label: 'ABOUT', objectKey: 'about-overview' },
@@ -64,9 +72,9 @@ export function ContentsIndex() {
       label: 'PROJECTS',
       count: PROJECTS.length,
       objectKey: 'projects-table',
-      subItems: PROJECTS.map((p) => ({
+      subItems: PROJECTS.map((p, idx) => ({
         id: p.id,
-        label: p.name.split(':')[0].toUpperCase(),
+        label: `${String(idx + 1).padStart(2, '0')} ${p.id === 'defensive-predictor' ? 'FOOTBALL PRE-SNAP' : p.name.split(':')[0].toUpperCase()}`,
         isActive: panelOpen && activeObject === 'projects-table' && activeProjectId === p.id,
         onClick: () => selectProject(p.id),
       })),
@@ -79,7 +87,7 @@ export function ContentsIndex() {
       subItems: [
         {
           id: 'all',
-          label: 'ALL REFLECTIONS',
+          label: 'ALL 20 REFLECTIONS',
           isActive: panelOpen && activeObject === 'reading-shelf' && !activeReflectionSlug,
           onClick: () => selectObject('reading-shelf'),
         },
@@ -115,23 +123,36 @@ export function ContentsIndex() {
           isActive: panelOpen && activeObject === 'resume-clipboard',
           onClick: () => selectObject('resume-clipboard'),
         },
+        {
+          id: 'email',
+          label: copiedEmail ? 'EMAIL · COPIED' : 'EMAIL',
+          isActive: copiedEmail,
+          onClick: handleCopyEmail,
+        },
+        {
+          id: 'github',
+          label: 'GITHUB ↗',
+          href: CONTACT.links[0].href,
+        },
+        {
+          id: 'linkedin',
+          label: 'LINKEDIN ↗',
+          href: CONTACT.links[1].href,
+        },
       ],
     },
   ];
 
   return (
-    <aside className="contents-shell" id="lab-nav" aria-label="Lab contents index">
+    <aside className="contents-shell" id="lab-nav" aria-label="Lab index">
       <div className="contents-panel">
         <div className="contents-header">
-          <div>
-            <div className="contents-eyebrow">// INDEX — DHRUV KITHANY</div>
-            <h2 className="contents-title">Contents</h2>
-          </div>
+          <div className="contents-header-title">INDEX — {items.length} SECTIONS</div>
           <button
             type="button"
             className="contents-close-btn"
             onClick={toggleContents}
-            aria-label="Collapse contents index"
+            aria-label="Collapse index"
             aria-expanded="true"
           >
             ×
@@ -165,32 +186,38 @@ export function ContentsIndex() {
                     {typeof item.count === 'number' && (
                       <span className="contents-count">{item.count}</span>
                     )}
+                    {hasSub && (
+                      <span className={`contents-chevron ${isOpen ? 'open' : ''}`} aria-hidden="true">
+                        {isOpen ? '▾' : '▸'}
+                      </span>
+                    )}
                   </button>
-                  {hasSub && (
-                    <button
-                      type="button"
-                      className="contents-chevron-btn"
-                      aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${item.label}`}
-                      aria-expanded={isOpen}
-                      onClick={() => toggleAccordion(item.num)}
-                    >
-                      {isOpen ? '▾' : '▸'}
-                    </button>
-                  )}
                 </div>
 
                 {hasSub && isOpen && item.subItems && (
                   <div className="contents-sublist">
-                    {item.subItems.map((sub) => (
-                      <button
-                        key={sub.id}
-                        type="button"
-                        className={`contents-subbtn ${sub.isActive ? 'active' : ''}`}
-                        onClick={sub.onClick}
-                      >
-                        {sub.label}
-                      </button>
-                    ))}
+                    {item.subItems.map((sub) =>
+                      sub.href ? (
+                        <a
+                          key={sub.id}
+                          className="contents-subbtn"
+                          href={sub.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {sub.label}
+                        </a>
+                      ) : (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          className={`contents-subbtn ${sub.isActive ? 'active' : ''}`}
+                          onClick={sub.onClick}
+                        >
+                          {sub.label}
+                        </button>
+                      )
+                    )}
                   </div>
                 )}
               </div>
@@ -199,12 +226,13 @@ export function ContentsIndex() {
         </div>
 
         <div className="contents-footer">
-          <button type="button" className="contents-footer-btn" onClick={startTour}>
-            GUIDED TOUR
+          <button
+            type="button"
+            className="contents-footer-btn"
+            onClick={handleCopyEmail}
+          >
+            {copiedEmail ? 'COPIED KITHANY@WISC.EDU' : 'KITHANY@WISC.EDU'}
           </button>
-          <a className="contents-footer-link" href={SITE.classicViewUrl}>
-            CLASSIC VIEW ↗
-          </a>
         </div>
       </div>
     </aside>

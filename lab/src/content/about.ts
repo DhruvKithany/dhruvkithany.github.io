@@ -22,8 +22,8 @@ export const ABOUT = {
   stats: [
     { value: '3 + Cert', label: 'CS · Stats · Math + DS' },
     { value: 'Dec 2027', label: 'UW–Madison graduation' },
-    { value: String(ROLES.length), label: 'Research & Eng Roles', flyTo: 'experience-shelf', href: '#/experience' },
-    { value: String(EDUCATION.certifications.length), label: 'Certifications', flyTo: 'wall-frames', href: '#/education#certs' },
+    { value: String(ROLES.length), label: 'Research & Eng Roles →', flyTo: 'experience-shelf', href: '#/experience' },
+    { value: String(EDUCATION.certifications.length), label: 'Certifications →', flyTo: 'wall-frames', href: '#/education#certs' },
   ] as StatItem[],
   links: [
     {
@@ -41,7 +41,7 @@ export const ABOUT = {
 
 export const SKILLS = {
   eyebrow: '// TECHNICAL SKILLS · 32 TOOLS',
-  heading: 'Languages, frameworks, cloud, and developer tools.',
+  heading: '32 tools across languages, ML frameworks, cloud, and dev ops.',
   groups: [
     {
       id: 'languages',

@@ -317,7 +317,7 @@ export function LabScene() {
         })
         .catch(() => {});
     }
-    const id = window.setInterval(() => setClockTick(new Date()), 30000);
+    const id = window.setInterval(() => setClockTick(new Date()), 1000);
     return () => {
       alive = false;
       window.clearInterval(id);
@@ -342,13 +342,14 @@ export function LabScene() {
       ),
     [activeObject, activeSkillGroupId, fontRev]
   );
-  const clockTex = useMemo(() => makeClockFaceTexture(clockTick), [clockTick]);
+  const clockTex = useMemo(() => makeClockFaceTexture(clockTick, isDay), [clockTick, isDay, fontRev]);
+  useEffect(() => {
+    return () => clockTex.dispose();
+  }, [clockTex]);
   const resumeTex = useMemo(() => makeResumeClipboardTexture(), [fontRev]);
   const contactCardTex = useMemo(() => makePlacardTexture('CONTACT', 'kithany@wisc.edu'), [fontRev]);
-  const extNightSkyTex = useMemo(() => makeWindowExteriorTexture(false, 'sky'), []);
-  const extNightHorizonTex = useMemo(() => makeWindowExteriorTexture(false, 'horizon'), []);
-  const extDaySkyTex = useMemo(() => makeWindowExteriorTexture(true, 'sky'), []);
-  const extDayHorizonTex = useMemo(() => makeWindowExteriorTexture(true, 'horizon'), []);
+  const extNightTex = useMemo(() => makeWindowExteriorTexture(false), [fontRev]);
+  const extDayTex = useMemo(() => makeWindowExteriorTexture(true), [fontRev]);
 
   const frameTextures = useMemo(
     () => [
@@ -466,8 +467,8 @@ export function LabScene() {
       hemiRef.current.color.lerp(new THREE.Color(isDay ? '#e2eeff' : '#3a465e'), step);
     }
     if (windowLightRef.current) {
-      windowLightRef.current.intensity = THREE.MathUtils.lerp(windowLightRef.current.intensity, isDay ? 4.0 : 1.4, step);
-      windowLightRef.current.color.lerp(new THREE.Color(isDay ? '#fff6e5' : '#7fa8d9'), step);
+      windowLightRef.current.intensity = THREE.MathUtils.lerp(windowLightRef.current.intensity, isDay ? 4.0 : 1.3, step);
+      windowLightRef.current.color.lerp(new THREE.Color(isDay ? '#fff6e5' : '#b2a898'), step);
     }
     if (dayCeilingFillRef.current) {
       dayCeilingFillRef.current.intensity = THREE.MathUtils.lerp(dayCeilingFillRef.current.intensity, isDay ? 1.25 : 0.38, step);
@@ -545,19 +546,24 @@ export function LabScene() {
         color="#fff8ee"
       />
       <pointLight ref={dayBouncePointRef} position={[0, 2.4, 0.4]} intensity={isDay ? 3.6 : 1.35} color="#f5ede0" distance={10} decay={2} />
+      {/* Subtle architectural plinth margin under the floor slab to catch shadows without a harsh horizon plane */}
+      <RoundedBox args={[8.2, 0.05, 5.8]} radius={0.012} position={[0, -0.205, 0]} receiveShadow>
+        <meshStandardMaterial color="#101013" roughness={0.96} metalness={0.04} envMapIntensity={0.15} />
+      </RoundedBox>
+
       {/* Dedicated interior plaster wash along Back Wall so no corner turns black */}
-      <pointLight position={[0.45, 1.75, -2.08]} intensity={isDay ? 2.6 : 0.85} color={isDay ? '#fff6e5' : '#8ab0de'} distance={5.0} decay={2} />
+      <pointLight position={[0.45, 1.75, -2.08]} intensity={isDay ? 2.6 : 0.85} color={isDay ? '#fff6e5' : '#c8bfb0'} distance={5.0} decay={2} />
       <pointLight position={[-1.8, 2.15, -1.25]} intensity={isDay ? 1.8 : 1.05} color="#f0dfc6" distance={5.5} decay={2} />
       <pointLight position={[1.95, 2.15, -1.25]} intensity={isDay ? 1.8 : 1.05} color="#f0dfc6" distance={5.5} decay={2} />
 
-      {/* Window moonlight / daylight casting shadows through open window + blinds */}
+      {/* Window exterior light casting shadows through open window + blinds */}
       <primitive object={windowTargetObj} />
       <directionalLight
         ref={windowLightRef}
         position={[0.45, 2.3, -4.4]}
         target={windowTargetObj}
-        intensity={isDay ? 3.8 : 1.4}
-        color={isDay ? '#fff6e5' : '#7fa8d9'}
+        intensity={isDay ? 3.8 : 1.3}
+        color={isDay ? '#fff6e5' : '#b2a898'}
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0002}
@@ -711,15 +717,21 @@ export function LabScene() {
           <meshStandardMaterial color="#2a221c" roughness={0.8} />
         </RoundedBox>
 
-        {/* Wall Clock (0.32 m diameter, live local time) */}
-        <group position={[1.24, 2.42, -2.385]}>
+        {/* Wall Clock (0.32 m diameter, live local time + shift indicator, clear of window trim & frames) */}
+        <group position={[1.44, 2.54, -2.385]}>
           <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
             <cylinderGeometry args={[0.16, 0.16, 0.03, 28]} />
             <meshStandardMaterial color="#17181a" roughness={0.35} metalness={0.2} />
           </mesh>
           <mesh position={[0, 0, 0.017]}>
             <circleGeometry args={[0.145, 28]} />
-            <meshStandardMaterial map={clockTex} roughness={0.5} />
+            <meshStandardMaterial
+              map={clockTex}
+              roughness={0.5}
+              emissive="#f2dfb8"
+              emissiveMap={clockTex}
+              emissiveIntensity={isDay ? 0 : 0.24}
+            />
           </mesh>
         </group>
 
@@ -784,15 +796,34 @@ export function LabScene() {
           toggleLighting();
         }}
       >
-        {/* Two-layer exterior parallax: distant sky wash + mid-height campus/foliage horizon */}
-        <mesh position={[0, 0, -0.78]}>
-          <planeGeometry args={[2.3, 2.5]} />
-          <meshBasicMaterial map={isDay ? extDaySkyTex : extNightSkyTex} />
-        </mesh>
-        <mesh position={[0, -0.02, -0.42]}>
-          <planeGeometry args={[1.8, 1.9]} />
-          <meshBasicMaterial map={isDay ? extDayHorizonTex : extNightHorizonTex} transparent />
-        </mesh>
+        {/* Sealed 4-wall interior exterior cavity (no floating wide planes peeking on L/R orbit) */}
+        <group position={[0, 0, -0.06]}>
+          <mesh position={[0, 0, -0.22]}>
+            <planeGeometry args={[1.18, 1.46]} />
+            <meshBasicMaterial map={isDay ? extDayTex : extNightTex} />
+          </mesh>
+          {/* Side, top, bottom & rear light-tight reveal box */}
+          <mesh position={[-0.59, 0, -0.11]}>
+            <boxGeometry args={[0.03, 1.5, 0.24]} />
+            <meshStandardMaterial color={isDay ? '#b8b0a2' : '#1b1916'} roughness={0.9} />
+          </mesh>
+          <mesh position={[0.59, 0, -0.11]}>
+            <boxGeometry args={[0.03, 1.5, 0.24]} />
+            <meshStandardMaterial color={isDay ? '#b8b0a2' : '#1b1916'} roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 0.74, -0.11]}>
+            <boxGeometry args={[1.21, 0.03, 0.24]} />
+            <meshStandardMaterial color={isDay ? '#b8b0a2' : '#1b1916'} roughness={0.9} />
+          </mesh>
+          <mesh position={[0, -0.74, -0.11]}>
+            <boxGeometry args={[1.21, 0.03, 0.24]} />
+            <meshStandardMaterial color={isDay ? '#b8b0a2' : '#1b1916'} roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 0, -0.24]}>
+            <boxGeometry args={[1.22, 1.5, 0.03]} />
+            <meshStandardMaterial color="#141311" roughness={0.9} />
+          </mesh>
+        </group>
         {/* Deep window reveal casing + mullions */}
         <RoundedBox args={[1.28, 0.05, 0.16]} radius={0.006} position={[0, -0.75, 0.03]} castShadow receiveShadow>
           <meshStandardMaterial color="#e8e0cc" roughness={0.45} metalness={0.05} />
@@ -813,17 +844,20 @@ export function LabScene() {
         <RoundedBox args={[1.18, 0.024, 0.04]} radius={0.003} position={[0, 0.12, -0.01]} castShadow>
           <meshStandardMaterial color="#dcd4c0" roughness={0.5} />
         </RoundedBox>
-        {/* Subtle window glass */}
+        {/* Warm desaturated window glass */}
         <mesh position={[0, 0, -0.02]}>
           <planeGeometry args={[1.18, 1.44]} />
-          <meshStandardMaterial color="#dbeafe" transparent opacity={0.12} roughness={0.08} metalness={0.35} />
+          <meshStandardMaterial color="#e8e3da" transparent opacity={0.09} roughness={0.08} metalness={0.35} />
         </mesh>
-        {/* Animated venetian slats casting striped shadows */}
+        {/* Animated venetian slats in muted warm grey-brown gradient */}
         <group ref={blindsGroupRef}>
           {Array.from({ length: 16 }).map((_, idx) => (
             <mesh key={idx} position={[0, 0.64 - idx * 0.085, 0.035]} rotation={[0.52, 0, 0]} castShadow receiveShadow>
               <boxGeometry args={[1.16, 0.048, 0.006]} />
-              <meshStandardMaterial color="#d8d0be" roughness={0.5} />
+              <meshStandardMaterial
+                color={idx % 3 === 0 ? '#787064' : idx % 3 === 1 ? '#82796c' : '#6d655a'}
+                roughness={0.62}
+              />
             </mesh>
           ))}
         </group>
@@ -954,6 +988,40 @@ export function LabScene() {
           />
         </Suspense>
 
+        {/* Grounded archival folios, linen manuscript boxes & trays filling lower 3 bookcase shelves */}
+        <group position={[0.02, 0, 0]}>
+          {/* Shelf 3 (y=0.790): clothbound monograph stacks + brass paperweight */}
+          <RoundedBox args={[0.17, 0.032, 0.23]} radius={0.004} position={[0, 0.806, 0.16]} castShadow receiveShadow>
+            <meshStandardMaterial color="#2c3a55" roughness={0.86} />
+          </RoundedBox>
+          <RoundedBox args={[0.16, 0.028, 0.21]} radius={0.004} position={[0, 0.836, 0.16]} rotation={[0, 0.06, 0]} castShadow>
+            <meshStandardMaterial color="#5c2e35" roughness={0.86} />
+          </RoundedBox>
+          <RoundedBox args={[0.18, 0.175, 0.08]} radius={0.005} position={[0, 0.878, -0.22]} castShadow>
+            <meshStandardMaterial color="#2e4a3a" roughness={0.88} />
+          </RoundedBox>
+          <RoundedBox args={[0.18, 0.17, 0.075]} radius={0.005} position={[0, 0.875, -0.13]} castShadow>
+            <meshStandardMaterial color="#33363b" roughness={0.88} />
+          </RoundedBox>
+          {/* Shelf 4 (y=0.528): flat lab slipcases & archive box */}
+          <RoundedBox args={[0.19, 0.055, 0.26]} radius={0.005} position={[0, 0.556, -0.15]} castShadow receiveShadow>
+            <meshStandardMaterial color="#3a362e" roughness={0.85} />
+          </RoundedBox>
+          <RoundedBox args={[0.18, 0.048, 0.24]} radius={0.005} position={[0, 0.608, -0.15]} castShadow>
+            <meshStandardMaterial color="#4a3f34" roughness={0.85} />
+          </RoundedBox>
+          <RoundedBox args={[0.16, 0.03, 0.22]} radius={0.004} position={[0, 0.543, 0.18]} castShadow>
+            <meshStandardMaterial color="#4a5560" roughness={0.88} />
+          </RoundedBox>
+          {/* Shelf 5 (y=0.266): heavy reference folios */}
+          <RoundedBox args={[0.19, 0.072, 0.30]} radius={0.006} position={[0, 0.302, 0.12]} castShadow receiveShadow>
+            <meshStandardMaterial color="#2a2d33" roughness={0.88} />
+          </RoundedBox>
+          <RoundedBox args={[0.18, 0.068, 0.28]} radius={0.006} position={[0, 0.300, -0.20]} castShadow receiveShadow>
+            <meshStandardMaterial color="#3c2f28" roughness={0.88} />
+          </RoundedBox>
+        </group>
+
         {/* Books #01 -> #20 left-to-right (+0.34 -> -0.308), sitting flush on 1.314m & 1.052m shelf surfaces */}
         {bookSpecs.map(({ r, h, t, d, tilt, color }, i) => {
           const perRow = Math.ceil(bookSpecs.length / 2);
@@ -1012,12 +1080,12 @@ export function LabScene() {
         <RoundedBox args={[0.75, 0.04, 1.5]} radius={0.01} position={[0, 0.88, 0]} castShadow receiveShadow>
           <meshStandardMaterial map={woodTex} roughness={0.65} />
         </RoundedBox>
-        {/* Drawer pedestal (0.45m wide, 3 drawers with steel pulls) */}
-        <RoundedBox args={[0.65, 0.84, 0.45]} radius={0.008} position={[0, 0.43, -0.45]} castShadow receiveShadow>
+        {/* Drawer pedestal grounded flush y=0..0.86m (0.45m wide, 3 drawers with steel pulls) */}
+        <RoundedBox args={[0.65, 0.86, 0.45]} radius={0.008} position={[0, 0.43, -0.48]} castShadow receiveShadow>
           <meshStandardMaterial color="#3c3128" roughness={0.7} />
         </RoundedBox>
         {[0.68, 0.45, 0.22].map((dy, i) => (
-          <group key={i} position={[-0.33, dy, -0.45]}>
+          <group key={i} position={[-0.33, dy, -0.48]}>
             <RoundedBox args={[0.02, 0.19, 0.4]} radius={0.004} castShadow>
               <meshStandardMaterial color="#4a392d" roughness={0.68} />
             </RoundedBox>
@@ -1041,26 +1109,26 @@ export function LabScene() {
             selectObject('cs-terminal');
           }}
         >
-          {/* Weighted swivel base grounded at y=0.90 */}
+          {/* Weighted swivel base grounded at y=0.90 + solid neck collar into CRT cowl */}
           <RoundedBox args={[0.18, 0.022, 0.22]} radius={0.005} position={[0.02, 0.011, 0]} castShadow>
             <meshStandardMaterial color="#1a1c20" roughness={0.42} metalness={0.2} />
           </RoundedBox>
-          <mesh position={[0.03, 0.048, 0]} castShadow>
-            <cylinderGeometry args={[0.036, 0.045, 0.055, 16]} />
+          <mesh position={[0.03, 0.062, 0]} castShadow>
+            <cylinderGeometry args={[0.04, 0.048, 0.09, 16]} />
             <meshStandardMaterial color="#9aa0a6" metalness={0.8} roughness={0.35} />
           </mesh>
-          {/* Rear CRT cowl + dark Bakelite bezel surround */}
-          <RoundedBox args={[0.24, 0.28, 0.36]} radius={0.014} position={[0.1, 0.22, 0]} castShadow receiveShadow>
+          {/* Rear CRT cowl + dark Bakelite bezel surround flush on neck */}
+          <RoundedBox args={[0.24, 0.28, 0.36]} radius={0.014} position={[0.1, 0.21, 0]} castShadow receiveShadow>
             <meshStandardMaterial color="#21242b" roughness={0.48} metalness={0.14} />
           </RoundedBox>
-          <RoundedBox args={[0.042, 0.33, 0.42]} radius={0.01} position={[-0.022, 0.23, 0]} castShadow receiveShadow>
+          <RoundedBox args={[0.042, 0.33, 0.42]} radius={0.01} position={[-0.022, 0.22, 0]} castShadow receiveShadow>
             <meshStandardMaterial color="#14161a" roughness={0.38} metalness={0.12} />
           </RoundedBox>
-          <mesh position={[-0.045, 0.088, 0.165]}>
-            <sphereGeometry args={[0.005, 8, 8]} />
-            <meshStandardMaterial color="#ffb454" emissive="#ffb454" emissiveIntensity={0.9} />
+          <mesh position={[-0.045, 0.078, 0.165]}>
+            <boxGeometry args={[0.006, 0.008, 0.012]} />
+            <meshStandardMaterial color="#d8a24a" emissive="#d8a24a" emissiveIntensity={0.9} />
           </mesh>
-          <TerminalScreen position={[-0.045, 0.23, 0]} rotation={[0, -Math.PI / 2, 0]} size={[0.355, 0.265]} />
+          <TerminalScreen position={[-0.045, 0.22, 0]} rotation={[0, -Math.PI / 2, 0]} size={[0.355, 0.265]} />
         </group>
 
         {/* Sculpted Full-Size 0.38x0.14m Mechanical Keyboard (with keycap rows & amber Esc) */}
@@ -1220,15 +1288,15 @@ export function LabScene() {
               <RoundedBox args={[0.018, 0.014, 0.09]} radius={0.002} position={[0.002, 0, -0.18]} castShadow>
                 <meshStandardMaterial color="#9aa0a6" metalness={0.85} roughness={0.32} />
               </RoundedBox>
-              <mesh position={[0.002, 0, 0.2]}>
-                <sphereGeometry args={[0.008, 8, 8]} />
+              <mesh position={[-0.002, 0, 0.2]}>
+                <boxGeometry args={[0.004, 0.012, 0.022]} />
                 <meshStandardMaterial
                   ref={(el) => {
                     rackLedsRef.current[gi] = el;
                   }}
-                  color={isGroupSelected ? '#d8a24a' : '#b89658'}
-                  emissive={isGroupSelected ? '#d8a24a' : '#b89658'}
-                  emissiveIntensity={isGroupSelected ? 1.1 : 0.6}
+                  color={isGroupSelected ? '#d8a24a' : '#6f6a60'}
+                  emissive={isGroupSelected ? '#d8a24a' : '#6f6a60'}
+                  emissiveIntensity={isGroupSelected ? 0.95 : 0.25}
                 />
               </mesh>
               {hoveredSkillId === grp.id && (

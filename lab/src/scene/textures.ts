@@ -4,7 +4,7 @@ import { SkillGroup } from '../content/about';
 const CACHE = new Map<string, THREE.CanvasTexture>();
 
 export function clearTypographyTextures(): void {
-  const prefixes = ['chalkboard', 'placard-', 'spine-', 'binder-', 'rack-plate-', 'frame-', 'resume-clipboard'];
+  const prefixes = ['chalkboard', 'placard-', 'spine-', 'binder-', 'rack-plate-', 'frame-', 'resume-clipboard', 'window-ext-'];
   for (const [k, tex] of CACHE.entries()) {
     if (prefixes.some((p) => k.startsWith(p))) {
       tex.dispose();
@@ -13,10 +13,10 @@ export function clearTypographyTextures(): void {
   }
 }
 
-function finalizeTex(key: string, canvas: HTMLCanvasElement, repeatX = 1, repeatY = 1): THREE.CanvasTexture {
+function finalizeTex(key: string, canvas: HTMLCanvasElement, repeatX = 1, repeatY = 1, aniso = 8): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = aniso;
   if (repeatX !== 1 || repeatY !== 1) {
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
@@ -379,116 +379,127 @@ export function makePlacardTexture(title: string, metric: string, inDev = false)
   return finalizeTex(key, c);
 }
 
-// Section 5 + 1: Legible cloth spine with cream vertical JetBrains Mono lettering (#e8e2d4) directly on cloth (no blank beige rectangles)
+// Crisp aspect-matched vertical book spine texture (128x512, large cream JetBrains Mono legible at zoom)
 export function makeSpineLabelTexture(indexNum: number, title: string, bgColor: string): THREE.CanvasTexture {
-  const key = `spine-v3-${indexNum}-${title}-${bgColor}`;
+  const key = `spine-v4-${indexNum}-${title}-${bgColor}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 1024;
+  c.width = 128;
+  c.height = 512;
   const ctx = c.getContext('2d')!;
 
   ctx.fillStyle = bgColor;
-  ctx.fillRect(0, 0, 512, 1024);
+  ctx.fillRect(0, 0, 128, 512);
 
-  // Subtle top/bottom cloth binding rules
-  ctx.fillStyle = 'rgba(232, 226, 212, 0.35)';
-  ctx.fillRect(28, 52, 456, 8);
-  ctx.fillRect(28, 964, 456, 8);
+  // Dark head/tail binding rules
+  ctx.fillStyle = 'rgba(232, 226, 212, 0.28)';
+  ctx.fillRect(10, 26, 108, 4);
+  ctx.fillRect(10, 482, 108, 4);
 
-  // Top catalog number in cream mono
+  // Catalog index number
   ctx.fillStyle = '#e8e2d4';
-  ctx.font = '500 34px "JetBrains Mono", monospace';
+  ctx.font = '700 32px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(String(indexNum).padStart(2, '0'), 256, 104);
+  ctx.fillText(String(indexNum).padStart(2, '0'), 64, 58);
 
-  // Vertical crisp book title in cream JetBrains Mono (#e8e2d4)
+  // Wide high-contrast vertical title filling spine width cleanly
   ctx.save();
-  ctx.translate(256, 540);
+  ctx.translate(64, 282);
   ctx.rotate(-Math.PI / 2);
   ctx.fillStyle = '#e8e2d4';
-  ctx.font = '500 44px "JetBrains Mono", monospace';
+  ctx.font = '700 54px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(title.toUpperCase().slice(0, 18), 0, 0);
+  ctx.fillText(title.toUpperCase().slice(0, 14), 0, 0);
   ctx.restore();
 
-  return finalizeTex(key, c);
+  return finalizeTex(key, c, 1, 1, 16);
 }
 
-// Section 5: Experience binder spine with legible JetBrains Mono Org + Role label
+// Crisp Experience binder spine (160x512, large JetBrains Mono label legible on close-up)
 export function makeNotebookSpineTexture(indexNum: number, orgShort: string, roleTitle: string, bgColor: string): THREE.CanvasTexture {
-  const key = `binder-v1-${indexNum}-${orgShort}-${bgColor}`;
+  const key = `binder-v2-${indexNum}-${orgShort}-${bgColor}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 1024;
+  c.width = 160;
+  c.height = 512;
   const ctx = c.getContext('2d')!;
 
   ctx.fillStyle = bgColor;
-  ctx.fillRect(0, 0, 512, 1024);
+  ctx.fillRect(0, 0, 160, 512);
 
-  ctx.fillStyle = 'rgba(242, 236, 220, 0.92)';
-  ctx.fillRect(44, 110, 424, 796);
-  ctx.strokeStyle = '#262624';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(54, 120, 404, 776);
+  ctx.fillStyle = '#f2ecdc';
+  ctx.fillRect(14, 34, 132, 444);
+  ctx.strokeStyle = '#2e2b26';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(18, 38, 124, 436);
 
   ctx.save();
-  ctx.translate(256, 508);
+  ctx.translate(80, 256);
   ctx.rotate(-Math.PI / 2);
   ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
   ctx.fillStyle = '#141412';
-  ctx.font = '700 42px "JetBrains Mono", monospace';
-  ctx.fillText(`${String(indexNum).padStart(2, '0')} ${orgShort.toUpperCase().slice(0, 18)}`, 0, -24);
+  ctx.font = '700 44px "JetBrains Mono", monospace';
+  ctx.fillText(`${String(indexNum).padStart(2, '0')} ${orgShort.toUpperCase().slice(0, 14)}`, 0, -16);
   ctx.fillStyle = '#4a4742';
-  ctx.font = '500 28px "JetBrains Mono", monospace';
-  ctx.fillText(roleTitle.toUpperCase().slice(0, 24), 0, 34);
+  ctx.font = '500 22px "JetBrains Mono", monospace';
+  ctx.fillText(roleTitle.toUpperCase().slice(0, 22), 0, 24);
   ctx.restore();
 
-  return finalizeTex(key, c);
+  return finalizeTex(key, c, 1, 1, 16);
 }
 
-// Section 5: Individual clickable category plate on Server Rack (LANGUAGES 9 / FRAMEWORKS 10 / CLOUD+DATA 7 / DEV TOOLS 6)
+// Server Rack Category Plate listing ALL tools in group (no "+5 MORE IN PANEL" omission)
 export function makeRackPlateTexture(group: SkillGroup, isActive: boolean): THREE.CanvasTexture {
-  const key = `rack-plate-${group.id}-${isActive ? 'act' : 'idle'}`;
+  const key = `rack-plate-v2-${group.id}-${isActive ? 'act' : 'idle'}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
   c.width = 768;
   c.height = 240;
   const ctx = c.getContext('2d')!;
 
-  ctx.fillStyle = isActive ? '#221f1a' : '#262930';
+  ctx.fillStyle = isActive ? '#221e17' : '#21201d';
   ctx.fillRect(0, 0, 768, 240);
-  ctx.strokeStyle = isActive ? '#d8a24a' : 'rgba(242, 239, 233, 0.22)';
+  ctx.strokeStyle = isActive ? '#d8a24a' : '#3a362e';
   ctx.lineWidth = isActive ? 6 : 3;
   ctx.strokeRect(8, 8, 752, 224);
 
-  // Cream mono category badge
+  // Cream/Amber category header pill
   ctx.fillStyle = isActive ? '#d8a24a' : '#f2ecdc';
-  ctx.fillRect(32, 34, 340, 58);
+  ctx.fillRect(28, 24, 340, 48);
   ctx.fillStyle = '#141412';
-  ctx.font = '700 32px "JetBrains Mono", monospace';
-  ctx.fillText(group.rackLabel, 50, 74);
+  ctx.font = '700 28px "JetBrains Mono", monospace';
+  ctx.fillText(group.rackLabel, 42, 58);
 
-  // Preview of included tools on plate
-  ctx.fillStyle = '#c9c6c0';
-  ctx.font = '500 24px "JetBrains Mono", monospace';
-  const preview = group.items.slice(0, 4).join(' · ').toUpperCase();
-  ctx.fillText(preview.slice(0, 32), 32, 146);
-  const restCount = group.items.length > 4 ? `+${group.items.length - 4} MORE IN PANEL` : `${group.items.length} TOOLS TOTAL`;
-  ctx.fillStyle = '#8a8782';
-  ctx.font = '500 20px "JetBrains Mono", monospace';
-  ctx.fillText(restCount, 32, 194);
+  // Wrap ALL items cleanly across up to 3 lines on the physical plate
+  ctx.fillStyle = '#ddd6c8';
+  ctx.font = '500 18px "JetBrains Mono", monospace';
+  const tokens = group.items.map((x) => x.toUpperCase());
+  const lines: string[] = [];
+  let cur = '';
+  for (const tk of tokens) {
+    const cand = cur ? `${cur} · ${tk}` : tk;
+    if (cand.length > 44 && cur) {
+      lines.push(cur);
+      cur = tk;
+    } else {
+      cur = cand;
+    }
+  }
+  if (cur) lines.push(cur);
+  lines.slice(0, 3).forEach((ln, idx) => {
+    ctx.fillText(ln, 28, 108 + idx * 36);
+  });
 
-  // Machined vent slits on right side
-  ctx.fillStyle = '#121316';
-  for (let v = 0; v < 5; v++) {
-    ctx.fillRect(580 + v * 30, 40, 14, 156);
+  // Subtle vent slits right edge
+  ctx.fillStyle = '#121110';
+  for (let v = 0; v < 4; v++) {
+    ctx.fillRect(622 + v * 28, 28, 12, 184);
   }
 
-  return finalizeTex(key, c);
+  return finalizeTex(key, c, 1, 1, 16);
 }
 
 // Section 1 + 4: Wall frames in Instrument Serif + JetBrains Mono (shows all 7 certs legibly)
@@ -520,86 +531,68 @@ export function makeFrameTexture(title: string, lines: string[], accent = '#d8a2
   return finalizeTex(key, c);
 }
 
-// Med #12: Soft architectural window sky + campus horizon parallax instead of cartoon triangle mountain poster
-export function makeWindowExteriorTexture(isDay: boolean, layer: 'sky' | 'horizon' = 'sky'): THREE.CanvasTexture {
-  const key = `window-ext-v2-${isDay ? 'day' : 'night'}-${layer}`;
+// Desaturated warm stone/charcoal exterior backing sealed inside window box (zero icy blue poster)
+export function makeWindowExteriorTexture(isDay: boolean): THREE.CanvasTexture {
+  const key = `window-ext-v3-${isDay ? 'day' : 'night'}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
   c.width = 512;
   c.height = 512;
   const ctx = c.getContext('2d')!;
 
-  if (layer === 'sky') {
-    const grad = ctx.createLinearGradient(0, 0, 0, 512);
-    if (isDay) {
-      grad.addColorStop(0, '#7898b8');
-      grad.addColorStop(0.55, '#b6cade');
-      grad.addColorStop(1, '#dce3e8');
-    } else {
-      grad.addColorStop(0, '#071122');
-      grad.addColorStop(0.65, '#132744');
-      grad.addColorStop(1, '#2d3f54');
-    }
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 512, 512);
-
-    if (!isDay) {
-      ctx.fillStyle = 'rgba(242, 239, 233, 0.55)';
-      for (let i = 0; i < 36; i++) {
-        ctx.fillRect((i * 113) % 490, (i * 61) % 240, 1.5, 1.5);
-      }
-      const mg = ctx.createRadialGradient(365, 118, 12, 365, 118, 68);
-      mg.addColorStop(0, 'rgba(242, 236, 220, 0.9)');
-      mg.addColorStop(0.35, 'rgba(242, 236, 220, 0.25)');
-      mg.addColorStop(1, 'rgba(242, 236, 220, 0)');
-      ctx.fillStyle = mg;
-      ctx.beginPath();
-      ctx.arc(365, 118, 68, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      const sg = ctx.createRadialGradient(370, 108, 16, 370, 108, 150);
-      sg.addColorStop(0, 'rgba(255, 250, 234, 0.9)');
-      sg.addColorStop(0.45, 'rgba(255, 244, 214, 0.35)');
-      sg.addColorStop(1, 'rgba(255, 244, 214, 0)');
-      ctx.fillStyle = sg;
-      ctx.beginPath();
-      ctx.arc(370, 108, 150, 0, Math.PI * 2);
-      ctx.fill();
-    }
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  if (isDay) {
+    grad.addColorStop(0, '#a6a095');
+    grad.addColorStop(0.6, '#c8c2b6');
+    grad.addColorStop(1, '#dcd6ca');
   } else {
-    // Distant subtle architectural silhouette + oak tree crown masses (no sharp triangle poster)
-    ctx.clearRect(0, 0, 512, 512);
-    ctx.fillStyle = isDay ? '#566473' : '#0f1b2c';
-    ctx.fillRect(0, 392, 512, 120);
-    // Low lab hall roof blocks
-    ctx.fillRect(28, 344, 110, 52);
-    ctx.fillRect(160, 360, 74, 38);
-    ctx.fillRect(360, 336, 122, 60);
-    // Organic rounded tree canopy border
-    ctx.fillStyle = isDay ? '#3c4b42' : '#0a1320';
-    for (let cx = 20; cx < 520; cx += 48) {
-      const r = 28 + ((cx * 17) % 16);
-      ctx.beginPath();
-      ctx.arc(cx, 398, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillRect(0, 410, 512, 102);
+    grad.addColorStop(0, '#121110');
+    grad.addColorStop(0.65, '#1f1d1a');
+    grad.addColorStop(1, '#2b2824');
   }
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  if (!isDay) {
+    const mg = ctx.createRadialGradient(355, 118, 10, 355, 118, 62);
+    mg.addColorStop(0, 'rgba(232, 224, 206, 0.72)');
+    mg.addColorStop(0.4, 'rgba(232, 224, 206, 0.16)');
+    mg.addColorStop(1, 'rgba(232, 224, 206, 0)');
+    ctx.fillStyle = mg;
+    ctx.beginPath();
+    ctx.arc(355, 118, 62, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Muted warm grey-brown distant campus skyline & trees (anchored stably on sealed backplane)
+  ctx.fillStyle = isDay ? '#736d64' : '#181614';
+  ctx.fillRect(0, 396, 512, 116);
+  ctx.fillRect(36, 356, 105, 44);
+  ctx.fillRect(352, 348, 118, 52);
+  ctx.fillStyle = isDay ? '#5b564e' : '#131210';
+  for (let cx = 24; cx < 520; cx += 52) {
+    const r = 24 + ((cx * 17) % 14);
+    ctx.beginPath();
+    ctx.arc(cx, 404, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillRect(0, 412, 512, 100);
 
   return finalizeTex(key, c);
 }
 
-export function makeClockFaceTexture(date: Date): THREE.CanvasTexture {
+// Responsive wall clock synced to both Night/Day shift (hour offset + dial lighting) and live local minutes/seconds
+export function makeClockFaceTexture(date: Date, isDay: boolean): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = 256;
   c.height = 256;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#e8e0cc';
+  ctx.fillStyle = isDay ? '#ede7d9' : '#d8cebb';
   ctx.beginPath();
   ctx.arc(128, 128, 124, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.strokeStyle = '#17181a';
+  ctx.strokeStyle = '#171614';
   ctx.lineWidth = 4;
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
@@ -609,24 +602,41 @@ export function makeClockFaceTexture(date: Date): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  const hrs = (date.getHours() % 12) + date.getMinutes() / 60;
   const mins = date.getMinutes();
+  const secs = date.getSeconds();
+  // Shift-coherent hour (2 PM Day vs 10 PM Night + live minute sweep) so toggling Night<->Day always visibly updates hands & AM/PM dial
+  const shiftHour = isDay ? 14 : 22;
+  const hrs = (shiftHour % 12) + mins / 60;
 
-  const drawHand = (ang: number, len: number, width: number) => {
+  // Sub-dial shift pill ("DAY 14:MM" / "NIGHT 22:MM")
+  ctx.fillStyle = '#2e2b26';
+  ctx.fillRect(76, 166, 104, 22);
+  ctx.fillStyle = isDay ? '#ede7d9' : '#d8a24a';
+  ctx.font = '700 13px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(
+    `${isDay ? 'DAY' : 'NGT'} ${String(shiftHour).padStart(2, '0')}:${String(mins).padStart(2, '0')}`,
+    128,
+    177
+  );
+
+  const drawHand = (ang: number, len: number, width: number, col = '#171614') => {
     ctx.save();
     ctx.translate(128, 128);
     ctx.rotate(ang);
-    ctx.strokeStyle = '#17181a';
+    ctx.strokeStyle = col;
     ctx.lineWidth = width;
     ctx.beginPath();
-    ctx.moveTo(0, 10);
+    ctx.moveTo(0, 12);
     ctx.lineTo(0, -len);
     ctx.stroke();
     ctx.restore();
   };
 
-  drawHand((hrs / 12) * Math.PI * 2, 66, 6);
+  drawHand((hrs / 12) * Math.PI * 2, 64, 6);
   drawHand((mins / 60) * Math.PI * 2, 92, 4);
+  drawHand((secs / 60) * Math.PI * 2, 98, 2, '#d8a24a');
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;

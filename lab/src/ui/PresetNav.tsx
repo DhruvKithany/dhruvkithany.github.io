@@ -40,7 +40,7 @@ export function PresetNav() {
           <button
             key={p.key}
             type="button"
-            className="preset-btn"
+            className="strip-item preset-btn"
             aria-pressed={active}
             onClick={() => selectPreset(p.key)}
           >

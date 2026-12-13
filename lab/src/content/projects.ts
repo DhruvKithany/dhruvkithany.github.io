@@ -94,8 +94,8 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'nanoinfer',
-    name: 'NanoInfer: C++20 GPT-2 (124M) Inference Engine',
-    eyebrow: '// PROJECT 06 · C++20 GPT-2 RUNTIME',
+    name: 'NanoInfer: C++20 GPT-2 124M Engine',
+    eyebrow: '// PROJECT 06 · GPT-2 124M RUNTIME',
     lede: '62.09 tok/s decode, 5.23x vs scalar, 50,257-token BPE.',
     paragraph:
       'From-scratch C++20 GPT-2 124M transformer inference engine using AVX2 FMA intrinsics, INT8 weight quantization, and a 50,257-token BPE tokenizer.',

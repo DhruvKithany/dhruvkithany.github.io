@@ -18,6 +18,7 @@ const BOOT_LINES = [
 
 export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
   const entered = useLabStore((s) => s.entered);
+  const loaderForced = useLabStore((s) => s.loaderForced);
   const setEntered = useLabStore((s) => s.setEntered);
   const applyHash = useLabStore((s) => s.applyHash);
   const [visibleLines, setVisibleLines] = useState(0);
@@ -25,13 +26,13 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
 
   const isGateActive = Boolean(caps.gateReason);
 
-  // Auto-enter if visitor arrives directly via a deep link hash and WebGL is available
+  // Auto-enter only on cold initial boot with deep link, never overriding an explicit BOOT replay
   useEffect(() => {
-    if (caps.webglAvailable && typeof window !== 'undefined' && window.location.hash.length > 2) {
+    if (caps.webglAvailable && !loaderForced && typeof window !== 'undefined' && window.location.hash.length > 2) {
       applyHash(window.location.hash);
       setEntered(true);
     }
-  }, [applyHash, setEntered, caps.webglAvailable]);
+  }, [applyHash, setEntered, caps.webglAvailable, loaderForced]);
 
   useEffect(() => {
     if (caps.prefersReducedMotion || isGateActive) {
@@ -83,7 +84,7 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
     >
       <div className="loader-box">
         <div className="loader-brand">
-          <div className="loader-eyebrow">// THE LAB — DHRUV KITHANY</div>
+          <div className="loader-eyebrow">// DHRUV KITHANY · CS · STATS · MATH (DEC 2027)</div>
           <h1 className="loader-title">Research Lab</h1>
         </div>
         {BOOT_LINES.slice(0, visibleLines).map((line, i) => (
@@ -108,6 +109,9 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
 
         {isGateActive ? (
           <div className="gate-card" role="region" aria-label="Fallback options">
+            <div className="gate-role-line">
+              UW–MADISON &apos;27 · B.S. CS, STATISTICS &amp; MATHEMATICS · SYSTEMS &amp; ML RESEARCHER
+            </div>
             <p className="gate-reason">{caps.gateReason}</p>
             <div className="gate-links">
               <a className="gate-primary-link" href={SITE.classicViewUrl}>

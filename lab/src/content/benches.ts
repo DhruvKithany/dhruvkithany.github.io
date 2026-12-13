@@ -8,11 +8,11 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
     heading: 'Computer Science and systems engineering.',
     paragraphs: [
       'B.S. Computer Science at UW–Madison focused on bytecode virtual machines, SIMD inference runtimes, parallel search engines, and identity-scoped enterprise RAG pipelines.',
-      'Flagship implementations include StackScope (ANSI C99 VM and disassembler), NanoInfer (C++20 AVX2 GPT-2 engine), LobSim (Rust matching engine in WebAssembly), and SIRIS.',
+      'Flagship systems include StackScope (ANSI C99 VM), NanoInfer (C++20 AVX2 GPT-2 124M engine), LobSim (Rust matching engine in WebAssembly), and SIRIS.',
     ],
     stats: [
-      { value: '~525.3 MIPS', label: 'StackScope C0 VM' },
-      { value: '62.09 tok/s', label: 'NanoInfer GPT-2' },
+      { value: '~525 MIPS', label: 'StackScope C0 VM' },
+      { value: '62.1 tok/s', label: 'NanoInfer GPT-2 124M' },
       { value: '10.6M/s', label: 'LobSim Rust LOB' },
       { value: '4.14M/s', label: 'BitCheckers PVS' },
     ],
@@ -66,7 +66,7 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
   },
   math: {
     id: 'math',
-    eyebrow: '// MATHEMATICS · PROG & COMPUTING',
+    eyebrow: '// MATHEMATICS · COMPUTING',
     heading: 'Mathematics with Programming and Computing.',
     paragraphs: [
       'B.S. Mathematics concentration connecting multivariable calculus, linear algebra, discrete structures, and probability to numerical machine learning systems.',

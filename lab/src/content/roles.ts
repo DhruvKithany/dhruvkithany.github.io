@@ -5,9 +5,9 @@ export const ROLES: Role[] = [
   {
     id: 'federated-hermes-intern',
     org: 'Federated Hermes',
-    orgShort: 'FEDERATED HERMES · INTERN',
+    orgShort: 'HERMES · INTERN',
     title: 'Software Developer Intern',
-    location: 'Pittsburgh, PA · Enterprise Architecture',
+    location: 'Pittsburgh, PA',
     dates: 'May 2026 – Aug 2026',
     paragraphs: [
       'Built SIRIS, a production multi-agent RAG assistant (Copilot Studio, Azure OpenAI/GPT-5.5, Entra ID, SharePoint, Dataverse) routing queries to isolated specialist agents with zero net-new access permissions.',
@@ -61,7 +61,7 @@ export const ROLES: Role[] = [
   },
   {
     id: 'idia-lab',
-    org: 'IDiA Lab for Precision Medicine',
+    org: 'IDiA Lab',
     orgShort: 'IDIA LAB',
     title: 'Undergraduate ML Researcher',
     location: 'Madison, WI',
@@ -140,7 +140,7 @@ export const ROLES: Role[] = [
   {
     id: 'federated-hermes-shadow',
     org: 'Federated Hermes',
-    orgShort: 'FEDERATED HERMES · SHADOW',
+    orgShort: 'HERMES · SHADOW',
     title: 'Shadow Software Developer',
     location: 'Pittsburgh, PA',
     dates: 'May 2023 – Aug 2025',

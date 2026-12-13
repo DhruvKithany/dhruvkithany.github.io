@@ -211,6 +211,8 @@ export function DetailPanel() {
   const prevObject = useLabStore((s) => s.prevObject);
   const seated = useLabStore((s) => s.seated);
   const standUp = useLabStore((s) => s.standUp);
+  const tourActive = useLabStore((s) => s.tourActive);
+  const endTour = useLabStore((s) => s.endTour);
 
   const [copied, setCopied] = useState(false);
   const [resumeTextMode, setResumeTextMode] = useState(false);
@@ -309,7 +311,37 @@ export function DetailPanel() {
               <p className="mono-comma-list">{b.coursework.join(', ')}</p>
             </div>
           )}
-          <PanelLinksRow links={b.links} />
+          <div className="panel-actions">
+            <button
+              type="button"
+              className="panel-btn"
+              onClick={() => selectObject('cs-stool')}
+            >
+              Take the stool
+            </button>
+            {b.links.map((lk) =>
+              lk.flyTo ? (
+                <button
+                  key={lk.label}
+                  type="button"
+                  className="panel-btn"
+                  onClick={() => selectObject(lk.flyTo!)}
+                >
+                  {lk.label}
+                </button>
+              ) : (
+                <a
+                  key={lk.label}
+                  className="panel-link-btn"
+                  href={lk.href}
+                  target={lk.external ? '_blank' : undefined}
+                  rel={lk.external ? 'noopener noreferrer' : undefined}
+                >
+                  {lk.label} ↗
+                </a>
+              )
+            )}
+          </div>
         </>
       );
       break;
@@ -468,7 +500,9 @@ export function DetailPanel() {
                 onClick={() => selectProject(p.id)}
               >
                 <span className="index-tab-num">{String(i + 1).padStart(2, '0')}</span>
-                <span className="index-tab-lbl">{p.name.split(':')[0].toUpperCase()}</span>
+                <span className="index-tab-lbl">
+                  {p.id === 'defensive-predictor' ? 'PRE-SNAP ML' : p.name.split(':')[0].toUpperCase()}
+                </span>
               </button>
             ))}
           </div>
@@ -513,60 +547,44 @@ export function DetailPanel() {
     case 'reading-shelf': {
       eyebrow = WRITING_META.eyebrow;
       heading = `${WRITING_META.heading} (${REFLECTIONS.length})`;
-      const selectedIdx = activeReflectionSlug
-        ? REFLECTIONS.findIndex((r) => r.slug === activeReflectionSlug)
-        : -1;
-      const selectedRef = selectedIdx >= 0 ? REFLECTIONS[selectedIdx] : null;
       body = (
         <>
           <p className="panel-p">{WRITING_META.tagline}</p>
-          {selectedRef && (
-            <div className="selected-reflection-box">
-              <div className="reading-card-top">
-                <span className="reading-num">{String(selectedIdx + 1).padStart(2, '0')}</span>
-                <span className="reading-title">{selectedRef.title}</span>
-                <span className="reading-date">{selectedRef.date.toUpperCase()}</span>
-              </div>
-              <div className="reading-author">{selectedRef.author.toUpperCase()}</div>
-              <div className="reading-verdict">“{selectedRef.verdict}”</div>
-              <div className="panel-actions">
-                <a
-                  className="panel-link-btn"
-                  href={selectedRef.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  READ FULL ESSAY ↗
-                </a>
-                <button
-                  type="button"
-                  className="panel-btn"
-                  onClick={() => selectObject('reading-shelf')}
-                >
-                  SHOW ALL {REFLECTIONS.length}
-                </button>
-              </div>
-            </div>
-          )}
           <div className="reading-list">
             {REFLECTIONS.map((ref, idx) => {
               const isHighlighted = activeReflectionSlug === ref.slug;
               return (
-                <button
+                <div
                   key={ref.slug}
-                  type="button"
                   data-slug={ref.slug}
-                  onClick={() => selectReflection(ref.slug)}
                   className={`reading-card ${isHighlighted ? 'highlighted' : ''}`}
                 >
-                  <div className="reading-card-top">
-                    <span className="reading-num">{String(idx + 1).padStart(2, '0')}</span>
-                    <span className="reading-title">{ref.title}</span>
-                    <span className="reading-date">{ref.date.toUpperCase()}</span>
-                  </div>
-                  <div className="reading-author">{ref.author.toUpperCase()}</div>
-                  <div className="reading-verdict">“{ref.verdict}”</div>
-                </button>
+                  <button
+                    type="button"
+                    className="reading-card-trigger"
+                    onClick={() => selectReflection(ref.slug)}
+                  >
+                    <div className="reading-card-top">
+                      <span className="reading-num">{String(idx + 1).padStart(2, '0')}</span>
+                      <span className="reading-title">{ref.title}</span>
+                      <span className="reading-date">{ref.date.toUpperCase()}</span>
+                    </div>
+                    <div className="reading-author">{ref.author.toUpperCase()}</div>
+                    <div className="reading-verdict">“{ref.verdict}”</div>
+                  </button>
+                  {isHighlighted && (
+                    <div className="reading-inline-actions">
+                      <a
+                        className="panel-link-btn"
+                        href={ref.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        READ FULL ESSAY ↗
+                      </a>
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -810,6 +828,11 @@ export function DetailPanel() {
         <button type="button" className="tour-link-btn" onClick={prevObject}>
           ← PREV
         </button>
+        {tourActive && (
+          <button type="button" className="tour-link-btn tour-end-btn" onClick={endTour}>
+            END TOUR
+          </button>
+        )}
         <button type="button" className="tour-link-btn" onClick={nextObject}>
           NEXT →
         </button>
