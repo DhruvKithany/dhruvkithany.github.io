@@ -88,6 +88,9 @@ export function App() {
     window.setTimeout(() => setCopiedEmail(false), 1800);
   };
 
+  const isWidePanel = panelOpen && activeObject === 'resume-clipboard';
+  const sceneBarClass = panelOpen ? (isWidePanel ? 'panel-wide' : 'panel-open') : '';
+
   return (
     <>
       <a href="#lab-nav" className="skip-link">
@@ -117,7 +120,6 @@ export function App() {
           >
             <LabScene />
           </Canvas>
-          <div className="lab-vignette" aria-hidden="true" />
         </div>
       )}
 
@@ -127,122 +129,133 @@ export function App() {
         <>
           {!seated && (
             <>
-              <div className="top-toolbar" role="toolbar" aria-label="Lab controls">
+              <header className="top-plate" aria-label="Portfolio navigation and identity">
                 <button
                   type="button"
-                  className="strip-item"
-                  aria-expanded={contentsOpen}
-                  aria-pressed={contentsOpen}
-                  onClick={toggleContents}
+                  className="plate-identity"
+                  onClick={() => selectObject('about-overview')}
+                  title="About Dhruv Kithany"
                 >
-                  INDEX
+                  <span className="plate-name">Dhruv Kithany</span>
+                  <span className="plate-sub">CS · Stats · Math — UW–Madison &apos;27</span>
                 </button>
+
+                <span className="plate-group-divider" aria-hidden="true" />
+
+                <nav className="plate-group plate-nav-group" aria-label="Lab tools">
+                  <button
+                    type="button"
+                    className={`plate-item ${contentsOpen ? 'is-active' : ''}`}
+                    aria-expanded={contentsOpen}
+                    aria-pressed={contentsOpen}
+                    onClick={toggleContents}
+                  >
+                    Index
+                  </button>
+                  <button
+                    type="button"
+                    className={`plate-item plate-tour-btn ${tourActive ? 'is-active' : ''}`}
+                    aria-pressed={tourActive}
+                    onClick={tourActive ? endTour : startTour}
+                  >
+                    {tourActive
+                      ? `Tour ${String(tourStep).padStart(2, '0')}/${TOUR_ORDER.length}`
+                      : 'Guided tour'}
+                  </button>
+                </nav>
+
+                <span className="plate-group-divider" aria-hidden="true" />
+
+                <div className="plate-group plate-links-group" aria-label="Recruiter quick links">
+                  <button
+                    type="button"
+                    className="plate-item plate-item-primary"
+                    aria-pressed={panelOpen && activeObject === 'resume-clipboard'}
+                    onClick={() => selectObject('resume-clipboard')}
+                  >
+                    Resume
+                  </button>
+                  <button
+                    type="button"
+                    className="plate-item"
+                    aria-pressed={copiedEmail}
+                    onClick={copyQuickEmail}
+                  >
+                    {copiedEmail ? 'Email copied' : 'Email'}
+                  </button>
+                  <a
+                    className="plate-item"
+                    href={CONTACT.links[0].href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub ↗
+                  </a>
+                  <a
+                    className="plate-item"
+                    href={CONTACT.links[1].href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    LinkedIn ↗
+                  </a>
+                  <a
+                    className="plate-item"
+                    href={SITE.classicViewUrl}
+                    title="Switch to Classic 2D portfolio"
+                  >
+                    Classic
+                  </a>
+                </div>
+              </header>
+
+              <div
+                className="view-cluster"
+                role="group"
+                aria-label="Scene display controls"
+              >
                 <button
                   type="button"
-                  className="strip-item"
+                  className="lamp-toggle"
                   aria-pressed={labelsOn}
                   onClick={toggleLabels}
                 >
-                  LABELS: {labelsOn ? 'ON' : 'OFF'}
+                  <span className={`pilot-lamp ${labelsOn ? 'lit' : ''}`} aria-hidden="true" />
+                  <span>Labels</span>
                 </button>
                 <button
                   type="button"
-                  className="strip-item"
+                  className="lamp-toggle"
                   aria-pressed={lightingPreset === 'night'}
                   onClick={() => setLightingPreset('night')}
                 >
-                  NIGHT
+                  <span
+                    className={`pilot-lamp ${lightingPreset === 'night' ? 'lit' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span>Night</span>
                 </button>
                 <button
                   type="button"
-                  className="strip-item"
+                  className="lamp-toggle"
                   aria-pressed={lightingPreset === 'day'}
                   onClick={() => setLightingPreset('day')}
                 >
-                  DAY
+                  <span
+                    className={`pilot-lamp ${lightingPreset === 'day' ? 'lit' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span>Day</span>
                 </button>
-                {tourActive ? (
-                  <>
-                    <button
-                      type="button"
-                      className="strip-item"
-                      aria-pressed="true"
-                      onClick={startTour}
-                    >
-                      GUIDED TOUR {String(tourStep).padStart(2, '0')}/{TOUR_ORDER.length}
-                    </button>
-                    <button
-                      type="button"
-                      className="strip-item"
-                      onClick={endTour}
-                    >
-                      END TOUR
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    className="strip-item"
-                    aria-pressed="false"
-                    onClick={startTour}
-                  >
-                    GUIDED TOUR
-                  </button>
-                )}
                 <button
                   type="button"
-                  className="strip-item"
+                  className="lamp-toggle"
                   onClick={openLoader}
-                  title="Replay lab boot log"
+                  title="Replay lab boot sequence"
                 >
-                  REPLAY BOOT
+                  <span className="pilot-lamp" aria-hidden="true" />
+                  <span>Boot</span>
                 </button>
-                <a className="strip-item" href={SITE.classicViewUrl} title="Switch to Classic 2D portfolio">
-                  CLASSIC VIEW ↗
-                </a>
-              </div>
-
-              <div className="nameplate-strip" aria-label="Candidate identity and direct links">
-                <button
-                  type="button"
-                  className="strip-item nameplate-identity"
-                  aria-pressed={panelOpen && activeObject === 'about-overview'}
-                  onClick={() => selectObject('about-overview')}
-                >
-                  DHRUV KITHANY — CS · STATS · MATH, UW–MADISON &apos;27
-                </button>
-                <button
-                  type="button"
-                  className="strip-item"
-                  aria-pressed={panelOpen && activeObject === 'resume-clipboard'}
-                  onClick={() => selectObject('resume-clipboard')}
-                >
-                  RESUME
-                </button>
-                <button
-                  type="button"
-                  className="strip-item"
-                  aria-pressed={copiedEmail}
-                  onClick={copyQuickEmail}
-                >
-                  {copiedEmail ? 'EMAIL · COPIED' : 'EMAIL'}
-                </button>
-                <a
-                  className="strip-item"
-                  href={CONTACT.links[0].href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  GITHUB ↗
-                </a>
-                <a
-                  className="strip-item"
-                  href={CONTACT.links[1].href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  LINKEDIN ↗
-                </a>
               </div>
             </>
           )}
@@ -251,12 +264,12 @@ export function App() {
 
           {!hintDismissed && !seated && !panelOpen && !contentsOpen && (
             <div className="idle-hint" aria-hidden="true">
-              DRAG TO ORBIT · CLICK BENCH OR START GUIDED TOUR
+              Drag to orbit · Click any bench or start Guided tour
             </div>
           )}
 
-          <PresetNav />
-          <ZoomControls />
+          <PresetNav sceneBarClass={sceneBarClass} />
+          <ZoomControls sceneBarClass={sceneBarClass} />
           <DetailPanel />
         </>
       )}

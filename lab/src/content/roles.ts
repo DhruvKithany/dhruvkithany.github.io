@@ -14,10 +14,10 @@ export const ROLES: Role[] = [
       'Authored rubric evaluations across five suites for enterprise compliance governance, alongside the OneView Power BI report across ~4,000 employees.',
     ],
     stats: [
-      { value: '165+', label: 'eval cases' },
-      { value: '6', label: 'specialist agents' },
-      { value: '20/20', label: 'compliance' },
-      { value: '2,500+', label: 'OneView artifacts' },
+      { value: '165+', label: 'Rubric eval cases', context: 'Across 5 enterprise compliance suites' },
+      { value: '6', label: 'Specialist agents', context: 'Isolated Microsoft Entra ID retrieval' },
+      { value: '20/20', label: 'Compliance validation', context: 'Zero net-new permissions' },
+      { value: '2,500+', label: 'OneView artifacts', context: 'Governance report across ~4,000 staff' },
     ],
     links: [
       {
@@ -45,10 +45,10 @@ export const ROLES: Role[] = [
       'Parallelized synthesis with asyncio and an 8-task lookahead generator (up from 1.5 files/s baseline) and fit R mixed-effects models across a 10-figure study deck.',
     ],
     stats: [
-      { value: '12 files/s', label: 'throughput' },
-      { value: '8x', label: 'speedup' },
-      { value: '~17 MB', label: 'peak memory' },
-      { value: '16', label: 'human subjects' },
+      { value: '12 files/s', label: 'Synthesis throughput', context: 'asyncio + 8-task lookahead pipeline' },
+      { value: '8x', label: 'Pipeline speedup', context: 'Up from 1.5 files/s baseline' },
+      { value: '~17 MB', label: 'Peak memory footprint', context: 'Streaming PyTorch Dataset worker' },
+      { value: '16', label: 'Human study subjects', context: 'R mixed-effects modeling cohort' },
     ],
     links: [
       {
@@ -71,10 +71,10 @@ export const ROLES: Role[] = [
       'Enforces frozen patient-level splits and a locked UW holdout, running reproducible Docker-based training on CHTC with Dice, lesion-wise F1, and HD95 evaluation.',
     ],
     stats: [
-      { value: 'nnU-Net v2', label: 'primary model' },
-      { value: 'ISLES + SOOP', label: 'datasets' },
-      { value: 'CHTC Docker', label: 'runtime' },
-      { value: 'Dice & HD95', label: 'metrics' },
+      { value: 'nnU-Net v2', label: 'Primary baseline', context: 'Benchmarked vs SwinUNETR & SAM' },
+      { value: 'ISLES + SOOP', label: 'Evaluation datasets', context: 'Frozen patient-level splits' },
+      { value: 'CHTC Docker', label: 'Compute runtime', context: 'Locked UW clinical holdout' },
+      { value: 'Dice & HD95', label: 'Validation metrics', context: 'Plus lesion-wise F1 scoring' },
     ],
     links: [
       {
@@ -97,10 +97,10 @@ export const ROLES: Role[] = [
       'Streamlined USDA grant reporting workflows and integrated Wisconsin Mesonet weather REST APIs.',
     ],
     stats: [
-      { value: '100+', label: 'farmers' },
-      { value: '5', label: 'states' },
-      { value: 'Mesonet', label: 'REST APIs' },
-      { value: 'Ruby on Rails', label: 'stack' },
+      { value: '100+', label: 'Specialty crop growers', context: 'Open-source Ruby on Rails platform' },
+      { value: '5', label: 'Partner states', context: 'NSF / USDA multi-university consortium' },
+      { value: 'Mesonet', label: 'REST telemetry API', context: 'Automated UW weather ingest' },
+      { value: 'Rails', label: 'Backend stack', context: 'Grant reporting workflows' },
     ],
     links: [
       {
@@ -123,10 +123,10 @@ export const ROLES: Role[] = [
       'Authored reproducible Quarto evaluation memos on PRCA-24 and built a JavaScript EFA engine using Jacobi eigendecomposition, Horn’s Parallel Analysis, and Promax rotation.',
     ],
     stats: [
-      { value: '133,000+', label: 'data cells' },
-      { value: '66+', label: 'datasets' },
-      { value: '11', label: 'Quarto memos' },
-      { value: '25+', label: 'LLMs evaluated' },
+      { value: '133,000+', label: 'Audited data cells', context: 'SurveyResponder Python lineage' },
+      { value: '66+', label: 'Curated datasets', context: 'Automated NaN & schema receipts' },
+      { value: '11', label: 'Quarto memos', context: 'PRCA-24 statistical evaluations' },
+      { value: '25+', label: 'Evaluated LLMs', context: 'From-scratch JS EFA + Promax' },
     ],
     links: [
       {
@@ -149,10 +149,10 @@ export const ROLES: Role[] = [
       'Conducted blockchain digital-asset management research alongside portfolio engineering teams.',
     ],
     stats: [
-      { value: '3 summers', label: 'consecutive' },
-      { value: 'FX', label: 'carry-trade backtesting' },
-      { value: 'LSTM', label: 'forecasting' },
-      { value: 'Blockchain', label: 'research' },
+      { value: '3 summers', label: 'Tenure', context: 'Consecutive Pittsburgh rotations' },
+      { value: 'FX sim', label: 'Carry-trade backtesting', context: 'Python simulation prototypes' },
+      { value: 'LSTM', label: 'Equity forecasting', context: 'TensorFlow / Keras models' },
+      { value: 'Digital assets', label: 'Blockchain research', context: 'Portfolio engineering workflows' },
     ],
     links: [
       {

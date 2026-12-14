@@ -1,6 +1,6 @@
 import { useLabStore } from '../store/useLabStore';
 
-export function ZoomControls() {
+export function ZoomControls({ sceneBarClass = '' }: { sceneBarClass?: string }) {
   const requestZoom = useLabStore((s) => s.requestZoom);
   const resetView = useLabStore((s) => s.resetView);
   const resetSectionView = useLabStore((s) => s.resetSectionView);
@@ -13,30 +13,30 @@ export function ZoomControls() {
   const inSection = cameraPreset !== 'lab' || panelOpen;
 
   return (
-    <div className="zoom-controls" aria-label="Camera zoom and reset">
+    <div className={`zoom-cluster ${sceneBarClass}`} aria-label="Camera zoom and reset">
       {inSection && (
         <button
           type="button"
-          className="zoom-btn zoom-btn-text"
+          className="zoom-text-btn"
           onClick={resetSectionView}
           aria-label="Re-center section framing"
           title="Re-center active section"
         >
-          FRAME
+          Frame
         </button>
       )}
       <button
         type="button"
-        className="zoom-btn zoom-btn-text"
+        className="zoom-text-btn"
         onClick={resetView}
         aria-label="Reset camera to lab overview"
-        title="Return to Lab overview"
+        title="Return to overview"
       >
-        RESET
+        Reset
       </button>
       <button
         type="button"
-        className="zoom-btn"
+        className="zoom-step-btn"
         onClick={() => requestZoom(-1)}
         aria-label="Zoom in"
         title="Zoom in"
@@ -45,7 +45,7 @@ export function ZoomControls() {
       </button>
       <button
         type="button"
-        className="zoom-btn"
+        className="zoom-step-btn"
         onClick={() => requestZoom(1)}
         aria-label="Zoom out"
         title="Zoom out"

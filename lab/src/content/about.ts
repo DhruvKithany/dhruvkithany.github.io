@@ -1,4 +1,4 @@
-import { PanelLink, StatItem } from './types';
+import { PanelLink } from './types';
 import { ROLES } from './roles';
 import { EDUCATION } from './education';
 
@@ -10,29 +10,29 @@ export interface SkillGroup {
 }
 
 export const ABOUT = {
-  eyebrow: '// ABOUT · DHRUV KITHANY',
-  heading: 'Triple-major systems and machine learning researcher.',
-  bio: 'Undergraduate researcher at UW–Madison (Aug 2025 – Dec 2027) pursuing a B.S. in Computer Science, Statistics, and Mathematics (Programming & Computing concentration), plus a Certificate in Data Science.',
+  eyebrow: 'ABOUT — LAB OVERVIEW',
+  heading: 'Triple-major systems and ML researcher.',
+  inlineStat: '3 majors + DS certificate · UW–Madison, Dec 2027',
+  bio: 'Undergraduate researcher at UW–Madison (Aug 2025 – Dec 2027) pursuing a B.S. in Computer Science, Statistics, and Mathematics (Programming & Computing), plus a Certificate in Data Science.',
   nowLine:
     'Active research covers cochlear-implant speech masking at AEPO Lab, stroke MRI segmentation at IDiA Lab, and LLM evaluation pipelines at WISCURDS.',
   terminalIntro:
-    'Undergraduate researcher at UW-Madison building multi-agent systems, neural signal processing pipelines, and low-level runtime engines.',
+    'Undergraduate researcher at UW-Madison building multi-agent systems, neural pipelines, and C0/C++ runtimes.',
   terminalNow:
-    'Labs: AEPO Lab (speech masking), IDiA Lab (stroke MRI), WISCURDS (LLM evals). Type "help" to explore.',
-  stats: [
-    { value: '3 + Cert', label: 'CS · Stats · Math + DS' },
-    { value: 'Dec 2027', label: 'UW–Madison graduation' },
-    { value: String(ROLES.length), label: 'Research & Eng Roles →', flyTo: 'experience-shelf', href: '#/experience' },
-    { value: String(EDUCATION.certifications.length), label: 'Certifications →', flyTo: 'wall-frames', href: '#/education#certs' },
-  ] as StatItem[],
-  links: [
+    'Labs: AEPO (speech masking), IDiA (MRI), WISCURDS (LLM evals). Type "help" to explore.',
+  ledgerLinks: [
     {
-      label: 'Computer Science bench',
+      label: 'Computer Science bench — systems and runtimes',
       href: '#/cs',
       flyTo: 'cs-terminal',
     },
     {
-      label: 'Education & Certifications',
+      label: `Experience — ${ROLES.length} research and engineering roles`,
+      href: '#/experience',
+      flyTo: 'experience-shelf',
+    },
+    {
+      label: `Education & ${EDUCATION.certifications.length} certifications — UW–Madison '27`,
       href: '#/education#certs',
       flyTo: 'wall-frames',
     },
@@ -40,8 +40,8 @@ export const ABOUT = {
 };
 
 export const SKILLS = {
-  eyebrow: '// TECHNICAL SKILLS · 32 TOOLS',
-  heading: '32 tools across languages, ML frameworks, cloud, and dev ops.',
+  eyebrow: 'TECHNICAL SKILLS — 32 TOOLS',
+  heading: 'Languages, ML frameworks, and infrastructure.',
   groups: [
     {
       id: 'languages',

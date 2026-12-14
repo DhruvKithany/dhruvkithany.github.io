@@ -1,24 +1,17 @@
-import { ROLES } from './roles';
-import { PROJECTS } from './projects';
 import { SITE } from './site';
 
 export const CONTACT = {
-  eyebrow: '// CONTACT · FRONT DESK',
+  eyebrow: 'DESK — CONTACT',
   heading: 'Get in touch.',
+  inlineStat: '3 majors + DS certificate · UW–Madison, Dec 2027',
   body: 'Systems engineering, machine learning research, and enterprise AI roles at UW–Madison and in Pittsburgh. Direct email and profiles below.',
   email: 'kithany@wisc.edu',
-  stats: [
-    { value: 'UW–Madison', label: 'Madison, WI' },
-    { value: 'Dec 2027', label: 'B.S. CS · Stats · Math' },
-    { value: String(ROLES.length), label: 'Research & Intern roles' },
-    { value: String(PROJECTS.length), label: 'Shipped systems' },
-  ],
   links: [
     { label: 'GitHub', value: 'github.com/DhruvKithany', href: 'https://github.com/DhruvKithany' },
     { label: 'LinkedIn', value: 'linkedin.com/in/dhruvkithany', href: 'https://www.linkedin.com/in/dhruvkithany' },
   ],
   resume: {
-    eyebrow: '// RESUME · DOCUMENT',
+    eyebrow: 'RESUME — CURRICULUM VITAE',
     heading: 'Resume',
     localPdfPath: SITE.resumeLocalUrl,
     transcript: `DHRUV KITHANY
@@ -26,12 +19,12 @@ kithany@wisc.edu | github.com/DhruvKithany | linkedin.com/in/dhruvkithany
 
 EDUCATION
 University of Wisconsin–Madison — Madison, WI (Aug 2025 – Dec 2027)
-• Triple major: B.S. Computer Science, B.S. Statistics, B.S. Mathematics with concentration in Programming and Computing
+• Triple major: B.S. Computer Science, B.S. Statistics, B.S. Mathematics (Programming & Computing)
 • Certificate: Data Science
-• Coursework: Data Structures & Algorithms, Intro to Artificial Intelligence, Data Management for Data Science, Data Science Modeling I & II, Theory of Probability, Discrete Mathematics, Multivariable Calculus & Linear Algebra, R for Statistics I & II, Computer Architecture & Computer Engineering, CMU 15-122, CMU 15-112
+• Coursework: CS 200, 102, 300, 400, CS/ECE 252, CS 240, CS 540, CS 574, CS 577, CS 354, CS 435, CS 506, MATH 375, MATH 376, MATH 431, MATH 535, STAT 240, STAT 340, STAT 303, STAT 310, STAT 451, STAT 475, STAT 632, STAT 471, STAT 436, STAT 424, CMU 15-122, CMU 15-112
 
 Carnegie Mellon University — School of Computer Science Pre-College (May 2024 – Aug 2024)
-• 15-122 Principles of Imperative Computation
+• CMU 15-122 Principles of Imperative Computation
 
 LEADERSHIP
 Eagle Scout, Boy Scouts of America (May 2020 – Feb 2025)
@@ -57,17 +50,17 @@ Federated Hermes — Shadow Software Developer (May 2023 – Aug 2025)
 • Built Python FX trading simulators, TensorFlow/Keras LSTM equity-forecasting prototypes, and blockchain digital-asset research across three consecutive summers.
 
 PROJECTS
-• SIRIS: Production Multi-Agent RAG Assistant
+• SIRIS: Multi-Agent RAG Assistant (6 specialist agents, 20/20 compliance, 165+ eval cases)
 • StackScope: C0 Bytecode VM & Visualizer (~525.3 MIPS, 45 opcodes, 96.4% coverage, 48/48 tests)
-• MindMesh: EEG Emotion Decoding Pipeline (27 emotions, 88 subjects, 11,000+ trials, 30.83% Top-1)
-• Lumina: Real-Time Presentation Coaching HUD (468 facial + 33 skeletal landmarks, 30 FPS, sub-15ms)
-• LobSim: Rust Limit Order Book & WASM Backtester (10.6M msgs/s native, p50 100ns / p99 200ns, 98.4 KB WASM)
-• NanoInfer: C++20 GPT-2 124M Inference Engine (62.09 tok/s decode, 5.23x vs scalar)
-• BitCheckers: 32-Square Bitboard PVS Engine (4.14M nodes/sec aggregate, 5.21M endgame)
-• Football Pre-Snap Defensive Predictor (16,124 plays, 80.90% man/zone, 0.9624 mAP@0.5)`,
+• MindMesh: EEG Emotion Decoding (27 emotions, 88 subjects, 11,000+ trials, 30.83% Top-1)
+• Lumina: Vision Coaching HUD (468 facial + 33 skeletal landmarks, 30 FPS, sub-15ms)
+• LobSim: Rust Limit Order Book (10.6M msgs/s native, p50 100ns / p99 200ns, 98.4 KB WASM)
+• NanoInfer: C++20 GPT-2 124M (62.09 tok/s decode, 5.23x vs scalar)
+• BitCheckers: Bitboard PVS Engine (4.14M nodes/sec aggregate, 5.21M endgame)
+• Pre-Snap Defensive Predictor (16,124 plays, 80.90% man/zone, 0.9624 mAP@0.5)`,
   },
   connectome: {
-    eyebrow: '// EASTER EGG · CONNECTOME',
+    eyebrow: 'CONNECTOME — EASTER EGG',
     heading: 'The 2D Site Signature Spine',
     body: 'On the classic 2D portfolio, a procedural brain soma funnels into a spinal highway along the side of the page, computing a live softmax section readout p(section|scroll) with an interactive temperature dial T=0.35 — "drag the dot. pluck the arcs. turn T."',
     linkLabel: 'See it live',

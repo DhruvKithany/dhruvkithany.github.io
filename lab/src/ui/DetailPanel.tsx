@@ -2,73 +2,147 @@ import { useEffect, useRef, useState } from 'react';
 import { ABOUT, SKILLS } from '../content/about';
 import { BENCHES } from '../content/benches';
 import { CONTACT } from '../content/contact';
-import { EDUCATION } from '../content/education';
+import { COURSEWORK_LEDGER, EDUCATION } from '../content/education';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS, WRITING_META } from '../content/reflections';
 import { ROLES } from '../content/roles';
-import { PanelLink, StatItem } from '../content/types';
+import { OBJECT_MAP, TOUR_ORDER } from '../content/site';
+import { CourseTermBlock, ObjectKey, PanelLink, StatItem } from '../content/types';
 import { useLabStore } from '../store/useLabStore';
 
-function StatStrip({ stats }: { stats: StatItem[] }) {
+function SectionHead({ title }: { title: string }) {
+  return <div className="ledger-section-head">{title}</div>;
+}
+
+function StatLedger({ stats }: { stats: StatItem[] }) {
   const applyHash = useLabStore((s) => s.applyHash);
   const selectObject = useLabStore((s) => s.selectObject);
+
   return (
-    <div className="stat-strip">
-      {stats.map((st) =>
-        st.href || st.flyTo ? (
+    <div className="stat-ledger" role="table" aria-label="Measured metrics">
+      {stats.map((st) => {
+        const inner = (
+          <>
+            <div className="stat-ledger-left">
+              <div className="stat-ledger-label">{st.label}</div>
+              {st.context && <div className="stat-ledger-ctx">{st.context}</div>}
+            </div>
+            <div className="stat-ledger-val">{st.value}</div>
+          </>
+        );
+        return st.href || st.flyTo ? (
           <button
             key={st.label}
             type="button"
-            className="stat-cell stat-cell-btn"
+            className="stat-ledger-row stat-ledger-link"
             onClick={() => {
               if (st.href?.startsWith('#/') && applyHash(st.href)) return;
               if (st.flyTo) selectObject(st.flyTo);
             }}
           >
-            <div className="stat-val">{st.value}</div>
-            <div className="stat-lbl stat-lbl-link">{st.label}</div>
+            {inner}
           </button>
         ) : (
-          <div key={st.label} className="stat-cell">
-            <div className="stat-val">{st.value}</div>
-            <div className="stat-lbl">{st.label}</div>
+          <div key={st.label} className="stat-ledger-row" role="row">
+            {inner}
           </div>
-        )
-      )}
+        );
+      })}
     </div>
   );
 }
 
-function PanelLinksRow({ links }: { links: PanelLink[] }) {
+interface ActionRowSpec {
+  label: string;
+  href?: string;
+  external?: boolean;
+  primary?: boolean;
+  rightText?: string;
+  onClick?: () => void;
+}
+
+function LedgerActions({ rows }: { rows: ActionRowSpec[] }) {
+  return (
+    <div className="ledger-actions">
+      {rows.map((row, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        const cls = `ledger-action-row ${row.primary ? 'ledger-action-primary' : ''}`;
+        const arrow = row.external ? '↗' : '→';
+        if (row.href) {
+          return (
+            <a
+              key={`${num}-${row.label}`}
+              className={cls}
+              href={row.href}
+              target={row.external ? '_blank' : undefined}
+              rel={row.external ? 'noopener noreferrer' : undefined}
+            >
+              <span className="ledger-row-num">{num}</span>
+              <span className="ledger-row-label">{row.label}</span>
+              <span className="ledger-row-arrow" aria-hidden="true">
+                {row.rightText || arrow}
+              </span>
+            </a>
+          );
+        }
+        return (
+          <button key={`${num}-${row.label}`} type="button" className={cls} onClick={row.onClick}>
+            <span className="ledger-row-num">{num}</span>
+            <span className="ledger-row-label">{row.label}</span>
+            <span className="ledger-row-arrow" aria-hidden="true">
+              {row.rightText || arrow}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function PanelLinksLedger({ links }: { links: PanelLink[] }) {
   const applyHash = useLabStore((s) => s.applyHash);
   const selectObject = useLabStore((s) => s.selectObject);
+
+  const rows: ActionRowSpec[] = links.map((lk) =>
+    lk.flyTo
+      ? {
+          label: lk.label,
+          onClick: () => {
+            if (lk.href.startsWith('#/') && applyHash(lk.href)) return;
+            selectObject(lk.flyTo!);
+          },
+        }
+      : {
+          label: lk.label,
+          href: lk.href,
+          external: lk.external,
+        }
+  );
+  return <LedgerActions rows={rows} />;
+}
+
+function CourseworkLedger({ terms }: { terms: CourseTermBlock[] }) {
   return (
-    <div className="panel-actions">
-      {links.map((lk) =>
-        lk.flyTo ? (
-          <button
-            key={lk.label}
-            type="button"
-            className="panel-btn"
-            onClick={() => {
-              if (lk.href.startsWith('#/') && applyHash(lk.href)) return;
-              selectObject(lk.flyTo!);
-            }}
-          >
-            {lk.label}
-          </button>
-        ) : (
-          <a
-            key={lk.label}
-            className="panel-link-btn"
-            href={lk.href}
-            target={lk.external ? '_blank' : undefined}
-            rel={lk.external ? 'noopener noreferrer' : undefined}
-          >
-            {lk.label} ↗
-          </a>
-        )
-      )}
+    <div className="course-ledger">
+      {terms.map((blk) => (
+        <div key={blk.term} className="course-ledger-row">
+          <div className="course-ledger-term-col">
+            <div className="course-ledger-term">{blk.term}</div>
+            {blk.note && <div className="course-ledger-note">{blk.note}</div>}
+          </div>
+          <div className="course-ledger-items">
+            {blk.courses.map((c) => (
+              <div key={`${blk.term}-${c.code}`} className="course-item">
+                <span className="course-code">{c.code}</span>
+                <span className="course-title">
+                  {c.title}
+                  {typeof c.credits === 'number' ? ` (${c.credits})` : ''}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -76,8 +150,8 @@ function PanelLinksRow({ links }: { links: PanelLink[] }) {
 function CloseIcon() {
   return (
     <svg
-      width="16"
-      height="16"
+      width="15"
+      height="15"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -90,7 +164,7 @@ function CloseIcon() {
   );
 }
 
-// N3 + P6: Non-blanking PDF canvas renderer with cached doc + Fit + 60%..240% zoom & pan
+// Non-blanking PDF canvas renderer with Fit + 60%..240% zoom; never overlays status badge on rendered PDF
 function ResumePdfViewer({
   url,
   zoomMode,
@@ -102,6 +176,7 @@ function ResumePdfViewer({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pdfDocRef = useRef<{ url: string; doc: any } | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [hasPainted, setHasPainted] = useState(false);
   const [wrapWidth, setWrapWidth] = useState(560);
 
   useEffect(() => {
@@ -117,7 +192,7 @@ function ResumePdfViewer({
   useEffect(() => {
     let cancelled = false;
     let renderTask: { cancel: () => void; promise: Promise<void> } | null = null;
-    setStatus('loading');
+    if (!hasPainted) setStatus('loading');
 
     (async () => {
       try {
@@ -159,7 +234,10 @@ function ResumePdfViewer({
         const task = page.render({ canvasContext: ctx, canvas, viewport });
         renderTask = task;
         await task.promise;
-        if (!cancelled) setStatus('ready');
+        if (!cancelled) {
+          setHasPainted(true);
+          setStatus('ready');
+        }
       } catch (err: unknown) {
         if (!cancelled && (err as { name?: string })?.name !== 'RenderingCancelledException') {
           setStatus('error');
@@ -171,7 +249,7 @@ function ResumePdfViewer({
       cancelled = true;
       renderTask?.cancel();
     };
-  }, [url, zoomMode, wrapWidth]);
+  }, [url, zoomMode, wrapWidth, hasPainted]);
 
   if (status === 'error') {
     return (
@@ -188,10 +266,28 @@ function ResumePdfViewer({
       data-pdf-status={status}
       className={`resume-canvas-wrap ${zoomMode !== 'fit' && zoomMode > 100 ? 'zoomed' : ''}`}
     >
-      {status === 'loading' && <div className="resume-loading">Rendering PDF…</div>}
+      {!hasPainted && status === 'loading' && (
+        <div className="resume-loading">Loading PDF…</div>
+      )}
       <canvas ref={canvasRef} className="resume-canvas" aria-label="Dhruv Kithany Resume Page 1" />
     </div>
   );
+}
+
+function getAdjacentLabels(activeObject: ObjectKey): { prevLabel: string; nextLabel: string } {
+  const idx = TOUR_ORDER.indexOf(activeObject);
+  if (idx === -1) {
+    return {
+      prevLabel: OBJECT_MAP[TOUR_ORDER[TOUR_ORDER.length - 1]].label,
+      nextLabel: OBJECT_MAP[TOUR_ORDER[0]].label,
+    };
+  }
+  const prevKey = TOUR_ORDER[(idx - 1 + TOUR_ORDER.length) % TOUR_ORDER.length];
+  const nextKey = TOUR_ORDER[(idx + 1) % TOUR_ORDER.length];
+  return {
+    prevLabel: OBJECT_MAP[prevKey].label,
+    nextLabel: OBJECT_MAP[nextKey].label,
+  };
 }
 
 export function DetailPanel() {
@@ -226,14 +322,13 @@ export function DetailPanel() {
         else if (panelOpen) closePanel();
         return;
       }
-      // B9: Left/Right arrows drive Prev/Next tour when panel is open
       if (panelOpen && !seated && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
         const activeEl = document.activeElement;
         if (
           activeEl &&
           (activeEl.tagName === 'INPUT' ||
             activeEl.tagName === 'TEXTAREA' ||
-            activeEl.classList.contains('hotspot-pill'))
+            activeEl.classList.contains('hotspot-specimen'))
         ) {
           return;
         }
@@ -265,7 +360,7 @@ export function DetailPanel() {
   if (seated) {
     return (
       <button type="button" className="seated-pill" onClick={standUp}>
-        SEATED AT TERMINAL · PRESS ESCAPE TO STAND
+        Seated at terminal — Press Escape to stand
       </button>
     );
   }
@@ -273,6 +368,7 @@ export function DetailPanel() {
   if (!panelOpen || !activeObject) return null;
 
   const isWide = activeObject === 'resume-clipboard';
+  const { prevLabel, nextLabel } = getAdjacentLabels(activeObject);
 
   let eyebrow = '';
   let heading = '';
@@ -284,10 +380,11 @@ export function DetailPanel() {
       heading = ABOUT.heading;
       body = (
         <>
+          <div className="panel-inline-fact">{ABOUT.inlineStat}</div>
           <p className="panel-p">{ABOUT.bio}</p>
           <p className="panel-p">{ABOUT.nowLine}</p>
-          <StatStrip stats={ABOUT.stats} />
-          <PanelLinksRow links={ABOUT.links} />
+          <SectionHead title="In this lab" />
+          <PanelLinksLedger links={ABOUT.ledgerLinks} />
         </>
       );
       break;
@@ -304,44 +401,29 @@ export function DetailPanel() {
               {p}
             </p>
           ))}
-          {b.stats && <StatStrip stats={b.stats} />}
-          {b.coursework && (
-            <div className="coursework-block">
-              <div className="sub-label">Computer Science coursework</div>
-              <p className="mono-comma-list">{b.coursework.join(', ')}</p>
-            </div>
+          {b.stats && (
+            <>
+              <SectionHead title="Benchmarks" />
+              <StatLedger stats={b.stats} />
+            </>
           )}
-          <div className="panel-actions">
-            <button
-              type="button"
-              className="panel-btn"
-              onClick={() => selectObject('cs-stool')}
-            >
-              Take the stool
-            </button>
-            {b.links.map((lk) =>
-              lk.flyTo ? (
-                <button
-                  key={lk.label}
-                  type="button"
-                  className="panel-btn"
-                  onClick={() => selectObject(lk.flyTo!)}
-                >
-                  {lk.label}
-                </button>
-              ) : (
-                <a
-                  key={lk.label}
-                  className="panel-link-btn"
-                  href={lk.href}
-                  target={lk.external ? '_blank' : undefined}
-                  rel={lk.external ? 'noopener noreferrer' : undefined}
-                >
-                  {lk.label} ↗
-                </a>
-              )
-            )}
-          </div>
+          <SectionHead title="Coursework ledger" />
+          <CourseworkLedger terms={b.courseLedger} />
+          <SectionHead title="Actions" />
+          <LedgerActions
+            rows={[
+              {
+                label: 'Take the stool — live terminal',
+                primary: true,
+                onClick: () => selectObject('cs-stool'),
+              },
+              ...b.links.map((lk) =>
+                lk.flyTo
+                  ? { label: lk.label, onClick: () => selectObject(lk.flyTo!) }
+                  : { label: lk.label, href: lk.href, external: lk.external }
+              ),
+            ]}
+          />
         </>
       );
       break;
@@ -351,18 +433,21 @@ export function DetailPanel() {
       eyebrow = SKILLS.eyebrow;
       heading = SKILLS.heading;
       body = (
-        <div className="skills-groups">
-          {SKILLS.groups.map((grp) => (
-            <div
-              key={grp.id}
-              data-skill-group={grp.id}
-              className={`skill-group ${activeSkillGroupId === grp.id ? 'highlighted' : ''}`}
-            >
-              <div className="skill-group-title">{grp.rackLabel}</div>
-              <p className="mono-comma-list">{grp.items.join(', ')}</p>
-            </div>
-          ))}
-        </div>
+        <>
+          <SectionHead title="Grouped inventory" />
+          <div className="skills-ledger">
+            {SKILLS.groups.map((grp) => (
+              <div
+                key={grp.id}
+                data-skill-group={grp.id}
+                className={`skills-ledger-row ${activeSkillGroupId === grp.id ? 'is-active' : ''}`}
+              >
+                <div className="skills-ledger-cat">{grp.rackLabel}</div>
+                <div className="skills-ledger-items">{grp.items.join(' · ')}</div>
+              </div>
+            ))}
+          </div>
+        </>
       );
       break;
     }
@@ -378,22 +463,23 @@ export function DetailPanel() {
               {p}
             </p>
           ))}
-          {b.stats && <StatStrip stats={b.stats} />}
-          {b.coursework && (
-            <div className="coursework-block">
-              <div className="sub-label">Statistics coursework</div>
-              <p className="mono-comma-list">{b.coursework.join(', ')}</p>
-            </div>
+          {b.stats && (
+            <>
+              <SectionHead title="Research metrics" />
+              <StatLedger stats={b.stats} />
+            </>
           )}
-          <div className="panel-actions">
-            <button
-              type="button"
-              className="panel-btn"
-              onClick={() => selectRole('wiscurds')}
-            >
-              WISCURDS in Experience
-            </button>
-          </div>
+          <SectionHead title="Coursework ledger" />
+          <CourseworkLedger terms={b.courseLedger} />
+          <SectionHead title="Related" />
+          <LedgerActions
+            rows={[
+              {
+                label: 'WISCURDS in Experience',
+                onClick: () => selectRole('wiscurds'),
+              },
+            ]}
+          />
         </>
       );
       break;
@@ -410,35 +496,25 @@ export function DetailPanel() {
               {p}
             </p>
           ))}
-          {b.coursework && (
-            <div className="coursework-block">
-              <div className="sub-label">Mathematics coursework</div>
-              <p className="mono-comma-list">{b.coursework.join(', ')}</p>
-            </div>
-          )}
-          <div className="panel-actions">
-            <button
-              type="button"
-              className="panel-btn"
-              onClick={() => selectRole('wiscurds')}
-            >
-              WISCURDS EFA in Experience
-            </button>
-            <button
-              type="button"
-              className="panel-btn"
-              onClick={() => selectProject('mindmesh')}
-            >
-              MindMesh
-            </button>
-            <button
-              type="button"
-              className="panel-btn"
-              onClick={() => selectProject('defensive-predictor')}
-            >
-              Defensive Predictor
-            </button>
-          </div>
+          <SectionHead title="Coursework ledger" />
+          <CourseworkLedger terms={b.courseLedger} />
+          <SectionHead title="Applications" />
+          <LedgerActions
+            rows={[
+              {
+                label: 'WISCURDS factor analysis in Experience',
+                onClick: () => selectRole('wiscurds'),
+              },
+              {
+                label: 'MindMesh EEG manifold decoding',
+                onClick: () => selectProject('mindmesh'),
+              },
+              {
+                label: 'Pre-Snap Predictor homography projection',
+                onClick: () => selectProject('defensive-predictor'),
+              },
+            ]}
+          />
         </>
       );
       break;
@@ -446,38 +522,43 @@ export function DetailPanel() {
 
     case 'experience-shelf': {
       const role = ROLES.find((r) => r.id === activeRoleId) || ROLES[0];
-      eyebrow = `// EXPERIENCE · ${role.org.toUpperCase()}`;
+      const roleIdx = ROLES.findIndex((r) => r.id === role.id) + 1;
+      eyebrow = `EXPERIENCE ${String(roleIdx).padStart(2, '0')} — ${role.org.toUpperCase()}`;
       heading = role.title;
       body = (
         <>
-          <div className="index-grid-2col" role="tablist" aria-label="Select role">
-            {ROLES.map((r, i) => (
-              <button
-                key={r.id}
-                type="button"
-                role="tab"
-                aria-selected={r.id === role.id}
-                className={`index-tab-btn ${r.id === role.id ? 'active' : ''}`}
-                onClick={() => selectRole(r.id)}
-              >
-                <span className="index-tab-num">{String(i + 1).padStart(2, '0')}</span>
-                <span className="index-tab-lbl">{r.orgShort}</span>
-              </button>
-            ))}
-          </div>
           <div className="role-meta-line">
             <span>
-              {role.org.toUpperCase()} · {role.location.toUpperCase()}
+              {role.org} · {role.location}
             </span>
-            <span className="date-plain">{role.dates.toUpperCase()}</span>
+            <span className="date-plain">{role.dates}</span>
           </div>
           {role.paragraphs.map((p, i) => (
             <p key={i} className="panel-p">
               {p}
             </p>
           ))}
-          <StatStrip stats={role.stats} />
-          <PanelLinksRow links={role.links} />
+          <SectionHead title="Outcomes" />
+          <StatLedger stats={role.stats} />
+          <SectionHead title="Links" />
+          <PanelLinksLedger links={role.links} />
+          <SectionHead title="All roles (01–06)" />
+          <div className="ledger-switcher" role="tablist" aria-label="Select role">
+            {ROLES.map((r, i) => (
+              <button
+                key={r.id}
+                type="button"
+                role="tab"
+                aria-selected={r.id === role.id}
+                className={`ledger-switch-row ${r.id === role.id ? 'is-active' : ''}`}
+                onClick={() => selectRole(r.id)}
+              >
+                <span className="ledger-row-num">{String(i + 1).padStart(2, '0')}</span>
+                <span className="ledger-switch-lbl">{r.org} — {r.title}</span>
+                <span className="ledger-switch-meta">{r.dates}</span>
+              </button>
+            ))}
+          </div>
         </>
       );
       break;
@@ -489,55 +570,42 @@ export function DetailPanel() {
       heading = proj.name;
       body = (
         <>
-          <div className="index-grid-2col" role="tablist" aria-label="Select project">
+          {proj.inDevelopment && <div className="dev-badge">In development</div>}
+          <p className="panel-p">{proj.paragraph}</p>
+          <SectionHead title="Measurements" />
+          <StatLedger stats={proj.stats} />
+          <SectionHead title="Links" />
+          <LedgerActions
+            rows={[
+              {
+                label: 'Read full case study',
+                href: proj.caseStudyUrl,
+                external: true,
+                primary: true,
+              },
+              ...(proj.githubUrl
+                ? [{ label: 'Source on GitHub', href: proj.githubUrl, external: true }]
+                : []),
+              ...(proj.demoUrl
+                ? [{ label: 'Open live visualizer', href: proj.demoUrl, external: true }]
+                : []),
+            ]}
+          />
+          <SectionHead title="All prototypes (01–08)" />
+          <div className="ledger-switcher" role="tablist" aria-label="Select project">
             {PROJECTS.map((p, i) => (
               <button
                 key={p.id}
                 type="button"
                 role="tab"
                 aria-selected={p.id === proj.id}
-                className={`index-tab-btn ${p.id === proj.id ? 'active' : ''}`}
+                className={`ledger-switch-row ${p.id === proj.id ? 'is-active' : ''}`}
                 onClick={() => selectProject(p.id)}
               >
-                <span className="index-tab-num">{String(i + 1).padStart(2, '0')}</span>
-                <span className="index-tab-lbl">
-                  {p.id === 'defensive-predictor' ? 'PRE-SNAP ML' : p.name.split(':')[0].toUpperCase()}
-                </span>
+                <span className="ledger-row-num">{String(i + 1).padStart(2, '0')}</span>
+                <span className="ledger-switch-lbl">{p.name}</span>
               </button>
             ))}
-          </div>
-          {proj.inDevelopment && <div className="dev-badge">IN DEVELOPMENT</div>}
-          <p className="panel-p">{proj.paragraph}</p>
-          <StatStrip stats={proj.stats} />
-          <div className="panel-actions">
-            <a
-              className="panel-link-btn"
-              href={proj.caseStudyUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              CASE STUDY ↗
-            </a>
-            {proj.githubUrl && (
-              <a
-                className="panel-link-btn"
-                href={proj.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                GITHUB ↗
-              </a>
-            )}
-            {proj.demoUrl && (
-              <a
-                className="panel-link-btn"
-                href={proj.demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                LIVE VISUALIZER ↗
-              </a>
-            )}
           </div>
         </>
       );
@@ -557,7 +625,7 @@ export function DetailPanel() {
                 <div
                   key={ref.slug}
                   data-slug={ref.slug}
-                  className={`reading-card ${isHighlighted ? 'highlighted' : ''}`}
+                  className={`reading-card ${isHighlighted ? 'is-active' : ''}`}
                 >
                   <button
                     type="button"
@@ -567,37 +635,36 @@ export function DetailPanel() {
                     <div className="reading-card-top">
                       <span className="reading-num">{String(idx + 1).padStart(2, '0')}</span>
                       <span className="reading-title">{ref.title}</span>
-                      <span className="reading-date">{ref.date.toUpperCase()}</span>
+                      <span className="reading-date">{ref.date}</span>
                     </div>
-                    <div className="reading-author">{ref.author.toUpperCase()}</div>
+                    <div className="reading-author">{ref.author}</div>
                     <div className="reading-verdict">“{ref.verdict}”</div>
                   </button>
                   {isHighlighted && (
-                    <div className="reading-inline-actions">
-                      <a
-                        className="panel-link-btn"
-                        href={ref.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        READ FULL ESSAY ↗
-                      </a>
-                    </div>
+                    <LedgerActions
+                      rows={[
+                        {
+                          label: `Read full essay — ${ref.title}`,
+                          href: ref.url,
+                          external: true,
+                          primary: true,
+                        },
+                      ]}
+                    />
                   )}
                 </div>
               );
             })}
           </div>
-          <div className="panel-actions">
-            <a
-              className="panel-link-btn"
-              href={WRITING_META.indexUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              EXTERNAL WRITING INDEX ↗
-            </a>
-          </div>
+          <LedgerActions
+            rows={[
+              {
+                label: 'Open external writing index',
+                href: WRITING_META.indexUrl,
+                external: true,
+              },
+            ]}
+          />
         </>
       );
       break;
@@ -608,31 +675,40 @@ export function DetailPanel() {
       heading = EDUCATION.heading;
       body = (
         <>
-          <div className="edu-block" data-anchor="certs" id="certs">
-            <div className="sub-label">
-              LICENSES &amp; CERTIFICATIONS ({EDUCATION.certifications.length})
-            </div>
-            <ul className="cert-list">
-              {EDUCATION.certifications.map((cert) => (
-                <li key={cert}>{cert}</li>
-              ))}
-            </ul>
-          </div>
+          <div className="panel-inline-fact">{EDUCATION.inlineStat}</div>
 
+          <SectionHead title="University of Wisconsin–Madison" />
           <div className="edu-block">
             <div className="edu-head">
               <span className="edu-org">{EDUCATION.uwMadison.institution}</span>
-              <span className="date-plain">{EDUCATION.uwMadison.dates.toUpperCase()}</span>
+              <span className="date-plain">{EDUCATION.uwMadison.dates}</span>
             </div>
             <p className="panel-p">{EDUCATION.uwMadison.degrees}</p>
             <p className="panel-p">{EDUCATION.uwMadison.certificate}</p>
-            <p className="mono-comma-list">{EDUCATION.uwMadison.coursework.join(', ')}</p>
           </div>
 
+          <SectionHead title="Coursework ledger by term" />
+          <CourseworkLedger terms={COURSEWORK_LEDGER} />
+
+          <SectionHead title={`Licenses & certifications (${EDUCATION.certifications.length})`} />
+          <div className="cert-ledger" data-anchor="certs" id="certs">
+            {EDUCATION.certifications.map((cert, ci) => (
+              <div key={cert.title} className="cert-ledger-row">
+                <span className="ledger-row-num">{String(ci + 1).padStart(2, '0')}</span>
+                <div className="cert-ledger-main">
+                  <div className="cert-ledger-title">{cert.title}</div>
+                  <div className="cert-ledger-issuer">{cert.issuer}</div>
+                </div>
+                <span className="cert-ledger-date">{cert.date}</span>
+              </div>
+            ))}
+          </div>
+
+          <SectionHead title="Pre-college & leadership" />
           <div className="edu-block">
             <div className="edu-head">
               <span className="edu-org">{EDUCATION.cmu.institution}</span>
-              <span className="date-plain">{EDUCATION.cmu.dates.toUpperCase()}</span>
+              <span className="date-plain">{EDUCATION.cmu.dates}</span>
             </div>
             <p className="panel-p">
               {EDUCATION.cmu.program} · {EDUCATION.cmu.course}
@@ -642,20 +718,19 @@ export function DetailPanel() {
           <div className="edu-block">
             <div className="edu-head">
               <span className="edu-org">{EDUCATION.eagleScout.title}</span>
-              <span className="date-plain">{EDUCATION.eagleScout.dates.toUpperCase()}</span>
+              <span className="date-plain">{EDUCATION.eagleScout.dates}</span>
             </div>
             <p className="panel-p">{EDUCATION.eagleScout.summary}</p>
-            <StatStrip stats={EDUCATION.eagleScout.stats} />
-            <div className="panel-actions">
-              <a
-                className="panel-link-btn"
-                href={EDUCATION.eagleScout.caseStudyUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                EAGLE SCOUT CASE STUDY ↗
-              </a>
-            </div>
+            <StatLedger stats={EDUCATION.eagleScout.stats} />
+            <LedgerActions
+              rows={[
+                {
+                  label: 'Read Eagle Scout case study',
+                  href: EDUCATION.eagleScout.caseStudyUrl,
+                  external: true,
+                },
+              ]}
+            />
           </div>
         </>
       );
@@ -667,45 +742,32 @@ export function DetailPanel() {
       heading = CONTACT.heading;
       body = (
         <>
+          <div className="panel-inline-fact">{CONTACT.inlineStat}</div>
           <p className="panel-p">{CONTACT.body}</p>
-          <div className="email-row">
-            <span className="email-primary">{CONTACT.email}</span>
-            <button
-              type="button"
-              className="panel-btn"
-              onClick={() => {
-                navigator.clipboard?.writeText(CONTACT.email).catch(() => {});
-                setCopied(true);
-                setTimeout(() => setCopied(false), 1800);
-              }}
-            >
-              {copied ? 'Copied' : 'Copy'}
-            </button>
-          </div>
-          <div className="contact-links">
-            {CONTACT.links.map((lk) => (
-              <a
-                key={lk.label}
-                className="contact-link-row"
-                href={lk.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>{lk.label}</span>
-                <span className="contact-link-val">{lk.value} ↗</span>
-              </a>
-            ))}
-          </div>
-          <div className="panel-actions">
-            <button
-              type="button"
-              className="panel-btn primary-cta"
-              onClick={() => selectObject('resume-clipboard')}
-            >
-              Open Resume
-            </button>
-          </div>
-          <StatStrip stats={CONTACT.stats} />
+          <SectionHead title="Direct channels" />
+          <LedgerActions
+            rows={[
+              {
+                label: 'Open Resume PDF viewer',
+                primary: true,
+                onClick: () => selectObject('resume-clipboard'),
+              },
+              {
+                label: `Email — ${CONTACT.email}`,
+                rightText: copied ? 'Copied' : 'Copy',
+                onClick: () => {
+                  navigator.clipboard?.writeText(CONTACT.email).catch(() => {});
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1800);
+                },
+              },
+              ...CONTACT.links.map((lk) => ({
+                label: `${lk.label} — ${lk.value}`,
+                href: lk.href,
+                external: true,
+              })),
+            ]}
+          />
         </>
       );
       break;
@@ -720,7 +782,7 @@ export function DetailPanel() {
             <div className="resume-zoom-cluster">
               <button
                 type="button"
-                className="switcher-chip"
+                className="resume-ctrl-btn"
                 onClick={() => setPdfZoom((z) => (z === 'fit' ? 85 : Math.max(60, z - 20)))}
                 aria-label="Zoom out resume"
               >
@@ -728,18 +790,18 @@ export function DetailPanel() {
               </button>
               <button
                 type="button"
-                className={`switcher-chip ${!resumeTextMode && pdfZoom === 'fit' ? 'active' : ''}`}
+                className={`resume-ctrl-btn ${!resumeTextMode && pdfZoom === 'fit' ? 'is-active' : ''}`}
                 aria-pressed={!resumeTextMode && pdfZoom === 'fit'}
                 onClick={() => {
                   setResumeTextMode(false);
                   setPdfZoom('fit');
                 }}
               >
-                {pdfZoom === 'fit' ? 'FIT' : `${pdfZoom}%`}
+                {pdfZoom === 'fit' ? 'Fit' : `${pdfZoom}%`}
               </button>
               <button
                 type="button"
-                className="switcher-chip"
+                className="resume-ctrl-btn"
                 onClick={() => {
                   setResumeTextMode(false);
                   setPdfZoom((z) => (z === 'fit' ? 130 : Math.min(240, z + 20)));
@@ -751,23 +813,23 @@ export function DetailPanel() {
             </div>
             <button
               type="button"
-              className={`switcher-chip ${resumeTextMode ? 'active' : ''}`}
+              className={`resume-ctrl-btn ${resumeTextMode ? 'is-active' : ''}`}
               aria-pressed={resumeTextMode}
               onClick={() => setResumeTextMode((v) => !v)}
             >
-              TEXT
+              {resumeTextMode ? 'PDF view' : 'Plain text'}
             </button>
             <a
-              className="panel-link-btn"
+              className="resume-ctrl-btn resume-ctrl-primary"
               href={CONTACT.resume.localPdfPath}
               target="_blank"
               rel="noopener noreferrer"
             >
-              OPEN PDF ↗
+              Open PDF ↗
             </a>
           </div>
           {!resumeTextMode && pdfZoom !== 'fit' && pdfZoom > 100 && (
-            <div className="resume-scroll-hint">SCROLL BAR OR SHIFT + WHEEL TO PAN</div>
+            <div className="resume-scroll-hint">Scroll bar or Shift + Wheel to pan</div>
           )}
           {resumeTextMode ? (
             <pre className="resume-transcript">{CONTACT.resume.transcript}</pre>
@@ -785,11 +847,15 @@ export function DetailPanel() {
       body = (
         <>
           <p className="panel-p">{CONTACT.connectome.body}</p>
-          <div className="panel-actions">
-            <a className="panel-link-btn" href={CONTACT.connectome.href}>
-              {CONTACT.connectome.linkLabel} ↗
-            </a>
-          </div>
+          <LedgerActions
+            rows={[
+              {
+                label: CONTACT.connectome.linkLabel,
+                href: CONTACT.connectome.href,
+                primary: true,
+              },
+            ]}
+          />
         </>
       );
       break;
@@ -826,15 +892,15 @@ export function DetailPanel() {
 
       <div className="panel-footer">
         <button type="button" className="tour-link-btn" onClick={prevObject}>
-          ← PREV
+          ← {prevLabel}
         </button>
         {tourActive && (
           <button type="button" className="tour-link-btn tour-end-btn" onClick={endTour}>
-            END TOUR
+            End tour
           </button>
         )}
         <button type="button" className="tour-link-btn" onClick={nextObject}>
-          NEXT →
+          {nextLabel} →
         </button>
       </div>
     </aside>

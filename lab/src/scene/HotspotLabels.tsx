@@ -55,7 +55,7 @@ export function HotspotLabels() {
     const onGlobalKey = (e: KeyboardEvent) => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
       const activeEl = document.activeElement;
-      if (activeEl && (activeEl.classList.contains('hotspot-pill') || activeEl.closest('.detail-panel, .contents-panel'))) {
+      if (activeEl && (activeEl.classList.contains('hotspot-specimen') || activeEl.closest('.detail-panel, .contents-panel'))) {
         return;
       }
       e.preventDefault();
@@ -156,7 +156,7 @@ export function HotspotLabels() {
                   btnRefs.current[key] = el;
                 }}
                 type="button"
-                className="hotspot-pill"
+                className="hotspot-specimen"
                 onClick={(e) => {
                   e.stopPropagation();
                   selectObject(key);
@@ -164,7 +164,8 @@ export function HotspotLabels() {
                 onKeyDown={(e) => onPillKeyDown(e, idx)}
                 aria-label={`Inspect ${cfg.label}`}
               >
-                {cfg.label.toUpperCase()}
+                <span className="hotspot-square" aria-hidden="true" />
+                <span>{cfg.label}</span>
               </button>
             </Html>
           </group>

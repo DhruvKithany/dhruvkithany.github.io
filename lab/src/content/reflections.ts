@@ -2,7 +2,7 @@ import { Reflection } from './types';
 import { portfolioUrl } from './site';
 
 export const WRITING_META = {
-  eyebrow: '// WRITING · 20 REFLECTIONS',
+  eyebrow: 'WRITING — 20 REFLECTIONS',
   heading: "The Languages That Don't Compile",
   tagline: 'Critical notes on twenty books, plays, and poems read alongside engineering work.',
   indexUrl: portfolioUrl('writing.html'),

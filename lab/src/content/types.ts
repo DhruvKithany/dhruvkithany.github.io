@@ -37,8 +37,28 @@ export type ObjectKey =
 export interface StatItem {
   value: string;
   label: string;
+  context?: string;
   href?: string;
   flyTo?: ObjectKey;
+}
+
+export interface CourseEntry {
+  code: string;
+  title: string;
+  credits?: number;
+  tag?: string;
+}
+
+export interface CourseTermBlock {
+  term: string;
+  note?: string;
+  courses: CourseEntry[];
+}
+
+export interface CertificationItem {
+  title: string;
+  issuer: string;
+  date: string;
 }
 
 export interface PanelLink {
@@ -92,6 +112,6 @@ export interface BenchContent {
   heading: string;
   paragraphs: string[];
   stats?: StatItem[];
-  coursework?: string[];
+  courseLedger: CourseTermBlock[];
   links: PanelLink[];
 }

@@ -61,7 +61,9 @@ export function AccessibleOutline() {
       <p>{EDUCATION.eagleScout.title}: {EDUCATION.eagleScout.summary}</p>
       <ul>
         {EDUCATION.certifications.map((c) => (
-          <li key={c}>{c}</li>
+          <li key={c.title}>
+            {c.title} ({c.issuer}, {c.date})
+          </li>
         ))}
       </ul>
 

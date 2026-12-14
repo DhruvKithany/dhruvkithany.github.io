@@ -14,7 +14,7 @@ const OBJECT_PRIMARY_PRESET: Partial<Record<ObjectKey, PresetKey>> = {
   'front-desk': 'desk',
 };
 
-export function PresetNav() {
+export function PresetNav({ sceneBarClass = '' }: { sceneBarClass?: string }) {
   const cameraPreset = useLabStore((s) => s.cameraPreset);
   const activeObject = useLabStore((s) => s.activeObject);
   const panelOpen = useLabStore((s) => s.panelOpen);
@@ -33,18 +33,20 @@ export function PresetNav() {
         : null;
 
   return (
-    <nav className="preset-nav" aria-label="Camera presets">
-      {CAMERA_PRESETS.map((p) => {
+    <nav className={`preset-ruler ${sceneBarClass}`} aria-label="Camera presets">
+      {CAMERA_PRESETS.map((p, idx) => {
         const active = pressedPreset === p.key;
+        const num = String(idx + 1).padStart(2, '0');
         return (
           <button
             key={p.key}
             type="button"
-            className="strip-item preset-btn"
+            className="ruler-seg"
             aria-pressed={active}
             onClick={() => selectPreset(p.key)}
           >
-            {p.label.toUpperCase()}
+            <span className="ruler-num">{num}</span>
+            <span className="ruler-lbl">{p.label}</span>
           </button>
         );
       })}

@@ -98,19 +98,19 @@ export function TerminalScreen({
         const cmd = st.input.trim();
         st.extraLines.push(`dhruv@uw-madison ~ % ${cmd}`);
         if (cmd === 'help') {
-          st.extraLines.push('Commands: help, cat about.txt, ls, whoami, skills, clear');
+          st.extraLines.push(...wrapText('Commands: help, cat about.txt, ls, whoami, skills, clear', 40));
         } else if (cmd === 'whoami') {
-          st.extraLines.push('dhruv kithany — cs / stats / math @ uw-madison (dec 2027)');
+          st.extraLines.push(...wrapText('dhruv kithany — cs / stats / math @ uw-madison (dec 2027)', 40));
         } else if (cmd === 'ls') {
           st.extraLines.push('about.txt  projects/  experience/  writing/');
         } else if (cmd === 'skills') {
-          st.extraLines.push('Python, C/C++, Rust, TypeScript, PyTorch, Azure OpenAI');
+          st.extraLines.push(...wrapText('Python, C/C++, Rust, TypeScript, PyTorch, Azure OpenAI', 40));
         } else if (cmd === 'cat about.txt') {
-          st.extraLines.push(...wrapText(ABOUT.terminalIntro, 38));
+          st.extraLines.push(...wrapText(ABOUT.terminalIntro, 40));
         } else if (cmd === 'clear') {
           st.extraLines = [];
         } else if (cmd.length > 0) {
-          st.extraLines.push(`zsh: command not found: ${cmd}`);
+          st.extraLines.push(...wrapText(`zsh: command not found: ${cmd}`, 40));
         }
         st.input = '';
         if (st.extraLines.length > 8) {
@@ -181,13 +181,13 @@ export function TerminalScreen({
       ctx.fillRect(0, y, canvas.width, 1);
     }
 
-    ctx.font = '18px "JetBrains Mono", monospace';
+    ctx.font = '17px "JetBrains Mono", monospace';
     const linesToDraw = st.done
       ? [...fullBody.slice(0, -1), ...st.extraLines, `dhruv@uw-madison ~ % ${st.input}`]
       : fullBody;
 
     let remaining = st.done ? 99999 : Math.floor(st.typedChars);
-    let y = 40 - st.scrollOffset;
+    let y = 38 - st.scrollOffset;
 
     for (let i = 0; i < linesToDraw.length; i++) {
       const line = linesToDraw[i];
@@ -197,14 +197,14 @@ export function TerminalScreen({
 
       const isPrompt = line.startsWith('dhruv@uw-madison');
       ctx.fillStyle = isPrompt ? '#ffb454' : '#f4f3ef';
-      ctx.fillText(slice, 24, y);
+      ctx.fillText(slice, 22, y);
 
       if ((i === linesToDraw.length - 1 || remaining <= 0) && Math.floor(st.blinkTimer * 2) % 2 === 0) {
         const w = ctx.measureText(slice).width;
         ctx.fillStyle = '#f4f3ef';
-        ctx.fillRect(26 + w, y - 15, 10, 18);
+        ctx.fillRect(24 + w, y - 14, 9, 17);
       }
-      y += 28;
+      y += 25;
     }
 
     // Scrollbar hint

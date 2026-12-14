@@ -988,22 +988,20 @@ export function LabScene() {
           />
         </Suspense>
 
-        {/* Grounded archival folios, linen manuscript boxes & trays filling lower 3 bookcase shelves */}
+        {/* Grounded horizontal archival slipcases & brass paperweight on lower 3 shelves (zero upright blank book blocks) */}
         <group position={[0.02, 0, 0]}>
-          {/* Shelf 3 (y=0.790): clothbound monograph stacks + brass paperweight */}
-          <RoundedBox args={[0.17, 0.032, 0.23]} radius={0.004} position={[0, 0.806, 0.16]} castShadow receiveShadow>
+          {/* Shelf 3 (y=0.790): horizontal cloth slipcases + brass weight */}
+          <RoundedBox args={[0.17, 0.032, 0.23]} radius={0.004} position={[0, 0.806, 0.14]} castShadow receiveShadow>
             <meshStandardMaterial color="#2c3a55" roughness={0.86} />
           </RoundedBox>
-          <RoundedBox args={[0.16, 0.028, 0.21]} radius={0.004} position={[0, 0.836, 0.16]} rotation={[0, 0.06, 0]} castShadow>
+          <RoundedBox args={[0.16, 0.028, 0.21]} radius={0.004} position={[0, 0.836, 0.14]} rotation={[0, 0.06, 0]} castShadow>
             <meshStandardMaterial color="#5c2e35" roughness={0.86} />
           </RoundedBox>
-          <RoundedBox args={[0.18, 0.175, 0.08]} radius={0.005} position={[0, 0.878, -0.22]} castShadow>
-            <meshStandardMaterial color="#2e4a3a" roughness={0.88} />
-          </RoundedBox>
-          <RoundedBox args={[0.18, 0.17, 0.075]} radius={0.005} position={[0, 0.875, -0.13]} castShadow>
-            <meshStandardMaterial color="#33363b" roughness={0.88} />
-          </RoundedBox>
-          {/* Shelf 4 (y=0.528): flat lab slipcases & archive box */}
+          <mesh position={[0, 0.812, -0.18]} castShadow>
+            <cylinderGeometry args={[0.032, 0.036, 0.044, 16]} />
+            <meshStandardMaterial color="#b3883b" metalness={0.78} roughness={0.32} />
+          </mesh>
+          {/* Shelf 4 (y=0.528): flat storage slipcases */}
           <RoundedBox args={[0.19, 0.055, 0.26]} radius={0.005} position={[0, 0.556, -0.15]} castShadow receiveShadow>
             <meshStandardMaterial color="#3a362e" roughness={0.85} />
           </RoundedBox>
@@ -1022,13 +1020,12 @@ export function LabScene() {
           </RoundedBox>
         </group>
 
-        {/* Books #01 -> #20 left-to-right (+0.34 -> -0.308), sitting flush on 1.314m & 1.052m shelf surfaces */}
+        {/* Books #01 -> #20 left-to-right across top 3 shelves (7 on y=1.576, 7 on y=1.314, 6 on y=1.052) */}
         {bookSpecs.map(({ r, h, t, d, tilt, color }, i) => {
-          const perRow = Math.ceil(bookSpecs.length / 2);
-          const row = i < perRow ? 0 : 1;
-          const col = i % perRow;
-          const shelfTopY = row === 0 ? 1.314 : 1.052;
-          const sz = 0.34 - col * 0.072;
+          const row = i < 7 ? 0 : i < 14 ? 1 : 2;
+          const col = row === 0 ? i : row === 1 ? i - 7 : i - 14;
+          const shelfTopY = row === 0 ? 1.576 : row === 1 ? 1.314 : 1.052;
+          const sz = row === 2 ? 0.25 - col * 0.095 : 0.28 - col * 0.088;
           return (
             <SpineMesh
               key={r.slug}

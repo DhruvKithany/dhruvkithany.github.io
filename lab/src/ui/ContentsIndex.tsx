@@ -50,50 +50,50 @@ export function ContentsIndex() {
   };
 
   const items: ContentsEntry[] = [
-    { num: '01', label: 'ABOUT', objectKey: 'about-overview' },
-    { num: '02', label: 'COMPUTER SCIENCE', objectKey: 'cs-terminal' },
-    { num: '03', label: 'STATISTICS', objectKey: 'stats-table' },
-    { num: '04', label: 'MATHEMATICS', objectKey: 'math-chalkboard' },
-    { num: '05', label: 'SKILLS', objectKey: 'cs-rack' },
+    { num: '01', label: 'About', objectKey: 'about-overview' },
+    { num: '02', label: 'Computer Science', objectKey: 'cs-terminal' },
+    { num: '03', label: 'Statistics', objectKey: 'stats-table' },
+    { num: '04', label: 'Mathematics', objectKey: 'math-chalkboard' },
+    { num: '05', label: 'Skills', objectKey: 'cs-rack' },
     {
       num: '06',
-      label: 'EXPERIENCE',
+      label: 'Experience',
       count: ROLES.length,
       objectKey: 'experience-shelf',
       subItems: ROLES.map((r) => ({
         id: r.id,
-        label: r.orgShort,
+        label: `${r.org} — ${r.title}`,
         isActive: panelOpen && activeObject === 'experience-shelf' && activeRoleId === r.id,
         onClick: () => selectRole(r.id),
       })),
     },
     {
       num: '07',
-      label: 'PROJECTS',
+      label: 'Projects',
       count: PROJECTS.length,
       objectKey: 'projects-table',
       subItems: PROJECTS.map((p, idx) => ({
         id: p.id,
-        label: `${String(idx + 1).padStart(2, '0')} ${p.id === 'defensive-predictor' ? 'FOOTBALL PRE-SNAP' : p.name.split(':')[0].toUpperCase()}`,
+        label: `${String(idx + 1).padStart(2, '0')}  ${p.name}`,
         isActive: panelOpen && activeObject === 'projects-table' && activeProjectId === p.id,
         onClick: () => selectProject(p.id),
       })),
     },
     {
       num: '08',
-      label: 'READING',
+      label: 'Reading',
       count: REFLECTIONS.length,
       objectKey: 'reading-shelf',
       subItems: [
         {
           id: 'all',
-          label: 'ALL 20 REFLECTIONS',
+          label: 'All 20 reflections',
           isActive: panelOpen && activeObject === 'reading-shelf' && !activeReflectionSlug,
           onClick: () => selectObject('reading-shelf'),
         },
         ...REFLECTIONS.map((ref, idx) => ({
           id: ref.slug,
-          label: `${String(idx + 1).padStart(2, '0')} ${ref.title.toUpperCase()}`,
+          label: `${String(idx + 1).padStart(2, '0')}  ${ref.title}`,
           isActive: panelOpen && activeObject === 'reading-shelf' && activeReflectionSlug === ref.slug,
           onClick: () => selectReflection(ref.slug),
         })),
@@ -101,42 +101,42 @@ export function ContentsIndex() {
     },
     {
       num: '09',
-      label: 'EDUCATION + CERTS',
+      label: 'Education & Certs',
       count: EDUCATION.certifications.length,
       objectKey: 'wall-frames',
     },
     {
       num: '10',
-      label: 'CONTACT & RESUME',
+      label: 'Contact & Resume',
       objectKey: 'front-desk',
       matchObjects: ['front-desk', 'resume-clipboard'],
       subItems: [
         {
           id: 'contact',
-          label: 'CONTACT',
+          label: 'Contact desk',
           isActive: panelOpen && activeObject === 'front-desk',
           onClick: () => selectObject('front-desk'),
         },
         {
           id: 'resume',
-          label: 'RESUME',
+          label: 'Resume PDF viewer',
           isActive: panelOpen && activeObject === 'resume-clipboard',
           onClick: () => selectObject('resume-clipboard'),
         },
         {
           id: 'email',
-          label: copiedEmail ? 'EMAIL · COPIED' : 'EMAIL',
+          label: copiedEmail ? `Email — copied (${CONTACT.email})` : `Copy email (${CONTACT.email})`,
           isActive: copiedEmail,
           onClick: handleCopyEmail,
         },
         {
           id: 'github',
-          label: 'GITHUB ↗',
+          label: 'GitHub ↗',
           href: CONTACT.links[0].href,
         },
         {
           id: 'linkedin',
-          label: 'LINKEDIN ↗',
+          label: 'LinkedIn ↗',
           href: CONTACT.links[1].href,
         },
       ],
@@ -170,7 +170,7 @@ export function ContentsIndex() {
 
             return (
               <div key={item.num} className="contents-group">
-                <div className={`contents-row ${isActiveRow ? 'active' : ''}`}>
+                <div className={`contents-row ${isActiveRow ? 'is-active' : ''}`}>
                   <button
                     type="button"
                     className="contents-row-btn"
@@ -211,7 +211,7 @@ export function ContentsIndex() {
                         <button
                           key={sub.id}
                           type="button"
-                          className={`contents-subbtn ${sub.isActive ? 'active' : ''}`}
+                          className={`contents-subbtn ${sub.isActive ? 'is-active' : ''}`}
                           onClick={sub.onClick}
                         >
                           {sub.label}
@@ -231,7 +231,7 @@ export function ContentsIndex() {
             className="contents-footer-btn"
             onClick={handleCopyEmail}
           >
-            {copiedEmail ? 'COPIED KITHANY@WISC.EDU' : 'KITHANY@WISC.EDU'}
+            {copiedEmail ? `Copied — ${CONTACT.email}` : CONTACT.email}
           </button>
         </div>
       </div>

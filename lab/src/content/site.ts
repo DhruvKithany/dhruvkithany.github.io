@@ -47,11 +47,11 @@ export interface PresetConfig {
   defaultObject?: ObjectKey;
 }
 
-// Tuned for 7.2 x 4.8 m room (floor top y=0, back wall z=-2.4, left wall x=-3.6)
+// Tuned for 7.2 x 4.8 m room; ordered left-to-right matching Nameplate ("Overview · CS · Stats · Math")
 export const CAMERA_PRESETS: PresetConfig[] = [
   {
     key: 'lab',
-    label: 'Lab',
+    label: 'Overview',
     accent: 'neutral',
     position: [5.45, 4.3, 5.75],
     target: [-0.25, 0.92, -0.15],
@@ -59,14 +59,14 @@ export const CAMERA_PRESETS: PresetConfig[] = [
     maxDist: 11.8,
   },
   {
-    key: 'math',
-    label: 'Math',
-    accent: 'math',
-    position: [-1.55, 1.75, 1.55],
-    target: [-1.62, 1.62, -2.36],
-    minDist: 2.0,
-    maxDist: 4.4,
-    defaultObject: 'math-chalkboard',
+    key: 'cs',
+    label: 'CS',
+    accent: 'cs',
+    position: [1.45, 1.46, 0.25],
+    target: [1.84, 1.12, -1.58],
+    minDist: 1.15,
+    maxDist: 3.3,
+    defaultObject: 'cs-terminal',
   },
   {
     key: 'stats',
@@ -79,14 +79,14 @@ export const CAMERA_PRESETS: PresetConfig[] = [
     defaultObject: 'stats-table',
   },
   {
-    key: 'cs',
-    label: 'CS',
-    accent: 'cs',
-    position: [1.45, 1.46, 0.25],
-    target: [1.84, 1.12, -1.58],
-    minDist: 1.15,
-    maxDist: 3.3,
-    defaultObject: 'cs-terminal',
+    key: 'math',
+    label: 'Math',
+    accent: 'math',
+    position: [-1.55, 1.75, 1.55],
+    target: [-1.62, 1.62, -2.36],
+    minDist: 2.0,
+    maxDist: 4.4,
+    defaultObject: 'math-chalkboard',
   },
   {
     key: 'experience',
@@ -120,7 +120,7 @@ export const CAMERA_PRESETS: PresetConfig[] = [
   },
   {
     key: 'desk',
-    label: 'Desk',
+    label: 'Contact',
     accent: 'contact',
     position: [1.52, 1.66, 3.45],
     target: [0.85, 1.02, 1.85],
