@@ -14,6 +14,7 @@ import { PrototypeModels } from './PrototypeModels';
 import { NormalizedGLB } from './NormalizedGLB';
 import {
   clearTypographyTextures,
+  makeArchiveBoxLabelTexture,
   makeBrushedSteelTexture,
   makeChalkboardTexture,
   makeClockFaceTexture,
@@ -21,6 +22,7 @@ import {
   makeNotebookSpineTexture,
   makePlacardTexture,
   makeRackPlateTexture,
+  makeResearchBoardTexture,
   makeResumeClipboardTexture,
   makeSpineLabelTexture,
   makeStatsPlotTexture,
@@ -79,12 +81,12 @@ function NotebookMesh({
     const reduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Pull forward along +X ONLY on shelf plane (zero tilt or drop below shelf)
-    const tx = selected ? 0.08 : hovered ? 0.032 : 0;
+    // Pull forward along +X cleanly within deeper shelf plane (never overhanging front edge)
+    const tx = selected ? 0.055 : hovered ? 0.025 : 0;
     if (reduced) {
-      g.position.x = tx;
+      g.position.x = -0.075 + tx;
     } else {
-      g.position.x = THREE.MathUtils.lerp(g.position.x, tx, Math.min(1, delta * 9));
+      g.position.x = THREE.MathUtils.lerp(g.position.x, -0.075 + tx, Math.min(1, delta * 9));
     }
   });
 
@@ -92,7 +94,7 @@ function NotebookMesh({
     <group
       ref={ref}
       key={roleId}
-      position={[0, 1.4175, zPos]}
+      position={[-0.075, 1.4175, zPos]}
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);
@@ -308,7 +310,7 @@ export function LabScene() {
       Promise.all([
         document.fonts.ready,
         document.fonts.load('400 32px "Instrument Serif"'),
-        document.fonts.load('500 24px "JetBrains Mono"'),
+        document.fonts.load('500 24px "Roboto Mono"'),
       ])
         .then(() => {
           if (!alive) return;
@@ -348,6 +350,10 @@ export function LabScene() {
   }, [clockTex]);
   const resumeTex = useMemo(() => makeResumeClipboardTexture(), [fontRev]);
   const contactCardTex = useMemo(() => makePlacardTexture('CONTACT', 'kithany@wisc.edu'), [fontRev]);
+  const researchBoardTex = useMemo(() => makeResearchBoardTexture(), [fontRev]);
+  const archiveNotesTex = useMemo(() => makeArchiveBoxLabelTexture('FIELD NOTES', '#2c3a55'), [fontRev]);
+  const archiveLogsTex = useMemo(() => makeArchiveBoxLabelTexture('LAB ARCHIVE', '#3a362e'), [fontRev]);
+  const archiveFoliosTex = useMemo(() => makeArchiveBoxLabelTexture('FOLIO PRINTS', '#2a2d33'), [fontRev]);
   const extNightTex = useMemo(() => makeWindowExteriorTexture(false), [fontRev]);
   const extDayTex = useMemo(() => makeWindowExteriorTexture(true), [fontRev]);
 
@@ -914,10 +920,24 @@ export function LabScene() {
             }}
           />
         </Suspense>
-        {/* Wall-mounted walnut shelf above cabinet */}
-        <RoundedBox args={[0.26, 0.035, 1.35]} radius={0.006} position={[-0.08, 1.26, 0]} castShadow receiveShadow>
+        {/* Wall-mounted walnut shelf above cabinet + steel wall L-brackets */}
+        <RoundedBox args={[0.28, 0.035, 1.35]} radius={0.006} position={[-0.08, 1.26, 0]} castShadow receiveShadow>
           <meshStandardMaterial map={woodTex} roughness={0.65} />
         </RoundedBox>
+        {[-0.46, 0.46].map((bz, bi) => (
+          <group key={bi} position={[-0.17, 1.19, bz]}>
+            <RoundedBox args={[0.09, 0.018, 0.025]} radius={0.003} position={[0.04, 0.045, 0]} castShadow>
+              <meshStandardMaterial map={steelTex} metalness={0.85} roughness={0.38} />
+            </RoundedBox>
+            <RoundedBox args={[0.022, 0.12, 0.025]} radius={0.003} position={[-0.03, 0, 0]} castShadow>
+              <meshStandardMaterial map={steelTex} metalness={0.85} roughness={0.38} />
+            </RoundedBox>
+            <mesh position={[0.01, 0, 0]} rotation={[0, 0, -0.78]} castShadow>
+              <boxGeometry args={[0.11, 0.014, 0.018]} />
+              <meshStandardMaterial map={steelTex} metalness={0.85} roughness={0.38} />
+            </mesh>
+          </group>
+        ))}
         {ROLES.map((nb, i) => (
           <NotebookMesh
             key={nb.id}
@@ -951,8 +971,89 @@ export function LabScene() {
         </group>
       </group>
 
-      {/* =================== READING CORNER (Bookshelf + exact shelf-grounded spines + Chair + Floor Lamp) =================== */}
+        {/* =================== RESEARCH BENCH & MEMO PINBOARD (NW corner clear of Chalkboard & Credenza) =================== */}
+      <group
+        position={[-3.24, 0, -2.04]}
+        onClick={(e) => {
+          e.stopPropagation();
+          selectObject('research-bench');
+        }}
+      >
+        {/* Brushed steel legs grounded at y=0..0.78 */}
+        {[
+          [-0.27, -0.28],
+          [0.27, -0.28],
+          [-0.27, 0.28],
+          [0.27, 0.28],
+        ].map(([lx, lz], i) => (
+          <mesh key={i} position={[lx, 0.39, lz]} castShadow>
+            <boxGeometry args={[0.032, 0.78, 0.032]} />
+            <meshStandardMaterial map={steelTex} metalness={0.82} roughness={0.38} />
+          </mesh>
+        ))}
+        {/* Lower steel shelf holding flat lab field notebooks (distinct from Experience vertical shelf binders) */}
+        <RoundedBox args={[0.56, 0.025, 0.6]} radius={0.004} position={[0, 0.24, 0]} castShadow receiveShadow>
+          <meshStandardMaterial map={steelTex} metalness={0.78} roughness={0.42} />
+        </RoundedBox>
+        {[
+          { y: 0.268, c: '#2c3a55', rot: 0.04 },
+          { y: 0.296, c: '#5c2e35', rot: -0.05 },
+          { y: 0.324, c: '#2e4a3a', rot: 0.02 },
+          { y: 0.352, c: '#8f7958', rot: -0.03 },
+        ].map((nb, idx) => (
+          <RoundedBox
+            key={idx}
+            args={[0.24, 0.026, 0.32]}
+            radius={0.004}
+            position={[0.02, nb.y, -0.04]}
+            rotation={[0, nb.rot, 0]}
+            castShadow
+            receiveShadow
+          >
+            <meshStandardMaterial color={nb.c} roughness={0.88} />
+          </RoundedBox>
+        ))}
+        {/* Solid walnut bench top y=0.78..0.816 */}
+        <RoundedBox args={[0.62, 0.036, 0.64]} radius={0.008} position={[0, 0.798, 0]} castShadow receiveShadow>
+          <meshStandardMaterial map={woodTex} roughness={0.65} />
+        </RoundedBox>
+        {/* Drafting poster storage tube with brass endcaps resting on walnut cradles */}
+        <group position={[0.04, 0.858, 0.02]} rotation={[0.08, 0.28, Math.PI / 2]}>
+          <mesh castShadow>
+            <cylinderGeometry args={[0.034, 0.034, 0.46, 18]} />
+            <meshStandardMaterial color="#233247" roughness={0.55} metalness={0.18} />
+          </mesh>
+          <mesh position={[0, 0.235, 0]} castShadow>
+            <cylinderGeometry args={[0.037, 0.037, 0.025, 18]} />
+            <meshStandardMaterial color="#b3883b" metalness={0.78} roughness={0.32} />
+          </mesh>
+          <mesh position={[0, -0.235, 0]} castShadow>
+            <cylinderGeometry args={[0.037, 0.037, 0.025, 18]} />
+            <meshStandardMaterial color="#b3883b" metalness={0.78} roughness={0.32} />
+          </mesh>
+        </group>
+        {/* Steel research memo tray */}
+        <RoundedBox args={[0.18, 0.014, 0.22]} radius={0.003} position={[0.06, 0.823, -0.18]} castShadow>
+          <meshStandardMaterial map={steelTex} metalness={0.85} roughness={0.34} />
+        </RoundedBox>
+        {/* Framed Pinned Research Memo Board mounted on left wall (worldX=-3.59, spans z=-2.35..-1.73 clear of back wall and Experience shelf) */}
+        <group position={[-0.34, 1.38, 0]}>
+          <RoundedBox args={[0.03, 0.5, 0.62]} radius={0.005} castShadow receiveShadow>
+            <meshStandardMaterial map={woodTex} roughness={0.62} />
+          </RoundedBox>
+          <mesh position={[0.017, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+            <planeGeometry args={[0.56, 0.44]} />
+            <meshStandardMaterial map={researchBoardTex} roughness={0.9} />
+          </mesh>
+        </group>
+      </group>
+
+      {/* =================== READING CORNER (Bookshelf + solid back panel + 3-tier books + labeled lower slipcases) =================== */}
       <group position={[-3.4, 0, 1.15]}>
+        {/* Solid walnut bookcase back panel so side walls never bleed through gaps */}
+        <RoundedBox args={[0.022, 1.82, 0.88]} radius={0.004} position={[-0.145, 0.91, 0]} castShadow receiveShadow>
+          <meshStandardMaterial color="#3c2a1e" roughness={0.78} />
+        </RoundedBox>
         <Suspense fallback={null}>
           <NormalizedGLB
             url="./models/Bookshelf.glb"
@@ -988,44 +1089,56 @@ export function LabScene() {
           />
         </Suspense>
 
-        {/* Grounded horizontal archival slipcases & brass paperweight on lower 3 shelves (zero upright blank book blocks) */}
+        {/* Grounded horizontal archival slipcases with catalog labels & brass bookends (zero blank blocks) */}
         <group position={[0.02, 0, 0]}>
-          {/* Shelf 3 (y=0.790): horizontal cloth slipcases + brass weight */}
-          <RoundedBox args={[0.17, 0.032, 0.23]} radius={0.004} position={[0, 0.806, 0.14]} castShadow receiveShadow>
+          {/* Shelf 3 (y=0.790): horizontal labeled monograph stack + brass paperweight */}
+          <RoundedBox args={[0.18, 0.044, 0.25]} radius={0.004} position={[0, 0.812, 0.14]} castShadow receiveShadow>
             <meshStandardMaterial color="#2c3a55" roughness={0.86} />
           </RoundedBox>
-          <RoundedBox args={[0.16, 0.028, 0.21]} radius={0.004} position={[0, 0.836, 0.14]} rotation={[0, 0.06, 0]} castShadow>
+          <mesh position={[0.092, 0.812, 0.14]} rotation={[0, Math.PI / 2, 0]}>
+            <planeGeometry args={[0.21, 0.036]} />
+            <meshStandardMaterial map={archiveNotesTex} roughness={0.88} />
+          </mesh>
+          <RoundedBox args={[0.16, 0.028, 0.21]} radius={0.004} position={[0, 0.848, 0.14]} rotation={[0, 0.06, 0]} castShadow>
             <meshStandardMaterial color="#5c2e35" roughness={0.86} />
           </RoundedBox>
           <mesh position={[0, 0.812, -0.18]} castShadow>
             <cylinderGeometry args={[0.032, 0.036, 0.044, 16]} />
             <meshStandardMaterial color="#b3883b" metalness={0.78} roughness={0.32} />
           </mesh>
-          {/* Shelf 4 (y=0.528): flat storage slipcases */}
-          <RoundedBox args={[0.19, 0.055, 0.26]} radius={0.005} position={[0, 0.556, -0.15]} castShadow receiveShadow>
+          {/* Shelf 4 (y=0.528): labeled archival storage slipcases */}
+          <RoundedBox args={[0.19, 0.056, 0.27]} radius={0.005} position={[0, 0.556, -0.14]} castShadow receiveShadow>
             <meshStandardMaterial color="#3a362e" roughness={0.85} />
           </RoundedBox>
-          <RoundedBox args={[0.18, 0.048, 0.24]} radius={0.005} position={[0, 0.608, -0.15]} castShadow>
+          <mesh position={[0.096, 0.556, -0.14]} rotation={[0, Math.PI / 2, 0]}>
+            <planeGeometry args={[0.23, 0.044]} />
+            <meshStandardMaterial map={archiveLogsTex} roughness={0.88} />
+          </mesh>
+          <RoundedBox args={[0.18, 0.046, 0.24]} radius={0.005} position={[0, 0.607, -0.14]} castShadow>
             <meshStandardMaterial color="#4a3f34" roughness={0.85} />
           </RoundedBox>
-          <RoundedBox args={[0.16, 0.03, 0.22]} radius={0.004} position={[0, 0.543, 0.18]} castShadow>
+          <RoundedBox args={[0.16, 0.032, 0.22]} radius={0.004} position={[0, 0.544, 0.18]} castShadow>
             <meshStandardMaterial color="#4a5560" roughness={0.88} />
           </RoundedBox>
-          {/* Shelf 5 (y=0.266): heavy reference folios */}
+          {/* Shelf 5 (y=0.266): labeled heavy folio cases */}
           <RoundedBox args={[0.19, 0.072, 0.30]} radius={0.006} position={[0, 0.302, 0.12]} castShadow receiveShadow>
             <meshStandardMaterial color="#2a2d33" roughness={0.88} />
           </RoundedBox>
+          <mesh position={[0.096, 0.302, 0.12]} rotation={[0, Math.PI / 2, 0]}>
+            <planeGeometry args={[0.25, 0.054]} />
+            <meshStandardMaterial map={archiveFoliosTex} roughness={0.88} />
+          </mesh>
           <RoundedBox args={[0.18, 0.068, 0.28]} radius={0.006} position={[0, 0.300, -0.20]} castShadow receiveShadow>
             <meshStandardMaterial color="#3c2f28" roughness={0.88} />
           </RoundedBox>
         </group>
 
-        {/* Books #01 -> #20 left-to-right across top 3 shelves (7 on y=1.576, 7 on y=1.314, 6 on y=1.052) */}
+        {/* Books #01 -> #20 clustered tightly left-to-right per shelf + brushed steel bookends (no floating gaps) */}
         {bookSpecs.map(({ r, h, t, d, tilt, color }, i) => {
           const row = i < 7 ? 0 : i < 14 ? 1 : 2;
           const col = row === 0 ? i : row === 1 ? i - 7 : i - 14;
           const shelfTopY = row === 0 ? 1.576 : row === 1 ? 1.314 : 1.052;
-          const sz = row === 2 ? 0.25 - col * 0.095 : 0.28 - col * 0.088;
+          const sz = row === 2 ? 0.32 - col * 0.058 : 0.33 - col * 0.056;
           return (
             <SpineMesh
               key={r.slug}
@@ -1035,13 +1148,28 @@ export function LabScene() {
               color={color}
               position={[0.02, shelfTopY + h / 2, sz]}
               dims={[d, h, t]}
-              tilt={tilt}
+              tilt={tilt * 0.35}
               selected={activeObject === 'reading-shelf' && activeReflectionSlug === r.slug}
               fontRev={fontRev}
               onSelect={() => selectReflection(r.slug)}
             />
           );
         })}
+        {[
+          { y: 1.576, z: -0.05 },
+          { y: 1.314, z: -0.05 },
+          { y: 1.052, z: -0.01 },
+        ].map((be, bi) => (
+          <RoundedBox
+            key={bi}
+            args={[0.13, 0.14, 0.014]}
+            radius={0.002}
+            position={[0.02, be.y + 0.07, be.z]}
+            castShadow
+          >
+            <meshStandardMaterial map={steelTex} metalness={0.85} roughness={0.35} />
+          </RoundedBox>
+        ))}
       </group>
 
       {/* =================== PROTOTYPE DISPLAY TABLE (2.4 x 0.9 m, h=0.85m, museum style) =================== */}

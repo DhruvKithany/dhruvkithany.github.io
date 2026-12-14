@@ -20,14 +20,14 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
       {
         term: 'PRIOR',
         courses: [
-          { code: 'COMP SCI 200', title: 'Programming I' },
-          { code: 'COMP SCI 102', title: 'Introduction to Computing' },
+          { code: 'CS 200', title: 'Programming I' },
+          { code: 'CS 102', title: 'Introduction to Computing' },
           { code: 'CMU 15-122', title: 'Principles of Imperative Computation' },
           { code: 'CMU 15-112', title: 'Fundamentals of Programming' },
         ],
       },
-      { term: "FALL '25", courses: [{ code: 'COMP SCI 300', title: 'Programming II' }] },
-      { term: "SPRING '26", courses: [{ code: 'COMP SCI 400', title: 'Programming III' }] },
+      { term: "FALL '25", courses: [{ code: 'CS 300', title: 'Programming II' }] },
+      { term: "SPRING '26", courses: [{ code: 'CS 400', title: 'Programming III' }] },
       {
         term: "SUMMER '26",
         courses: [
@@ -39,20 +39,20 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
         term: "FALL '26",
         note: 'completed',
         courses: [
-          { code: 'COMP SCI 540', title: 'Artificial Intelligence' },
-          { code: 'COMP SCI 574', title: 'Data Management for Data Science' },
+          { code: 'CS 540', title: 'Artificial Intelligence' },
+          { code: 'CS 574', title: 'Data Management for Data Science' },
         ],
       },
-      { term: "SPRING '27", note: 'planned', courses: [{ code: 'COMP SCI 577', title: 'Algorithms' }] },
+      { term: "SPRING '27", note: 'planned', courses: [{ code: 'CS 577', title: 'Algorithms' }] },
       {
         term: "SUMMER '27",
         note: 'planned',
         courses: [
-          { code: 'COMP SCI 354', title: 'Machine Organization & Programming' },
-          { code: 'COMP SCI 435', title: 'Cryptography' },
+          { code: 'CS 354', title: 'Machine Organization & Programming' },
+          { code: 'CS 435', title: 'Cryptography' },
         ],
       },
-      { term: "FALL '27", note: 'planned', courses: [{ code: 'COMP SCI 506', title: 'Software Engineering' }] },
+      { term: "FALL '27", note: 'planned', courses: [{ code: 'CS 506', title: 'Software Engineering' }] },
     ],
     links: [
       {

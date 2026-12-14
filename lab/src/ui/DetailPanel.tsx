@@ -5,6 +5,7 @@ import { CONTACT } from '../content/contact';
 import { COURSEWORK_LEDGER, EDUCATION } from '../content/education';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS, WRITING_META } from '../content/reflections';
+import { RESEARCH_LABS } from '../content/research';
 import { ROLES } from '../content/roles';
 import { OBJECT_MAP, TOUR_ORDER } from '../content/site';
 import { CourseTermBlock, ObjectKey, PanelLink, StatItem } from '../content/types';
@@ -164,7 +165,6 @@ function CloseIcon() {
   );
 }
 
-// Non-blanking PDF canvas renderer with Fit + 60%..240% zoom; never overlays status badge on rendered PDF
 function ResumePdfViewer({
   url,
   zoomMode,
@@ -274,7 +274,10 @@ function ResumePdfViewer({
   );
 }
 
-function getAdjacentLabels(activeObject: ObjectKey): { prevLabel: string; nextLabel: string } {
+function getAdjacentLabels(
+  activeObject: ObjectKey,
+  tourActive: boolean
+): { prevLabel: string | null; nextLabel: string } {
   const idx = TOUR_ORDER.indexOf(activeObject);
   if (idx === -1) {
     return {
@@ -282,10 +285,11 @@ function getAdjacentLabels(activeObject: ObjectKey): { prevLabel: string; nextLa
       nextLabel: OBJECT_MAP[TOUR_ORDER[0]].label,
     };
   }
+  const atTourStart = tourActive && idx === 0;
   const prevKey = TOUR_ORDER[(idx - 1 + TOUR_ORDER.length) % TOUR_ORDER.length];
   const nextKey = TOUR_ORDER[(idx + 1) % TOUR_ORDER.length];
   return {
-    prevLabel: OBJECT_MAP[prevKey].label,
+    prevLabel: atTourStart ? null : OBJECT_MAP[prevKey].label,
     nextLabel: OBJECT_MAP[nextKey].label,
   };
 }
@@ -294,11 +298,13 @@ export function DetailPanel() {
   const panelOpen = useLabStore((s) => s.panelOpen);
   const activeObject = useLabStore((s) => s.activeObject);
   const activeRoleId = useLabStore((s) => s.activeRoleId);
+  const activeLabId = useLabStore((s) => s.activeLabId);
   const activeProjectId = useLabStore((s) => s.activeProjectId);
   const activeSkillGroupId = useLabStore((s) => s.activeSkillGroupId);
   const activePanelAnchor = useLabStore((s) => s.activePanelAnchor);
   const activeReflectionSlug = useLabStore((s) => s.activeReflectionSlug);
   const selectRole = useLabStore((s) => s.selectRole);
+  const selectLab = useLabStore((s) => s.selectLab);
   const selectProject = useLabStore((s) => s.selectProject);
   const selectReflection = useLabStore((s) => s.selectReflection);
   const selectObject = useLabStore((s) => s.selectObject);
@@ -341,6 +347,7 @@ export function DetailPanel() {
     return () => window.removeEventListener('keydown', onKey);
   }, [seated, panelOpen, standUp, closePanel, nextObject, prevObject]);
 
+  // Reset scroll offset on every panel switch OR role / lab / project tab change
   useEffect(() => {
     if (!scrollRef.current) return;
     if (activeObject === 'reading-shelf' && activeReflectionSlug) {
@@ -355,7 +362,15 @@ export function DetailPanel() {
     } else {
       scrollRef.current.scrollTop = 0;
     }
-  }, [activeObject, activeReflectionSlug, activeSkillGroupId, activePanelAnchor]);
+  }, [
+    activeObject,
+    activeRoleId,
+    activeLabId,
+    activeProjectId,
+    activeReflectionSlug,
+    activeSkillGroupId,
+    activePanelAnchor,
+  ]);
 
   if (seated) {
     return (
@@ -368,7 +383,7 @@ export function DetailPanel() {
   if (!panelOpen || !activeObject) return null;
 
   const isWide = activeObject === 'resume-clipboard';
-  const { prevLabel, nextLabel } = getAdjacentLabels(activeObject);
+  const { prevLabel, nextLabel } = getAdjacentLabels(activeObject, tourActive);
 
   let eyebrow = '';
   let heading = '';
@@ -475,7 +490,11 @@ export function DetailPanel() {
           <LedgerActions
             rows={[
               {
-                label: 'WISCURDS in Experience',
+                label: 'WISCURDS — LLM proxy methodology in Research',
+                onClick: () => selectLab('wiscurds'),
+              },
+              {
+                label: 'WISCURDS — Role & dates in Experience',
                 onClick: () => selectRole('wiscurds'),
               },
             ]}
@@ -502,8 +521,8 @@ export function DetailPanel() {
           <LedgerActions
             rows={[
               {
-                label: 'WISCURDS factor analysis in Experience',
-                onClick: () => selectRole('wiscurds'),
+                label: 'WISCURDS factor analysis in Research',
+                onClick: () => selectLab('wiscurds'),
               },
               {
                 label: 'MindMesh EEG manifold decoding',
@@ -523,7 +542,8 @@ export function DetailPanel() {
     case 'experience-shelf': {
       const role = ROLES.find((r) => r.id === activeRoleId) || ROLES[0];
       const roleIdx = ROLES.findIndex((r) => r.id === role.id) + 1;
-      eyebrow = `EXPERIENCE ${String(roleIdx).padStart(2, '0')} — ${role.org.toUpperCase()}`;
+      const matchingLab = RESEARCH_LABS.find((l) => l.experienceRoleId === role.id);
+      eyebrow = `EXPERIENCE 05 — ROLE ${String(roleIdx).padStart(2, '0')}`;
       heading = role.title;
       body = (
         <>
@@ -541,7 +561,20 @@ export function DetailPanel() {
           <SectionHead title="Outcomes" />
           <StatLedger stats={role.stats} />
           <SectionHead title="Links" />
-          <PanelLinksLedger links={role.links} />
+          <PanelLinksLedger
+            links={[
+              ...(matchingLab
+                ? [
+                    {
+                      label: `Research design & limitations in Research (${matchingLab.orgShort})`,
+                      href: `#/research/${matchingLab.id}`,
+                      flyTo: 'research-bench' as ObjectKey,
+                    },
+                  ]
+                : []),
+              ...role.links,
+            ]}
+          />
           <SectionHead title="All roles (01–06)" />
           <div className="ledger-switcher" role="tablist" aria-label="Select role">
             {ROLES.map((r, i) => (
@@ -554,8 +587,61 @@ export function DetailPanel() {
                 onClick={() => selectRole(r.id)}
               >
                 <span className="ledger-row-num">{String(i + 1).padStart(2, '0')}</span>
-                <span className="ledger-switch-lbl">{r.org} — {r.title}</span>
+                <span className="ledger-switch-lbl">{r.org}</span>
                 <span className="ledger-switch-meta">{r.dates}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      );
+      break;
+    }
+
+    case 'research-bench': {
+      const lab = RESEARCH_LABS.find((l) => l.id === activeLabId) || RESEARCH_LABS[0];
+      eyebrow = `RESEARCH 06 — LAB ${lab.num}`;
+      heading = lab.name;
+      const specFields = [
+        { k: 'QUESTION', v: lab.question },
+        { k: 'METHODS', v: lab.methods },
+        { k: 'DATA', v: lab.data },
+        { k: 'MODEL', v: lab.model },
+        { k: 'EVALUATION', v: lab.evaluation },
+        { k: 'RESULTS', v: lab.results },
+        { k: 'STATUS', v: lab.status },
+        { k: 'LIMITATIONS', v: lab.limitations },
+      ];
+      body = (
+        <>
+          <div className="panel-inline-fact">{lab.focus}</div>
+
+          <SectionHead title="Research ledger" />
+          <div className="research-ledger">
+            {specFields.map((fld) => (
+              <div key={fld.k} className="research-ledger-row">
+                <div className="research-ledger-key">{fld.k}</div>
+                <div className="research-ledger-val">{fld.v}</div>
+              </div>
+            ))}
+          </div>
+
+          <SectionHead title="Artifacts & cross-links" />
+          <PanelLinksLedger links={lab.artifacts} />
+
+          <SectionHead title="All research stations (01–05)" />
+          <div className="ledger-switcher" role="tablist" aria-label="Select research lab">
+            {RESEARCH_LABS.map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                role="tab"
+                aria-selected={l.id === lab.id}
+                className={`ledger-switch-row ${l.id === lab.id ? 'is-active' : ''}`}
+                onClick={() => selectLab(l.id)}
+              >
+                <span className="ledger-row-num">{l.num}</span>
+                <span className="ledger-switch-lbl">{l.name}</span>
+                <span className="ledger-switch-meta">{l.status.split(' ')[0]}</span>
               </button>
             ))}
           </div>
@@ -566,7 +652,7 @@ export function DetailPanel() {
 
     case 'projects-table': {
       const proj = PROJECTS.find((p) => p.id === activeProjectId) || PROJECTS[0];
-      eyebrow = proj.eyebrow;
+      eyebrow = `PROJECTS 07 — ${proj.eyebrow}`;
       heading = proj.name;
       body = (
         <>
@@ -613,7 +699,7 @@ export function DetailPanel() {
     }
 
     case 'reading-shelf': {
-      eyebrow = WRITING_META.eyebrow;
+      eyebrow = `READING 08 — 20 REFLECTIONS`;
       heading = `${WRITING_META.heading} (${REFLECTIONS.length})`;
       body = (
         <>
@@ -738,7 +824,7 @@ export function DetailPanel() {
     }
 
     case 'front-desk': {
-      eyebrow = CONTACT.eyebrow;
+      eyebrow = 'CONTACT 09 — FRONT DESK';
       heading = CONTACT.heading;
       body = (
         <>
@@ -886,14 +972,21 @@ export function DetailPanel() {
         </button>
       </div>
 
-      <div className="panel-scroll" ref={scrollRef}>
-        {body}
+      <div className="panel-scroll-wrap">
+        <div className="panel-scroll" ref={scrollRef}>
+          {body}
+        </div>
+        <div className="panel-scroll-fade" aria-hidden="true" />
       </div>
 
       <div className="panel-footer">
-        <button type="button" className="tour-link-btn" onClick={prevObject}>
-          ← {prevLabel}
-        </button>
+        {prevLabel ? (
+          <button type="button" className="tour-link-btn" onClick={prevObject}>
+            ← {prevLabel}
+          </button>
+        ) : (
+          <span className="tour-link-spacer" />
+        )}
         {tourActive && (
           <button type="button" className="tour-link-btn tour-end-btn" onClick={endTour}>
             End tour

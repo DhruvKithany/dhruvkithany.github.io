@@ -9,6 +9,7 @@ const OBJECT_PRIMARY_PRESET: Partial<Record<ObjectKey, PresetKey>> = {
   'stats-table': 'stats',
   'math-chalkboard': 'math',
   'experience-shelf': 'experience',
+  'research-bench': 'research',
   'projects-table': 'projects',
   'reading-shelf': 'reading',
   'front-desk': 'desk',

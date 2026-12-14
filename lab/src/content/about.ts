@@ -10,7 +10,7 @@ export interface SkillGroup {
 }
 
 export const ABOUT = {
-  eyebrow: 'ABOUT — LAB OVERVIEW',
+  eyebrow: 'ABOUT — LAB OVERVIEW 01',
   heading: 'Triple-major systems and ML researcher.',
   inlineStat: '3 majors + DS certificate · UW–Madison, Dec 2027',
   bio: 'Undergraduate researcher at UW–Madison (Aug 2025 – Dec 2027) pursuing a B.S. in Computer Science, Statistics, and Mathematics (Programming & Computing), plus a Certificate in Data Science.',
@@ -27,6 +27,11 @@ export const ABOUT = {
       flyTo: 'cs-terminal',
     },
     {
+      label: 'Research bench — 5 labs and empirical systems',
+      href: '#/research',
+      flyTo: 'research-bench',
+    },
+    {
       label: `Experience — ${ROLES.length} research and engineering roles`,
       href: '#/experience',
       flyTo: 'experience-shelf',
@@ -40,7 +45,7 @@ export const ABOUT = {
 };
 
 export const SKILLS = {
-  eyebrow: 'TECHNICAL SKILLS — 32 TOOLS',
+  eyebrow: 'SKILLS — 10 · 32 TOOLS',
   heading: 'Languages, ML frameworks, and infrastructure.',
   groups: [
     {

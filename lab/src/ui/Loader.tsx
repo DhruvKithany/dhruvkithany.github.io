@@ -94,7 +94,7 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
         ))}
 
         {caps.prefersReducedMotion && !isGateActive && (
-          <div className="loader-reduced-note">Reduced motion active — instant scene load</div>
+          <div className="loader-reduced-note">Reduced motion enabled — instant load</div>
         )}
 
         <div className="loader-progress-row">

@@ -4,6 +4,7 @@ export type AccentKey =
   | 'stats'
   | 'math'
   | 'experience'
+  | 'research'
   | 'projects'
   | 'education'
   | 'reading'
@@ -11,10 +12,11 @@ export type AccentKey =
 
 export type PresetKey =
   | 'lab'
-  | 'math'
-  | 'stats'
   | 'cs'
+  | 'stats'
+  | 'math'
   | 'experience'
+  | 'research'
   | 'projects'
   | 'reading'
   | 'desk';
@@ -27,6 +29,7 @@ export type ObjectKey =
   | 'stats-table'
   | 'math-chalkboard'
   | 'experience-shelf'
+  | 'research-bench'
   | 'projects-table'
   | 'reading-shelf'
   | 'wall-frames'
@@ -104,6 +107,24 @@ export interface Reflection {
   verdict: string;
   url: string;
   spineLabel: string;
+}
+
+export interface ResearchLab {
+  id: string;
+  num: string;
+  name: string;
+  orgShort: string;
+  focus: string;
+  question: string;
+  methods: string;
+  data: string;
+  model: string;
+  evaluation: string;
+  results: string;
+  artifacts: PanelLink[];
+  status: string;
+  limitations: string;
+  experienceRoleId: string;
 }
 
 export interface BenchContent {

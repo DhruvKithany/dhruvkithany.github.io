@@ -1,15 +1,34 @@
 import { portfolioUrl } from './site';
 import { CertificationItem, CourseTermBlock, StatItem } from './types';
 
+// Exact chronological planner/transcript ledger (Prior Credit -> Fall '25 .. Fall '27), exact dept tags, no grades/GPA/high school
 export const COURSEWORK_LEDGER: CourseTermBlock[] = [
+  {
+    term: 'PRIOR CREDIT',
+    note: '46 test · Pitt 15 · CMU 8',
+    courses: [
+      { code: 'CHEM 103', title: 'General Chemistry I' },
+      { code: 'CS 200', title: 'Programming I' },
+      { code: 'CS 102', title: 'Introduction to Computing' },
+      { code: 'ECON 101', title: 'Principles of Microeconomics' },
+      { code: 'ECON 102', title: 'Principles of Macroeconomics' },
+      { code: 'MATH 221', title: 'Calculus & Analytic Geometry 1' },
+      { code: 'MATH 222', title: 'Calculus & Analytic Geometry 2' },
+      { code: 'PHYSICS 207', title: 'General Physics' },
+      { code: 'PSYCH 202', title: 'Introduction to Psychology' },
+      { code: 'STAT 301', title: 'Intro Statistical Methods' },
+      { code: 'CMU 15-122', title: 'Principles of Imperative Computation' },
+      { code: 'CMU 15-112', title: 'Fundamentals of Programming' },
+    ],
+  },
   {
     term: "FALL '25",
     note: '15 credits',
     courses: [
       { code: 'MATH 375', title: 'Multi-Variable Calculus & Linear Algebra', credits: 5 },
-      { code: 'COMP SCI 300', title: 'Programming II', credits: 3 },
+      { code: 'CS 300', title: 'Programming II', credits: 3 },
       { code: 'STAT 240', title: 'Data Science Modeling I', credits: 4 },
-      { code: 'L I S 202', title: 'Divides & Differences: Multicultural', credits: 3 },
+      { code: 'LIS 202', title: 'Divides & Differences: Multicultural', credits: 3 },
     ],
   },
   {
@@ -17,7 +36,7 @@ export const COURSEWORK_LEDGER: CourseTermBlock[] = [
     note: '18 credits',
     courses: [
       { code: 'MATH 376', title: 'Topics in Multi-Variable Calculus & Diff Eq', credits: 5 },
-      { code: 'COMP SCI 400', title: 'Programming III', credits: 3 },
+      { code: 'CS 400', title: 'Programming III', credits: 3 },
       { code: 'STAT 340', title: 'Data Science Modeling II', credits: 4 },
       { code: 'STAT 303', title: 'R for Statistics I', credits: 1 },
       { code: 'ASIAN 236', title: 'Asia Enchanted', credits: 3 },
@@ -36,12 +55,12 @@ export const COURSEWORK_LEDGER: CourseTermBlock[] = [
     term: "FALL '26",
     note: '18 credits · completed',
     courses: [
-      { code: 'COMP SCI 540', title: 'Introduction to Artificial Intelligence', credits: 3 },
-      { code: 'COMP SCI 574', title: 'Data Management for Data Science', credits: 3 },
+      { code: 'CS 540', title: 'Introduction to Artificial Intelligence', credits: 3 },
+      { code: 'CS 574', title: 'Data Management for Data Science', credits: 3 },
       { code: 'MATH 431', title: 'Introduction to Theory of Probability', credits: 3 },
       { code: 'BIOCHEM 104', title: 'Molecules to Life & Science', credits: 3 },
       { code: 'NUTR SCI 132', title: 'Nutrition Today', credits: 3 },
-      { code: 'B M E 399', title: 'Independent Study', credits: 1 },
+      { code: 'BME 399', title: 'Independent Study', credits: 1 },
       { code: 'CS&D 699', title: 'Directed Study', credits: 2 },
     ],
   },
@@ -49,7 +68,7 @@ export const COURSEWORK_LEDGER: CourseTermBlock[] = [
     term: "SPRING '27",
     note: '18 credits · planned',
     courses: [
-      { code: 'COMP SCI 577', title: 'Introduction to Algorithms', credits: 4 },
+      { code: 'CS 577', title: 'Introduction to Algorithms', credits: 4 },
       { code: 'STAT 451', title: 'Machine Learning', credits: 3 },
       { code: 'STAT 475', title: 'Introduction to Combinatorics', credits: 3 },
       { code: 'STAT 310', title: 'Intro Probability & Math Statistics II', credits: 3 },
@@ -61,8 +80,8 @@ export const COURSEWORK_LEDGER: CourseTermBlock[] = [
     term: "SUMMER '27",
     note: '6 credits · planned',
     courses: [
-      { code: 'COMP SCI 354', title: 'Machine Organization and Programming', credits: 3 },
-      { code: 'COMP SCI 435', title: 'Introduction to Cryptography', credits: 3 },
+      { code: 'CS 354', title: 'Machine Organization and Programming', credits: 3 },
+      { code: 'CS 435', title: 'Introduction to Cryptography', credits: 3 },
     ],
   },
   {
@@ -73,32 +92,14 @@ export const COURSEWORK_LEDGER: CourseTermBlock[] = [
       { code: 'MATH 535', title: 'Mathematical Methods in Data Science', credits: 3 },
       { code: 'STAT 471', title: 'Introduction to Computational Statistics', credits: 3 },
       { code: 'STAT 436', title: 'Statistical Data Visualization', credits: 3 },
-      { code: 'COMP SCI 506', title: 'Software Engineering', credits: 3 },
+      { code: 'CS 506', title: 'Software Engineering', credits: 3 },
       { code: 'STAT 424', title: 'Statistical Experimental Design', credits: 3 },
-    ],
-  },
-  {
-    term: 'PRIOR CREDIT',
-    note: '46 test · Pitt 15 · CMU 8',
-    courses: [
-      { code: 'CHEM 103', title: 'General Chemistry I' },
-      { code: 'COMP SCI 200', title: 'Programming I' },
-      { code: 'COMP SCI 102', title: 'Introduction to Computing' },
-      { code: 'ECON 101', title: 'Principles of Microeconomics' },
-      { code: 'ECON 102', title: 'Principles of Macroeconomics' },
-      { code: 'MATH 221', title: 'Calculus & Analytic Geometry 1' },
-      { code: 'MATH 222', title: 'Calculus & Analytic Geometry 2' },
-      { code: 'PHYSICS 207', title: 'General Physics' },
-      { code: 'PSYCH 202', title: 'Introduction to Psychology' },
-      { code: 'STAT 301', title: 'Intro Statistical Methods' },
-      { code: 'CMU 15-122', title: 'Principles of Imperative Computation' },
-      { code: 'CMU 15-112', title: 'Fundamentals of Programming' },
     ],
   },
 ];
 
 export const EDUCATION = {
-  eyebrow: 'EDUCATION — UW–MADISON & CERTS',
+  eyebrow: 'EDUCATION — BENCH 11',
   heading: 'Education, Leadership & Certifications.',
   inlineStat: '3 majors + DS certificate · UW–Madison, Dec 2027',
   uwMadison: {

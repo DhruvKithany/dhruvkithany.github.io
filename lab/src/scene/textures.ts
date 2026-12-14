@@ -4,7 +4,7 @@ import { SkillGroup } from '../content/about';
 const CACHE = new Map<string, THREE.CanvasTexture>();
 
 export function clearTypographyTextures(): void {
-  const prefixes = ['chalkboard', 'placard-', 'spine-', 'binder-', 'rack-plate-', 'frame-', 'resume-clipboard', 'window-ext-'];
+  const prefixes = ['chalkboard', 'placard-', 'spine-', 'binder-', 'rack-plate-', 'frame-', 'resume-clipboard', 'window-ext-', 'research-board', 'archive-'];
   for (const [k, tex] of CACHE.entries()) {
     if (prefixes.some((p) => k.startsWith(p))) {
       tex.dispose();
@@ -146,38 +146,49 @@ export function makeBrushedSteelTexture(): THREE.CanvasTexture {
   return finalizeTex(key, c);
 }
 
-// Section 1: Chalkboard rendered in Instrument Serif section headings + JetBrains Mono notes (no fake oblique comic chalk)
+// Chalkboard without diagonal smear sprites: irregular horizontal chalk-dust wipe grain + chalk-white headings (no slide amber)
 export function makeChalkboardTexture(): THREE.CanvasTexture {
-  const key = 'chalkboard-v2';
+  const key = 'chalkboard-v3';
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
   c.width = 1536;
   c.height = 768;
   const ctx = c.getContext('2d')!;
 
-  ctx.fillStyle = '#212925';
+  ctx.fillStyle = '#202824';
   ctx.fillRect(0, 0, 1536, 768);
-
-  for (let i = 0; i < 14; i++) {
-    ctx.fillStyle = 'rgba(242, 239, 233, 0.032)';
-    ctx.beginPath();
-    ctx.ellipse(120 + i * 105, 190 + ((i * 73) % 380), 95, 34, (i % 5) * 0.2, 0, Math.PI * 2);
-    ctx.fill();
-  }
 
   let s = 91;
   const rand = () => {
     s = (s * 48271) % 2147483647;
     return s / 2147483647;
   };
-  for (let i = 0; i < 3600; i++) {
-    const x = rand() * 1536;
-    const y = Math.pow(rand(), 0.72) * 768;
-    ctx.fillStyle = `rgba(242, 239, 233, ${(0.018 + rand() * 0.05).toFixed(3)})`;
-    ctx.fillRect(x, y, 1.8, 1.8);
+
+  // Subtle horizontal grain-masked chalk eraser wipe strokes confined safely inside columns
+  const wipeRegions = [
+    { x0: 56, y0: 295, w: 360, h: 90 },
+    { x0: 560, y0: 360, w: 370, h: 100 },
+    { x0: 1085, y0: 385, w: 340, h: 76 },
+  ];
+  for (const reg of wipeRegions) {
+    for (let k = 0; k < 220; k++) {
+      const sy = reg.y0 + rand() * reg.h;
+      const sx = reg.x0 + rand() * (reg.w * 0.65);
+      const sw = 18 + rand() * 95;
+      ctx.fillStyle = `rgba(237, 232, 221, ${(0.004 + rand() * 0.014).toFixed(3)})`;
+      ctx.fillRect(sx, sy, sw, 1.5);
+    }
   }
 
-  ctx.strokeStyle = 'rgba(242, 239, 233, 0.14)';
+  // Fine isotropic chalk dust speckled heavier toward lower ledger tray
+  for (let i = 0; i < 4200; i++) {
+    const x = rand() * 1536;
+    const y = Math.pow(rand(), 0.72) * 768;
+    ctx.fillStyle = `rgba(237, 232, 221, ${(0.014 + rand() * 0.042).toFixed(3)})`;
+    ctx.fillRect(x, y, 1.6, 1.6);
+  }
+
+  ctx.strokeStyle = 'rgba(237, 232, 221, 0.14)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(510, 48);
@@ -197,17 +208,17 @@ export function makeChalkboardTexture(): THREE.CanvasTexture {
   };
 
   const drawBlock = (x: number, title: string, lines: string[]) => {
-    drawChalkLine(title, x, 102, 'rgba(216, 162, 74, 0.92)', '400 44px "Instrument Serif", Georgia, serif', -0.12);
-    ctx.strokeStyle = 'rgba(216, 162, 74, 0.48)';
-    ctx.lineWidth = 2.5;
+    drawChalkLine(title, x, 102, 'rgba(237, 232, 221, 0.90)', '400 44px "Instrument Serif", Georgia, serif', -0.18);
+    ctx.strokeStyle = 'rgba(237, 232, 221, 0.34)';
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(x, 118);
-    ctx.lineTo(x + 390, 119);
+    ctx.lineTo(x + 390, 120);
     ctx.stroke();
 
     lines.forEach((ln, idx) => {
-      const jit = idx % 2 === 0 ? 0.14 : -0.14;
-      drawChalkLine(ln, x, 186 + idx * 64, 'rgba(242, 239, 233, 0.88)', '500 24px "JetBrains Mono", monospace', jit);
+      const jit = idx % 2 === 0 ? 0.22 : -0.18;
+      drawChalkLine(ln, x, 186 + idx * 64, 'rgba(237, 232, 221, 0.84)', '400 24px "Roboto Mono", monospace', jit);
     });
   };
 
@@ -234,7 +245,7 @@ export function makeChalkboardTexture(): THREE.CanvasTexture {
   ]);
 
   const nodes: [number, number][] = [[1130, 525], [1295, 495], [1410, 610], [1195, 668]];
-  ctx.strokeStyle = 'rgba(242, 239, 233, 0.62)';
+  ctx.strokeStyle = 'rgba(237, 232, 221, 0.54)';
   ctx.lineWidth = 2.5;
   [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]].forEach(([a, b]) => {
     ctx.beginPath();
@@ -242,12 +253,18 @@ export function makeChalkboardTexture(): THREE.CanvasTexture {
     ctx.lineTo(nodes[b][0], nodes[b][1]);
     ctx.stroke();
   });
-  ctx.fillStyle = 'rgba(216, 162, 74, 0.9)';
+  ctx.fillStyle = 'rgba(237, 232, 221, 0.88)';
   nodes.forEach(([nx, ny]) => {
     ctx.beginPath();
-    ctx.arc(nx, ny, 7, 0, Math.PI * 2);
+    ctx.arc(nx, ny, 6.5, 0, Math.PI * 2);
     ctx.fill();
   });
+
+  // Chalk dust grain pass subtly softening printed vector crispness
+  ctx.fillStyle = 'rgba(32, 40, 36, 0.28)';
+  for (let d = 0; d < 1600; d++) {
+    ctx.fillRect(rand() * 1536, rand() * 720, 1.5, 1.5);
+  }
 
   return finalizeTex(key, c);
 }
@@ -277,9 +294,9 @@ export function makeStatsPlotTexture(kind: 'drafting' | 'plotter' = 'drafting'):
   }
 
   ctx.fillStyle = '#181816';
-  ctx.font = '500 13px "JetBrains Mono", monospace';
+  ctx.font = '500 13px "Roboto Mono", monospace';
   if (kind === 'plotter') {
-    ctx.fillText('RESIDUALS VS FITTED // PRCA-24', 36, 36);
+    ctx.fillText('RESIDUALS VS FITTED · PRCA-24', 36, 36);
     ctx.strokeStyle = '#2b2b2b';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(40, 56, 432, 410);
@@ -299,7 +316,7 @@ export function makeStatsPlotTexture(kind: 'drafting' | 'plotter' = 'drafting'):
       ctx.fill();
     }
   } else {
-    ctx.fillText('N(0,1) DENSITY & REGRESSION // WISCURDS', 36, 36);
+    ctx.fillText('N(0,1) DENSITY & REGRESSION · WISCURDS', 36, 36);
     ctx.strokeStyle = '#2b2b2b';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(36, 54, 440, 185);
@@ -353,14 +370,14 @@ export function makePlacardTexture(title: string, metric: string, inDev = false)
   ctx.strokeRect(14, 14, 740, 392);
 
   ctx.fillStyle = '#141412';
-  ctx.font = '500 58px "JetBrains Mono", monospace';
+  ctx.font = '500 58px "Roboto Mono", monospace';
   ctx.fillText(title.toUpperCase().slice(0, 16), 36, 112);
 
   ctx.fillStyle = '#a8782d';
   ctx.fillRect(36, 138, 696, 4);
 
   ctx.fillStyle = '#262624';
-  ctx.font = '500 38px "JetBrains Mono", monospace';
+  ctx.font = '500 38px "Roboto Mono", monospace';
   const words = metric.split(' ');
   let line1 = '';
   let line2 = '';
@@ -373,15 +390,15 @@ export function makePlacardTexture(title: string, metric: string, inDev = false)
 
   if (inDev) {
     ctx.fillStyle = '#a8782d';
-    ctx.font = '500 30px "JetBrains Mono", monospace';
-    ctx.fillText('IN DEVELOPMENT', 36, 362);
+  ctx.font = '500 30px "Roboto Mono", monospace';
+  ctx.fillText('IN DEVELOPMENT', 36, 362);
   }
   return finalizeTex(key, c);
 }
 
-// Crisp aspect-matched vertical book spine texture (128x512, large cream JetBrains Mono legible at zoom)
+// Crisp aspect-matched vertical book spine texture (128x512, large cream Roboto Mono legible at zoom)
 export function makeSpineLabelTexture(indexNum: number, title: string, bgColor: string): THREE.CanvasTexture {
-  const key = `spine-v4-${indexNum}-${title}-${bgColor}`;
+  const key = `spine-v5-${indexNum}-${title}-${bgColor}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
   c.width = 128;
@@ -391,24 +408,21 @@ export function makeSpineLabelTexture(indexNum: number, title: string, bgColor: 
   ctx.fillStyle = bgColor;
   ctx.fillRect(0, 0, 128, 512);
 
-  // Dark head/tail binding rules
   ctx.fillStyle = 'rgba(232, 226, 212, 0.28)';
   ctx.fillRect(10, 26, 108, 4);
   ctx.fillRect(10, 482, 108, 4);
 
-  // Catalog index number
   ctx.fillStyle = '#e8e2d4';
-  ctx.font = '700 32px "JetBrains Mono", monospace';
+  ctx.font = '700 32px "Roboto Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(String(indexNum).padStart(2, '0'), 64, 58);
 
-  // Wide high-contrast vertical title filling spine width cleanly
   ctx.save();
   ctx.translate(64, 282);
   ctx.rotate(-Math.PI / 2);
   ctx.fillStyle = '#e8e2d4';
-  ctx.font = '700 54px "JetBrains Mono", monospace';
+  ctx.font = '700 54px "Roboto Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(title.toUpperCase().slice(0, 14), 0, 0);
@@ -417,9 +431,9 @@ export function makeSpineLabelTexture(indexNum: number, title: string, bgColor: 
   return finalizeTex(key, c, 1, 1, 16);
 }
 
-// Crisp Experience binder spine (160x512, large JetBrains Mono label legible on close-up)
+// Crisp Experience binder spine (160x512, large Roboto Mono label legible on close-up)
 export function makeNotebookSpineTexture(indexNum: number, orgShort: string, roleTitle: string, bgColor: string): THREE.CanvasTexture {
-  const key = `binder-v2-${indexNum}-${orgShort}-${bgColor}`;
+  const key = `binder-v3-${indexNum}-${orgShort}-${bgColor}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
   c.width = 160;
@@ -441,10 +455,10 @@ export function makeNotebookSpineTexture(indexNum: number, orgShort: string, rol
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#141412';
-  ctx.font = '700 44px "JetBrains Mono", monospace';
+  ctx.font = '700 44px "Roboto Mono", monospace';
   ctx.fillText(`${String(indexNum).padStart(2, '0')} ${orgShort.toUpperCase().slice(0, 14)}`, 0, -16);
   ctx.fillStyle = '#4a4742';
-  ctx.font = '500 22px "JetBrains Mono", monospace';
+  ctx.font = '500 22px "Roboto Mono", monospace';
   ctx.fillText(roleTitle.toUpperCase().slice(0, 22), 0, 24);
   ctx.restore();
 
@@ -470,12 +484,12 @@ export function makeRackPlateTexture(group: SkillGroup, isActive: boolean): THRE
   ctx.fillStyle = isActive ? '#d8a24a' : '#f2ecdc';
   ctx.fillRect(28, 24, 340, 48);
   ctx.fillStyle = '#141412';
-  ctx.font = '700 28px "JetBrains Mono", monospace';
+  ctx.font = '700 28px "Roboto Mono", monospace';
   ctx.fillText(group.rackLabel, 42, 58);
 
   // Wrap ALL items cleanly across up to 3 lines on the physical plate
   ctx.fillStyle = '#ddd6c8';
-  ctx.font = '500 18px "JetBrains Mono", monospace';
+  ctx.font = '500 18px "Roboto Mono", monospace';
   const tokens = group.items.map((x) => x.toUpperCase());
   const lines: string[] = [];
   let cur = '';
@@ -526,14 +540,14 @@ export function makeFrameTexture(title: string, lines: string[], accent = '#d8a2
   ctx.fillStyle = '#262624';
   const fontSize = lines.length >= 7 ? 24 : 28;
   const stepY = lines.length >= 7 ? 88 : 96;
-  ctx.font = `500 ${fontSize}px "JetBrains Mono", monospace`;
+  ctx.font = `500 ${fontSize}px "Roboto Mono", monospace`;
   lines.forEach((ln, i) => ctx.fillText(ln, 62, 244 + i * stepY));
   return finalizeTex(key, c);
 }
 
-// Desaturated warm stone/charcoal exterior backing sealed inside window box (zero icy blue poster)
+// Rectilinear campus rooflines in muted warm grey-brown (zero scalloped cloud silhouettes)
 export function makeWindowExteriorTexture(isDay: boolean): THREE.CanvasTexture {
-  const key = `window-ext-v3-${isDay ? 'day' : 'night'}`;
+  const key = `window-ext-v4-${isDay ? 'day' : 'night'}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
   c.width = 512;
@@ -542,41 +556,51 @@ export function makeWindowExteriorTexture(isDay: boolean): THREE.CanvasTexture {
 
   const grad = ctx.createLinearGradient(0, 0, 0, 512);
   if (isDay) {
-    grad.addColorStop(0, '#a6a095');
-    grad.addColorStop(0.6, '#c8c2b6');
-    grad.addColorStop(1, '#dcd6ca');
+    grad.addColorStop(0, '#9c978d');
+    grad.addColorStop(0.62, '#c0bab0');
+    grad.addColorStop(1, '#d6d0c6');
   } else {
-    grad.addColorStop(0, '#121110');
-    grad.addColorStop(0.65, '#1f1d1a');
-    grad.addColorStop(1, '#2b2824');
+    grad.addColorStop(0, '#100f0d');
+    grad.addColorStop(0.65, '#1d1b18');
+    grad.addColorStop(1, '#282521');
   }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 512);
 
   if (!isDay) {
-    const mg = ctx.createRadialGradient(355, 118, 10, 355, 118, 62);
-    mg.addColorStop(0, 'rgba(232, 224, 206, 0.72)');
-    mg.addColorStop(0.4, 'rgba(232, 224, 206, 0.16)');
+    const mg = ctx.createRadialGradient(355, 118, 10, 355, 118, 56);
+    mg.addColorStop(0, 'rgba(232, 224, 206, 0.65)');
+    mg.addColorStop(0.45, 'rgba(232, 224, 206, 0.14)');
     mg.addColorStop(1, 'rgba(232, 224, 206, 0)');
     ctx.fillStyle = mg;
     ctx.beginPath();
-    ctx.arc(355, 118, 62, 0, Math.PI * 2);
+    ctx.arc(355, 118, 56, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Muted warm grey-brown distant campus skyline & trees (anchored stably on sealed backplane)
-  ctx.fillStyle = isDay ? '#736d64' : '#181614';
-  ctx.fillRect(0, 396, 512, 116);
-  ctx.fillRect(36, 356, 105, 44);
-  ctx.fillRect(352, 348, 118, 52);
-  ctx.fillStyle = isDay ? '#5b564e' : '#131210';
-  for (let cx = 24; cx < 520; cx += 52) {
-    const r = 24 + ((cx * 17) % 14);
-    ctx.beginPath();
-    ctx.arc(cx, 404, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.fillRect(0, 412, 512, 100);
+  // Far ridge roofline
+  ctx.fillStyle = isDay ? '#827c73' : '#181613';
+  ctx.fillRect(0, 386, 512, 126);
+
+  // Foreground campus hall gables & towers
+  ctx.fillStyle = isDay ? '#635d55' : '#12100e';
+  ctx.beginPath();
+  ctx.moveTo(0, 422);
+  ctx.lineTo(28, 362);
+  ctx.lineTo(96, 362);
+  ctx.lineTo(124, 388);
+  ctx.lineTo(212, 388);
+  ctx.lineTo(212, 344);
+  ctx.lineTo(276, 318);
+  ctx.lineTo(340, 344);
+  ctx.lineTo(340, 384);
+  ctx.lineTo(418, 384);
+  ctx.lineTo(446, 354);
+  ctx.lineTo(512, 354);
+  ctx.lineTo(512, 512);
+  ctx.lineTo(0, 512);
+  ctx.closePath();
+  ctx.fill();
 
   return finalizeTex(key, c);
 }
@@ -611,8 +635,8 @@ export function makeClockFaceTexture(date: Date, isDay: boolean): THREE.CanvasTe
   // Sub-dial shift pill ("DAY 14:MM" / "NIGHT 22:MM")
   ctx.fillStyle = '#2e2b26';
   ctx.fillRect(76, 166, 104, 22);
-  ctx.fillStyle = isDay ? '#ede7d9' : '#d8a24a';
-  ctx.font = '700 13px "JetBrains Mono", monospace';
+  ctx.fillStyle = isDay ? '#ede7d9' : '#d8cebb';
+  ctx.font = '700 13px "Roboto Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(
@@ -656,7 +680,7 @@ export function makeResumeClipboardTexture(): THREE.CanvasTexture {
   ctx.fillStyle = '#141412';
   ctx.font = '400 44px "Instrument Serif", Georgia, serif';
   ctx.fillText('Dhruv Kithany', 40, 96);
-  ctx.font = '500 20px "JetBrains Mono", monospace';
+  ctx.font = '500 20px "Roboto Mono", monospace';
   ctx.fillStyle = '#4a4742';
   ctx.fillText('CS · STATS · MATH | DEC 2027', 40, 134);
   ctx.fillRect(40, 156, 432, 4);
@@ -664,7 +688,7 @@ export function makeResumeClipboardTexture(): THREE.CanvasTexture {
   ['EDUCATION', 'EXPERIENCE', 'PROJECTS', 'SKILLS'].forEach((hdr, i) => {
     const y = 216 + i * 110;
     ctx.fillStyle = '#141412';
-    ctx.font = '500 22px "JetBrains Mono", monospace';
+    ctx.font = '500 22px "Roboto Mono", monospace';
     ctx.fillText(hdr, 40, y);
     ctx.fillStyle = 'rgba(20, 20, 18, 0.22)';
     ctx.fillRect(40, y + 18, 390, 8);
@@ -720,4 +744,84 @@ export function makeFootballFieldTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
   return finalizeTex(key, c);
+}
+
+// Research pinboard canvas texture: 5 archival memo cards pinned on charcoal linen board
+export function makeResearchBoardTexture(): THREE.CanvasTexture {
+  const key = 'research-board-v1';
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const c = document.createElement('canvas');
+  c.width = 768;
+  c.height = 512;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = '#252320';
+  ctx.fillRect(0, 0, 768, 512);
+  ctx.strokeStyle = 'rgba(230, 220, 200, 0.14)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(10, 10, 748, 492);
+
+  ctx.fillStyle = '#a89f92';
+  ctx.font = '500 18px "Roboto Mono", monospace';
+  ctx.fillText('RESEARCH MEMO BOARD · ACTIVE & SHIPPED', 32, 46);
+
+  const cards = [
+    { num: '01', name: 'AEPO Lab', meta: 'Speech masking · 12 files/s', x: 32, y: 74, w: 222, h: 185 },
+    { num: '02', name: 'IDiA Lab', meta: 'Stroke MRI · ISLES + SOOP', x: 274, y: 74, w: 222, h: 185 },
+    { num: '03', name: 'WISCURDS', meta: '133k cells · 11 Quarto memos', x: 516, y: 74, w: 220, h: 185 },
+    { num: '04', name: 'Farm 2 Facts', meta: 'NSF/USDA · 5 states Rails', x: 148, y: 286, w: 226, h: 185 },
+    { num: '05', name: 'SIRIS', meta: '6-agent RAG · 20/20 audit', x: 396, y: 286, w: 226, h: 185 },
+  ];
+
+  for (const card of cards) {
+    ctx.fillStyle = '#ebe4d3';
+    ctx.fillRect(card.x, card.y, card.w, card.h);
+    ctx.strokeStyle = '#332f28';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(card.x, card.y, card.w, card.h);
+
+    ctx.fillStyle = '#b3883b';
+    ctx.fillRect(card.x + card.w / 2 - 6, card.y + 8, 12, 12);
+
+    ctx.fillStyle = '#6f695f';
+    ctx.font = '500 16px "Roboto Mono", monospace';
+    ctx.fillText(card.num, card.x + 16, card.y + 46);
+
+    ctx.fillStyle = '#141412';
+    ctx.font = '400 32px "Instrument Serif", Georgia, serif';
+    ctx.fillText(card.name, card.x + 16, card.y + 88);
+
+    ctx.fillStyle = '#4a463f';
+    ctx.font = '500 14px "Roboto Mono", monospace';
+    ctx.fillText(card.meta, card.x + 16, card.y + 124);
+
+    ctx.fillStyle = 'rgba(20, 20, 18, 0.22)';
+    ctx.fillRect(card.x + 16, card.y + 144, card.w - 32, 3);
+    ctx.fillRect(card.x + 16, card.y + 158, card.w - 58, 3);
+  }
+
+  return finalizeTex(key, c, 1, 1, 16);
+}
+
+// Labeled archival slipcase strip for Reading lower shelves
+export function makeArchiveBoxLabelTexture(title: string, bgColor: string): THREE.CanvasTexture {
+  const key = `archive-${title}-${bgColor}`;
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 96;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = bgColor;
+  ctx.fillRect(0, 0, 256, 96);
+  ctx.fillStyle = '#ebe4d3';
+  ctx.fillRect(36, 22, 184, 52);
+  ctx.strokeStyle = '#2e2b26';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(40, 26, 176, 44);
+  ctx.fillStyle = '#141412';
+  ctx.font = '700 20px "Roboto Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(title.toUpperCase(), 128, 48);
+  return finalizeTex(key, c, 1, 1, 16);
 }

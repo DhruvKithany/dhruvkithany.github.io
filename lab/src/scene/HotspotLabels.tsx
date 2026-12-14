@@ -9,7 +9,8 @@ import { useLabStore } from '../store/useLabStore';
 // Narrow-portrait mobile vertical spread so all 10 pills stay separated on 390px width
 const NARROW_OFFSETS: Partial<Record<ObjectKey, [number, number, number]>> = {
   'reading-shelf': [-0.28, 1.25, 0.2],
-  'experience-shelf': [0.32, 0.14, 0.0],
+  'experience-shelf': [0.12, -0.14, 0.25],
+  'research-bench': [0.22, 0.62, -0.15],
   'math-chalkboard': [-0.48, 0.96, 0.04],
   'wall-frames': [0.22, 0.65, 0.14],
   'cs-rack': [0.24, 0.44, -0.1],
@@ -24,6 +25,7 @@ const NARROW_OFFSETS: Partial<Record<ObjectKey, [number, number, number]>> = {
 const ORDERED_OVERVIEW_OBJECTS: ObjectKey[] = [
   'reading-shelf',
   'experience-shelf',
+  'research-bench',
   'math-chalkboard',
   'projects-table',
   'front-desk',

@@ -4,6 +4,7 @@ import { CONTACT } from '../content/contact';
 import { EDUCATION } from '../content/education';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS, WRITING_META } from '../content/reflections';
+import { RESEARCH_LABS } from '../content/research';
 import { ROLES } from '../content/roles';
 import { SITE } from '../content/site';
 
@@ -29,6 +30,16 @@ export function AccessibleOutline() {
           <li key={r.id}>
             <h3>{r.title} — {r.org} ({r.dates})</h3>
             <p>{r.paragraphs.join(' ')}</p>
+          </li>
+        ))}
+      </ul>
+
+      <h2>Research ({RESEARCH_LABS.length})</h2>
+      <ul>
+        {RESEARCH_LABS.map((lab) => (
+          <li key={lab.id}>
+            <h3>{lab.name} — {lab.focus}</h3>
+            <p>{lab.question} {lab.results}</p>
           </li>
         ))}
       </ul>

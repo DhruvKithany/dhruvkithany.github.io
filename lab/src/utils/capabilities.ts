@@ -48,8 +48,6 @@ export function detectCapabilities(): EnvironmentCapabilities {
     gateReason = 'Low-power hardware detected; Classic 2D view is recommended, or enter the 3D lab anyway.';
   } else if (isMobileNarrow) {
     gateReason = 'Narrow mobile viewport detected; Classic 2D view is available below, or enter the touch 3D lab.';
-  } else if (prefersReducedMotion) {
-    gateReason = 'Reduced motion preference detected; animations are disabled if you enter the 3D lab.';
   }
 
   return {

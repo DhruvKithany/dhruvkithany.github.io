@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { AccentKey, ObjectKey, PresetKey } from '../content/types';
 import { CAMERA_PRESETS, OBJECT_MAP, TOUR_ORDER } from '../content/site';
 import { ROLES } from '../content/roles';
+import { RESEARCH_LABS } from '../content/research';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS } from '../content/reflections';
 import { SKILLS } from '../content/about';
@@ -14,6 +15,7 @@ interface LabState {
   activeSection: AccentKey;
   activeObject: ObjectKey | null;
   activeRoleId: string;
+  activeLabId: string;
   activeProjectId: string;
   projectsFocused: boolean;
   activeSkillGroupId: string | null;
@@ -40,6 +42,7 @@ interface LabState {
   selectPreset: (preset: PresetKey) => void;
   selectObject: (obj: ObjectKey, subId?: string, anchor?: string | null) => void;
   selectRole: (roleId: string) => void;
+  selectLab: (labId: string) => void;
   selectProject: (projectId: string) => void;
   selectSkillGroup: (groupId: string) => void;
   selectReflection: (slug: string) => void;
@@ -62,10 +65,11 @@ interface LabState {
 }
 
 function accordionForObject(obj: ObjectKey): string | null {
-  if (obj === 'experience-shelf') return '06';
+  if (obj === 'experience-shelf') return '05';
+  if (obj === 'research-bench') return '06';
   if (obj === 'projects-table') return '07';
   if (obj === 'reading-shelf') return '08';
-  if (obj === 'front-desk' || obj === 'resume-clipboard') return '10';
+  if (obj === 'front-desk' || obj === 'resume-clipboard') return '09';
   return null;
 }
 
@@ -96,6 +100,8 @@ function objectToHash(obj: ObjectKey, state: LabState): string {
       return '#/math';
     case 'experience-shelf':
       return `#/experience/${state.activeRoleId}`;
+    case 'research-bench':
+      return `#/research/${state.activeLabId}`;
     case 'projects-table':
       return state.projectsFocused ? `#/projects/${state.activeProjectId}` : '#/projects';
     case 'reading-shelf':
@@ -123,6 +129,7 @@ export const useLabStore = create<LabState>((set, get) => ({
   activeSection: 'neutral',
   activeObject: null,
   activeRoleId: ROLES[0].id,
+  activeLabId: RESEARCH_LABS[0].id,
   activeProjectId: PROJECTS[0].id,
   projectsFocused: false,
   activeSkillGroupId: null,
@@ -212,6 +219,7 @@ export const useLabStore = create<LabState>((set, get) => ({
       announcementText: nextObj ? `Opened ${OBJECT_MAP[nextObj].label}` : `Moved to ${cfg.label}`,
     };
     if (nextObj === 'experience-shelf') patch.activeRoleId = ROLES[0].id;
+    else if (nextObj === 'research-bench') patch.activeLabId = RESEARCH_LABS[0].id;
     else if (nextObj === 'projects-table') patch.activeProjectId = PROJECTS[0].id;
     set(patch);
     if (nextObj) {
@@ -246,6 +254,7 @@ export const useLabStore = create<LabState>((set, get) => ({
       announcementText: isStool ? 'Seated at CS terminal. Type "help" or press Escape to stand.' : `Opened ${cfg.label}`,
     };
     if (obj === 'experience-shelf') patch.activeRoleId = subId || ROLES[0].id;
+    else if (obj === 'research-bench') patch.activeLabId = subId || RESEARCH_LABS[0].id;
     else if (obj === 'projects-table') {
       patch.activeProjectId = subId || PROJECTS[0].id;
       patch.projectsFocused = Boolean(subId);
@@ -262,6 +271,11 @@ export const useLabStore = create<LabState>((set, get) => ({
   selectRole: (roleId) => {
     if (!ROLES.some((r) => r.id === roleId)) return;
     get().selectObject('experience-shelf', roleId);
+  },
+
+  selectLab: (labId) => {
+    if (!RESEARCH_LABS.some((l) => l.id === labId)) return;
+    get().selectObject('research-bench', labId);
   },
 
   selectProject: (projectId) => {
@@ -398,6 +412,13 @@ export const useLabStore = create<LabState>((set, get) => ({
         return;
       }
     }
+    if (cur === 'research-bench') {
+      const idx = RESEARCH_LABS.findIndex((l) => l.id === get().activeLabId);
+      if (idx >= 0 && idx < RESEARCH_LABS.length - 1) {
+        get().selectLab(RESEARCH_LABS[idx + 1].id);
+        return;
+      }
+    }
     if (cur === 'projects-table') {
       const idx = PROJECTS.findIndex((p) => p.id === get().activeProjectId);
       if (idx >= 0 && idx < PROJECTS.length - 1) {
@@ -408,6 +429,7 @@ export const useLabStore = create<LabState>((set, get) => ({
     const tourIdx = cur ? TOUR_ORDER.indexOf(cur) : -1;
     const next = TOUR_ORDER[(tourIdx + 1) % TOUR_ORDER.length];
     if (next === 'experience-shelf') get().selectObject('experience-shelf', ROLES[0].id);
+    else if (next === 'research-bench') get().selectObject('research-bench', RESEARCH_LABS[0].id);
     else if (next === 'projects-table') get().selectObject('projects-table', PROJECTS[0].id);
     else get().selectObject(next);
   },
@@ -421,6 +443,13 @@ export const useLabStore = create<LabState>((set, get) => ({
         return;
       }
     }
+    if (cur === 'research-bench') {
+      const idx = RESEARCH_LABS.findIndex((l) => l.id === get().activeLabId);
+      if (idx > 0) {
+        get().selectLab(RESEARCH_LABS[idx - 1].id);
+        return;
+      }
+    }
     if (cur === 'projects-table') {
       const idx = PROJECTS.findIndex((p) => p.id === get().activeProjectId);
       if (idx > 0) {
@@ -429,8 +458,10 @@ export const useLabStore = create<LabState>((set, get) => ({
       }
     }
     const tourIdx = cur ? TOUR_ORDER.indexOf(cur) : 0;
+    if (get().tourActive && tourIdx <= 0) return;
     const prev = TOUR_ORDER[(tourIdx - 1 + TOUR_ORDER.length) % TOUR_ORDER.length];
     if (prev === 'experience-shelf') get().selectObject('experience-shelf', ROLES[ROLES.length - 1].id);
+    else if (prev === 'research-bench') get().selectObject('research-bench', RESEARCH_LABS[RESEARCH_LABS.length - 1].id);
     else if (prev === 'projects-table') get().selectObject('projects-table', PROJECTS[PROJECTS.length - 1].id);
     else get().selectObject(prev);
   },
@@ -476,6 +507,9 @@ export const useLabStore = create<LabState>((set, get) => ({
         return true;
       case 'experience':
         get().selectObject('experience-shelf', sub && ROLES.some((r) => r.id === sub) ? sub : ROLES[0].id);
+        return true;
+      case 'research':
+        get().selectObject('research-bench', sub && RESEARCH_LABS.some((l) => l.id === sub) ? sub : RESEARCH_LABS[0].id);
         return true;
       case 'projects':
         get().selectObject('projects-table', sub && PROJECTS.some((p) => p.id === sub) ? sub : undefined);

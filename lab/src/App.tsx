@@ -129,7 +129,7 @@ export function App() {
         <>
           {!seated && (
             <>
-              <header className="top-plate" aria-label="Portfolio navigation and identity">
+              <header className={`top-plate ${sceneBarClass}`} aria-label="Portfolio navigation and identity">
                 <button
                   type="button"
                   className="plate-identity"
@@ -140,9 +140,7 @@ export function App() {
                   <span className="plate-sub">CS · Stats · Math — UW–Madison &apos;27</span>
                 </button>
 
-                <span className="plate-group-divider" aria-hidden="true" />
-
-                <nav className="plate-group plate-nav-group" aria-label="Lab tools">
+                <nav className="plate-group plate-nav-group" aria-label="Lab navigation">
                   <button
                     type="button"
                     className={`plate-item ${contentsOpen ? 'is-active' : ''}`}
@@ -163,8 +161,6 @@ export function App() {
                       : 'Guided tour'}
                   </button>
                 </nav>
-
-                <span className="plate-group-divider" aria-hidden="true" />
 
                 <div className="plate-group plate-links-group" aria-label="Recruiter quick links">
                   <button
@@ -216,12 +212,11 @@ export function App() {
               >
                 <button
                   type="button"
-                  className="lamp-toggle"
+                  className={`lamp-toggle lamp-text-only ${labelsOn ? 'is-on' : ''}`}
                   aria-pressed={labelsOn}
                   onClick={toggleLabels}
                 >
-                  <span className={`pilot-lamp ${labelsOn ? 'lit' : ''}`} aria-hidden="true" />
-                  <span>Labels</span>
+                  Labels
                 </button>
                 <button
                   type="button"
@@ -249,12 +244,11 @@ export function App() {
                 </button>
                 <button
                   type="button"
-                  className="lamp-toggle"
+                  className="lamp-toggle lamp-text-only"
                   onClick={openLoader}
                   title="Replay lab boot sequence"
                 >
-                  <span className="pilot-lamp" aria-hidden="true" />
-                  <span>Boot</span>
+                  Boot
                 </button>
               </div>
             </>

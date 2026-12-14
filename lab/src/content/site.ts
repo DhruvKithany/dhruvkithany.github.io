@@ -6,6 +6,7 @@ export const ACCENTS: Record<AccentKey, string> = {
   stats: '#d8a24a',
   math: '#d8a24a',
   experience: '#d8a24a',
+  research: '#d8a24a',
   projects: '#d8a24a',
   education: '#d8a24a',
   reading: '#d8a24a',
@@ -47,7 +48,7 @@ export interface PresetConfig {
   defaultObject?: ObjectKey;
 }
 
-// Tuned for 7.2 x 4.8 m room; ordered left-to-right matching Nameplate ("Overview · CS · Stats · Math")
+// Tuned for 7.2 x 4.8 m room; strict 01..09 sequence matching Index, Tour, and Panel Eyebrows
 export const CAMERA_PRESETS: PresetConfig[] = [
   {
     key: 'lab',
@@ -97,6 +98,16 @@ export const CAMERA_PRESETS: PresetConfig[] = [
     minDist: 1.45,
     maxDist: 3.3,
     defaultObject: 'experience-shelf',
+  },
+  {
+    key: 'research',
+    label: 'Research',
+    accent: 'research',
+    position: [-1.15, 1.52, -1.25],
+    target: [-3.22, 1.14, -2.05],
+    minDist: 1.25,
+    maxDist: 3.2,
+    defaultObject: 'research-bench',
   },
   {
     key: 'projects',
@@ -230,6 +241,18 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
     hotspotPos: [-3.38, 1.6, -1.0],
     leaderOffset: [0.35, 0.42, 0.0],
   },
+  'research-bench': {
+    key: 'research-bench',
+    label: 'Research',
+    section: 'research',
+    preset: 'research',
+    position: [-1.15, 1.52, -1.25],
+    target: [-3.22, 1.14, -2.05],
+    minDist: 1.25,
+    maxDist: 3.2,
+    hotspotPos: [-3.18, 1.34, -2.05],
+    leaderOffset: [0.36, 0.44, 0.08],
+  },
   'projects-table': {
     key: 'projects-table',
     label: 'Projects',
@@ -306,16 +329,17 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
 };
 
-// P7: Exact Contents order (About -> Computer Science -> Statistics -> Mathematics -> Skills -> Experience -> Projects -> Reading -> Education -> Contact)
+// Unified 01..11 Index & Tour sequence (01..09 presets + 10 Skills + 11 Education)
 export const TOUR_ORDER: ObjectKey[] = [
   'about-overview',
   'cs-terminal',
   'stats-table',
   'math-chalkboard',
-  'cs-rack',
   'experience-shelf',
+  'research-bench',
   'projects-table',
   'reading-shelf',
-  'wall-frames',
   'front-desk',
+  'cs-rack',
+  'wall-frames',
 ];

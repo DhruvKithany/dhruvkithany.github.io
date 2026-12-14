@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ROLES } from '../content/roles';
+import { RESEARCH_LABS } from '../content/research';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS } from '../content/reflections';
 import { EDUCATION } from '../content/education';
@@ -31,10 +32,12 @@ export function ContentsIndex() {
   const toggleAccordion = useLabStore((s) => s.toggleAccordion);
   const selectObject = useLabStore((s) => s.selectObject);
   const selectRole = useLabStore((s) => s.selectRole);
+  const selectLab = useLabStore((s) => s.selectLab);
   const selectProject = useLabStore((s) => s.selectProject);
   const selectReflection = useLabStore((s) => s.selectReflection);
   const activeObject = useLabStore((s) => s.activeObject);
   const activeRoleId = useLabStore((s) => s.activeRoleId);
+  const activeLabId = useLabStore((s) => s.activeLabId);
   const activeProjectId = useLabStore((s) => s.activeProjectId);
   const activeReflectionSlug = useLabStore((s) => s.activeReflectionSlug);
   const panelOpen = useLabStore((s) => s.panelOpen);
@@ -49,22 +52,34 @@ export function ContentsIndex() {
     window.setTimeout(() => setCopiedEmail(false), 1800);
   };
 
+  // Unified 01..11 Index order matching Preset Ruler (01..09) + Skills (10) + Education (11)
   const items: ContentsEntry[] = [
     { num: '01', label: 'About', objectKey: 'about-overview' },
     { num: '02', label: 'Computer Science', objectKey: 'cs-terminal' },
     { num: '03', label: 'Statistics', objectKey: 'stats-table' },
     { num: '04', label: 'Mathematics', objectKey: 'math-chalkboard' },
-    { num: '05', label: 'Skills', objectKey: 'cs-rack' },
     {
-      num: '06',
+      num: '05',
       label: 'Experience',
       count: ROLES.length,
       objectKey: 'experience-shelf',
-      subItems: ROLES.map((r) => ({
+      subItems: ROLES.map((r, i) => ({
         id: r.id,
-        label: `${r.org} — ${r.title}`,
+        label: `${String(i + 1).padStart(2, '0')}  ${r.org} — ${r.title}`,
         isActive: panelOpen && activeObject === 'experience-shelf' && activeRoleId === r.id,
         onClick: () => selectRole(r.id),
+      })),
+    },
+    {
+      num: '06',
+      label: 'Research',
+      count: RESEARCH_LABS.length,
+      objectKey: 'research-bench',
+      subItems: RESEARCH_LABS.map((lab) => ({
+        id: lab.id,
+        label: `${lab.num}  ${lab.orgShort} — ${lab.focus}`,
+        isActive: panelOpen && activeObject === 'research-bench' && activeLabId === lab.id,
+        onClick: () => selectLab(lab.id),
       })),
     },
     {
@@ -101,12 +116,6 @@ export function ContentsIndex() {
     },
     {
       num: '09',
-      label: 'Education & Certs',
-      count: EDUCATION.certifications.length,
-      objectKey: 'wall-frames',
-    },
-    {
-      num: '10',
       label: 'Contact & Resume',
       objectKey: 'front-desk',
       matchObjects: ['front-desk', 'resume-clipboard'],
@@ -140,6 +149,13 @@ export function ContentsIndex() {
           href: CONTACT.links[1].href,
         },
       ],
+    },
+    { num: '10', label: 'Skills', objectKey: 'cs-rack' },
+    {
+      num: '11',
+      label: 'Education & Certs',
+      count: EDUCATION.certifications.length,
+      objectKey: 'wall-frames',
     },
   ];
 

@@ -181,7 +181,7 @@ export function TerminalScreen({
       ctx.fillRect(0, y, canvas.width, 1);
     }
 
-    ctx.font = '17px "JetBrains Mono", monospace';
+    ctx.font = '17px "Roboto Mono", monospace';
     const linesToDraw = st.done
       ? [...fullBody.slice(0, -1), ...st.extraLines, `dhruv@uw-madison ~ % ${st.input}`]
       : fullBody;
