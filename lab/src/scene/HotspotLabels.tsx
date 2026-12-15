@@ -17,7 +17,8 @@ const NARROW_OFFSETS: Partial<Record<ObjectKey, [number, number, number]>> = {
   'cs-terminal': [-0.24, -0.08, 0.16],
   'projects-table': [-0.28, 0.38, -0.05],
   'cs-stool': [0.3, -0.44, 0.36],
-  'front-desk': [-0.62, -0.82, 0.58],
+  'resume-clipboard': [-0.46, 0.34, 0.2],
+  'front-desk': [0.22, -0.82, 0.58],
   'stats-table': [0.32, -1.06, 0.7],
 };
 
@@ -28,6 +29,7 @@ const ORDERED_OVERVIEW_OBJECTS: ObjectKey[] = [
   'research-bench',
   'math-chalkboard',
   'projects-table',
+  'resume-clipboard',
   'front-desk',
   'cs-stool',
   'stats-table',

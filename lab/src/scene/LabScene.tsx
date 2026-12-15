@@ -7,6 +7,8 @@ import { ROLES } from '../content/roles';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS } from '../content/reflections';
 import { SKILLS } from '../content/about';
+import { SITE } from '../content/site';
+import { renderResumeLaptopCanvas } from '../utils/resumePdf';
 import { CameraRig } from './CameraRig';
 import { HotspotLabels } from './HotspotLabels';
 import { TerminalScreen } from './TerminalScreen';
@@ -18,14 +20,22 @@ import {
   makeBrushedSteelTexture,
   makeChalkboardTexture,
   makeClockFaceTexture,
+  makeDrakePosterTexture,
   makeFrameTexture,
+  makeJerseyTexture,
+  makeLaptopDeckTexture,
   makeNotebookSpineTexture,
   makePlacardTexture,
   makeRackPlateTexture,
   makeResearchBoardTexture,
-  makeResumeClipboardTexture,
+  makeResumeFallbackScreenTexture,
+  makeRockyPosterTexture,
+  makeShaiPosterTexture,
   makeSpineLabelTexture,
   makeStatsPlotTexture,
+  makeVinylDiscTexture,
+  makeVinylLabelTexture,
+  makeVinylSleeveTexture,
   makeWallPlasterTexture,
   makeWalnutFloorTexture,
   makeWindowExteriorTexture,
@@ -295,6 +305,11 @@ export function LabScene() {
   const [windowHovered, setWindowHovered] = useState(false);
   const [stoolHovered, setStoolHovered] = useState(false);
   const [hoveredSkillId, setHoveredSkillId] = useState<string | null>(null);
+  const [laptopHovered, setLaptopHovered] = useState(false);
+  const [laptopFocused, setLaptopFocused] = useState(false);
+  const [personalHoveredId, setPersonalHoveredId] = useState<string | null>(null);
+  const [personalFocusedId, setPersonalFocusedId] = useState<string | null>(null);
+  const [laptopPdfTex, setLaptopPdfTex] = useState<THREE.CanvasTexture | null>(null);
   const [clockTick, setClockTick] = useState(() => new Date());
   const [fontRev, setFontRev] = useState(0);
 
@@ -302,7 +317,32 @@ export function LabScene() {
     setWindowHovered(false);
     setStoolHovered(false);
     setHoveredSkillId(null);
+    setLaptopHovered(false);
+    setPersonalHoveredId(null);
   }, [activeObject, cameraPreset, panelOpen]);
+
+  // Single source of truth: render live Resume PDF page 1 directly onto the laptop texture
+  useEffect(() => {
+    let alive = true;
+    let createdTex: THREE.CanvasTexture | null = null;
+    renderResumeLaptopCanvas(SITE.resumeLocalUrl)
+      .then((canvas) => {
+        if (!alive) return;
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 16;
+        tex.needsUpdate = true;
+        createdTex = tex;
+        setLaptopPdfTex(tex);
+      })
+      .catch(() => {
+        // Fallback screen texture ("DHRUV KITHANY — RESUME") stays active automatically
+      });
+    return () => {
+      alive = false;
+      createdTex?.dispose();
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -348,9 +388,91 @@ export function LabScene() {
   useEffect(() => {
     return () => clockTex.dispose();
   }, [clockTex]);
-  const resumeTex = useMemo(() => makeResumeClipboardTexture(), [fontRev]);
+  const resumeFallbackTex = useMemo(() => makeResumeFallbackScreenTexture(), [fontRev]);
+  const laptopDeckTex = useMemo(() => makeLaptopDeckTexture(), []);
   const contactCardTex = useMemo(() => makePlacardTexture('CONTACT', 'kithany@wisc.edu'), [fontRev]);
   const researchBoardTex = useMemo(() => makeResearchBoardTexture(), [fontRev]);
+  const jerseyTex = useMemo(() => makeJerseyTexture(), [fontRev]);
+  const shaiPosterTex = useMemo(() => makeShaiPosterTexture(), [fontRev]);
+  const rockyPosterTex = useMemo(() => makeRockyPosterTexture(), [fontRev]);
+  const drakePosterTex = useMemo(() => makeDrakePosterTexture(), [fontRev]);
+  const vinylDiscTex = useMemo(() => makeVinylDiscTexture(), []);
+  const vinylLabelTex = useMemo(() => makeVinylLabelTexture(), [fontRev]);
+  const jColeSleeves = useMemo(
+    () => [
+      {
+        title: 'KOD',
+        tex: makeVinylSleeveTexture('KOD', 'Dreamville · 2018', '#9e2e26', '#1b1a18', '#efe8d8', 502),
+        isFront: false,
+      },
+      {
+        title: 'The Off-Season',
+        tex: makeVinylSleeveTexture('The Off-Season', 'Dreamville · 2021', '#d8a24a', '#242320', '#ece4d2', 503),
+        isFront: false,
+      },
+      {
+        title: 'Might Delete Later',
+        tex: makeVinylSleeveTexture('Might Delete Later', 'Dreamville · 2024', '#6b8599', '#1e2228', '#e8e2d4', 504),
+        isFront: false,
+      },
+      {
+        title: '2014 Forest Hills Drive',
+        tex: makeVinylSleeveTexture('2014 Forest Hills Drive', 'Dreamville · 2014', '#b88b43', '#ece4d2', '#171614', 501),
+        isFront: true,
+      },
+    ],
+    [fontRev]
+  );
+
+  // Sculpted extruded jersey torso + sleeves + neck cutout with normalized UVs and subtle gravity drape folds
+  const jerseyGeo = useMemo(() => {
+    const s = new THREE.Shape();
+    s.moveTo(-0.08, 0.3);
+    s.quadraticCurveTo(0, 0.24, 0.08, 0.3);
+    s.lineTo(0.18, 0.28);
+    s.lineTo(0.29, 0.16);
+    s.lineTo(0.25, 0.04);
+    s.lineTo(0.185, 0.09);
+    s.lineTo(0.175, -0.1);
+    s.lineTo(0.19, -0.31);
+    s.quadraticCurveTo(0.1, -0.315, 0, -0.308);
+    s.quadraticCurveTo(-0.1, -0.315, -0.19, -0.31);
+    s.lineTo(-0.175, -0.1);
+    s.lineTo(-0.185, 0.09);
+    s.lineTo(-0.25, 0.04);
+    s.lineTo(-0.29, 0.16);
+    s.lineTo(-0.18, 0.28);
+    s.closePath();
+
+    const geo = new THREE.ExtrudeGeometry(s, {
+      depth: 0.022,
+      bevelEnabled: true,
+      bevelSize: 0.006,
+      bevelThickness: 0.008,
+      bevelSegments: 2,
+      curveSegments: 10,
+    });
+    const pos = geo.attributes.position;
+    const uv = geo.attributes.uv;
+    for (let i = 0; i < pos.count; i++) {
+      const vx = pos.getX(i);
+      const vy = pos.getY(i);
+      let vz = pos.getZ(i);
+      if (vy < 0.14) {
+        const weight = (0.14 - vy) / 0.45;
+        vz += Math.sin(vx * 26) * 0.008 * weight;
+        pos.setZ(i, vz);
+      }
+      const u = THREE.MathUtils.clamp((vx + 0.29) / 0.58, 0, 1);
+      const v = THREE.MathUtils.clamp((vy + 0.315) / 0.615, 0, 1);
+      uv.setXY(i, u, v);
+    }
+    pos.needsUpdate = true;
+    uv.needsUpdate = true;
+    geo.computeVertexNormals();
+    return geo;
+  }, []);
+  useEffect(() => () => jerseyGeo.dispose(), [jerseyGeo]);
   const archiveNotesTex = useMemo(() => makeArchiveBoxLabelTexture('FIELD NOTES', '#2c3a55'), [fontRev]);
   const archiveLogsTex = useMemo(() => makeArchiveBoxLabelTexture('LAB ARCHIVE', '#3a362e'), [fontRev]);
   const archiveFoliosTex = useMemo(() => makeArchiveBoxLabelTexture('FOLIO PRINTS', '#2a2d33'), [fontRev]);
@@ -1172,6 +1294,217 @@ export function LabScene() {
         ))}
       </group>
 
+      {/* =================== PERSONAL WALL ZONE (Derek Carr #4 Jersey, 3 Taped Posters, J. Cole Vinyls) =================== */}
+      <group>
+        {/* 3.2–3.4 Pinned typographic studio posters with translucent tape corners and subtle natural rotations */}
+        {[
+          {
+            id: 'poster-shai',
+            tooltip: 'Shai Gilgeous-Alexander — OKC 2',
+            tex: shaiPosterTex,
+            pos: [-3.59, 1.93, -1.16] as [number, number, number],
+            rotX: -0.026,
+            size: [0.34, 0.46] as [number, number],
+          },
+          {
+            id: 'poster-rocky',
+            tooltip: 'A$AP Rocky',
+            tex: rockyPosterTex,
+            pos: [-3.59, 1.96, -0.74] as [number, number, number],
+            rotX: 0.03,
+            size: [0.34, 0.45] as [number, number],
+          },
+          {
+            id: 'poster-drake',
+            tooltip: 'Drake',
+            tex: drakePosterTex,
+            pos: [-3.59, 1.94, 0.44] as [number, number, number],
+            rotX: -0.024,
+            size: [0.32, 0.44] as [number, number],
+          },
+        ].map((p) => {
+          const showTip = personalHoveredId === p.id || personalFocusedId === p.id;
+          return (
+            <group
+              key={p.id}
+              position={p.pos}
+              rotation={[p.rotX, Math.PI / 2, 0]}
+              onPointerOver={(e) => {
+                e.stopPropagation();
+                setPersonalHoveredId(p.id);
+                document.body.style.cursor = 'pointer';
+              }}
+              onPointerOut={() => {
+                setPersonalHoveredId((cur) => (cur === p.id ? null : cur));
+                document.body.style.cursor = 'auto';
+              }}
+            >
+              {/* Off-white archival print sheet casting subtle wall shadow */}
+              <mesh position={[0, 0, 0.004]} castShadow receiveShadow>
+                <boxGeometry args={[p.size[0], p.size[1], 0.002]} />
+                <meshStandardMaterial map={p.tex} roughness={0.9} metalness={0} />
+              </mesh>
+              {/* Matte masking tape tabs on top corners */}
+              {[-1, 1].map((side) => (
+                <mesh
+                  key={side}
+                  position={[side * (p.size[0] / 2 - 0.024), p.size[1] / 2 - 0.006, 0.007]}
+                  rotation={[0, 0, side * 0.42]}
+                >
+                  <planeGeometry args={[0.046, 0.016]} />
+                  <meshStandardMaterial color="#d8cca6" transparent opacity={0.78} roughness={0.85} />
+                </mesh>
+              ))}
+              <Html position={[0, 0, 0.02]} center>
+                <button
+                  type="button"
+                  className="scene-focus-target"
+                  aria-label={p.tooltip}
+                  onFocus={() => setPersonalFocusedId(p.id)}
+                  onBlur={() => setPersonalFocusedId((cur) => (cur === p.id ? null : cur))}
+                />
+              </Html>
+              {showTip && (
+                <Html position={[0, p.size[1] / 2 + 0.06, 0.02]} center>
+                  <div className="hover-tooltip">{p.tooltip}</div>
+                </Html>
+              )}
+            </group>
+          );
+        })}
+
+        {/* 3.1 Derek Carr #4 Raiders Black/Silver Jersey on Wooden Hanger + Brass Wall Peg */}
+        <group
+          position={[-3.57, 1.92, -0.1]}
+          rotation={[0, Math.PI / 2, 0]}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setPersonalHoveredId('jersey-carr');
+            document.body.style.cursor = 'pointer';
+          }}
+          onPointerOut={() => {
+            setPersonalHoveredId((cur) => (cur === 'jersey-carr' ? null : cur));
+            document.body.style.cursor = 'auto';
+          }}
+        >
+          {/* Brass wall peg & steel hook */}
+          <mesh position={[0, 0.36, -0.005]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.008, 0.011, 0.036, 12]} />
+            <meshStandardMaterial color="#b3883b" metalness={0.82} roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 0.33, 0.01]} castShadow>
+            <torusGeometry args={[0.016, 0.003, 8, 16, Math.PI * 1.2]} />
+            <meshStandardMaterial color="#9aa0a6" metalness={0.86} roughness={0.3} />
+          </mesh>
+          {/* Walnut wooden hanger arms protruding neatly at jersey collar */}
+          <RoundedBox args={[0.2, 0.018, 0.014]} radius={0.004} position={[-0.085, 0.28, 0.012]} rotation={[0, 0, 0.22]} castShadow>
+            <meshStandardMaterial map={woodTex} roughness={0.62} />
+          </RoundedBox>
+          <RoundedBox args={[0.2, 0.018, 0.014]} radius={0.004} position={[0.085, 0.28, 0.012]} rotation={[0, 0, -0.22]} castShadow>
+            <meshStandardMaterial map={woodTex} roughness={0.62} />
+          </RoundedBox>
+          {/* Sculpted jersey silhouette with cloth folds & CARR 4 typography */}
+          <mesh geometry={jerseyGeo} position={[0, 0, 0.002]} castShadow receiveShadow>
+            <meshStandardMaterial map={jerseyTex} roughness={0.84} metalness={0.05} />
+          </mesh>
+          <Html position={[0, 0, 0.04]} center>
+            <button
+              type="button"
+              className="scene-focus-target"
+              aria-label="Derek Carr — Raiders 4"
+              onFocus={() => setPersonalFocusedId('jersey-carr')}
+              onBlur={() => setPersonalFocusedId((cur) => (cur === 'jersey-carr' ? null : cur))}
+            />
+          </Html>
+          {(personalHoveredId === 'jersey-carr' || personalFocusedId === 'jersey-carr') && (
+            <Html position={[0, 0.43, 0.04]} center>
+              <div className="hover-tooltip">Derek Carr — Raiders 4</div>
+            </Html>
+          )}
+        </group>
+
+        {/* 3.5 J. Cole Vinyl Wall Shelf (4 typographic sleeves + partially protruding grooved disc) */}
+        <group
+          position={[-3.53, 1.2, 0.26]}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setPersonalHoveredId('vinyl-jcole');
+            document.body.style.cursor = 'pointer';
+          }}
+          onPointerOut={() => {
+            setPersonalHoveredId((cur) => (cur === 'vinyl-jcole' ? null : cur));
+            document.body.style.cursor = 'auto';
+          }}
+        >
+          {/* Walnut shelf ledge + brass retaining lip + steel mounting brackets */}
+          <RoundedBox args={[0.13, 0.024, 0.6]} radius={0.004} position={[0, 0, 0]} castShadow receiveShadow>
+            <meshStandardMaterial map={woodTex} roughness={0.65} />
+          </RoundedBox>
+          <mesh position={[0.056, 0.026, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.003, 0.003, 0.59, 8]} />
+            <meshStandardMaterial color="#b3883b" metalness={0.82} roughness={0.32} />
+          </mesh>
+          {[-0.2, 0.2].map((bz, bi) => (
+            <RoundedBox key={bi} args={[0.09, 0.04, 0.018]} radius={0.002} position={[-0.02, -0.032, bz]} castShadow>
+              <meshStandardMaterial map={steelTex} metalness={0.85} roughness={0.36} />
+            </RoundedBox>
+          ))}
+
+          {/* 4 leaning matte typographic vinyl sleeves angled back flush against left wall + protruding grooved disc */}
+          <group position={[-0.015, 0.012, 0]} rotation={[0, Math.PI / 2, 0]}>
+            {jColeSleeves.map((sl, si) => (
+              <group
+                key={sl.title}
+                position={[-0.14 + si * 0.095, 0.155, 0.002 + si * 0.012]}
+                rotation={[-0.15, (si - 1.5) * 0.025, 0]}
+              >
+                <RoundedBox args={[0.31, 0.31, 0.006]} radius={0.002} castShadow receiveShadow>
+                  <meshStandardMaterial color={sl.isFront ? '#ebe2cf' : '#262420'} roughness={0.9} />
+                </RoundedBox>
+                <mesh position={[0, 0, 0.0036]}>
+                  <planeGeometry args={[0.306, 0.306]} />
+                  <meshStandardMaterial map={sl.tex} roughness={0.88} />
+                </mesh>
+              </group>
+            ))}
+
+            {/* Partially pulled 12" vinyl LP disc emerging cleanly up-right from front 2014 Forest Hills Drive sleeve */}
+            <group position={[0.21, 0.21, 0.032]} rotation={[-0.15, 0.03, 0]}>
+              <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
+                <cylinderGeometry args={[0.144, 0.144, 0.0022, 48]} />
+                <meshPhysicalMaterial
+                  map={vinylDiscTex}
+                  color="#141519"
+                  roughness={0.22}
+                  metalness={0.36}
+                  clearcoat={0.65}
+                  clearcoatRoughness={0.24}
+                />
+              </mesh>
+              <mesh position={[0, 0, 0.0014]}>
+                <circleGeometry args={[0.052, 32]} />
+                <meshStandardMaterial map={vinylLabelTex} roughness={0.8} />
+              </mesh>
+            </group>
+          </group>
+
+          <Html position={[0.04, 0.16, 0]} center>
+            <button
+              type="button"
+              className="scene-focus-target"
+              aria-label="J. Cole — vinyl"
+              onFocus={() => setPersonalFocusedId('vinyl-jcole')}
+              onBlur={() => setPersonalFocusedId((cur) => (cur === 'vinyl-jcole' ? null : cur))}
+            />
+          </Html>
+          {(personalHoveredId === 'vinyl-jcole' || personalFocusedId === 'vinyl-jcole') && (
+            <Html position={[0.04, 0.42, 0]} center>
+              <div className="hover-tooltip">J. Cole — vinyl</div>
+            </Html>
+          )}
+        </group>
+      </group>
+
       {/* =================== PROTOTYPE DISPLAY TABLE (2.4 x 0.9 m, h=0.85m, museum style) =================== */}
       <group position={[-0.35, 0, 0.25]}>
         {/* Matte rug */}
@@ -1609,25 +1942,82 @@ export function LabScene() {
           </RoundedBox>
         </group>
 
-        {/* N9: Resume Clipboard flush on y=1.050 */}
+        {/* Section 1: Diegetic Open Laptop on Front Desk showing live single-source Resume PDF */}
         <group
-          position={[-0.42, 1.056, -0.02]}
-          rotation={[0, 0.15, 0]}
+          position={[-0.38, 1.05, 0.02]}
+          rotation={[0, 0.56, 0]}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setLaptopHovered(true);
+            document.body.style.cursor = 'pointer';
+          }}
+          onPointerOut={() => {
+            setLaptopHovered(false);
+            document.body.style.cursor = 'auto';
+          }}
           onClick={(e) => {
             e.stopPropagation();
             selectObject('resume-clipboard');
           }}
         >
-          <RoundedBox args={[0.24, 0.012, 0.32]} radius={0.004} castShadow>
-            <meshStandardMaterial color="#4a3426" roughness={0.7} />
+          {/* Anodized aluminum base chassis resting flush on y=1.050 */}
+          <RoundedBox args={[0.36, 0.014, 0.245]} radius={0.004} position={[0, 0.007, 0]} castShadow receiveShadow>
+            <meshStandardMaterial color="#2b2f37" metalness={0.74} roughness={0.36} />
           </RoundedBox>
-          <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[0.21, 0.28]} />
-            <meshStandardMaterial map={resumeTex} roughness={0.9} />
+          <mesh position={[0, 0.0145, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[0.344, 0.228]} />
+            <meshStandardMaterial map={laptopDeckTex} roughness={0.52} metalness={0.25} />
           </mesh>
-          <RoundedBox args={[0.09, 0.015, 0.025]} radius={0.003} position={[0, 0.014, -0.14]} castShadow>
-            <meshStandardMaterial color="#9aa0a6" metalness={0.88} roughness={0.35} />
-          </RoundedBox>
+          {/* Aluminum hinge barrel along rear edge */}
+          <mesh position={[0, 0.015, -0.118]} rotation={[0, 0, Math.PI / 2]} castShadow>
+            <cylinderGeometry args={[0.006, 0.006, 0.24, 14]} />
+            <meshStandardMaterial color="#181a1f" metalness={0.8} roughness={0.3} />
+          </mesh>
+          {/* Hinged Display Lid angled ~105 deg */}
+          <group position={[0, 0.016, -0.118]} rotation={[-0.26, 0, 0]}>
+            <RoundedBox args={[0.36, 0.255, 0.008]} radius={0.003} position={[0, 0.128, -0.004]} castShadow receiveShadow>
+              <meshStandardMaterial color="#2b2f37" metalness={0.74} roughness={0.36} />
+            </RoundedBox>
+            <RoundedBox args={[0.348, 0.243, 0.002]} radius={0.002} position={[0, 0.128, 0.001]}>
+              <meshStandardMaterial color="#111215" roughness={0.45} />
+            </RoundedBox>
+            <mesh position={[0, 0.244, 0.0025]}>
+              <circleGeometry args={[0.0022, 10]} />
+              <meshStandardMaterial color="#1d2228" metalness={0.5} roughness={0.2} />
+            </mesh>
+            {/* Live Page-1 PDF Texture with restrained Night emissive & subtle hover/focus brightness lift */}
+            <mesh position={[0, 0.128, 0.0026]}>
+              <planeGeometry args={[0.336, 0.232]} />
+              <meshStandardMaterial
+                map={laptopPdfTex ?? resumeFallbackTex}
+                roughness={0.32}
+                metalness={0.04}
+                emissive="#f4efe4"
+                emissiveMap={laptopPdfTex ?? resumeFallbackTex}
+                emissiveIntensity={
+                  laptopHovered || laptopFocused ? (isDay ? 0.34 : 0.65) : isDay ? 0.12 : 0.36
+                }
+              />
+            </mesh>
+          </group>
+          <Html position={[0, 0.16, -0.06]} center>
+            <button
+              type="button"
+              className="scene-focus-target"
+              aria-label="Open resume"
+              onFocus={() => setLaptopFocused(true)}
+              onBlur={() => setLaptopFocused(false)}
+              onClick={(e) => {
+                e.stopPropagation();
+                selectObject('resume-clipboard');
+              }}
+            />
+          </Html>
+          {(laptopHovered || laptopFocused) && (
+            <Html position={[0, 0.32, -0.08]} center>
+              <div className="hover-tooltip">Resume — PDF</div>
+            </Html>
+          )}
         </group>
 
         {/* N9 + B9: Connectome hemispheres resting on brass cup + spinal stem flush to desk y=1.050 */}

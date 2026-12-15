@@ -4,13 +4,61 @@ import { SkillGroup } from '../content/about';
 const CACHE = new Map<string, THREE.CanvasTexture>();
 
 export function clearTypographyTextures(): void {
-  const prefixes = ['chalkboard', 'placard-', 'spine-', 'binder-', 'rack-plate-', 'frame-', 'resume-clipboard', 'window-ext-', 'research-board', 'archive-'];
+  const prefixes = [
+    'chalkboard',
+    'placard-',
+    'spine-',
+    'binder-',
+    'rack-plate-',
+    'frame-',
+    'resume-clipboard',
+    'window-ext-',
+    'research-board',
+    'archive-',
+    'jersey-',
+    'poster-',
+    'vinyl-',
+    'laptop-',
+    'resume-fallback',
+  ];
   for (const [k, tex] of CACHE.entries()) {
     if (prefixes.some((p) => k.startsWith(p))) {
       tex.dispose();
       CACHE.delete(k);
     }
   }
+}
+
+function makeSeededRand(initial: number): () => number {
+  let seed = initial % 2147483647;
+  if (seed <= 0) seed += 2147483646;
+  return () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+}
+
+function applyPaperGrainAndWear(ctx: CanvasRenderingContext2D, w: number, h: number, seed: number, strength = 1): void {
+  const rand = makeSeededRand(seed);
+  const speckCount = Math.floor((w * h) / 140);
+  for (let i = 0; i < speckCount; i++) {
+    const x = rand() * w;
+    const y = rand() * h;
+    const light = rand() > 0.5;
+    ctx.fillStyle = light
+      ? `rgba(255, 250, 240, ${(0.03 * strength).toFixed(3)})`
+      : `rgba(24, 21, 17, ${(0.045 * strength).toFixed(3)})`;
+    const sz = rand() > 0.85 ? 2.4 : 1.3;
+    ctx.fillRect(x, y, sz, sz);
+  }
+  const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.34, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+  grad.addColorStop(0, 'rgba(0,0,0,0)');
+  grad.addColorStop(1, `rgba(28, 22, 16, ${(0.12 * strength).toFixed(3)})`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(22, 19, 15, 0.14)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, w - 4, h - 4);
 }
 
 function finalizeTex(key: string, canvas: HTMLCanvasElement, repeatX = 1, repeatY = 1, aniso = 8): THREE.CanvasTexture {
@@ -823,5 +871,580 @@ export function makeArchiveBoxLabelTexture(title: string, bgColor: string): THRE
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(title.toUpperCase(), 128, 48);
+  return finalizeTex(key, c, 1, 1, 16);
+}
+
+// 1. Derek Carr #4 Raiders back-of-jersey perforated mesh texture (1024 x 1280, NO team/league logos)
+export function makeJerseyTexture(): THREE.CanvasTexture {
+  const key = 'jersey-carr-4';
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const w = 1024;
+  const h = 1280;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = '#141518';
+  ctx.fillRect(0, 0, w, h);
+
+  const rand = makeSeededRand(404);
+  for (let y = 0; y < h; y += 8) {
+    const offset = (y / 8) % 2 === 0 ? 0 : 4;
+    for (let x = offset; x < w; x += 8) {
+      const shade = 14 + Math.floor(rand() * 14);
+      ctx.fillStyle = `rgb(${shade}, ${shade + 1}, ${shade + 3})`;
+      ctx.fillRect(x, y, 4, 4);
+    }
+  }
+
+  const sideGradL = ctx.createLinearGradient(0, 0, 180, 0);
+  sideGradL.addColorStop(0, 'rgba(8, 9, 11, 0.55)');
+  sideGradL.addColorStop(1, 'rgba(8, 9, 11, 0)');
+  ctx.fillStyle = sideGradL;
+  ctx.fillRect(0, 0, 180, h);
+  const sideGradR = ctx.createLinearGradient(w - 180, 0, w, 0);
+  sideGradR.addColorStop(0, 'rgba(8, 9, 11, 0)');
+  sideGradR.addColorStop(1, 'rgba(8, 9, 11, 0.55)');
+  ctx.fillStyle = sideGradR;
+  ctx.fillRect(w - 180, 0, 180, h);
+
+  const drawSleeveStripes = (xStart: number, dir: number) => {
+    ctx.save();
+    ctx.fillStyle = '#cfd4dc';
+    ctx.fillRect(xStart, 220, dir * 130, 18);
+    ctx.fillStyle = '#eef0f4';
+    ctx.fillRect(xStart, 246, dir * 130, 26);
+    ctx.fillStyle = '#cfd4dc';
+    ctx.fillRect(xStart, 280, dir * 130, 18);
+    ctx.restore();
+  };
+  drawSleeveStripes(0, 1);
+  drawSleeveStripes(w, -1);
+
+  ctx.strokeStyle = '#a7adb7';
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.arc(w / 2, 74, 108, 0.14 * Math.PI, 0.86 * Math.PI);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(205, 210, 218, 0.22)';
+  ctx.setLineDash([7, 5]);
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(150, 226);
+  ctx.lineTo(w - 150, 226);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#1b1d22';
+  ctx.fillRect(w / 2 - 205, 268, 410, 108);
+  ctx.strokeStyle = 'rgba(220, 224, 230, 0.28)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(w / 2 - 200, 273, 400, 98);
+
+  ctx.fillStyle = '#eceef2';
+  ctx.font = '700 76px "Roboto Mono", ui-sans-serif, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('C A R R', w / 2, 324);
+
+  ctx.save();
+  ctx.translate(w / 2, 735);
+  const drawFourPath = () => {
+    ctx.beginPath();
+    ctx.moveTo(42, -265);
+    ctx.lineTo(132, -265);
+    ctx.lineTo(132, 72);
+    ctx.lineTo(192, 72);
+    ctx.lineTo(192, 154);
+    ctx.lineTo(132, 154);
+    ctx.lineTo(132, 265);
+    ctx.lineTo(36, 265);
+    ctx.lineTo(36, 154);
+    ctx.lineTo(-188, 154);
+    ctx.lineTo(-188, 72);
+    ctx.lineTo(42, -265);
+    ctx.closePath();
+
+    ctx.moveTo(36, -118);
+    ctx.lineTo(-78, 72);
+    ctx.lineTo(36, 72);
+    ctx.closePath();
+  };
+
+  drawFourPath();
+  ctx.lineJoin = 'miter';
+  ctx.lineWidth = 22;
+  ctx.strokeStyle = '#9aa1ab';
+  ctx.stroke();
+
+  drawFourPath();
+  ctx.fillStyle = '#eaedf2';
+  ctx.fill('evenodd');
+
+  drawFourPath();
+  ctx.setLineDash([7, 6]);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(20, 22, 26, 0.55)';
+  ctx.stroke();
+  ctx.restore();
+
+  const foldShade = ctx.createLinearGradient(0, 0, w, 0);
+  foldShade.addColorStop(0.2, 'rgba(0,0,0,0)');
+  foldShade.addColorStop(0.36, 'rgba(255,255,255,0.04)');
+  foldShade.addColorStop(0.5, 'rgba(0,0,0,0.14)');
+  foldShade.addColorStop(0.68, 'rgba(255,255,255,0.035)');
+  foldShade.addColorStop(0.84, 'rgba(0,0,0,0)');
+  ctx.fillStyle = foldShade;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = 'rgba(210, 214, 220, 0.2)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([8, 6]);
+  ctx.beginPath();
+  ctx.moveTo(140, h - 42);
+  ctx.lineTo(w - 140, h - 42);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#202227';
+  ctx.fillRect(195, h - 130, 128, 64);
+  ctx.strokeStyle = '#8b929c';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(195, h - 130, 128, 64);
+  ctx.fillStyle = '#d4d8df';
+  ctx.font = '600 18px "Roboto Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('NO. 04', 259, h - 98);
+
+  return finalizeTex(key, c, 1, 1, 16);
+}
+
+// 2. Shai Gilgeous-Alexander typographic screen-print poster (1024 x 1360, NO NBA/Thunder logo)
+export function makeShaiPosterTexture(): THREE.CanvasTexture {
+  const key = 'poster-shai-v1';
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const w = 1024;
+  const h = 1360;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = '#efe8d8';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(56, 56, w - 112, h - 112);
+  ctx.clip();
+
+  ctx.fillStyle = '#1274ad';
+  ctx.beginPath();
+  ctx.moveTo(56, 980);
+  ctx.lineTo(w - 56, 440);
+  ctx.lineTo(w - 56, 700);
+  ctx.lineTo(56, 1240);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#d94b2b';
+  ctx.beginPath();
+  ctx.moveTo(56, 1140);
+  ctx.lineTo(w - 56, 610);
+  ctx.lineTo(w - 56, 730);
+  ctx.lineTo(56, 1260);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(18, 116, 173, 0.22)';
+  for (let py = 360; py < 880; py += 20) {
+    const r = Math.max(1.5, ((py - 360) / 520) * 6.5);
+    for (let px = 72; px < w - 72; px += 20) {
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  ctx.strokeStyle = '#1d1c19';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(56, 56, w - 112, h - 112);
+
+  ctx.fillStyle = '#181816';
+  ctx.font = '700 26px "Roboto Mono", monospace';
+  ctx.fillText('OKLAHOMA CITY', 92, 122);
+  ctx.textAlign = 'right';
+  ctx.fillText('EDITION 02', w - 92, 122);
+  ctx.textAlign = 'left';
+
+  ctx.fillStyle = '#141412';
+  ctx.font = '700 250px Impact, "Arial Narrow", sans-serif';
+  ctx.fillText('SHAI', 86, 368);
+
+  ctx.fillStyle = '#242320';
+  ctx.font = '600 40px "Roboto Mono", monospace';
+  ctx.fillText('GILGEOUS-ALEXANDER', 92, 434);
+
+  ctx.strokeStyle = '#141412';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(92, 466);
+  ctx.lineTo(w - 92, 466);
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(24, 24, 22, 0.16)';
+  ctx.font = '700 660px Georgia, "Instrument Serif", serif';
+  ctx.fillText('2', 540, 1188);
+  ctx.fillStyle = '#151513';
+  ctx.fillText('2', 524, 1172);
+
+  ctx.fillStyle = '#efe8d8';
+  ctx.fillRect(88, 1212, 420, 56);
+  ctx.fillStyle = '#181816';
+  ctx.font = '500 22px "Roboto Mono", monospace';
+  ctx.fillText('GUARD · OKC · SERIES NO. 02', 104, 1248);
+
+  applyPaperGrainAndWear(ctx, w, h, 202, 1.1);
+  return finalizeTex(key, c, 1, 1, 16);
+}
+
+// 3. A$AP Rocky Constructivist monochrome + brick accent print poster (1024 x 1360, NO likeness/cover art)
+export function makeRockyPosterTexture(): THREE.CanvasTexture {
+  const key = 'poster-rocky-v1';
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const w = 1024;
+  const h = 1360;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = '#ebe4d2';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = '#161614';
+  ctx.fillRect(58, 58, w - 116, 440);
+
+  ctx.fillStyle = '#9a2f26';
+  ctx.fillRect(58, 520, 170, 782);
+
+  ctx.strokeStyle = '#161614';
+  ctx.lineWidth = 6;
+  [180, 265, 350].forEach((rad) => {
+    ctx.beginPath();
+    ctx.arc(620, 910, rad, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+  ctx.fillStyle = '#161614';
+  ctx.fillRect(268, 892, 680, 36);
+
+  ctx.fillStyle = '#ebe4d2';
+  ctx.font = '700 176px Impact, "Arial Narrow", sans-serif';
+  ctx.fillText('A$AP', 100, 260);
+  ctx.font = '700 184px Impact, "Arial Narrow", sans-serif';
+  ctx.fillText('ROCKY', 100, 446);
+
+  ctx.fillStyle = '#ebe4d2';
+  ctx.save();
+  ctx.translate(154, 1246);
+  ctx.rotate(-Math.PI / 2);
+  ctx.font = '600 28px "Roboto Mono", monospace';
+  ctx.fillText('HARLEM · NEW YORK · LIVE ARCHIVE', 0, 0);
+  ctx.restore();
+
+  ctx.fillStyle = '#161614';
+  ctx.font = '500 24px "Roboto Mono", monospace';
+  ctx.fillText('PRINT NO. 08 // MONOCHROME EDITION', 274, 1242);
+
+  ctx.strokeStyle = '#161614';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(58, 58, w - 116, h - 116);
+
+  applyPaperGrainAndWear(ctx, w, h, 303, 1.35);
+  return finalizeTex(key, c, 1, 1, 16);
+}
+
+// 4. Drake minimalist cream/black/gold typographic gallery poster (1024 x 1360, NO owl logo)
+export function makeDrakePosterTexture(): THREE.CanvasTexture {
+  const key = 'poster-drake-v1';
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const w = 1024;
+  const h = 1360;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = '#eee7d6';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = '#141311';
+  ctx.fillRect(64, 64, w - 128, h - 128);
+
+  ctx.strokeStyle = '#c29b45';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(92, 92, w - 184, h - 184);
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(108, 108, w - 216, h - 216);
+
+  ctx.strokeStyle = 'rgba(194, 155, 69, 0.55)';
+  ctx.lineWidth = 3;
+  for (let r = 90; r <= 270; r += 45) {
+    ctx.beginPath();
+    ctx.arc(w / 2, 740, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#eee7d6';
+  ctx.font = '400 220px "Instrument Serif", Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('DRAKE', w / 2, 412);
+
+  ctx.fillStyle = '#c29b45';
+  ctx.font = '500 24px "Roboto Mono", monospace';
+  ctx.fillText('TORONTO  ·  LATE NIGHT SESSIONS', w / 2, 1152);
+  ctx.fillStyle = '#9a8f7a';
+  ctx.font = '400 18px "Roboto Mono", monospace';
+  ctx.fillText('ARCHIVAL SCREENPRINT · GALLERY PROOF', w / 2, 1196);
+  ctx.textAlign = 'left';
+
+  applyPaperGrainAndWear(ctx, w, h, 404, 1.0);
+  return finalizeTex(key, c, 1, 1, 16);
+}
+
+// 5. J. Cole original typographic vinyl record sleeves (1024 x 1024, zero scraped album covers)
+export function makeVinylSleeveTexture(
+  title: string,
+  subtitle: string,
+  accentColor: string,
+  bgHex: string,
+  fgHex: string,
+  seed: number
+): THREE.CanvasTexture {
+  const key = `vinyl-sleeve-${title}-${seed}`;
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const w = 1024;
+  const h = 1024;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = bgHex;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = accentColor;
+  ctx.fillRect(72, 260, w - 144, 16);
+  ctx.fillRect(72, h - 180, w - 144, 8);
+
+  ctx.strokeStyle = 'rgba(128, 120, 108, 0.14)';
+  ctx.lineWidth = 22;
+  ctx.beginPath();
+  ctx.arc(w / 2, h / 2, 410, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = fgHex;
+  ctx.font = '700 44px "Roboto Mono", monospace';
+  ctx.fillText('J. COLE', 76, 146);
+
+  ctx.fillStyle = accentColor;
+  ctx.font = '600 22px "Roboto Mono", monospace';
+  ctx.fillText('33⅓ RPM · STEREO LP', 76, 206);
+
+  ctx.fillStyle = fgHex;
+  ctx.font = '400 84px "Instrument Serif", Georgia, serif';
+  const words = title.split(' ');
+  let line = '';
+  let y = 410;
+  for (const wd of words) {
+    const cand = line ? `${line} ${wd}` : wd;
+    if (ctx.measureText(cand).width > w - 160 && line) {
+      ctx.fillText(line, 76, y);
+      line = wd;
+      y += 96;
+    } else {
+      line = cand;
+    }
+  }
+  if (line) ctx.fillText(line, 76, y);
+
+  ctx.fillStyle = 'rgba(155, 148, 136, 0.9)';
+  ctx.font = '500 24px "Roboto Mono", monospace';
+  ctx.fillText(subtitle.toUpperCase(), 76, h - 108);
+
+  applyPaperGrainAndWear(ctx, w, h, seed, 1.05);
+  return finalizeTex(key, c, 1, 1, 16);
+}
+
+export function makeVinylDiscTexture(): THREE.CanvasTexture {
+  const key = 'vinyl-disc-grooves-v1';
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const s = 1024;
+  const cx = s / 2;
+  const cy = s / 2;
+  const c = document.createElement('canvas');
+  c.width = s;
+  c.height = s;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = '#0d0e11';
+  ctx.fillRect(0, 0, s, s);
+
+  for (let a = 0; a < Math.PI * 2; a += Math.PI) {
+    const grad = ctx.createRadialGradient(cx, cy, 175, cx, cy, 498);
+    grad.addColorStop(0, 'rgba(255, 255, 255, 0.02)');
+    grad.addColorStop(0.45, 'rgba(255, 255, 255, 0.08)');
+    grad.addColorStop(1, 'rgba(255, 255, 255, 0.015)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, 502, a - 0.35, a + 0.35);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  for (let r = 185; r <= 494; r += 3.5) {
+    ctx.strokeStyle = r % 21 < 3 ? 'rgba(220, 224, 232, 0.09)' : 'rgba(255, 255, 255, 0.032)';
+    ctx.lineWidth = r % 21 < 3 ? 1.4 : 0.8;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  return finalizeTex(key, c, 1, 1, 16);
+}
+
+export function makeVinylLabelTexture(): THREE.CanvasTexture {
+  const key = 'vinyl-label-jcole-v1';
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const s = 1024;
+  const cx = s / 2;
+  const cy = s / 2;
+  const c = document.createElement('canvas');
+  c.width = s;
+  c.height = s;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = '#ebe2cd';
+  ctx.fillRect(0, 0, s, s);
+
+  ctx.strokeStyle = '#9a7a3a';
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 456, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = '#141412';
+  ctx.textAlign = 'center';
+  ctx.font = '700 68px "Roboto Mono", monospace';
+  ctx.fillText('J. COLE', cx, 290);
+
+  ctx.font = '400 54px "Instrument Serif", Georgia, serif';
+  ctx.fillText('2014 Forest Hills Drive', cx, 366);
+
+  ctx.fillStyle = '#4a463f';
+  ctx.font = '600 32px "Roboto Mono", monospace';
+  ctx.fillText('SIDE A  ·  33⅓ RPM  ·  STEREO', cx, 718);
+
+  ctx.fillStyle = '#141412';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+  ctx.fill();
+
+  return finalizeTex(key, c, 1, 1, 16);
+}
+
+export function makeLaptopDeckTexture(): THREE.CanvasTexture {
+  const key = 'laptop-deck-v1';
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const w = 1024;
+  const h = 640;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = '#2a2d34';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.015)';
+  for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1);
+
+  ctx.fillStyle = '#191b20';
+  ctx.fillRect(88, 52, w - 176, 304);
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(88, 52, w - 176, 304);
+
+  const rowCounts = [14, 14, 14, 13, 12, 8];
+  const rowY0 = 66;
+  const keyH = 40;
+  const rowGap = 7;
+  rowCounts.forEach((cols, ri) => {
+    const ry = rowY0 + ri * (keyH + rowGap);
+    const totalW = w - 208;
+    const keyGap = 8;
+    const keyW = (totalW - (cols - 1) * keyGap) / cols;
+    for (let ci = 0; ci < cols; ci++) {
+      const kx = 104 + ci * (keyW + keyGap);
+      ctx.fillStyle = '#101215';
+      ctx.fillRect(kx, ry, keyW, keyH);
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(kx + 0.5, ry + 0.5, keyW - 1, keyH - 1);
+    }
+  });
+
+  ctx.fillStyle = '#23262d';
+  ctx.fillRect(w / 2 - 170, 392, 340, 210);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(w / 2 - 170, 392, 340, 210);
+
+  return finalizeTex(key, c, 1, 1, 8);
+}
+
+export function makeResumeFallbackScreenTexture(): THREE.CanvasTexture {
+  const key = 'resume-fallback-v1';
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const w = 1200;
+  const h = 880;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = '#18191d';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#22242a';
+  ctx.fillRect(0, 0, w, 38);
+
+  ctx.fillStyle = '#f8f3e6';
+  ctx.fillRect(88, 60, w - 176, h - 80);
+
+  ctx.fillStyle = '#141412';
+  ctx.font = '700 44px "Roboto Mono", monospace';
+  ctx.fillText('DHRUV KITHANY — RESUME', 140, 168);
+
+  ctx.fillStyle = '#47433b';
+  ctx.font = '500 21px "Roboto Mono", monospace';
+  ctx.fillText('University of Wisconsin-Madison', 140, 224);
+  ctx.fillText('B.S. CS, Statistics & Mathematics (Prog & Computing)', 140, 258);
+  ctx.fillText('Certificate: Data Science  ·  Expected Graduation: Dec 2027', 140, 292);
+
+  ctx.strokeStyle = '#d8a24a';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(140, 326);
+  ctx.lineTo(w - 140, 326);
+  ctx.stroke();
+
+  ctx.fillStyle = '#22201c';
+  ctx.font = '500 21px "Roboto Mono", monospace';
+  ctx.fillText('Open laptop or press Enter to view Resume PDF.', 140, 382);
+
   return finalizeTex(key, c, 1, 1, 16);
 }

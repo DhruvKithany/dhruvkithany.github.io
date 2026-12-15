@@ -10,6 +10,7 @@ import { ROLES } from '../content/roles';
 import { OBJECT_MAP, TOUR_ORDER } from '../content/site';
 import { CourseTermBlock, ObjectKey, PanelLink, StatItem } from '../content/types';
 import { useLabStore } from '../store/useLabStore';
+import { loadPdfDocument } from '../utils/resumePdf';
 
 function SectionHead({ title }: { title: string }) {
   return <div className="ledger-section-head">{title}</div>;
@@ -198,17 +199,8 @@ function ResumePdfViewer({
       try {
         let doc = pdfDocRef.current?.url === url ? pdfDocRef.current.doc : null;
         if (!doc) {
-          const pdfjsLib = await import('pdfjs-dist');
-          if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-            pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-              'pdfjs-dist/build/pdf.worker.min.mjs',
-              import.meta.url
-            ).toString();
-          }
-          const loadingTask = pdfjsLib.getDocument({ url });
-          doc = await loadingTask.promise;
+          doc = await loadPdfDocument(url);
           if (cancelled) {
-            void doc.cleanup();
             return;
           }
           pdfDocRef.current = { url, doc };
