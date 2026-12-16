@@ -86,7 +86,7 @@ export async function renderResumeLaptopCanvas(url: string): Promise<HTMLCanvasE
   });
 
   ctx.fillStyle = '#c8c3b8';
-  ctx.font = '500 14px "Roboto Mono", monospace';
+  ctx.font = '500 14px "Chivo Mono", monospace';
   ctx.textAlign = 'center';
   ctx.fillText('Dhruv_Kithany_Resume__Website.pdf  —  Page 1 of 1', canvasW / 2, 24);
   ctx.textAlign = 'left';

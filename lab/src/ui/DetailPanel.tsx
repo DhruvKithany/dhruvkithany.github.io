@@ -649,17 +649,78 @@ export function DetailPanel() {
       body = (
         <>
           {proj.inDevelopment && <div className="dev-badge">In development</div>}
-          <p className="panel-p">{proj.paragraph}</p>
-          <SectionHead title="Measurements" />
+          <SectionHead title="01 Question / Context" />
+          <p className="panel-p">{proj.questionContext}</p>
+
+          <SectionHead title="02 Architecture" />
+          {proj.figure && (
+            <figure className="project-figure-plate">
+              <img src={proj.figure.src} alt={proj.figure.alt} loading="lazy" />
+              <figcaption>{proj.figure.caption}</figcaption>
+            </figure>
+          )}
+          {proj.asciiDiagram && (
+            <pre className="project-ascii" aria-label={`${proj.name} architecture layout`}>
+              {proj.asciiDiagram}
+            </pre>
+          )}
+
+          <SectionHead title="03 Method" />
+          <div className="research-ledger" role="table" aria-label="Engineering method">
+            {proj.methodRows.map((row) => (
+              <div key={row.label} className="research-ledger-row" role="row">
+                <div className="research-ledger-key" role="rowheader">
+                  {row.label}
+                </div>
+                <div className="research-ledger-val" role="cell">
+                  {row.value}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <SectionHead title="04 Measurements" />
           <StatLedger stats={proj.stats} />
-          <SectionHead title="Links" />
+          <div className="bench-table-wrap">
+            <table className="bench-table" aria-label={`${proj.name} benchmarks`}>
+              {proj.benchmarkTable.caption && <caption>{proj.benchmarkTable.caption}</caption>}
+              <thead>
+                <tr>
+                  {proj.benchmarkTable.columns.map((col) => (
+                    <th key={col} scope="col">
+                      {col}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {proj.benchmarkTable.rows.map((row, ri) => (
+                  <tr key={ri}>
+                    {row.map((cell, ci) => (
+                      <td key={ci}>{cell}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <SectionHead title="05 Limitations / Status" />
+          <div className="project-limits">
+            {proj.statusLimitations.map((line, li) => (
+              <p key={li} className="panel-p">
+                {line}
+              </p>
+            ))}
+          </div>
+
+          <SectionHead title="06 Links" />
           <LedgerActions
             rows={[
               {
                 label: 'Read full case study',
                 href: proj.caseStudyUrl,
                 external: true,
-                primary: true,
               },
               ...(proj.githubUrl
                 ? [{ label: 'Source on GitHub', href: proj.githubUrl, external: true }]
@@ -669,22 +730,6 @@ export function DetailPanel() {
                 : []),
             ]}
           />
-          <SectionHead title="All prototypes (01–08)" />
-          <div className="ledger-switcher" role="tablist" aria-label="Select project">
-            {PROJECTS.map((p, i) => (
-              <button
-                key={p.id}
-                type="button"
-                role="tab"
-                aria-selected={p.id === proj.id}
-                className={`ledger-switch-row ${p.id === proj.id ? 'is-active' : ''}`}
-                onClick={() => selectProject(p.id)}
-              >
-                <span className="ledger-row-num">{String(i + 1).padStart(2, '0')}</span>
-                <span className="ledger-switch-lbl">{p.name}</span>
-              </button>
-            ))}
-          </div>
         </>
       );
       break;
@@ -963,6 +1008,27 @@ export function DetailPanel() {
           <CloseIcon />
         </button>
       </div>
+
+      {activeObject === 'projects-table' && (
+        <nav className="panel-sticky-tabs" role="tablist" aria-label="Switch prototype project">
+          {PROJECTS.map((p, i) => {
+            const shortName = p.name.split(':')[0].replace('Pre-Snap ', '');
+            return (
+              <button
+                key={p.id}
+                type="button"
+                role="tab"
+                aria-selected={p.id === activeProjectId}
+                className={`sticky-proj-tab ${p.id === activeProjectId ? 'is-active' : ''}`}
+                onClick={() => selectProject(p.id)}
+              >
+                <span className="sticky-proj-num">{String(i + 1).padStart(2, '0')}</span>
+                <span>{shortName}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
 
       <div className="panel-scroll-wrap">
         <div className="panel-scroll" ref={scrollRef}>

@@ -19,6 +19,8 @@ export function clearTypographyTextures(): void {
     'poster-',
     'vinyl-',
     'laptop-',
+    'desktop-kbd',
+    'research-artifact-',
     'resume-fallback',
   ];
   for (const [k, tex] of CACHE.entries()) {
@@ -249,24 +251,29 @@ export function makeChalkboardTexture(): THREE.CanvasTexture {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate((angleJitter * Math.PI) / 180);
-    ctx.fillStyle = color;
+    // Faint secondary dusty chalk offset tooth + primary chalk stroke
+    ctx.fillStyle = 'rgba(237, 232, 221, 0.22)';
     ctx.font = font;
+    ctx.fillText(text, -1.2, 0.8);
+    ctx.fillStyle = color;
     ctx.fillText(text, 0, 0);
     ctx.restore();
   };
 
   const drawBlock = (x: number, title: string, lines: string[]) => {
-    drawChalkLine(title, x, 102, 'rgba(237, 232, 221, 0.90)', '400 44px "Instrument Serif", Georgia, serif', -0.18);
-    ctx.strokeStyle = 'rgba(237, 232, 221, 0.34)';
-    ctx.lineWidth = 2;
+    drawChalkLine(title, x, 102, 'rgba(241, 236, 224, 0.90)', '400 44px "Instrument Serif", Georgia, serif', -0.55);
+    ctx.strokeStyle = 'rgba(237, 232, 221, 0.32)';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(x, 118);
-    ctx.lineTo(x + 390, 120);
+    ctx.moveTo(x - 2, 118);
+    ctx.lineTo(x + 195, 119.5);
+    ctx.lineTo(x + 388, 117.5);
     ctx.stroke();
 
     lines.forEach((ln, idx) => {
-      const jit = idx % 2 === 0 ? 0.22 : -0.18;
-      drawChalkLine(ln, x, 186 + idx * 64, 'rgba(237, 232, 221, 0.84)', '400 24px "Roboto Mono", monospace', jit);
+      const jit = idx % 2 === 0 ? 0.42 : -0.36;
+      const dx = (idx % 3 - 1) * 2.5;
+      drawChalkLine(ln, x + dx, 186 + idx * 64, 'rgba(235, 230, 218, 0.82)', '400 24px "Chivo Mono", monospace', jit);
     });
   };
 
@@ -342,7 +349,7 @@ export function makeStatsPlotTexture(kind: 'drafting' | 'plotter' = 'drafting'):
   }
 
   ctx.fillStyle = '#181816';
-  ctx.font = '500 13px "Roboto Mono", monospace';
+  ctx.font = '500 13px "Chivo Mono", monospace';
   if (kind === 'plotter') {
     ctx.fillText('RESIDUALS VS FITTED · PRCA-24', 36, 36);
     ctx.strokeStyle = '#2b2b2b';
@@ -418,14 +425,14 @@ export function makePlacardTexture(title: string, metric: string, inDev = false)
   ctx.strokeRect(14, 14, 740, 392);
 
   ctx.fillStyle = '#141412';
-  ctx.font = '500 58px "Roboto Mono", monospace';
+  ctx.font = '500 58px "Chivo Mono", monospace';
   ctx.fillText(title.toUpperCase().slice(0, 16), 36, 112);
 
   ctx.fillStyle = '#a8782d';
   ctx.fillRect(36, 138, 696, 4);
 
   ctx.fillStyle = '#262624';
-  ctx.font = '500 38px "Roboto Mono", monospace';
+  ctx.font = '500 38px "Chivo Mono", monospace';
   const words = metric.split(' ');
   let line1 = '';
   let line2 = '';
@@ -438,13 +445,13 @@ export function makePlacardTexture(title: string, metric: string, inDev = false)
 
   if (inDev) {
     ctx.fillStyle = '#a8782d';
-  ctx.font = '500 30px "Roboto Mono", monospace';
+  ctx.font = '500 30px "Chivo Mono", monospace';
   ctx.fillText('IN DEVELOPMENT', 36, 362);
   }
   return finalizeTex(key, c);
 }
 
-// Crisp aspect-matched vertical book spine texture (128x512, large cream Roboto Mono legible at zoom)
+// Crisp aspect-matched vertical book spine texture (128x512, large cream Chivo Mono legible at zoom)
 export function makeSpineLabelTexture(indexNum: number, title: string, bgColor: string): THREE.CanvasTexture {
   const key = `spine-v5-${indexNum}-${title}-${bgColor}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
@@ -461,7 +468,7 @@ export function makeSpineLabelTexture(indexNum: number, title: string, bgColor: 
   ctx.fillRect(10, 482, 108, 4);
 
   ctx.fillStyle = '#e8e2d4';
-  ctx.font = '700 32px "Roboto Mono", monospace';
+  ctx.font = '700 32px "Chivo Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(String(indexNum).padStart(2, '0'), 64, 58);
@@ -470,7 +477,7 @@ export function makeSpineLabelTexture(indexNum: number, title: string, bgColor: 
   ctx.translate(64, 282);
   ctx.rotate(-Math.PI / 2);
   ctx.fillStyle = '#e8e2d4';
-  ctx.font = '700 54px "Roboto Mono", monospace';
+  ctx.font = '700 54px "Chivo Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(title.toUpperCase().slice(0, 14), 0, 0);
@@ -479,7 +486,7 @@ export function makeSpineLabelTexture(indexNum: number, title: string, bgColor: 
   return finalizeTex(key, c, 1, 1, 16);
 }
 
-// Crisp Experience binder spine (160x512, large Roboto Mono label legible on close-up)
+// Crisp Experience binder spine (160x512, large Chivo Mono label legible on close-up)
 export function makeNotebookSpineTexture(indexNum: number, orgShort: string, roleTitle: string, bgColor: string): THREE.CanvasTexture {
   const key = `binder-v3-${indexNum}-${orgShort}-${bgColor}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
@@ -503,10 +510,10 @@ export function makeNotebookSpineTexture(indexNum: number, orgShort: string, rol
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#141412';
-  ctx.font = '700 44px "Roboto Mono", monospace';
+  ctx.font = '700 44px "Chivo Mono", monospace';
   ctx.fillText(`${String(indexNum).padStart(2, '0')} ${orgShort.toUpperCase().slice(0, 14)}`, 0, -16);
   ctx.fillStyle = '#4a4742';
-  ctx.font = '500 22px "Roboto Mono", monospace';
+  ctx.font = '500 22px "Chivo Mono", monospace';
   ctx.fillText(roleTitle.toUpperCase().slice(0, 22), 0, 24);
   ctx.restore();
 
@@ -532,12 +539,12 @@ export function makeRackPlateTexture(group: SkillGroup, isActive: boolean): THRE
   ctx.fillStyle = isActive ? '#d8a24a' : '#f2ecdc';
   ctx.fillRect(28, 24, 340, 48);
   ctx.fillStyle = '#141412';
-  ctx.font = '700 28px "Roboto Mono", monospace';
+  ctx.font = '700 28px "Chivo Mono", monospace';
   ctx.fillText(group.rackLabel, 42, 58);
 
   // Wrap ALL items cleanly across up to 3 lines on the physical plate
   ctx.fillStyle = '#ddd6c8';
-  ctx.font = '500 18px "Roboto Mono", monospace';
+  ctx.font = '500 18px "Chivo Mono", monospace';
   const tokens = group.items.map((x) => x.toUpperCase());
   const lines: string[] = [];
   let cur = '';
@@ -588,7 +595,7 @@ export function makeFrameTexture(title: string, lines: string[], accent = '#d8a2
   ctx.fillStyle = '#262624';
   const fontSize = lines.length >= 7 ? 24 : 28;
   const stepY = lines.length >= 7 ? 88 : 96;
-  ctx.font = `500 ${fontSize}px "Roboto Mono", monospace`;
+  ctx.font = `500 ${fontSize}px "Chivo Mono", monospace`;
   lines.forEach((ln, i) => ctx.fillText(ln, 62, 244 + i * stepY));
   return finalizeTex(key, c);
 }
@@ -684,7 +691,7 @@ export function makeClockFaceTexture(date: Date, isDay: boolean): THREE.CanvasTe
   ctx.fillStyle = '#2e2b26';
   ctx.fillRect(76, 166, 104, 22);
   ctx.fillStyle = isDay ? '#ede7d9' : '#d8cebb';
-  ctx.font = '700 13px "Roboto Mono", monospace';
+  ctx.font = '700 13px "Chivo Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(
@@ -728,7 +735,7 @@ export function makeResumeClipboardTexture(): THREE.CanvasTexture {
   ctx.fillStyle = '#141412';
   ctx.font = '400 44px "Instrument Serif", Georgia, serif';
   ctx.fillText('Dhruv Kithany', 40, 96);
-  ctx.font = '500 20px "Roboto Mono", monospace';
+  ctx.font = '500 20px "Chivo Mono", monospace';
   ctx.fillStyle = '#4a4742';
   ctx.fillText('CS · STATS · MATH | DEC 2027', 40, 134);
   ctx.fillRect(40, 156, 432, 4);
@@ -736,7 +743,7 @@ export function makeResumeClipboardTexture(): THREE.CanvasTexture {
   ['EDUCATION', 'EXPERIENCE', 'PROJECTS', 'SKILLS'].forEach((hdr, i) => {
     const y = 216 + i * 110;
     ctx.fillStyle = '#141412';
-    ctx.font = '500 22px "Roboto Mono", monospace';
+    ctx.font = '500 22px "Chivo Mono", monospace';
     ctx.fillText(hdr, 40, y);
     ctx.fillStyle = 'rgba(20, 20, 18, 0.22)';
     ctx.fillRect(40, y + 18, 390, 8);
@@ -794,58 +801,189 @@ export function makeFootballFieldTexture(): THREE.CanvasTexture {
   return finalizeTex(key, c);
 }
 
-// Research pinboard canvas texture: 5 archival memo cards pinned on charcoal linen board
+// Research pinboard canvas texture: 5 archival memo cards legible at Research preset (1024 x 680)
 export function makeResearchBoardTexture(): THREE.CanvasTexture {
-  const key = 'research-board-v1';
+  const key = 'research-board-v2';
   if (CACHE.has(key)) return CACHE.get(key)!;
+  const w = 1024;
+  const h = 680;
   const c = document.createElement('canvas');
-  c.width = 768;
-  c.height = 512;
+  c.width = w;
+  c.height = h;
   const ctx = c.getContext('2d')!;
 
   ctx.fillStyle = '#252320';
-  ctx.fillRect(0, 0, 768, 512);
-  ctx.strokeStyle = 'rgba(230, 220, 200, 0.14)';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(230, 220, 200, 0.16)';
   ctx.lineWidth = 4;
-  ctx.strokeRect(10, 10, 748, 492);
+  ctx.strokeRect(14, 14, w - 28, h - 28);
 
-  ctx.fillStyle = '#a89f92';
-  ctx.font = '500 18px "Roboto Mono", monospace';
-  ctx.fillText('RESEARCH MEMO BOARD · ACTIVE & SHIPPED', 32, 46);
+  ctx.fillStyle = '#c4bdb1';
+  ctx.font = '500 22px "Chivo Mono", monospace';
+  ctx.fillText('RESEARCH MEMO BOARD · ACTIVE & SHIPPED', 42, 58);
 
   const cards = [
-    { num: '01', name: 'AEPO Lab', meta: 'Speech masking · 12 files/s', x: 32, y: 74, w: 222, h: 185 },
-    { num: '02', name: 'IDiA Lab', meta: 'Stroke MRI · ISLES + SOOP', x: 274, y: 74, w: 222, h: 185 },
-    { num: '03', name: 'WISCURDS', meta: '133k cells · 11 Quarto memos', x: 516, y: 74, w: 220, h: 185 },
-    { num: '04', name: 'Farm 2 Facts', meta: 'NSF/USDA · 5 states Rails', x: 148, y: 286, w: 226, h: 185 },
-    { num: '05', name: 'SIRIS', meta: '6-agent RAG · 20/20 audit', x: 396, y: 286, w: 226, h: 185 },
+    { num: '01', name: 'AEPO Lab', meta: 'Speech masking · 12 files/s', x: 42, y: 92, w: 296, h: 256 },
+    { num: '02', name: 'IDiA Lab', meta: 'Stroke MRI · ISLES + SOOP', x: 364, y: 92, w: 296, h: 256 },
+    { num: '03', name: 'WISCURDS', meta: '133k+ cells · 11 Quarto', x: 686, y: 92, w: 296, h: 256 },
+    { num: '04', name: 'Farm 2 Facts', meta: 'NSF/USDA · 5 states Rails', x: 196, y: 380, w: 300, h: 256 },
+    { num: '05', name: 'SIRIS', meta: '6-agent RAG · 20/20 audit', x: 528, y: 380, w: 300, h: 256 },
   ];
 
   for (const card of cards) {
-    ctx.fillStyle = '#ebe4d3';
+    ctx.fillStyle = '#ede6d5';
     ctx.fillRect(card.x, card.y, card.w, card.h);
     ctx.strokeStyle = '#332f28';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.strokeRect(card.x, card.y, card.w, card.h);
 
     ctx.fillStyle = '#b3883b';
-    ctx.fillRect(card.x + card.w / 2 - 6, card.y + 8, 12, 12);
+    ctx.fillRect(card.x + card.w / 2 - 8, card.y + 10, 16, 16);
 
-    ctx.fillStyle = '#6f695f';
-    ctx.font = '500 16px "Roboto Mono", monospace';
-    ctx.fillText(card.num, card.x + 16, card.y + 46);
+    ctx.fillStyle = '#5c574e';
+    ctx.font = '600 22px "Chivo Mono", monospace';
+    ctx.fillText(card.num, card.x + 22, card.y + 60);
 
     ctx.fillStyle = '#141412';
-    ctx.font = '400 32px "Instrument Serif", Georgia, serif';
-    ctx.fillText(card.name, card.x + 16, card.y + 88);
+    ctx.font = '400 44px "Instrument Serif", Georgia, serif';
+    ctx.fillText(card.name, card.x + 22, card.y + 120);
 
-    ctx.fillStyle = '#4a463f';
-    ctx.font = '500 14px "Roboto Mono", monospace';
-    ctx.fillText(card.meta, card.x + 16, card.y + 124);
+    ctx.fillStyle = '#38342e';
+    ctx.font = '500 18px "Chivo Mono", monospace';
+    ctx.fillText(card.meta, card.x + 22, card.y + 168);
 
-    ctx.fillStyle = 'rgba(20, 20, 18, 0.22)';
-    ctx.fillRect(card.x + 16, card.y + 144, card.w - 32, 3);
-    ctx.fillRect(card.x + 16, card.y + 158, card.w - 58, 3);
+    ctx.fillStyle = 'rgba(20, 20, 18, 0.25)';
+    ctx.fillRect(card.x + 22, card.y + 196, card.w - 44, 4);
+    ctx.fillRect(card.x + 22, card.y + 214, card.w - 86, 4);
+  }
+
+  return finalizeTex(key, c, 1, 1, 16);
+}
+
+// 5 distinct clickable artifact plates resting on the Research Bench
+export function makeResearchArtifactTexture(kind: 'aepo' | 'idia' | 'wiscurds' | 'f2f' | 'siris'): THREE.CanvasTexture {
+  const key = `research-artifact-${kind}-v1`;
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const w = 512;
+  const h = 640;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+
+  if (kind === 'aepo') {
+    ctx.fillStyle = '#efe8d7';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#141412';
+    ctx.font = '700 24px "Chivo Mono", monospace';
+    ctx.fillText('AEPO LAB · WAVEOUT', 34, 56);
+    ctx.fillStyle = '#4f4a40';
+    ctx.font = '500 17px "Chivo Mono", monospace';
+    ctx.fillText('Speech masking · 12 files/s', 34, 88);
+    ctx.strokeStyle = '#181816';
+    ctx.lineWidth = 2.2;
+    ctx.strokeRect(34, 120, 444, 210);
+    ctx.strokeStyle = '#2c3a55';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let x = 44; x < 468; x += 4) {
+      const amp = Math.sin(x * 0.08) * Math.cos(x * 0.021) * 72;
+      const y = 225 + amp;
+      if (x === 44) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#4f4a40';
+    ctx.font = '500 16px "Chivo Mono", monospace';
+    ctx.fillText('BubbleMixer · PyTorch 17 MB cap · N=16', 34, 378);
+    applyPaperGrainAndWear(ctx, w, h, 811, 0.9);
+  } else if (kind === 'idia') {
+    ctx.fillStyle = '#16181c';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#e8e2d4';
+    ctx.font = '700 24px "Chivo Mono", monospace';
+    ctx.fillText('IDiA LAB · STROKE MRI', 34, 56);
+    ctx.fillStyle = '#9f988c';
+    ctx.font = '500 17px "Chivo Mono", monospace';
+    ctx.fillText('ISLES 2022 + SOOP · LOCKED HOLDOUT', 34, 88);
+    const drawSlice = (cx: number, cy: number, lesion: boolean) => {
+      ctx.fillStyle = '#090a0c';
+      ctx.fillRect(cx - 95, cy - 95, 190, 190);
+      ctx.strokeStyle = '#6c727e';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 66, 80, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#4e5561';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 76);
+      ctx.lineTo(cx, cy + 76);
+      ctx.stroke();
+      if (lesion) {
+        ctx.fillStyle = 'rgba(216, 162, 74, 0.72)';
+        ctx.beginPath();
+        ctx.ellipse(cx + 28, cy - 12, 16, 22, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+    drawSlice(145, 250, true);
+    drawSlice(365, 250, false);
+    drawSlice(145, 470, true);
+    drawSlice(365, 470, true);
+  } else if (kind === 'wiscurds') {
+    ctx.fillStyle = '#ebe4d2';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#141412';
+    ctx.font = '700 24px "Chivo Mono", monospace';
+    ctx.fillText('WISCURDS · SURVEY LOG', 34, 56);
+    ctx.fillStyle = '#4f4a40';
+    ctx.font = '500 17px "Chivo Mono", monospace';
+    ctx.fillText('PRCA-24 · 133,000+ CELLS · 11 MEMOS', 34, 88);
+    ctx.strokeStyle = '#38342e';
+    ctx.lineWidth = 2;
+    for (let y = 132; y <= 540; y += 44) {
+      ctx.beginPath();
+      ctx.moveTo(34, y);
+      ctx.lineTo(478, y);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#24221f';
+    ctx.font = '500 16px "Chivo Mono", monospace';
+    ['GPT-4o / Claude', 'Llama-3.1-70B', 'Gemini / Mistral', 'Qwen / Command-R'].forEach((m, i) => {
+      ctx.fillText(`0${i + 1}  ${m}     EFA PASS`, 42, 164 + i * 88);
+    });
+    applyPaperGrainAndWear(ctx, w, h, 812, 0.95);
+  } else if (kind === 'f2f') {
+    ctx.fillStyle = '#f0ead9';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#171614';
+    ctx.font = '700 24px "Chivo Mono", monospace';
+    ctx.fillText('FARM 2 FACTS · MESONET', 34, 56);
+    ctx.fillStyle = '#2e4a3a';
+    ctx.font = '600 17px "Chivo Mono", monospace';
+    ctx.fillText('NSF/USDA CONSORTIUM · 100+ FARMS', 34, 88);
+    ctx.strokeStyle = '#2e4a3a';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(34, 126, 444, 240);
+    ctx.fillStyle = '#141412';
+    ctx.font = '500 18px "Chivo Mono", monospace';
+    ctx.fillText('TEMP 68.4F · SOIL 54.2% · 5 STATES', 54, 186);
+    ctx.fillText('RAILS API · GRANT REPORTING SYNC', 54, 238);
+    ctx.fillStyle = '#2e4a3a';
+    ctx.fillRect(54, 286, 360, 26);
+    applyPaperGrainAndWear(ctx, w, h, 813, 0.95);
+  } else {
+    ctx.fillStyle = '#1b1d22';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#ebe4d3';
+    ctx.fillRect(54, 140, w - 108, 220);
+    ctx.fillStyle = '#141412';
+    ctx.font = '700 28px "Chivo Mono", monospace';
+    ctx.fillText('SIRIS AUDIT', 86, 210);
+    ctx.font = '500 18px "Chivo Mono", monospace';
+    ctx.fillText('6 SPECIALISTS · ENTRA ID', 86, 262);
+    ctx.fillText('20/20 COMPLIANCE · 165+ EVALS', 86, 304);
   }
 
   return finalizeTex(key, c, 1, 1, 16);
@@ -867,7 +1005,7 @@ export function makeArchiveBoxLabelTexture(title: string, bgColor: string): THRE
   ctx.lineWidth = 3;
   ctx.strokeRect(40, 26, 176, 44);
   ctx.fillStyle = '#141412';
-  ctx.font = '700 20px "Roboto Mono", monospace';
+  ctx.font = '700 20px "Chivo Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(title.toUpperCase(), 128, 48);
@@ -944,7 +1082,7 @@ export function makeJerseyTexture(): THREE.CanvasTexture {
   ctx.strokeRect(w / 2 - 200, 273, 400, 98);
 
   ctx.fillStyle = '#eceef2';
-  ctx.font = '700 76px "Roboto Mono", ui-sans-serif, sans-serif';
+  ctx.font = '700 76px "Chivo Mono", ui-sans-serif, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('C A R R', w / 2, 324);
@@ -1014,7 +1152,7 @@ export function makeJerseyTexture(): THREE.CanvasTexture {
   ctx.lineWidth = 2;
   ctx.strokeRect(195, h - 130, 128, 64);
   ctx.fillStyle = '#d4d8df';
-  ctx.font = '600 18px "Roboto Mono", monospace';
+  ctx.font = '600 18px "Chivo Mono", monospace';
   ctx.textAlign = 'center';
   ctx.fillText('NO. 04', 259, h - 98);
 
@@ -1074,7 +1212,7 @@ export function makeShaiPosterTexture(): THREE.CanvasTexture {
   ctx.strokeRect(56, 56, w - 112, h - 112);
 
   ctx.fillStyle = '#181816';
-  ctx.font = '700 26px "Roboto Mono", monospace';
+  ctx.font = '700 26px "Chivo Mono", monospace';
   ctx.fillText('OKLAHOMA CITY', 92, 122);
   ctx.textAlign = 'right';
   ctx.fillText('EDITION 02', w - 92, 122);
@@ -1085,7 +1223,7 @@ export function makeShaiPosterTexture(): THREE.CanvasTexture {
   ctx.fillText('SHAI', 86, 368);
 
   ctx.fillStyle = '#242320';
-  ctx.font = '600 40px "Roboto Mono", monospace';
+  ctx.font = '600 40px "Chivo Mono", monospace';
   ctx.fillText('GILGEOUS-ALEXANDER', 92, 434);
 
   ctx.strokeStyle = '#141412';
@@ -1104,7 +1242,7 @@ export function makeShaiPosterTexture(): THREE.CanvasTexture {
   ctx.fillStyle = '#efe8d8';
   ctx.fillRect(88, 1212, 420, 56);
   ctx.fillStyle = '#181816';
-  ctx.font = '500 22px "Roboto Mono", monospace';
+  ctx.font = '500 22px "Chivo Mono", monospace';
   ctx.fillText('GUARD · OKC · SERIES NO. 02', 104, 1248);
 
   applyPaperGrainAndWear(ctx, w, h, 202, 1.1);
@@ -1151,12 +1289,12 @@ export function makeRockyPosterTexture(): THREE.CanvasTexture {
   ctx.save();
   ctx.translate(154, 1246);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = '600 28px "Roboto Mono", monospace';
+  ctx.font = '600 28px "Chivo Mono", monospace';
   ctx.fillText('HARLEM · NEW YORK · LIVE ARCHIVE', 0, 0);
   ctx.restore();
 
   ctx.fillStyle = '#161614';
-  ctx.font = '500 24px "Roboto Mono", monospace';
+  ctx.font = '500 24px "Chivo Mono", monospace';
   ctx.fillText('PRINT NO. 08 // MONOCHROME EDITION', 274, 1242);
 
   ctx.strokeStyle = '#161614';
@@ -1167,9 +1305,9 @@ export function makeRockyPosterTexture(): THREE.CanvasTexture {
   return finalizeTex(key, c, 1, 1, 16);
 }
 
-// 4. Drake minimalist cream/black/gold typographic gallery poster (1024 x 1360, NO owl logo)
+// 4. Drake high-contrast cream/black/gold typographic gallery poster (1024 x 1360, NO owl logo)
 export function makeDrakePosterTexture(): THREE.CanvasTexture {
-  const key = 'poster-drake-v1';
+  const key = 'poster-drake-v2';
   if (CACHE.has(key)) return CACHE.get(key)!;
   const w = 1024;
   const h = 1360;
@@ -1178,40 +1316,40 @@ export function makeDrakePosterTexture(): THREE.CanvasTexture {
   c.height = h;
   const ctx = c.getContext('2d')!;
 
-  ctx.fillStyle = '#eee7d6';
+  ctx.fillStyle = '#f3ece0';
   ctx.fillRect(0, 0, w, h);
 
-  ctx.fillStyle = '#141311';
-  ctx.fillRect(64, 64, w - 128, h - 128);
+  ctx.fillStyle = '#1c1a17';
+  ctx.fillRect(88, 88, w - 176, h - 176);
 
-  ctx.strokeStyle = '#c29b45';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(92, 92, w - 184, h - 184);
+  ctx.strokeStyle = '#dfbf67';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(114, 114, w - 228, h - 228);
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(108, 108, w - 216, h - 216);
+  ctx.strokeRect(130, 130, w - 260, h - 260);
 
-  ctx.strokeStyle = 'rgba(194, 155, 69, 0.55)';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(223, 191, 103, 0.72)';
+  ctx.lineWidth = 3.5;
   for (let r = 90; r <= 270; r += 45) {
     ctx.beginPath();
-    ctx.arc(w / 2, 740, r, 0, Math.PI * 2);
+    ctx.arc(w / 2, 748, r, 0, Math.PI * 2);
     ctx.stroke();
   }
 
-  ctx.fillStyle = '#eee7d6';
-  ctx.font = '400 220px "Instrument Serif", Georgia, serif';
+  ctx.fillStyle = '#f5efe2';
+  ctx.font = '400 232px "Instrument Serif", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.fillText('DRAKE', w / 2, 412);
 
-  ctx.fillStyle = '#c29b45';
-  ctx.font = '500 24px "Roboto Mono", monospace';
-  ctx.fillText('TORONTO  ·  LATE NIGHT SESSIONS', w / 2, 1152);
-  ctx.fillStyle = '#9a8f7a';
-  ctx.font = '400 18px "Roboto Mono", monospace';
-  ctx.fillText('ARCHIVAL SCREENPRINT · GALLERY PROOF', w / 2, 1196);
+  ctx.fillStyle = '#e5c66e';
+  ctx.font = '600 26px "Chivo Mono", monospace';
+  ctx.fillText('TORONTO  ·  LATE NIGHT SESSIONS', w / 2, 1144);
+  ctx.fillStyle = '#bfb49c';
+  ctx.font = '500 20px "Chivo Mono", monospace';
+  ctx.fillText('ARCHIVAL SCREENPRINT · GALLERY PROOF', w / 2, 1188);
   ctx.textAlign = 'left';
 
-  applyPaperGrainAndWear(ctx, w, h, 404, 1.0);
+  applyPaperGrainAndWear(ctx, w, h, 404, 0.85);
   return finalizeTex(key, c, 1, 1, 16);
 }
 
@@ -1247,11 +1385,11 @@ export function makeVinylSleeveTexture(
   ctx.stroke();
 
   ctx.fillStyle = fgHex;
-  ctx.font = '700 44px "Roboto Mono", monospace';
+  ctx.font = '700 44px "Chivo Mono", monospace';
   ctx.fillText('J. COLE', 76, 146);
 
   ctx.fillStyle = accentColor;
-  ctx.font = '600 22px "Roboto Mono", monospace';
+  ctx.font = '600 22px "Chivo Mono", monospace';
   ctx.fillText('33⅓ RPM · STEREO LP', 76, 206);
 
   ctx.fillStyle = fgHex;
@@ -1272,7 +1410,7 @@ export function makeVinylSleeveTexture(
   if (line) ctx.fillText(line, 76, y);
 
   ctx.fillStyle = 'rgba(155, 148, 136, 0.9)';
-  ctx.font = '500 24px "Roboto Mono", monospace';
+  ctx.font = '500 24px "Chivo Mono", monospace';
   ctx.fillText(subtitle.toUpperCase(), 76, h - 108);
 
   applyPaperGrainAndWear(ctx, w, h, seed, 1.05);
@@ -1339,14 +1477,14 @@ export function makeVinylLabelTexture(): THREE.CanvasTexture {
 
   ctx.fillStyle = '#141412';
   ctx.textAlign = 'center';
-  ctx.font = '700 68px "Roboto Mono", monospace';
+  ctx.font = '700 68px "Chivo Mono", monospace';
   ctx.fillText('J. COLE', cx, 290);
 
   ctx.font = '400 54px "Instrument Serif", Georgia, serif';
   ctx.fillText('2014 Forest Hills Drive', cx, 366);
 
   ctx.fillStyle = '#4a463f';
-  ctx.font = '600 32px "Roboto Mono", monospace';
+  ctx.font = '600 32px "Chivo Mono", monospace';
   ctx.fillText('SIDE A  ·  33⅓ RPM  ·  STEREO', cx, 718);
 
   ctx.fillStyle = '#141412';
@@ -1358,7 +1496,7 @@ export function makeVinylLabelTexture(): THREE.CanvasTexture {
 }
 
 export function makeLaptopDeckTexture(): THREE.CanvasTexture {
-  const key = 'laptop-deck-v1';
+  const key = 'laptop-deck-v2';
   if (CACHE.has(key)) return CACHE.get(key)!;
   const w = 1024;
   const h = 640;
@@ -1367,15 +1505,16 @@ export function makeLaptopDeckTexture(): THREE.CanvasTexture {
   c.height = h;
   const ctx = c.getContext('2d')!;
 
-  ctx.fillStyle = '#2a2d34';
+  // Contrasted anodized aluminum deck so keys & trackpad read clearly
+  ctx.fillStyle = '#5c636f';
   ctx.fillRect(0, 0, w, h);
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.015)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
   for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1);
 
-  ctx.fillStyle = '#191b20';
+  ctx.fillStyle = '#181a1f';
   ctx.fillRect(88, 52, w - 176, 304);
-  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
   ctx.lineWidth = 3;
   ctx.strokeRect(88, 52, w - 176, 304);
 
@@ -1390,19 +1529,54 @@ export function makeLaptopDeckTexture(): THREE.CanvasTexture {
     const keyW = (totalW - (cols - 1) * keyGap) / cols;
     for (let ci = 0; ci < cols; ci++) {
       const kx = 104 + ci * (keyW + keyGap);
-      ctx.fillStyle = '#101215';
+      ctx.fillStyle = '#2c313b';
       ctx.fillRect(kx, ry, keyW, keyH);
-      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-      ctx.lineWidth = 1;
+      ctx.fillStyle = 'rgba(235, 232, 224, 0.25)';
+      ctx.fillRect(kx + 4, ry + 5, keyW - 8, 2);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.lineWidth = 1.5;
       ctx.strokeRect(kx + 0.5, ry + 0.5, keyW - 1, keyH - 1);
     }
   });
 
-  ctx.fillStyle = '#23262d';
+  ctx.fillStyle = '#484f5b';
   ctx.fillRect(w / 2 - 170, 392, 340, 210);
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(24, 26, 31, 0.65)';
+  ctx.lineWidth = 3;
   ctx.strokeRect(w / 2 - 170, 392, 340, 210);
+
+  return finalizeTex(key, c, 1, 1, 16);
+}
+
+// CS bench custom mechanical keyboard deck texture (cream alphas, dark modifiers, amber Esc)
+export function makeDesktopKeyboardTexture(): THREE.CanvasTexture {
+  const key = 'desktop-kbd-v1';
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const w = 512;
+  const h = 192;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = '#212328';
+  ctx.fillRect(0, 0, w, h);
+
+  const cols = [15, 15, 14, 13, 9];
+  cols.forEach((n, r) => {
+    const ky = 14 + r * 33;
+    const kw = (w - 36 - (n - 1) * 4) / n;
+    for (let i = 0; i < n; i++) {
+      const kx = 18 + i * (kw + 4);
+      const isEsc = r === 0 && i === 0;
+      const isMod = i === 0 || i === n - 1 || (r === 4 && (i <= 1 || i >= n - 2));
+      ctx.fillStyle = isEsc ? '#d8a24a' : isMod ? '#454a54' : '#e6decb';
+      ctx.fillRect(kx, ky, kw, 27);
+      ctx.strokeStyle = '#141518';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(kx, ky, kw, 27);
+    }
+  });
 
   return finalizeTex(key, c, 1, 1, 8);
 }
@@ -1426,11 +1600,11 @@ export function makeResumeFallbackScreenTexture(): THREE.CanvasTexture {
   ctx.fillRect(88, 60, w - 176, h - 80);
 
   ctx.fillStyle = '#141412';
-  ctx.font = '700 44px "Roboto Mono", monospace';
+  ctx.font = '700 44px "Chivo Mono", monospace';
   ctx.fillText('DHRUV KITHANY — RESUME', 140, 168);
 
   ctx.fillStyle = '#47433b';
-  ctx.font = '500 21px "Roboto Mono", monospace';
+  ctx.font = '500 21px "Chivo Mono", monospace';
   ctx.fillText('University of Wisconsin-Madison', 140, 224);
   ctx.fillText('B.S. CS, Statistics & Mathematics (Prog & Computing)', 140, 258);
   ctx.fillText('Certificate: Data Science  ·  Expected Graduation: Dec 2027', 140, 292);
@@ -1443,7 +1617,7 @@ export function makeResumeFallbackScreenTexture(): THREE.CanvasTexture {
   ctx.stroke();
 
   ctx.fillStyle = '#22201c';
-  ctx.font = '500 21px "Roboto Mono", monospace';
+  ctx.font = '500 21px "Chivo Mono", monospace';
   ctx.fillText('Open laptop or press Enter to view Resume PDF.', 140, 382);
 
   return finalizeTex(key, c, 1, 1, 16);

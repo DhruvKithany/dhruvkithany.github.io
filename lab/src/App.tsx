@@ -152,6 +152,14 @@ export function App() {
                   </button>
                   <button
                     type="button"
+                    className={`plate-item ${panelOpen && activeObject === 'cs-rack' ? 'is-active' : ''}`}
+                    aria-pressed={panelOpen && activeObject === 'cs-rack'}
+                    onClick={() => selectObject('cs-rack')}
+                  >
+                    Skills
+                  </button>
+                  <button
+                    type="button"
                     className={`plate-item plate-tour-btn ${tourActive ? 'is-active' : ''}`}
                     aria-pressed={tourActive}
                     onClick={tourActive ? endTour : startTour}

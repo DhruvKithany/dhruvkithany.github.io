@@ -1,6 +1,6 @@
-@import '@fontsource/roboto-mono/400.css';
-@import '@fontsource/roboto-mono/500.css';
-@import '@fontsource/roboto-mono/700.css';
+@import '@fontsource/chivo-mono/400.css';
+@import '@fontsource/chivo-mono/500.css';
+@import '@fontsource/chivo-mono/700.css';
 @import '@fontsource/instrument-serif/400.css';
 @import '@fontsource/instrument-serif/400-italic.css';
 @import '@fontsource/inter/400.css';
@@ -8,8 +8,8 @@
 @import '@fontsource/inter/600.css';
 
 /* ==========================================================================
-   QA PASS 7 DESIGN TOKENS — MACHINED FASCIA + LAB & RESEARCH LEDGER
-   - Unslashed oval zeroes globally (Roboto Mono + Inter tabular lining nums)
+   QA PASS 8 DESIGN TOKENS — MACHINED FASCIA + LAB & RESEARCH LEDGER
+   - Unslashed oval zeroes globally (Chivo Mono + font-feature-settings zero 0)
    - Typography scale: 11 / 13 / 15 / 20 / 34
    - Caps limited to eyebrows, section heads, ruler/markers (tracking <= 0.14em)
    - Amber (#d8a24a) strictly <= 1 signal per UI region
@@ -34,7 +34,7 @@
 
   --scroll-thumb: #3a362e;
 
-  --font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: 'Chivo Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 
@@ -63,7 +63,22 @@ body,
   color: var(--fg-primary);
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "zero" 0;
   -webkit-font-smoothing: antialiased;
+}
+
+pre,
+code,
+.panel-eyebrow,
+.ruler-lbl,
+.stat-ledger-val,
+.course-code,
+.research-ledger-key,
+.skills-ledger-cat,
+.bench-table,
+.hover-tooltip {
+  font-feature-settings: "zero" 0;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 button,
@@ -499,14 +514,17 @@ a:focus-visible,
 }
 
 @media (max-width: 1440px) and (min-width: 761px) {
+  .preset-ruler.panel-open .ruler-seg,
   .preset-ruler.panel-wide .ruler-seg {
     gap: 2px;
     padding: 0 2px 5px;
     overflow: hidden;
   }
+  .preset-ruler.panel-open .ruler-num,
   .preset-ruler.panel-wide .ruler-num {
     display: none;
   }
+  .preset-ruler.panel-open .ruler-lbl,
   .preset-ruler.panel-wide .ruler-lbl {
     font-size: 9px;
     letter-spacing: 0.03em;
@@ -567,10 +585,11 @@ a:focus-visible,
 .ruler-seg[aria-pressed='true']::before {
   content: '';
   position: absolute;
-  bottom: 4px;
+  bottom: 2px;
   left: 50%;
   transform: translateX(-50%);
-  width: 28px;
+  width: calc(100% - 14px);
+  max-width: 78px;
   height: 2px;
   background: var(--accent-ui);
 }
@@ -652,14 +671,14 @@ a:focus-visible,
 }
 
 .hover-tooltip {
-  padding: 4px 8px;
+  padding: 6px 8px;
   border-radius: var(--radius-ui);
   background: var(--surface-panel);
   border: 1px solid var(--hairline);
   color: var(--fg-primary);
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -808,7 +827,7 @@ a:focus-visible,
 }
 
 .contents-chevron.open {
-  color: var(--accent-ui);
+  color: var(--fg-primary);
 }
 
 .contents-sublist {
@@ -947,6 +966,64 @@ a:focus-visible,
   color: var(--fg-primary);
 }
 
+.panel-sticky-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  overflow-x: auto;
+  flex-shrink: 0;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface-subtle);
+  scrollbar-width: none;
+}
+
+.panel-sticky-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.sticky-proj-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 8px 10px;
+  background: transparent;
+  border: 0;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--fg-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 120ms ease;
+}
+
+.sticky-proj-tab:hover {
+  color: var(--fg-primary);
+}
+
+.sticky-proj-tab.is-active {
+  color: var(--fg-primary);
+  font-weight: 500;
+}
+
+.sticky-proj-tab.is-active::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent-ui);
+}
+
+.sticky-proj-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--fg-dim);
+}
+
 .panel-scroll-wrap {
   position: relative;
   flex: 1 1 auto;
@@ -960,7 +1037,7 @@ a:focus-visible,
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 20px 28px 34px;
+  padding: 20px 28px 42px;
 }
 
 .panel-scroll-fade {
@@ -968,8 +1045,8 @@ a:focus-visible,
   left: 0;
   right: 4px;
   bottom: 0;
-  height: 22px;
-  background: linear-gradient(to bottom, rgba(18, 17, 16, 0), #121110);
+  height: 26px;
+  background: linear-gradient(to bottom, rgba(18, 17, 16, 0), #121110 88%);
   pointer-events: none;
 }
 
@@ -995,12 +1072,111 @@ a:focus-visible,
   display: inline-block;
   margin-bottom: 10px;
   padding-left: 8px;
-  border-left: 2px solid var(--accent-ui);
+  border-left: 2px solid var(--fg-dim);
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--accent-ui);
+  color: var(--fg-muted);
+}
+
+.project-figure-plate {
+  margin: 4px 0 12px;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 0;
+  background: #0b0b0c;
+  overflow: hidden;
+}
+
+.project-figure-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+}
+
+.project-figure-plate figcaption {
+  padding: 7px 10px;
+  border-top: 1px solid var(--hairline-soft);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+  color: var(--fg-muted);
+}
+
+.project-ascii {
+  margin: 6px 0 14px;
+  padding: 10px 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--hairline);
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.48;
+  color: var(--fg-body);
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.bench-table-wrap {
+  margin: 10px 0 14px;
+  overflow-x: auto;
+  border: 1px solid var(--hairline);
+}
+
+.bench-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.38;
+}
+
+.bench-table caption {
+  padding: 7px 10px;
+  text-align: left;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--fg-muted);
+  border-bottom: 1px solid var(--hairline-soft);
+  background: var(--surface-subtle);
+}
+
+.bench-table th {
+  padding: 6px 5px;
+  text-align: right;
+  font-weight: 500;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+  border-bottom: 1px solid var(--hairline);
+  white-space: normal;
+  word-break: break-word;
+}
+
+.bench-table td {
+  padding: 6px 5px;
+  text-align: right;
+  color: var(--fg-body);
+  border-top: 1px solid var(--hairline-soft);
+  white-space: normal;
+  word-break: break-word;
+}
+
+.bench-table th:first-child,
+.bench-table td:first-child {
+  width: 31%;
+  text-align: left;
+  color: var(--fg-primary);
+}
+
+.project-limits .panel-p:last-child {
+  margin-bottom: 6px;
 }
 
 .ledger-section-head {
@@ -1284,12 +1460,12 @@ a:focus-visible,
   color: var(--fg-muted);
 }
 
-/* Skills Ledger (no CLOUD + DATA · 7 wrapping) */
+/* Skills Ledger (single clean header row + full-width uncrowded comma flow) */
 .skills-ledger-row {
   position: relative;
-  display: grid;
-  grid-template-columns: 142px 1fr;
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
   padding: 10px 0 10px 10px;
   border-top: 1px solid var(--hairline-soft);
 }
@@ -1615,7 +1791,7 @@ a:focus-visible,
 }
 
 .tour-end-btn {
-  color: var(--accent-ui);
+  color: var(--fg-body);
 }
 
 /* ==========================================================================

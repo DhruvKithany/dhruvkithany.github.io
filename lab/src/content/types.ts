@@ -84,13 +84,34 @@ export interface Role {
   spineColor: string;
 }
 
+export interface ProjectMethodRow {
+  label: string;
+  value: string;
+}
+
+export interface ProjectBenchmarkTable {
+  caption?: string;
+  columns: string[];
+  rows: string[][];
+}
+
 export interface Project {
   id: string;
   name: string;
   eyebrow: string;
   lede: string;
   paragraph: string;
+  questionContext: string;
+  figure?: {
+    src: string;
+    caption: string;
+    alt: string;
+  };
+  asciiDiagram?: string;
+  methodRows: ProjectMethodRow[];
   stats: StatItem[];
+  benchmarkTable: ProjectBenchmarkTable;
+  statusLimitations: string[];
   caseStudyUrl: string;
   githubUrl?: string;
   demoUrl?: string;

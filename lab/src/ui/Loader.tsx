@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ROLES } from '../content/roles';
+import { RESEARCH_LABS } from '../content/research';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS } from '../content/reflections';
 import { CONTACT } from '../content/contact';
@@ -10,10 +11,10 @@ import { EnvironmentCapabilities } from '../utils/capabilities';
 const BOOT_LINES = [
   '$ ./enter_lab --user visitor',
   'mounting benches: cs, statistics, mathematics ... ok',
-  `loading notebooks (${ROLES.length}) ... ok`,
+  `loading research labs (${RESEARCH_LABS.length}) ... ok`,
+  `loading experience notebooks (${ROLES.length}) ... ok`,
   `loading prototypes (${PROJECTS.length}) ... ok`,
   `loading reading journal (${REFLECTIONS.length}) ... ok`,
-  'calibrating plotter ... ok',
 ];
 
 export function Loader({ caps }: { caps: EnvironmentCapabilities }) {

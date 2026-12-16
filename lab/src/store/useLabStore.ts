@@ -138,7 +138,11 @@ export const useLabStore = create<LabState>((set, get) => ({
   cameraPreset: 'lab',
   previousPreset: 'lab',
   manualOrbit: false,
-  labelsOn: true,
+  labelsOn:
+    typeof window !== 'undefined' &&
+    window.localStorage.getItem('lab.labelsOn') === 'false'
+      ? false
+      : true,
   lightingPreset:
     typeof window !== 'undefined' &&
     window.localStorage.getItem('lab.lightingPreset') === 'day'
@@ -342,10 +346,18 @@ export const useLabStore = create<LabState>((set, get) => ({
   },
 
   toggleLabels: () =>
-    set((s) => ({
-      labelsOn: !s.labelsOn,
-      announcementText: !s.labelsOn ? 'Hotspot labels shown' : 'Hotspot labels hidden',
-    })),
+    set((s) => {
+      const next = !s.labelsOn;
+      try {
+        window.localStorage.setItem('lab.labelsOn', String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return {
+        labelsOn: next,
+        announcementText: next ? 'Hotspot labels shown' : 'Hotspot labels hidden',
+      };
+    }),
 
   setLightingPreset: (next) =>
     set(() => {
@@ -405,27 +417,6 @@ export const useLabStore = create<LabState>((set, get) => ({
 
   nextObject: () => {
     const cur = get().activeObject;
-    if (cur === 'experience-shelf') {
-      const idx = ROLES.findIndex((r) => r.id === get().activeRoleId);
-      if (idx >= 0 && idx < ROLES.length - 1) {
-        get().selectRole(ROLES[idx + 1].id);
-        return;
-      }
-    }
-    if (cur === 'research-bench') {
-      const idx = RESEARCH_LABS.findIndex((l) => l.id === get().activeLabId);
-      if (idx >= 0 && idx < RESEARCH_LABS.length - 1) {
-        get().selectLab(RESEARCH_LABS[idx + 1].id);
-        return;
-      }
-    }
-    if (cur === 'projects-table') {
-      const idx = PROJECTS.findIndex((p) => p.id === get().activeProjectId);
-      if (idx >= 0 && idx < PROJECTS.length - 1) {
-        get().selectProject(PROJECTS[idx + 1].id);
-        return;
-      }
-    }
     const tourIdx = cur ? TOUR_ORDER.indexOf(cur) : -1;
     const next = TOUR_ORDER[(tourIdx + 1) % TOUR_ORDER.length];
     if (next === 'experience-shelf') get().selectObject('experience-shelf', ROLES[0].id);
@@ -436,33 +427,12 @@ export const useLabStore = create<LabState>((set, get) => ({
 
   prevObject: () => {
     const cur = get().activeObject;
-    if (cur === 'experience-shelf') {
-      const idx = ROLES.findIndex((r) => r.id === get().activeRoleId);
-      if (idx > 0) {
-        get().selectRole(ROLES[idx - 1].id);
-        return;
-      }
-    }
-    if (cur === 'research-bench') {
-      const idx = RESEARCH_LABS.findIndex((l) => l.id === get().activeLabId);
-      if (idx > 0) {
-        get().selectLab(RESEARCH_LABS[idx - 1].id);
-        return;
-      }
-    }
-    if (cur === 'projects-table') {
-      const idx = PROJECTS.findIndex((p) => p.id === get().activeProjectId);
-      if (idx > 0) {
-        get().selectProject(PROJECTS[idx - 1].id);
-        return;
-      }
-    }
     const tourIdx = cur ? TOUR_ORDER.indexOf(cur) : 0;
     if (get().tourActive && tourIdx <= 0) return;
     const prev = TOUR_ORDER[(tourIdx - 1 + TOUR_ORDER.length) % TOUR_ORDER.length];
-    if (prev === 'experience-shelf') get().selectObject('experience-shelf', ROLES[ROLES.length - 1].id);
-    else if (prev === 'research-bench') get().selectObject('research-bench', RESEARCH_LABS[RESEARCH_LABS.length - 1].id);
-    else if (prev === 'projects-table') get().selectObject('projects-table', PROJECTS[PROJECTS.length - 1].id);
+    if (prev === 'experience-shelf') get().selectObject('experience-shelf', ROLES[0].id);
+    else if (prev === 'research-bench') get().selectObject('research-bench', RESEARCH_LABS[0].id);
+    else if (prev === 'projects-table') get().selectObject('projects-table', PROJECTS[0].id);
     else get().selectObject(prev);
   },
 

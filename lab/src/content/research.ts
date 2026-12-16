@@ -137,7 +137,7 @@ export const RESEARCH_LABS: ResearchLab[] = [
         external: true,
       },
     ],
-    status: 'Completed (Jun–Oct 2026)',
+    status: 'Completed (June 2026 – Oct 2026)',
     limitations:
       'Delivery focused on open-source consortium software and grant reporting schemas rather than causal yield intervention experiments.',
     experienceRoleId: 'farm-2-facts',

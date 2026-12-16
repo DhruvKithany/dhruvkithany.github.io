@@ -350,7 +350,7 @@ function PrototypeMesh({
 
       {/* Hover name tooltip */}
       {hovered && (
-        <Html position={[0, 0.22, 0]} center>
+        <Html position={[0, 0.22, 0]} center style={{ pointerEvents: 'none' }}>
           <div className="hover-tooltip">{shortName}</div>
         </Html>
       )}

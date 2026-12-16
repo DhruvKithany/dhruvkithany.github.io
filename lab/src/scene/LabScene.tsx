@@ -20,6 +20,7 @@ import {
   makeBrushedSteelTexture,
   makeChalkboardTexture,
   makeClockFaceTexture,
+  makeDesktopKeyboardTexture,
   makeDrakePosterTexture,
   makeFrameTexture,
   makeJerseyTexture,
@@ -27,6 +28,7 @@ import {
   makeNotebookSpineTexture,
   makePlacardTexture,
   makeRackPlateTexture,
+  makeResearchArtifactTexture,
   makeResearchBoardTexture,
   makeResumeFallbackScreenTexture,
   makeRockyPosterTexture,
@@ -133,7 +135,7 @@ function NotebookMesh({
         </mesh>
       )}
       {hovered && (
-        <Html position={[0.18, 0.18, 0]} center>
+        <Html position={[0.18, 0.18, 0]} center style={{ pointerEvents: 'none' }}>
           <div className="hover-tooltip">{orgShort}</div>
         </Html>
       )}
@@ -225,7 +227,7 @@ function SpineMesh({
         </mesh>
       )}
       {hovered && (
-        <Html position={[0.15, dims[1] / 2 + 0.06, 0]} center>
+        <Html position={[0.15, dims[1] / 2 + 0.06, 0]} center style={{ pointerEvents: 'none' }}>
           <div className="hover-tooltip">{String(indexNum).padStart(2, '0')} {label.toUpperCase()}</div>
         </Html>
       )}
@@ -291,10 +293,12 @@ function DirectedSpot({
 export function LabScene() {
   const selectObject = useLabStore((s) => s.selectObject);
   const selectRole = useLabStore((s) => s.selectRole);
+  const selectLab = useLabStore((s) => s.selectLab);
   const selectSkillGroup = useLabStore((s) => s.selectSkillGroup);
   const selectReflection = useLabStore((s) => s.selectReflection);
   const activeObject = useLabStore((s) => s.activeObject);
   const activeRoleId = useLabStore((s) => s.activeRoleId);
+  const activeLabId = useLabStore((s) => s.activeLabId);
   const activeSkillGroupId = useLabStore((s) => s.activeSkillGroupId);
   const activeReflectionSlug = useLabStore((s) => s.activeReflectionSlug);
   const cameraPreset = useLabStore((s) => s.cameraPreset);
@@ -305,6 +309,7 @@ export function LabScene() {
   const [windowHovered, setWindowHovered] = useState(false);
   const [stoolHovered, setStoolHovered] = useState(false);
   const [hoveredSkillId, setHoveredSkillId] = useState<string | null>(null);
+  const [hoveredResearchId, setHoveredResearchId] = useState<string | null>(null);
   const [laptopHovered, setLaptopHovered] = useState(false);
   const [laptopFocused, setLaptopFocused] = useState(false);
   const [personalHoveredId, setPersonalHoveredId] = useState<string | null>(null);
@@ -313,10 +318,47 @@ export function LabScene() {
   const [clockTick, setClockTick] = useState(() => new Date());
   const [fontRev, setFontRev] = useState(0);
 
+  const hoverShowRef = useRef<number | null>(null);
+  const activeHoverKeyRef = useRef<string | null>(null);
+  const clearDwellHover = () => {
+    if (hoverShowRef.current !== null) {
+      window.clearTimeout(hoverShowRef.current);
+      hoverShowRef.current = null;
+    }
+    activeHoverKeyRef.current = null;
+    document.body.style.cursor = 'auto';
+  };
+  const startDwellHover = (key: string, apply: () => void) => {
+    if (activeHoverKeyRef.current === key && hoverShowRef.current === null) {
+      document.body.style.cursor = 'pointer';
+      return;
+    }
+    if (hoverShowRef.current !== null) {
+      window.clearTimeout(hoverShowRef.current);
+      hoverShowRef.current = null;
+    }
+    activeHoverKeyRef.current = key;
+    document.body.style.cursor = 'pointer';
+    hoverShowRef.current = window.setTimeout(() => {
+      hoverShowRef.current = null;
+      if (activeHoverKeyRef.current === key) {
+        apply();
+      }
+    }, 150);
+  };
+
   useEffect(() => {
+    return () => {
+      if (hoverShowRef.current !== null) window.clearTimeout(hoverShowRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    clearDwellHover();
     setWindowHovered(false);
     setStoolHovered(false);
     setHoveredSkillId(null);
+    setHoveredResearchId(null);
     setLaptopHovered(false);
     setPersonalHoveredId(null);
   }, [activeObject, cameraPreset, panelOpen]);
@@ -350,7 +392,7 @@ export function LabScene() {
       Promise.all([
         document.fonts.ready,
         document.fonts.load('400 32px "Instrument Serif"'),
-        document.fonts.load('500 24px "Roboto Mono"'),
+        document.fonts.load('500 24px "Chivo Mono"'),
       ])
         .then(() => {
           if (!alive) return;
@@ -390,8 +432,67 @@ export function LabScene() {
   }, [clockTex]);
   const resumeFallbackTex = useMemo(() => makeResumeFallbackScreenTexture(), [fontRev]);
   const laptopDeckTex = useMemo(() => makeLaptopDeckTexture(), []);
+  const desktopKbdTex = useMemo(() => makeDesktopKeyboardTexture(), []);
   const contactCardTex = useMemo(() => makePlacardTexture('CONTACT', 'kithany@wisc.edu'), [fontRev]);
   const researchBoardTex = useMemo(() => makeResearchBoardTexture(), [fontRev]);
+  const researchArtifacts = useMemo(
+    () => [
+      {
+        kind: 'idia' as const,
+        labId: 'idia-lab',
+        tooltip: 'IDiA Lab — Stroke MRI Slices',
+        tex: makeResearchArtifactTexture('idia'),
+        pos: [-0.30, 0.822, -0.13] as [number, number, number],
+        rotY: 0.14,
+        size: [0.22, 0.008, 0.24] as [number, number, number],
+        isSheet: true,
+      },
+      {
+        kind: 'aepo' as const,
+        labId: 'aepo-lab',
+        tooltip: 'AEPO Lab — Masking Waveforms',
+        tex: makeResearchArtifactTexture('aepo'),
+        pos: [-0.01, 0.822, -0.12] as [number, number, number],
+        rotY: -0.05,
+        size: [0.22, 0.008, 0.24] as [number, number, number],
+        isSheet: true,
+      },
+      {
+        kind: 'wiscurds' as const,
+        labId: 'wiscurds',
+        tooltip: 'WISCURDS — Survey Census Stack',
+        tex: makeResearchArtifactTexture('wiscurds'),
+        pos: [0.28, 0.834, -0.12] as [number, number, number],
+        rotY: -0.14,
+        size: [0.21, 0.032, 0.23] as [number, number, number],
+        isSheet: false,
+        stackColor: '#dfd7c5',
+      },
+      {
+        kind: 'f2f' as const,
+        labId: 'farm-2-facts',
+        tooltip: 'Farm 2 Facts — Mesonet Readout',
+        tex: makeResearchArtifactTexture('f2f'),
+        pos: [-0.15, 0.824, 0.14] as [number, number, number],
+        rotY: 0.08,
+        size: [0.22, 0.014, 0.20] as [number, number, number],
+        isSheet: false,
+        stackColor: '#ebe3cf',
+      },
+      {
+        kind: 'siris' as const,
+        labId: 'siris',
+        tooltip: 'SIRIS — Compliance Audit Binder',
+        tex: makeResearchArtifactTexture('siris'),
+        pos: [0.16, 0.833, 0.14] as [number, number, number],
+        rotY: -0.08,
+        size: [0.25, 0.030, 0.18] as [number, number, number],
+        isSheet: false,
+        stackColor: '#25272d',
+      },
+    ],
+    [fontRev]
+  );
   const jerseyTex = useMemo(() => makeJerseyTexture(), [fontRev]);
   const shaiPosterTex = useMemo(() => makeShaiPosterTexture(), [fontRev]);
   const rockyPosterTex = useMemo(() => makeRockyPosterTexture(), [fontRev]);
@@ -460,7 +561,7 @@ export function LabScene() {
       let vz = pos.getZ(i);
       if (vy < 0.14) {
         const weight = (0.14 - vy) / 0.45;
-        vz += Math.sin(vx * 26) * 0.008 * weight;
+        vz += 0.022 * Math.pow(weight, 1.45) + Math.sin(vx * 26) * 0.008 * weight;
         pos.setZ(i, vz);
       }
       const u = THREE.MathUtils.clamp((vx + 0.29) / 0.58, 0, 1);
@@ -863,10 +964,15 @@ export function LabScene() {
           </mesh>
         </group>
 
-        {/* Wall Outlet Plate + Power Cables */}
+        {/* Wall Outlet Plate + Plugged Molded Connectors + Power Cables */}
         <RoundedBox args={[0.08, 0.12, 0.015]} radius={0.003} position={[2.34, 0.34, -2.39]}>
           <meshStandardMaterial color="#e8e0cc" roughness={0.45} />
         </RoundedBox>
+        {[2.32, 2.36].map((px, pi) => (
+          <RoundedBox key={pi} args={[0.022, 0.026, 0.022]} radius={0.003} position={[px, 0.34, -2.376]} castShadow>
+            <meshStandardMaterial color="#17181a" roughness={0.5} />
+          </RoundedBox>
+        ))}
         <mesh geometry={cableGeo1} castShadow>
           <meshStandardMaterial color="#17181a" roughness={0.8} />
         </mesh>
@@ -990,7 +1096,7 @@ export function LabScene() {
           ))}
         </group>
         {windowHovered && (
-          <Html position={[0, 0.6, 0.14]} center>
+          <Html position={[0, 0.6, 0.14]} center style={{ pointerEvents: 'none' }}>
             <div className="hover-tooltip">
               {isDay ? 'SWITCH TO NIGHT SHIFT' : 'SWITCH TO DAY SHIFT'}
             </div>
@@ -1093,28 +1199,29 @@ export function LabScene() {
         </group>
       </group>
 
-        {/* =================== RESEARCH BENCH & MEMO PINBOARD (NW corner clear of Chalkboard & Credenza) =================== */}
+        {/* =================== RESEARCH BENCH & MEMO PINBOARD (NW corner cleanly clear of Experience Drawer_2 & Chalkboard) =================== */}
       <group
-        position={[-3.24, 0, -2.04]}
+        position={[-2.38, 0, -2.02]}
         onClick={(e) => {
           e.stopPropagation();
           selectObject('research-bench');
         }}
       >
+        <pointLight position={[0, 0.72, 0.16]} color="#ffe2ba" intensity={isDay ? 0.55 : 1.45} distance={2.4} decay={2} />
         {/* Brushed steel legs grounded at y=0..0.78 */}
         {[
-          [-0.27, -0.28],
-          [0.27, -0.28],
-          [-0.27, 0.28],
-          [0.27, 0.28],
+          [-0.4, -0.21],
+          [0.4, -0.21],
+          [-0.4, 0.21],
+          [0.4, 0.21],
         ].map(([lx, lz], i) => (
           <mesh key={i} position={[lx, 0.39, lz]} castShadow>
             <boxGeometry args={[0.032, 0.78, 0.032]} />
             <meshStandardMaterial map={steelTex} metalness={0.82} roughness={0.38} />
           </mesh>
         ))}
-        {/* Lower steel shelf holding flat lab field notebooks (distinct from Experience vertical shelf binders) */}
-        <RoundedBox args={[0.56, 0.025, 0.6]} radius={0.004} position={[0, 0.24, 0]} castShadow receiveShadow>
+        {/* Lower steel shelf holding flat lab field notebooks */}
+        <RoundedBox args={[0.84, 0.025, 0.44]} radius={0.004} position={[0, 0.24, 0]} castShadow receiveShadow>
           <meshStandardMaterial map={steelTex} metalness={0.78} roughness={0.42} />
         </RoundedBox>
         {[
@@ -1125,9 +1232,9 @@ export function LabScene() {
         ].map((nb, idx) => (
           <RoundedBox
             key={idx}
-            args={[0.24, 0.026, 0.32]}
+            args={[0.26, 0.026, 0.32]}
             radius={0.004}
-            position={[0.02, nb.y, -0.04]}
+            position={[-0.14, nb.y, 0]}
             rotation={[0, nb.rot, 0]}
             castShadow
             receiveShadow
@@ -1136,38 +1243,101 @@ export function LabScene() {
           </RoundedBox>
         ))}
         {/* Solid walnut bench top y=0.78..0.816 */}
-        <RoundedBox args={[0.62, 0.036, 0.64]} radius={0.008} position={[0, 0.798, 0]} castShadow receiveShadow>
+        <RoundedBox args={[0.94, 0.036, 0.54]} radius={0.008} position={[0, 0.798, 0]} castShadow receiveShadow>
           <meshStandardMaterial map={woodTex} roughness={0.65} />
         </RoundedBox>
-        {/* Drafting poster storage tube with brass endcaps resting on walnut cradles */}
-        <group position={[0.04, 0.858, 0.02]} rotation={[0.08, 0.28, Math.PI / 2]}>
-          <mesh castShadow>
-            <cylinderGeometry args={[0.034, 0.034, 0.46, 18]} />
-            <meshStandardMaterial color="#233247" roughness={0.55} metalness={0.18} />
-          </mesh>
-          <mesh position={[0, 0.235, 0]} castShadow>
-            <cylinderGeometry args={[0.037, 0.037, 0.025, 18]} />
-            <meshStandardMaterial color="#b3883b" metalness={0.78} roughness={0.32} />
-          </mesh>
-          <mesh position={[0, -0.235, 0]} castShadow>
-            <cylinderGeometry args={[0.037, 0.037, 0.025, 18]} />
-            <meshStandardMaterial color="#b3883b" metalness={0.78} roughness={0.32} />
-          </mesh>
-        </group>
-        {/* Steel research memo tray */}
-        <RoundedBox args={[0.18, 0.014, 0.22]} radius={0.003} position={[0.06, 0.823, -0.18]} castShadow>
-          <meshStandardMaterial map={steelTex} metalness={0.85} roughness={0.34} />
+        {/* 5 Clickable Lab Artifacts spread cleanly across y=0.816 tabletop */}
+        {researchArtifacts.map((art) => {
+          const isSelected = activeObject === 'research-bench' && activeLabId === art.labId;
+          const isHovered = hoveredResearchId === art.labId;
+          return (
+            <group
+              key={art.labId}
+              position={art.pos}
+              rotation={[0, art.rotY, 0]}
+              onPointerOver={(e) => {
+                e.stopPropagation();
+                startDwellHover(`research-${art.labId}`, () => setHoveredResearchId(art.labId));
+              }}
+              onPointerOut={() => {
+                clearDwellHover();
+                setHoveredResearchId((cur) => (cur === art.labId ? null : cur));
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                selectLab(art.labId);
+              }}
+            >
+              {art.isSheet ? (
+                <mesh castShadow receiveShadow>
+                  <boxGeometry args={art.size} />
+                  <meshStandardMaterial map={art.tex} roughness={0.88} />
+                </mesh>
+              ) : (
+                <>
+                  <RoundedBox args={art.size} radius={0.003} castShadow receiveShadow>
+                    <meshStandardMaterial color={art.stackColor ?? '#25272d'} roughness={0.84} />
+                  </RoundedBox>
+                  <mesh position={[0, art.size[1] / 2 + 0.0008, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                    <planeGeometry args={[art.size[0] * 0.94, art.size[2] * 0.94]} />
+                    <meshStandardMaterial map={art.tex} roughness={0.86} />
+                  </mesh>
+                </>
+              )}
+              {isSelected && (
+                <mesh position={[0, art.size[1] / 2 + 0.002, art.size[2] / 2 - 0.008]}>
+                  <boxGeometry args={[art.size[0] * 0.86, 0.003, 0.008]} />
+                  <meshStandardMaterial color="#d8a24a" emissive="#d8a24a" emissiveIntensity={0.75} />
+                </mesh>
+              )}
+              <mesh position={[0, art.size[1] / 2 + 0.01, 0]}>
+                <boxGeometry args={[art.size[0] + 0.03, Math.max(0.03, art.size[1] + 0.02), art.size[2] + 0.03]} />
+                <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+              </mesh>
+              <Html position={[0, art.size[1] / 2 + 0.018, 0]} center style={{ pointerEvents: 'none' }}>
+                <button
+                  type="button"
+                  className="scene-focus-target"
+                  aria-label={art.tooltip}
+                  onFocus={() => setHoveredResearchId(art.labId)}
+                  onBlur={() => setHoveredResearchId((cur) => (cur === art.labId ? null : cur))}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    selectLab(art.labId);
+                  }}
+                />
+              </Html>
+              {isHovered && (
+                <Html position={[0, art.size[1] / 2 + 0.09, 0]} center style={{ pointerEvents: 'none' }}>
+                  <div className="hover-tooltip">{art.tooltip}</div>
+                </Html>
+              )}
+            </group>
+          );
+        })}
+      </group>
+      {/* Framed Pinned Research Memo Board mounted flush on left wall (worldX=-3.58) + slim steel pointer on ledge */}
+      <group
+        position={[-3.58, 1.38, -2.02]}
+        onClick={(e) => {
+          e.stopPropagation();
+          selectObject('research-bench');
+        }}
+      >
+        <RoundedBox args={[0.03, 0.54, 0.7]} radius={0.005} castShadow receiveShadow>
+          <meshStandardMaterial map={woodTex} roughness={0.62} />
         </RoundedBox>
-        {/* Framed Pinned Research Memo Board mounted on left wall (worldX=-3.59, spans z=-2.35..-1.73 clear of back wall and Experience shelf) */}
-        <group position={[-0.34, 1.38, 0]}>
-          <RoundedBox args={[0.03, 0.5, 0.62]} radius={0.005} castShadow receiveShadow>
-            <meshStandardMaterial map={woodTex} roughness={0.62} />
-          </RoundedBox>
-          <mesh position={[0.017, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-            <planeGeometry args={[0.56, 0.44]} />
-            <meshStandardMaterial map={researchBoardTex} roughness={0.9} />
-          </mesh>
-        </group>
+        <mesh position={[0.017, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <planeGeometry args={[0.64, 0.48]} />
+          <meshStandardMaterial map={researchBoardTex} roughness={0.9} />
+        </mesh>
+        <RoundedBox args={[0.032, 0.018, 0.68]} radius={0.003} position={[0.024, -0.265, 0]} castShadow>
+          <meshStandardMaterial map={woodTex} roughness={0.62} />
+        </RoundedBox>
+        <mesh position={[0.031, -0.251, 0.04]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.0038, 0.0038, 0.36, 10]} />
+          <meshStandardMaterial map={steelTex} metalness={0.86} roughness={0.3} />
+        </mesh>
       </group>
 
       {/* =================== READING CORNER (Bookshelf + solid back panel + 3-tier books + labeled lower slipcases) =================== */}
@@ -1296,66 +1466,69 @@ export function LabScene() {
 
       {/* =================== PERSONAL WALL ZONE (Derek Carr #4 Jersey, 3 Taped Posters, J. Cole Vinyls) =================== */}
       <group>
-        {/* 3.2–3.4 Pinned typographic studio posters with translucent tape corners and subtle natural rotations */}
+        {/* 3.2–3.4 Pinned typographic studio posters with translucent masking-tape corners and natural rotations */}
         {[
           {
             id: 'poster-shai',
             tooltip: 'Shai Gilgeous-Alexander — OKC 2',
             tex: shaiPosterTex,
-            pos: [-3.59, 1.93, -1.16] as [number, number, number],
+            pos: [-3.588, 1.93, -1.16] as [number, number, number],
             rotX: -0.026,
-            size: [0.34, 0.46] as [number, number],
+            size: [0.35, 0.47] as [number, number],
           },
           {
             id: 'poster-rocky',
             tooltip: 'A$AP Rocky',
             tex: rockyPosterTex,
-            pos: [-3.59, 1.96, -0.74] as [number, number, number],
+            pos: [-3.588, 1.96, -0.74] as [number, number, number],
             rotX: 0.03,
-            size: [0.34, 0.45] as [number, number],
+            size: [0.35, 0.46] as [number, number],
           },
           {
             id: 'poster-drake',
             tooltip: 'Drake',
             tex: drakePosterTex,
-            pos: [-3.59, 1.94, 0.44] as [number, number, number],
+            pos: [-3.588, 1.94, 0.44] as [number, number, number],
             rotX: -0.024,
-            size: [0.32, 0.44] as [number, number],
+            size: [0.37, 0.49] as [number, number],
           },
         ].map((p) => {
           const showTip = personalHoveredId === p.id || personalFocusedId === p.id;
           return (
-            <group
-              key={p.id}
-              position={p.pos}
-              rotation={[p.rotX, Math.PI / 2, 0]}
-              onPointerOver={(e) => {
-                e.stopPropagation();
-                setPersonalHoveredId(p.id);
-                document.body.style.cursor = 'pointer';
-              }}
-              onPointerOut={() => {
-                setPersonalHoveredId((cur) => (cur === p.id ? null : cur));
-                document.body.style.cursor = 'auto';
-              }}
-            >
+            <group key={p.id} position={p.pos} rotation={[p.rotX, Math.PI / 2, 0]}>
               {/* Off-white archival print sheet casting subtle wall shadow */}
               <mesh position={[0, 0, 0.004]} castShadow receiveShadow>
                 <boxGeometry args={[p.size[0], p.size[1], 0.002]} />
                 <meshStandardMaterial map={p.tex} roughness={0.9} metalness={0} />
               </mesh>
-              {/* Matte masking tape tabs on top corners */}
+              {/* Tactile masking-tape tabs on top corners */}
               {[-1, 1].map((side) => (
                 <mesh
                   key={side}
-                  position={[side * (p.size[0] / 2 - 0.024), p.size[1] / 2 - 0.006, 0.007]}
-                  rotation={[0, 0, side * 0.42]}
+                  position={[side * (p.size[0] / 2 - 0.026), p.size[1] / 2 - 0.005, 0.008]}
+                  rotation={[0, 0, side * 0.44]}
+                  castShadow
                 >
-                  <planeGeometry args={[0.046, 0.016]} />
-                  <meshStandardMaterial color="#d8cca6" transparent opacity={0.78} roughness={0.85} />
+                  <planeGeometry args={[0.056, 0.02]} />
+                  <meshStandardMaterial color="#e6dab8" transparent opacity={0.92} roughness={0.82} />
                 </mesh>
               ))}
-              <Html position={[0, 0, 0.02]} center>
+              {/* Single front raycast shield prevents tape-to-poster flicker and fires tooltip at 150ms */}
+              <mesh
+                position={[0, 0, 0.012]}
+                onPointerOver={(e) => {
+                  e.stopPropagation();
+                  startDwellHover(`personal-${p.id}`, () => setPersonalHoveredId(p.id));
+                }}
+                onPointerOut={() => {
+                  clearDwellHover();
+                  setPersonalHoveredId((cur) => (cur === p.id ? null : cur));
+                }}
+              >
+                <planeGeometry args={[p.size[0] + 0.04, p.size[1] + 0.04]} />
+                <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+              </mesh>
+              <Html position={[0, 0, 0.02]} center style={{ pointerEvents: 'none' }}>
                 <button
                   type="button"
                   className="scene-focus-target"
@@ -1365,7 +1538,7 @@ export function LabScene() {
                 />
               </Html>
               {showTip && (
-                <Html position={[0, p.size[1] / 2 + 0.06, 0.02]} center>
+                <Html position={[0, p.size[1] / 2 + 0.06, 0.02]} center style={{ pointerEvents: 'none' }}>
                   <div className="hover-tooltip">{p.tooltip}</div>
                 </Html>
               )}
@@ -1373,41 +1546,47 @@ export function LabScene() {
           );
         })}
 
-        {/* 3.1 Derek Carr #4 Raiders Black/Silver Jersey on Wooden Hanger + Brass Wall Peg */}
-        <group
-          position={[-3.57, 1.92, -0.1]}
-          rotation={[0, Math.PI / 2, 0]}
-          onPointerOver={(e) => {
-            e.stopPropagation();
-            setPersonalHoveredId('jersey-carr');
-            document.body.style.cursor = 'pointer';
-          }}
-          onPointerOut={() => {
-            setPersonalHoveredId((cur) => (cur === 'jersey-carr' ? null : cur));
-            document.body.style.cursor = 'auto';
-          }}
-        >
-          {/* Brass wall peg & steel hook */}
-          <mesh position={[0, 0.36, -0.005]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <cylinderGeometry args={[0.008, 0.011, 0.036, 12]} />
+        {/* 3.1 Derek Carr #4 Raiders Black/Silver Jersey standing proud off wall on Wooden Hanger + Steel Hook */}
+        <group position={[-3.555, 1.92, -0.1]} rotation={[0, Math.PI / 2, 0]}>
+          {/* Brass wall peg anchored through to plaster + brushed-steel hook arch */}
+          <mesh position={[0, 0.36, -0.016]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.008, 0.011, 0.048, 12]} />
             <meshStandardMaterial color="#b3883b" metalness={0.82} roughness={0.3} />
           </mesh>
-          <mesh position={[0, 0.33, 0.01]} castShadow>
-            <torusGeometry args={[0.016, 0.003, 8, 16, Math.PI * 1.2]} />
-            <meshStandardMaterial color="#9aa0a6" metalness={0.86} roughness={0.3} />
+          <mesh position={[0, 0.328, 0.008]} rotation={[0, 0, -Math.PI * 0.1]} castShadow>
+            <torusGeometry args={[0.02, 0.0035, 10, 20, Math.PI * 1.4]} />
+            <meshStandardMaterial color="#a6acb3" metalness={0.88} roughness={0.28} />
+          </mesh>
+          <mesh position={[0, 0.3, 0.012]} castShadow>
+            <cylinderGeometry args={[0.0032, 0.0032, 0.026, 8]} />
+            <meshStandardMaterial color="#a6acb3" metalness={0.88} roughness={0.28} />
           </mesh>
           {/* Walnut wooden hanger arms protruding neatly at jersey collar */}
-          <RoundedBox args={[0.2, 0.018, 0.014]} radius={0.004} position={[-0.085, 0.28, 0.012]} rotation={[0, 0, 0.22]} castShadow>
+          <RoundedBox args={[0.21, 0.018, 0.014]} radius={0.004} position={[-0.088, 0.278, 0.014]} rotation={[0, 0, 0.22]} castShadow>
             <meshStandardMaterial map={woodTex} roughness={0.62} />
           </RoundedBox>
-          <RoundedBox args={[0.2, 0.018, 0.014]} radius={0.004} position={[0.085, 0.28, 0.012]} rotation={[0, 0, -0.22]} castShadow>
+          <RoundedBox args={[0.21, 0.018, 0.014]} radius={0.004} position={[0.088, 0.278, 0.014]} rotation={[0, 0, -0.22]} castShadow>
             <meshStandardMaterial map={woodTex} roughness={0.62} />
           </RoundedBox>
-          {/* Sculpted jersey silhouette with cloth folds & CARR 4 typography */}
-          <mesh geometry={jerseyGeo} position={[0, 0, 0.002]} castShadow receiveShadow>
+          {/* Sculpted jersey silhouette with outward bottom-hem shadow gap & CARR 4 typography */}
+          <mesh geometry={jerseyGeo} position={[0, 0, 0.006]} castShadow receiveShadow>
             <meshStandardMaterial map={jerseyTex} roughness={0.84} metalness={0.05} />
           </mesh>
-          <Html position={[0, 0, 0.04]} center>
+          <mesh
+            position={[0, 0.02, 0.036]}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              startDwellHover('personal-jersey-carr', () => setPersonalHoveredId('jersey-carr'));
+            }}
+            onPointerOut={() => {
+              clearDwellHover();
+              setPersonalHoveredId((cur) => (cur === 'jersey-carr' ? null : cur));
+            }}
+          >
+            <planeGeometry args={[0.58, 0.72]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+          <Html position={[0, 0, 0.04]} center style={{ pointerEvents: 'none' }}>
             <button
               type="button"
               className="scene-focus-target"
@@ -1417,25 +1596,14 @@ export function LabScene() {
             />
           </Html>
           {(personalHoveredId === 'jersey-carr' || personalFocusedId === 'jersey-carr') && (
-            <Html position={[0, 0.43, 0.04]} center>
+            <Html position={[0, 0.43, 0.04]} center style={{ pointerEvents: 'none' }}>
               <div className="hover-tooltip">Derek Carr — Raiders 4</div>
             </Html>
           )}
         </group>
 
         {/* 3.5 J. Cole Vinyl Wall Shelf (4 typographic sleeves + partially protruding grooved disc) */}
-        <group
-          position={[-3.53, 1.2, 0.26]}
-          onPointerOver={(e) => {
-            e.stopPropagation();
-            setPersonalHoveredId('vinyl-jcole');
-            document.body.style.cursor = 'pointer';
-          }}
-          onPointerOut={() => {
-            setPersonalHoveredId((cur) => (cur === 'vinyl-jcole' ? null : cur));
-            document.body.style.cursor = 'auto';
-          }}
-        >
+        <group position={[-3.53, 1.2, 0.26]}>
           {/* Walnut shelf ledge + brass retaining lip + steel mounting brackets */}
           <RoundedBox args={[0.13, 0.024, 0.6]} radius={0.004} position={[0, 0, 0]} castShadow receiveShadow>
             <meshStandardMaterial map={woodTex} roughness={0.65} />
@@ -1488,7 +1656,22 @@ export function LabScene() {
             </group>
           </group>
 
-          <Html position={[0.04, 0.16, 0]} center>
+          {/* Unified raycast volume over sleeves & protruding disc */}
+          <mesh
+            position={[0.04, 0.18, 0.02]}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              startDwellHover('personal-vinyl-jcole', () => setPersonalHoveredId('vinyl-jcole'));
+            }}
+            onPointerOut={() => {
+              clearDwellHover();
+              setPersonalHoveredId((cur) => (cur === 'vinyl-jcole' ? null : cur));
+            }}
+          >
+            <boxGeometry args={[0.18, 0.44, 0.68]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+          <Html position={[0.04, 0.16, 0]} center style={{ pointerEvents: 'none' }}>
             <button
               type="button"
               className="scene-focus-target"
@@ -1498,7 +1681,7 @@ export function LabScene() {
             />
           </Html>
           {(personalHoveredId === 'vinyl-jcole' || personalFocusedId === 'vinyl-jcole') && (
-            <Html position={[0.04, 0.42, 0]} center>
+            <Html position={[0.04, 0.42, 0]} center style={{ pointerEvents: 'none' }}>
               <div className="hover-tooltip">J. Cole — vinyl</div>
             </Html>
           )}
@@ -1589,7 +1772,7 @@ export function LabScene() {
           <TerminalScreen position={[-0.045, 0.22, 0]} rotation={[0, -Math.PI / 2, 0]} size={[0.355, 0.265]} />
         </group>
 
-        {/* Sculpted Full-Size 0.38x0.14m Mechanical Keyboard (with keycap rows & amber Esc) */}
+        {/* Full-Size 0.39x0.15m Sculpted Mechanical Keyboard (high-res keycap legends, Esc at upper-left facing CRT + amber Esc key) */}
         <group
           position={[-0.18, 0.9, 0.05]}
           rotation={[0, 0.08, 0]}
@@ -1598,28 +1781,26 @@ export function LabScene() {
             selectObject('cs-terminal');
           }}
         >
-          <RoundedBox args={[0.14, 0.018, 0.38]} radius={0.004} position={[0, 0.009, 0]} castShadow receiveShadow>
-            <meshStandardMaterial color="#17181c" roughness={0.4} metalness={0.15} />
+          <RoundedBox args={[0.148, 0.018, 0.39]} radius={0.004} position={[0, 0.009, 0]} castShadow receiveShadow>
+            <meshStandardMaterial color="#17181c" roughness={0.4} metalness={0.18} />
           </RoundedBox>
-          {/* Keycap rows (4 rows of textured matte PBT rows) */}
-          {[-0.042, -0.014, 0.014, 0.042].map((rx, ri) => (
-            <RoundedBox
-              key={ri}
-              args={[0.022, 0.01, ri === 3 ? 0.22 : 0.34]}
-              radius={0.002}
-              position={[rx, 0.02, 0]}
-              castShadow
-            >
-              <meshStandardMaterial color={ri === 0 ? '#cfc7b2' : '#e8e0cc'} roughness={0.55} />
-            </RoundedBox>
-          ))}
-          {/* Burnt-amber Esc keycap */}
-          <RoundedBox args={[0.022, 0.011, 0.024]} radius={0.002} position={[-0.042, 0.021, -0.158]} castShadow>
-            <meshStandardMaterial color="#d97706" roughness={0.45} />
+          <group position={[0, 0.019, 0]} rotation={[0, -Math.PI / 2, 0]}>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+              <planeGeometry args={[0.368, 0.132]} />
+              <meshStandardMaterial map={desktopKbdTex} roughness={0.55} />
+            </mesh>
+          </group>
+          {/* Tactile Esc keycap + thin coiled USB cable routed toward CRT */}
+          <RoundedBox args={[0.02, 0.006, 0.022]} radius={0.002} position={[0.049, 0.021, -0.163]} castShadow>
+            <meshStandardMaterial color="#d8a24a" roughness={0.45} />
           </RoundedBox>
+          <mesh position={[0.125, 0.006, -0.09]} rotation={[0, 0.25, Math.PI / 2]} castShadow>
+            <cylinderGeometry args={[0.003, 0.003, 0.12, 8]} />
+            <meshStandardMaterial color="#18191d" roughness={0.75} />
+          </mesh>
         </group>
 
-        {/* Mouse + Desk Lamp + Trashcan + Visible Clickable CS Stool (N12) */}
+        {/* Mouse + subtle scroll-wheel groove & rear cord + Desk Lamp + Trashcan + Visible Clickable CS Stool */}
         <Suspense fallback={null}>
           <NormalizedGLB
             url="./models/computerMouse.glb"
@@ -1629,6 +1810,10 @@ export function LabScene() {
             defaultColor="#e8e0cc"
             defaultRoughness={0.42}
           />
+          <mesh position={[-0.08, 0.903, 0.33]} rotation={[0, -0.12, Math.PI / 2]} castShadow>
+            <cylinderGeometry args={[0.0024, 0.0024, 0.16, 8]} />
+            <meshStandardMaterial color="#18191d" roughness={0.75} />
+          </mesh>
           <NormalizedGLB
             url="./models/Light_Desk.glb"
             targetHeight={0.44}
@@ -1693,7 +1878,7 @@ export function LabScene() {
             <meshBasicMaterial transparent opacity={0} depthWrite={false} />
           </mesh>
           {stoolHovered && (
-            <Html position={[0, 0.78, 0]} center>
+            <Html position={[0, 0.78, 0]} center style={{ pointerEvents: 'none' }}>
               <div className="hover-tooltip">SIT AT TERMINAL</div>
             </Html>
           )}
@@ -1758,7 +1943,7 @@ export function LabScene() {
                 />
               </mesh>
               {hoveredSkillId === grp.id && (
-                <Html position={[-0.14, 0.14, 0]} center>
+                <Html position={[-0.14, 0.14, 0]} center style={{ pointerEvents: 'none' }}>
                   <div className="hover-tooltip">{grp.rackLabel}</div>
                 </Html>
               )}
@@ -1946,20 +2131,26 @@ export function LabScene() {
         <group
           position={[-0.38, 1.05, 0.02]}
           rotation={[0, 0.56, 0]}
-          onPointerOver={(e) => {
-            e.stopPropagation();
-            setLaptopHovered(true);
-            document.body.style.cursor = 'pointer';
-          }}
-          onPointerOut={() => {
-            setLaptopHovered(false);
-            document.body.style.cursor = 'auto';
-          }}
           onClick={(e) => {
             e.stopPropagation();
             selectObject('resume-clipboard');
           }}
         >
+          {/* Unified hit collider spanning base, hinge & tilted display so hover dwells reliably for 150ms */}
+          <mesh
+            position={[0, 0.14, -0.02]}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              startDwellHover('resume-laptop', () => setLaptopHovered(true));
+            }}
+            onPointerOut={() => {
+              clearDwellHover();
+              setLaptopHovered(false);
+            }}
+          >
+            <boxGeometry args={[0.39, 0.28, 0.31]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
           {/* Anodized aluminum base chassis resting flush on y=1.050 */}
           <RoundedBox args={[0.36, 0.014, 0.245]} radius={0.004} position={[0, 0.007, 0]} castShadow receiveShadow>
             <meshStandardMaterial color="#2b2f37" metalness={0.74} roughness={0.36} />
@@ -2000,7 +2191,7 @@ export function LabScene() {
               />
             </mesh>
           </group>
-          <Html position={[0, 0.16, -0.06]} center>
+          <Html position={[0, 0.16, -0.06]} center style={{ pointerEvents: 'none' }}>
             <button
               type="button"
               className="scene-focus-target"
@@ -2014,7 +2205,7 @@ export function LabScene() {
             />
           </Html>
           {(laptopHovered || laptopFocused) && (
-            <Html position={[0, 0.32, -0.08]} center>
+            <Html position={[0, 0.32, -0.08]} center style={{ pointerEvents: 'none' }}>
               <div className="hover-tooltip">Resume — PDF</div>
             </Html>
           )}
