@@ -6613,26 +6613,9 @@ html, body {
   border-bottom-color: var(--text-primary);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1024px) {
   .attention-hud {
-    width: 140px;
-    bottom: 10px;
-    left: 8px;
-  }
-  .attn-svg {
-    width: 112px;
-  }
-  .attn-tokens {
-    padding-left: 4px;
-  }
-  .attn-token {
-    left: 4px;
-  }
-  .attn-token:not([data-active="true"]) {
-    display: none;
-  }
-  .attn-temp {
-    display: inline-block;
+    display: none !important;
   }
 }
 

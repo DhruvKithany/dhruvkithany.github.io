@@ -32,8 +32,11 @@ def get_shared_nav(prefix=""):
     </nav>"""
 
 
-def get_shared_controls():
-    return """    <button type="button" class="header-btn" id="theme-toggle" aria-label="Toggle color theme">light</button>"""
+def get_shared_controls(prefix=""):
+    return f"""    <div class="header-controls">
+      <a href="{prefix}lab/" class="header-btn header-lab-btn" title="Open interactive 3D research lab">3D Lab →</a>
+      <button type="button" class="header-btn" id="theme-toggle" aria-label="Toggle color theme">light</button>
+    </div>"""
 
 
 def get_shared_header(prefix=""):
@@ -41,7 +44,7 @@ def get_shared_header(prefix=""):
     <div class="nav-container">
       <a href="{prefix}index.html" class="site-logo" aria-label="Dhruv Kithany Home">dhruv_kithany</a>
 {get_shared_nav(prefix)}
-{get_shared_controls()}
+{get_shared_controls(prefix)}
     </div>
   </header>"""
 

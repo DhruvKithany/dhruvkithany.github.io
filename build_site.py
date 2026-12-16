@@ -653,6 +653,7 @@ def build_home():
           <div class="hero-cta-group" id="hero-cta-group">
             <a href="siris.html" class="hero-btn hero-btn-primary" id="hero-siris-btn">Read the SIRIS case study</a>
             <a href="experience.html" class="hero-btn hero-btn-secondary" id="hero-resume-btn">Experience</a>
+            <a href="lab/" class="hero-btn hero-btn-secondary hero-lab-btn" id="hero-lab-btn">View 3D Lab →</a>
           </div>
 
           <div class="stat-strip" id="hero-stat-strip">
