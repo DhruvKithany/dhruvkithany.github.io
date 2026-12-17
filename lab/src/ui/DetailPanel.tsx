@@ -7,7 +7,7 @@ import { PROJECTS } from '../content/projects';
 import { REFLECTIONS, WRITING_META } from '../content/reflections';
 import { RESEARCH_LABS } from '../content/research';
 import { ROLES } from '../content/roles';
-import { OBJECT_MAP, TOUR_ORDER } from '../content/site';
+import { OBJECT_MAP, RECRUITER_TOUR_ORDER, TOUR_ORDER } from '../content/site';
 import { CourseTermBlock, ObjectKey, PanelLink, StatItem } from '../content/types';
 import { useLabStore } from '../store/useLabStore';
 import { loadPdfDocument } from '../utils/resumePdf';
@@ -268,18 +268,20 @@ function ResumePdfViewer({
 
 function getAdjacentLabels(
   activeObject: ObjectKey,
-  tourActive: boolean
+  tourActive: boolean,
+  tourMode: 'recruiter' | 'full'
 ): { prevLabel: string | null; nextLabel: string } {
-  const idx = TOUR_ORDER.indexOf(activeObject);
+  const order = tourActive && tourMode === 'recruiter' ? RECRUITER_TOUR_ORDER : TOUR_ORDER;
+  const idx = order.indexOf(activeObject);
   if (idx === -1) {
     return {
-      prevLabel: OBJECT_MAP[TOUR_ORDER[TOUR_ORDER.length - 1]].label,
-      nextLabel: OBJECT_MAP[TOUR_ORDER[0]].label,
+      prevLabel: OBJECT_MAP[order[order.length - 1]].label,
+      nextLabel: OBJECT_MAP[order[0]].label,
     };
   }
   const atTourStart = tourActive && idx === 0;
-  const prevKey = TOUR_ORDER[(idx - 1 + TOUR_ORDER.length) % TOUR_ORDER.length];
-  const nextKey = TOUR_ORDER[(idx + 1) % TOUR_ORDER.length];
+  const prevKey = order[(idx - 1 + order.length) % order.length];
+  const nextKey = order[(idx + 1) % order.length];
   return {
     prevLabel: atTourStart ? null : OBJECT_MAP[prevKey].label,
     nextLabel: OBJECT_MAP[nextKey].label,
@@ -306,6 +308,7 @@ export function DetailPanel() {
   const seated = useLabStore((s) => s.seated);
   const standUp = useLabStore((s) => s.standUp);
   const tourActive = useLabStore((s) => s.tourActive);
+  const tourMode = useLabStore((s) => s.tourMode);
   const endTour = useLabStore((s) => s.endTour);
 
   const [copied, setCopied] = useState(false);
@@ -375,7 +378,7 @@ export function DetailPanel() {
   if (!panelOpen || !activeObject) return null;
 
   const isWide = activeObject === 'resume-clipboard';
-  const { prevLabel, nextLabel } = getAdjacentLabels(activeObject, tourActive);
+  const { prevLabel, nextLabel } = getAdjacentLabels(activeObject, tourActive, tourMode);
 
   let eyebrow = '';
   let heading = '';
@@ -541,7 +544,7 @@ export function DetailPanel() {
       const role = ROLES.find((r) => r.id === activeRoleId) || ROLES[0];
       const roleIdx = ROLES.findIndex((r) => r.id === role.id) + 1;
       const matchingLab = RESEARCH_LABS.find((l) => l.experienceRoleId === role.id);
-      eyebrow = `EXPERIENCE 05 — ROLE ${String(roleIdx).padStart(2, '0')}`;
+      eyebrow = `ROLE ${String(roleIdx).padStart(2, '0')} — EXPERIENCE`;
       heading = role.title;
       body = (
         <>
@@ -597,7 +600,7 @@ export function DetailPanel() {
 
     case 'research-bench': {
       const lab = RESEARCH_LABS.find((l) => l.id === activeLabId) || RESEARCH_LABS[0];
-      eyebrow = `RESEARCH 06 — LAB ${lab.num}`;
+      eyebrow = `LAB ${lab.num} — RESEARCH`;
       heading = lab.name;
       const specFields = [
         { k: 'QUESTION', v: lab.question },
@@ -650,7 +653,7 @@ export function DetailPanel() {
 
     case 'projects-table': {
       const proj = PROJECTS.find((p) => p.id === activeProjectId) || PROJECTS[0];
-      eyebrow = `PROJECTS 07 — ${proj.eyebrow}`;
+      eyebrow = proj.eyebrow;
       heading = proj.name;
       body = (
         <>
@@ -742,7 +745,7 @@ export function DetailPanel() {
     }
 
     case 'reading-shelf': {
-      eyebrow = `READING 08 — 20 REFLECTIONS`;
+      eyebrow = `READING — 20 REFLECTIONS`;
       heading = `${WRITING_META.heading} (${REFLECTIONS.length})`;
       body = (
         <>
@@ -867,7 +870,7 @@ export function DetailPanel() {
     }
 
     case 'front-desk': {
-      eyebrow = 'CONTACT 09 — FRONT DESK';
+      eyebrow = 'CONTACT — FRONT DESK';
       heading = CONTACT.heading;
       body = (
         <>
@@ -883,11 +886,11 @@ export function DetailPanel() {
               },
               {
                 label: `Email — ${CONTACT.email}`,
-                rightText: copied ? 'Copied' : 'Copy',
+                rightText: copied ? 'Copied ✓' : 'Copy',
                 onClick: () => {
                   navigator.clipboard?.writeText(CONTACT.email).catch(() => {});
                   setCopied(true);
-                  setTimeout(() => setCopied(false), 1800);
+                  setTimeout(() => setCopied(false), 1600);
                 },
               },
               ...CONTACT.links.map((lk) => ({
@@ -1040,7 +1043,6 @@ export function DetailPanel() {
         <div className="panel-scroll" ref={scrollRef}>
           {body}
         </div>
-        <div className="panel-scroll-fade" aria-hidden="true" />
       </div>
 
       <div className="panel-footer">

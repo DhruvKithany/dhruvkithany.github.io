@@ -9,7 +9,7 @@ import { ZoomControls } from './ui/ZoomControls';
 import { DetailPanel } from './ui/DetailPanel';
 import { AccessibleOutline } from './ui/AccessibleOutline';
 import { CONTACT } from './content/contact';
-import { CAMERA_PRESETS, SITE, TOUR_ORDER } from './content/site';
+import { CAMERA_PRESETS, RECRUITER_TOUR_ORDER, SITE, TOUR_ORDER } from './content/site';
 import { useLabStore } from './store/useLabStore';
 import { detectCapabilities } from './utils/capabilities';
 
@@ -19,6 +19,7 @@ export function App() {
   const panelOpen = useLabStore((s) => s.panelOpen);
   const activeObject = useLabStore((s) => s.activeObject);
   const tourActive = useLabStore((s) => s.tourActive);
+  const tourMode = useLabStore((s) => s.tourMode);
   const hintDismissed = useLabStore((s) => s.hintDismissed);
   const dismissHint = useLabStore((s) => s.dismissHint);
   const announcementText = useLabStore((s) => s.announcementText);
@@ -31,7 +32,6 @@ export function App() {
   const toggleContents = useLabStore((s) => s.toggleContents);
   const startTour = useLabStore((s) => s.startTour);
   const endTour = useLabStore((s) => s.endTour);
-  const openLoader = useLabStore((s) => s.openLoader);
   const selectObject = useLabStore((s) => s.selectObject);
   const selectPreset = useLabStore((s) => s.selectPreset);
   const hoveredTooltip = useLabStore((s) => s.hoveredTooltip);
@@ -53,8 +53,31 @@ export function App() {
     if (!el) return;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    el.style.left = `${Math.min(vw - 270, Math.max(12, cx + 12))}px`;
-    el.style.top = `${Math.max(76, Math.min(vh - 42, cy + 12))}px`;
+    const tipW = el.offsetWidth || 220;
+    const tipH = el.offsetHeight || 28;
+    let x = Math.min(vw - tipW - 12, Math.max(12, cx + 12));
+    let y = Math.max(76, Math.min(vh - tipH - 12, cy + 12));
+
+    // Bug 2: Prevent tooltip from colliding with any visible hotspot label (min 8px clearance)
+    const hotspots = document.querySelectorAll('.hotspot-specimen');
+    for (let i = 0; i < hotspots.length; i++) {
+      const r = hotspots[i].getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const overlapX = x < r.right + 8 && x + tipW > r.left - 8;
+      const overlapY = y < r.bottom + 8 && y + tipH > r.top - 8;
+      if (overlapX && overlapY) {
+        const belowY = Math.round(r.bottom + 8);
+        const aboveY = Math.round(r.top - tipH - 8);
+        if (belowY + tipH <= vh - 12) y = belowY;
+        else if (aboveY >= 76) y = aboveY;
+        else {
+          const rightX = Math.round(r.right + 8);
+          if (rightX + tipW <= vw - 12) x = rightX;
+        }
+      }
+    }
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
   };
 
   useEffect(() => {
@@ -121,15 +144,16 @@ export function App() {
   }, [entered, hintDismissed, dismissHint]);
 
   const pauseCanvas = !tabVisible || (isMobileViewport && panelOpen);
+  const activeTourOrder = tourMode === 'recruiter' ? RECRUITER_TOUR_ORDER : TOUR_ORDER;
   const tourStep =
-    activeObject && TOUR_ORDER.includes(activeObject)
-      ? TOUR_ORDER.indexOf(activeObject) + 1
+    activeObject && activeTourOrder.includes(activeObject)
+      ? activeTourOrder.indexOf(activeObject) + 1
       : 1;
 
   const copyQuickEmail = () => {
     navigator.clipboard?.writeText(CONTACT.email).catch(() => {});
     setCopiedEmail(true);
-    window.setTimeout(() => setCopiedEmail(false), 1800);
+    window.setTimeout(() => setCopiedEmail(false), 1600);
   };
 
   const isWidePanel = panelOpen && activeObject === 'resume-clipboard';
@@ -214,10 +238,11 @@ export function App() {
                     type="button"
                     className={`plate-item plate-tour-btn ${tourActive ? 'is-active' : ''}`}
                     aria-pressed={tourActive}
-                    onClick={tourActive ? endTour : startTour}
+                    onClick={() => (tourActive ? endTour() : startTour('recruiter'))}
+                    title={tourActive ? 'Exit guided tour' : '5-stop recruiter tour (About, Experience, Projects, Skills, Contact)'}
                   >
                     {tourActive
-                      ? `Tour ${String(tourStep).padStart(2, '0')}/${TOUR_ORDER.length}`
+                      ? `Tour ${String(tourStep).padStart(2, '0')}/${String(activeTourOrder.length).padStart(2, '0')}`
                       : 'Guided tour'}
                   </button>
                 </nav>
@@ -237,7 +262,7 @@ export function App() {
                     aria-pressed={copiedEmail}
                     onClick={copyQuickEmail}
                   >
-                    {copiedEmail ? 'Email copied' : 'Email'}
+                    {copiedEmail ? 'Copied ✓' : 'Email'}
                   </button>
                   <a
                     className="plate-item"
@@ -301,14 +326,6 @@ export function App() {
                     aria-hidden="true"
                   />
                   <span>Day</span>
-                </button>
-                <button
-                  type="button"
-                  className="lamp-toggle lamp-text-only"
-                  onClick={openLoader}
-                  title="Replay lab boot sequence"
-                >
-                  Boot
                 </button>
               </div>
             </>

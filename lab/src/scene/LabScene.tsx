@@ -681,20 +681,20 @@ export function LabScene() {
       hemiRef.current.color.lerp(new THREE.Color(isDay ? '#e2eeff' : '#3a465e'), step);
     }
     if (windowLightRef.current) {
-      windowLightRef.current.intensity = THREE.MathUtils.lerp(windowLightRef.current.intensity, isDay ? 4.0 : 1.3, step);
-      windowLightRef.current.color.lerp(new THREE.Color(isDay ? '#fff6e5' : '#b2a898'), step);
+      windowLightRef.current.intensity = THREE.MathUtils.lerp(windowLightRef.current.intensity, isDay ? 4.4 : 1.3, step);
+      windowLightRef.current.color.lerp(new THREE.Color(isDay ? '#f2f6fb' : '#b2a898'), step);
     }
     if (dayCeilingFillRef.current) {
-      dayCeilingFillRef.current.intensity = THREE.MathUtils.lerp(dayCeilingFillRef.current.intensity, isDay ? 1.25 : 0.38, step);
+      dayCeilingFillRef.current.intensity = THREE.MathUtils.lerp(dayCeilingFillRef.current.intensity, isDay ? 1.15 : 0.38, step);
     }
     if (dayBouncePointRef.current) {
-      dayBouncePointRef.current.intensity = THREE.MathUtils.lerp(dayBouncePointRef.current.intensity, isDay ? 3.6 : 1.35, step);
+      dayBouncePointRef.current.intensity = THREE.MathUtils.lerp(dayBouncePointRef.current.intensity, isDay ? 2.4 : 1.35, step);
     }
     if (deskLampLightRef.current) {
-      deskLampLightRef.current.intensity = THREE.MathUtils.lerp(deskLampLightRef.current.intensity, isDay ? 0 : 12.5, step);
+      deskLampLightRef.current.intensity = isDay ? 0 : THREE.MathUtils.lerp(deskLampLightRef.current.intensity, 12.5, step);
     }
     if (floorLampLightRef.current) {
-      floorLampLightRef.current.intensity = THREE.MathUtils.lerp(floorLampLightRef.current.intensity, isDay ? 0 : 10.5, step);
+      floorLampLightRef.current.intensity = isDay ? 0 : THREE.MathUtils.lerp(floorLampLightRef.current.intensity, 10.5, step);
     }
     if (statsSpotRef.current) {
       statsSpotRef.current.intensity = THREE.MathUtils.lerp(statsSpotRef.current.intensity, isDay ? 2.5 : 8.5, step);
@@ -751,24 +751,24 @@ export function LabScene() {
         <Lightformer form="rect" intensity={0.8} color="#f4f3ef" position={[-3.0, 4.0, 2.0]} rotation={[Math.PI / 2, 0, 0]} scale={[4, 4, 1]} />
       </Environment>
 
-      {/* Section 6 + Section 7 + P3 Lighting Rig (ensuring back & left plaster walls stay clearly visible in both shifts) */}
+      {/* Section 6 + Section 7 + P3 Lighting Rig (crisp cool daylight bounce vs warm Night shift) */}
       <hemisphereLight ref={hemiRef} args={['#3a465e', '#1a140e', isDay ? 1.42 : 0.52]} />
       <directionalLight
         ref={dayCeilingFillRef}
         position={[1.8, 5.2, 3.2]}
-        intensity={isDay ? 1.25 : 0.38}
-        color="#fff8ee"
+        intensity={isDay ? 1.15 : 0.38}
+        color={isDay ? '#f4f7fb' : '#fff8ee'}
       />
-      <pointLight ref={dayBouncePointRef} position={[0, 2.4, 0.4]} intensity={isDay ? 3.6 : 1.35} color="#f5ede0" distance={10} decay={2} />
+      <pointLight ref={dayBouncePointRef} position={[0, 2.4, 0.4]} intensity={isDay ? 2.4 : 1.35} color={isDay ? '#e8eef5' : '#f5ede0'} distance={10} decay={2} />
       {/* Subtle architectural plinth margin under the floor slab to catch shadows without a harsh horizon plane */}
       <RoundedBox args={[8.2, 0.05, 5.8]} radius={0.012} position={[0, -0.205, 0]} receiveShadow>
         <meshStandardMaterial color="#101013" roughness={0.96} metalness={0.04} envMapIntensity={0.15} />
       </RoundedBox>
 
       {/* Dedicated interior plaster wash along Back Wall so no corner turns black */}
-      <pointLight position={[0.45, 1.75, -2.08]} intensity={isDay ? 2.6 : 0.85} color={isDay ? '#fff6e5' : '#c8bfb0'} distance={5.0} decay={2} />
-      <pointLight position={[-1.8, 2.15, -1.25]} intensity={isDay ? 1.8 : 1.05} color="#f0dfc6" distance={5.5} decay={2} />
-      <pointLight position={[1.95, 2.15, -1.25]} intensity={isDay ? 1.8 : 1.05} color="#f0dfc6" distance={5.5} decay={2} />
+      <pointLight position={[0.45, 1.75, -2.08]} intensity={isDay ? 1.9 : 0.85} color={isDay ? '#eef4fa' : '#c8bfb0'} distance={5.0} decay={2} />
+      <pointLight position={[-1.8, 2.15, -1.25]} intensity={isDay ? 1.4 : 1.05} color={isDay ? '#edf2f7' : '#f0dfc6'} distance={5.5} decay={2} />
+      <pointLight position={[1.95, 2.15, -1.25]} intensity={isDay ? 1.4 : 1.05} color={isDay ? '#edf2f7' : '#f0dfc6'} distance={5.5} decay={2} />
 
       {/* Window exterior light casting shadows through open window + blinds */}
       <primitive object={windowTargetObj} />
@@ -776,8 +776,8 @@ export function LabScene() {
         ref={windowLightRef}
         position={[0.45, 2.3, -4.4]}
         target={windowTargetObj}
-        intensity={isDay ? 3.8 : 1.3}
-        color={isDay ? '#fff6e5' : '#b2a898'}
+        intensity={isDay ? 4.4 : 1.3}
+        color={isDay ? '#f2f6fb' : '#b2a898'}
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0002}
@@ -790,12 +790,12 @@ export function LabScene() {
         shadow-camera-far={14}
       />
 
-      {/* Soft picture-wash fill on Math chalkboard, Experience notebooks, and Education frames */}
+      {/* Soft picture-wash fill on Math chalkboard, Experience notebooks, and Education frames (Night practicals) */}
       <DirectedSpot
         position={[-1.55, 2.75, -0.7]}
         target={[-1.62, 1.48, -2.2]}
         color="#ffe2ba"
-        intensity={isDay ? 1.0 : 2.6}
+        intensity={isDay ? 0 : 2.6}
         distance={4.8}
         angle={0.95}
         penumbra={0.85}
@@ -804,7 +804,7 @@ export function LabScene() {
         position={[-2.15, 2.45, -0.6]}
         target={[-3.38, 1.25, -1.0]}
         color="#ffe2ba"
-        intensity={isDay ? 1.0 : 2.4}
+        intensity={isDay ? 0 : 2.4}
         distance={4.0}
         angle={0.85}
         penumbra={0.85}
@@ -813,19 +813,19 @@ export function LabScene() {
         position={[1.98, 2.65, -0.8]}
         target={[1.98, 1.85, -2.38]}
         color="#ffe7c2"
-        intensity={isDay ? 1.2 : 2.6}
+        intensity={isDay ? 0 : 2.6}
         distance={4.0}
         angle={0.9}
         penumbra={0.85}
       />
 
-      {/* CS Desk Lamp practical */}
+      {/* CS Desk Lamp practical — strictly 0 in Day shift across ALL presets/stool */}
       <DirectedSpot
         lightRef={deskLampLightRef}
         position={[2.12, 1.38, -1.36]}
         target={[1.84, 0.9, -1.6]}
         color="#ffb454"
-        intensity={12.5}
+        intensity={isDay ? 0 : 12.5}
         distance={4.2}
         angle={0.95}
         penumbra={0.8}
@@ -834,13 +834,13 @@ export function LabScene() {
       />
       <pointLight position={[2.12, 1.35, -1.36]} color="#ffb454" intensity={isDay ? 0 : 1.6} distance={2.2} decay={2} />
 
-      {/* Floor Lamp practical (Reading corner) */}
+      {/* Floor Lamp practical (Reading corner) — strictly 0 in Day shift */}
       <DirectedSpot
         lightRef={floorLampLightRef}
         position={[-2.95, 1.5, 2.05]}
         target={[-2.65, 0.35, 1.7]}
         color="#ffc27a"
-        intensity={10.5}
+        intensity={isDay ? 0 : 10.5}
         distance={5.0}
         angle={1.05}
         penumbra={0.85}
@@ -876,10 +876,10 @@ export function LabScene() {
         shadowBias={-0.0002}
       />
 
-      {/* Subtle rack, terminal & stool fill */}
-      <pointLight position={[2.75, 1.18, -1.65]} color="#d8a24a" intensity={0.7} distance={2.0} decay={2} />
-      <pointLight position={[1.84, 1.18, -1.25]} color="#ffe6c4" intensity={0.55} distance={1.6} decay={2} />
-      <pointLight position={[1.74, 1.05, -0.8]} color="#f5dfc0" intensity={isDay ? 0.35 : 1.1} distance={1.8} decay={2} />
+      {/* Subtle rack, terminal & stool Night accent fill (strictly 0 in Day) */}
+      <pointLight position={[2.75, 1.18, -1.65]} color="#d8a24a" intensity={isDay ? 0 : 0.7} distance={2.0} decay={2} />
+      <pointLight position={[1.84, 1.18, -1.25]} color="#ffe6c4" intensity={isDay ? 0 : 0.55} distance={1.6} decay={2} />
+      <pointLight position={[1.74, 1.05, -0.8]} color="#f5dfc0" intensity={isDay ? 0 : 1.1} distance={1.8} decay={2} />
 
       {/* Grounding ContactShadows (baked in first 40 frames so runtime stays 60fps) */}
       <ContactShadows position={[0, 0.003, 0]} opacity={0.5} scale={9} blur={2.2} far={2.2} resolution={512} frames={40} />
@@ -1185,7 +1185,7 @@ export function LabScene() {
           selectObject('research-bench');
         }}
       >
-        <pointLight position={[0, 0.72, 0.16]} color="#ffe2ba" intensity={isDay ? 0.55 : 1.45} distance={2.4} decay={2} />
+        <pointLight position={[0, 0.72, 0.16]} color="#ffe2ba" intensity={isDay ? 0 : 1.45} distance={2.4} decay={2} />
         {/* Brushed steel legs grounded at y=0..0.78 */}
         {[
           [-0.4, -0.21],
@@ -1775,32 +1775,43 @@ export function LabScene() {
           </mesh>
         </group>
 
-        {/* Mouse + subtle scroll-wheel groove & rear cord + Desk Lamp + Trashcan + Visible Clickable CS Stool */}
-        <Suspense fallback={null}>
-          <NormalizedGLB
-            url="./models/computerMouse.glb"
-            targetHeight={0.026}
-            position={[-0.18, 0.9, 0.34]}
-            rotation={[0, -Math.PI / 2, 0]}
-            defaultColor="#e8e0cc"
-            defaultRoughness={0.42}
-          />
-          {/* Subtle scroll-wheel ring & split-button dark seam */}
-          <mesh position={[-0.155, 0.924, 0.34]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <cylinderGeometry args={[0.0045, 0.0045, 0.006, 12]} />
-            <meshStandardMaterial color="#18191d" roughness={0.6} />
+        {/* Sculpted anodized charcoal ergonomic mouse (replaces plain white GLB blob) + Desk Lamp + Trashcan + Stool */}
+        <group position={[-0.18, 0.9, 0.34]}>
+          {/* Lower grip skirt */}
+          <RoundedBox args={[0.104, 0.012, 0.064]} radius={0.004} position={[0, 0.006, 0]} castShadow receiveShadow>
+            <meshStandardMaterial color="#181a1f" roughness={0.58} metalness={0.22} />
+          </RoundedBox>
+          {/* Curved upper palm arch */}
+          <RoundedBox args={[0.098, 0.016, 0.058]} radius={0.007} position={[-0.002, 0.016, 0]} castShadow receiveShadow>
+            <meshStandardMaterial color="#2b2f38" roughness={0.42} metalness={0.26} />
+          </RoundedBox>
+          {/* Left/Right click split paddles separated by dark center seam */}
+          <RoundedBox args={[0.044, 0.006, 0.025]} radius={0.002} position={[0.024, 0.024, -0.015]} castShadow>
+            <meshStandardMaterial color="#363b46" roughness={0.38} metalness={0.2} />
+          </RoundedBox>
+          <RoundedBox args={[0.044, 0.006, 0.025]} radius={0.002} position={[0.024, 0.024, 0.015]} castShadow>
+            <meshStandardMaterial color="#363b46" roughness={0.38} metalness={0.2} />
+          </RoundedBox>
+          {/* Machined steel scroll wheel */}
+          <mesh position={[0.028, 0.025, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.0055, 0.0055, 0.006, 14]} />
+            <meshStandardMaterial color="#a6acb4" metalness={0.85} roughness={0.3} />
           </mesh>
-          <mesh position={[-0.08, 0.903, 0.33]} rotation={[0, -0.12, Math.PI / 2]} castShadow>
-            <cylinderGeometry args={[0.0024, 0.0024, 0.16, 8]} />
+          {/* Braided USB cord routed neatly to rear desk edge */}
+          <mesh position={[0.1, 0.003, -0.01]} rotation={[0, -0.12, Math.PI / 2]} castShadow>
+            <cylinderGeometry args={[0.0022, 0.0022, 0.16, 8]} />
             <meshStandardMaterial color="#18191d" roughness={0.75} />
           </mesh>
+        </group>
+        <Suspense fallback={null}>
           <NormalizedGLB
             url="./models/Light_Desk.glb"
             targetHeight={0.44}
             position={[0.04, 0.9, 0.62]}
             rotation={[0, -2.55, 0]}
             overrides={[
-              { match: 'white', color: '#fff3d6', emissive: '#ffb454', emissiveIntensity: isDay ? 0 : 1.0 },
+              { match: 'white', color: isDay ? '#d8d2c6' : '#fff3d6', emissive: isDay ? '#000000' : '#ffb454', emissiveIntensity: isDay ? 0 : 1.0 },
+              { match: 'light', color: isDay ? '#d8d2c6' : '#fff3d6', emissive: isDay ? '#000000' : '#ffb454', emissiveIntensity: isDay ? 0 : 1.0 },
               { match: 'metal', color: '#9aa0a6', metalness: 0.85, roughness: 0.35 },
               { match: 'black', color: '#e8e0cc', roughness: 0.45 },
             ]}
@@ -2107,6 +2118,15 @@ export function LabScene() {
         {/* N9: Contact card placard grounded flush with kickstand onto y=1.050 desk top */}
         <group
           position={[0.02, 1.094, 0.06]}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setHoveredTooltip({ text: 'Contact — Front Desk' });
+            document.body.style.cursor = 'pointer';
+          }}
+          onPointerOut={() => {
+            setHoveredTooltip(null);
+            document.body.style.cursor = 'auto';
+          }}
           onClick={(e) => {
             e.stopPropagation();
             selectObject('front-desk');
@@ -2133,51 +2153,53 @@ export function LabScene() {
             selectObject('resume-clipboard');
           }}
         >
-          {/* Unified hit collider spanning base, hinge & tilted display so hover dwells reliably for 150ms */}
+          {/* Enlarged (>= 48x48px screen footprint) single-mesh hit proxy; inner visual meshes skip raycast so seams never drop hover */}
           <mesh
-            position={[0, 0.14, -0.02]}
+            position={[0, 0.15, -0.02]}
             onPointerOver={(e) => {
               e.stopPropagation();
-              startDwellHover('resume-laptop', () => {
-                setLaptopHovered(true);
-                setHoveredTooltip({ text: 'Resume — PDF' });
-              });
+              clearDwellHover();
+              setLaptopHovered(true);
+              setHoveredTooltip({ text: 'Resume — PDF' });
+              document.body.style.cursor = 'pointer';
             }}
             onPointerOut={() => {
               clearDwellHover();
               setLaptopHovered(false);
+              setHoveredTooltip(null);
+              document.body.style.cursor = 'auto';
             }}
           >
-            <boxGeometry args={[0.39, 0.28, 0.31]} />
+            <boxGeometry args={[0.56, 0.42, 0.44]} />
             <meshBasicMaterial transparent opacity={0} depthWrite={false} />
           </mesh>
           {/* Anodized aluminum base chassis resting flush on y=1.050 */}
-          <RoundedBox args={[0.36, 0.014, 0.245]} radius={0.004} position={[0, 0.007, 0]} castShadow receiveShadow>
+          <RoundedBox args={[0.36, 0.014, 0.245]} radius={0.004} position={[0, 0.007, 0]} castShadow receiveShadow raycast={() => null}>
             <meshStandardMaterial color="#2b2f37" metalness={0.74} roughness={0.36} />
           </RoundedBox>
-          <mesh position={[0, 0.0145, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <mesh position={[0, 0.0145, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
             <planeGeometry args={[0.344, 0.228]} />
             <meshStandardMaterial map={laptopDeckTex} roughness={0.52} metalness={0.25} />
           </mesh>
           {/* Aluminum hinge barrel along rear edge */}
-          <mesh position={[0, 0.015, -0.118]} rotation={[0, 0, Math.PI / 2]} castShadow>
+          <mesh position={[0, 0.015, -0.118]} rotation={[0, 0, Math.PI / 2]} castShadow raycast={() => null}>
             <cylinderGeometry args={[0.006, 0.006, 0.24, 14]} />
             <meshStandardMaterial color="#181a1f" metalness={0.8} roughness={0.3} />
           </mesh>
           {/* Hinged Display Lid angled ~105 deg */}
           <group position={[0, 0.016, -0.118]} rotation={[-0.26, 0, 0]}>
-            <RoundedBox args={[0.36, 0.255, 0.008]} radius={0.003} position={[0, 0.128, -0.004]} castShadow receiveShadow>
+            <RoundedBox args={[0.36, 0.255, 0.008]} radius={0.003} position={[0, 0.128, -0.004]} castShadow receiveShadow raycast={() => null}>
               <meshStandardMaterial color="#2b2f37" metalness={0.74} roughness={0.36} />
             </RoundedBox>
-            <RoundedBox args={[0.348, 0.243, 0.002]} radius={0.002} position={[0, 0.128, 0.001]}>
+            <RoundedBox args={[0.348, 0.243, 0.002]} radius={0.002} position={[0, 0.128, 0.001]} raycast={() => null}>
               <meshStandardMaterial color="#111215" roughness={0.45} />
             </RoundedBox>
-            <mesh position={[0, 0.244, 0.0025]}>
+            <mesh position={[0, 0.244, 0.0025]} raycast={() => null}>
               <circleGeometry args={[0.0022, 10]} />
               <meshStandardMaterial color="#1d2228" metalness={0.5} roughness={0.2} />
             </mesh>
             {/* Live Page-1 PDF Texture with restrained Night emissive & subtle hover/focus brightness lift */}
-            <mesh position={[0, 0.128, 0.0026]}>
+            <mesh position={[0, 0.128, 0.0026]} raycast={() => null}>
               <planeGeometry args={[0.336, 0.232]} />
               <meshStandardMaterial
                 map={laptopPdfTex ?? resumeFallbackTex}

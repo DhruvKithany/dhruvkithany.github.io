@@ -82,7 +82,7 @@ export function NormalizedGLB({
               mat.color = new THREE.Color(ov.color);
               if (ov.roughness !== undefined) mat.roughness = ov.roughness;
               if (ov.metalness !== undefined) mat.metalness = ov.metalness;
-              if (ov.emissive) {
+              if (ov.emissive !== undefined) {
                 mat.emissive = new THREE.Color(ov.emissive);
                 mat.emissiveIntensity = ov.emissiveIntensity ?? 0.8;
               }

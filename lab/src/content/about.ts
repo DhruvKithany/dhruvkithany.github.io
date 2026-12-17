@@ -10,7 +10,7 @@ export interface SkillGroup {
 }
 
 export const ABOUT = {
-  eyebrow: 'ABOUT — LAB OVERVIEW 01',
+  eyebrow: 'ABOUT — LAB OVERVIEW',
   heading: 'Triple-major systems and ML researcher.',
   inlineStat: '3 majors + DS certificate · UW–Madison, Dec 2027',
   bio: 'Undergraduate researcher at UW–Madison (Aug 2025 – Dec 2027) pursuing a B.S. in Computer Science, Statistics, and Mathematics (Programming & Computing), plus a Certificate in Data Science.',
@@ -45,7 +45,7 @@ export const ABOUT = {
 };
 
 export const SKILLS = {
-  eyebrow: 'SKILLS — 10 · 32 TOOLS',
+  eyebrow: 'SKILLS — 32 TOOLS',
   heading: 'Languages, ML frameworks, and infrastructure.',
   groups: [
     {

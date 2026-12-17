@@ -42,6 +42,7 @@ export function ContentsIndex() {
   const activeReflectionSlug = useLabStore((s) => s.activeReflectionSlug);
   const panelOpen = useLabStore((s) => s.panelOpen);
   const seated = useLabStore((s) => s.seated);
+  const startTour = useLabStore((s) => s.startTour);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   if (seated || !contentsOpen) return null;
@@ -49,7 +50,7 @@ export function ContentsIndex() {
   const handleCopyEmail = () => {
     navigator.clipboard?.writeText(CONTACT.email).catch(() => {});
     setCopiedEmail(true);
-    window.setTimeout(() => setCopiedEmail(false), 1800);
+    window.setTimeout(() => setCopiedEmail(false), 1600);
   };
 
   // Unified 01..11 Index order matching Preset Ruler (01..09) + Skills (10) + Education (11)
@@ -247,7 +248,15 @@ export function ContentsIndex() {
             className="contents-footer-btn"
             onClick={handleCopyEmail}
           >
-            {copiedEmail ? `Copied — ${CONTACT.email}` : CONTACT.email}
+            {copiedEmail ? 'Copied ✓' : CONTACT.email}
+          </button>
+          <button
+            type="button"
+            className="contents-footer-btn"
+            onClick={() => startTour('full')}
+            title="Walk all 11 lab benches"
+          >
+            Full tour (11)
           </button>
         </div>
       </div>

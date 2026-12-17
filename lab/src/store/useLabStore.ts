@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { AccentKey, ObjectKey, PresetKey } from '../content/types';
-import { CAMERA_PRESETS, OBJECT_MAP, TOUR_ORDER } from '../content/site';
+import { CAMERA_PRESETS, OBJECT_MAP, RECRUITER_TOUR_ORDER, TOUR_ORDER } from '../content/site';
 import { ROLES } from '../content/roles';
 import { RESEARCH_LABS } from '../content/research';
 import { PROJECTS } from '../content/projects';
@@ -11,6 +11,7 @@ interface LabState {
   entered: boolean;
   loaderForced: boolean;
   tourActive: boolean;
+  tourMode: 'recruiter' | 'full';
   hintDismissed: boolean;
   activeSection: AccentKey;
   activeObject: ObjectKey | null;
@@ -48,7 +49,7 @@ interface LabState {
   selectProject: (projectId: string) => void;
   selectSkillGroup: (groupId: string) => void;
   selectReflection: (slug: string) => void;
-  startTour: () => void;
+  startTour: (mode?: 'recruiter' | 'full') => void;
   endTour: () => void;
   closePanel: () => void;
   standUp: () => void;
@@ -125,6 +126,7 @@ export const useLabStore = create<LabState>((set, get) => ({
     window.sessionStorage.getItem('lab.entered') === 'true',
   loaderForced: false,
   tourActive: false,
+  tourMode: 'recruiter',
   hintDismissed:
     typeof window !== 'undefined' &&
     window.sessionStorage.getItem('lab.hintDismissed') === 'true',
@@ -305,10 +307,11 @@ export const useLabStore = create<LabState>((set, get) => ({
     get().selectObject('reading-shelf', slug);
   },
 
-  startTour: () => {
+  startTour: (mode = 'recruiter') => {
     get().setEntered(true);
-    set({ tourActive: true, contentsOpen: false, hoveredTooltip: null });
-    get().selectObject(TOUR_ORDER[0]);
+    set({ tourActive: true, tourMode: mode, contentsOpen: false, hoveredTooltip: null });
+    const order = mode === 'recruiter' ? RECRUITER_TOUR_ORDER : TOUR_ORDER;
+    get().selectObject(order[0]);
   },
 
   endTour: () => {
@@ -426,9 +429,10 @@ export const useLabStore = create<LabState>((set, get) => ({
   },
 
   nextObject: () => {
+    const order = get().tourActive && get().tourMode === 'recruiter' ? RECRUITER_TOUR_ORDER : TOUR_ORDER;
     const cur = get().activeObject;
-    const tourIdx = cur ? TOUR_ORDER.indexOf(cur) : -1;
-    const next = TOUR_ORDER[(tourIdx + 1) % TOUR_ORDER.length];
+    const tourIdx = cur ? order.indexOf(cur) : -1;
+    const next = order[(tourIdx + 1) % order.length];
     if (next === 'experience-shelf') get().selectObject('experience-shelf', ROLES[0].id);
     else if (next === 'research-bench') get().selectObject('research-bench', RESEARCH_LABS[0].id);
     else if (next === 'projects-table') get().selectObject('projects-table', PROJECTS[0].id);
@@ -436,10 +440,11 @@ export const useLabStore = create<LabState>((set, get) => ({
   },
 
   prevObject: () => {
+    const order = get().tourActive && get().tourMode === 'recruiter' ? RECRUITER_TOUR_ORDER : TOUR_ORDER;
     const cur = get().activeObject;
-    const tourIdx = cur ? TOUR_ORDER.indexOf(cur) : 0;
+    const tourIdx = cur ? order.indexOf(cur) : 0;
     if (get().tourActive && tourIdx <= 0) return;
-    const prev = TOUR_ORDER[(tourIdx - 1 + TOUR_ORDER.length) % TOUR_ORDER.length];
+    const prev = order[(tourIdx - 1 + order.length) % order.length];
     if (prev === 'experience-shelf') get().selectObject('experience-shelf', ROLES[0].id);
     else if (prev === 'research-bench') get().selectObject('research-bench', RESEARCH_LABS[0].id);
     else if (prev === 'projects-table') get().selectObject('projects-table', PROJECTS[0].id);

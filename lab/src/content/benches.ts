@@ -4,7 +4,7 @@ import { portfolioUrl } from './site';
 export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
   cs: {
     id: 'cs',
-    eyebrow: 'CS — BENCH 02',
+    eyebrow: 'BENCH 02 — COMPUTER SCIENCE',
     heading: 'Systems, runtimes, and AI pipelines.',
     paragraphs: [
       'B.S. Computer Science at UW–Madison focused on bytecode VMs, SIMD transformer inference, parallel search engines, and identity-scoped RAG pipelines.',
@@ -69,7 +69,7 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
   },
   stats: {
     id: 'stats',
-    eyebrow: 'STATISTICS — BENCH 03',
+    eyebrow: 'BENCH 03 — STATISTICS',
     heading: 'Statistical modeling and probability.',
     paragraphs: [
       'B.S. Statistics and Data Science Certificate covering statistical modeling, experimental design, stochastic processes, and R computation.',
@@ -122,7 +122,7 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
   },
   math: {
     id: 'math',
-    eyebrow: 'MATHEMATICS — BENCH 04',
+    eyebrow: 'BENCH 04 — MATHEMATICS',
     heading: 'Mathematics and numerical computing.',
     paragraphs: [
       'B.S. Mathematics (Programming & Computing) connecting linear algebra, multivariable calculus, combinatorics, and probability to ML algorithms.',

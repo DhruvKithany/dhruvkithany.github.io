@@ -198,14 +198,14 @@ export function makeBrushedSteelTexture(): THREE.CanvasTexture {
 
 // Chalkboard without diagonal smear sprites: irregular horizontal chalk-dust wipe grain + chalk-white headings (no slide amber)
 export function makeChalkboardTexture(): THREE.CanvasTexture {
-  const key = 'chalkboard-v4';
+  const key = 'chalkboard-v5';
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
   c.width = 1536;
   c.height = 768;
   const ctx = c.getContext('2d')!;
 
-  ctx.fillStyle = '#18221c';
+  ctx.fillStyle = '#17211b';
   ctx.fillRect(0, 0, 1536, 768);
 
   let s = 91;
@@ -214,30 +214,30 @@ export function makeChalkboardTexture(): THREE.CanvasTexture {
     return s / 2147483647;
   };
 
-  // Horizontal brushed-eraser smudges masked safely inside slate columns
+  // Horizontal brushed-eraser smudges masked inside slate columns
   const wipeRegions = [
     { x0: 56, y0: 295, w: 360, h: 90 },
     { x0: 560, y0: 360, w: 370, h: 100 },
     { x0: 1085, y0: 385, w: 340, h: 76 },
   ];
   for (const reg of wipeRegions) {
-    for (let k = 0; k < 260; k++) {
+    for (let k = 0; k < 280; k++) {
       const sy = reg.y0 + rand() * reg.h;
       const sx = reg.x0 + rand() * (reg.w * 0.65);
       const sw = 24 + rand() * 110;
-      ctx.fillStyle = `rgba(237, 232, 221, ${(0.008 + rand() * 0.018).toFixed(3)})`;
+      ctx.fillStyle = `rgba(237, 232, 221, ${(0.01 + rand() * 0.022).toFixed(3)})`;
       ctx.fillRect(sx, sy, sw, 1.8);
     }
   }
 
-  for (let i = 0; i < 4600; i++) {
+  for (let i = 0; i < 4800; i++) {
     const x = rand() * 1536;
     const y = Math.pow(rand(), 0.72) * 768;
-    ctx.fillStyle = `rgba(237, 232, 221, ${(0.014 + rand() * 0.042).toFixed(3)})`;
+    ctx.fillStyle = `rgba(237, 232, 221, ${(0.015 + rand() * 0.045).toFixed(3)})`;
     ctx.fillRect(x, y, 1.6, 1.6);
   }
 
-  ctx.strokeStyle = 'rgba(237, 232, 221, 0.14)';
+  ctx.strokeStyle = 'rgba(237, 232, 221, 0.16)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(510, 48);
@@ -246,33 +246,33 @@ export function makeChalkboardTexture(): THREE.CanvasTexture {
   ctx.lineTo(1024, 720);
   ctx.stroke();
 
-  const drawChalkLine = (text: string, x: number, y: number, opacity: number, font: string, angleDeg = -0.4) => {
+  const drawChalkLine = (text: string, x: number, y: number, opacity: number, font: string, angleDeg = -0.5) => {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate((angleDeg * Math.PI) / 180);
-    // Faint dusty tooth underlay + hand-chalk primary stroke
-    ctx.fillStyle = 'rgba(237, 232, 221, 0.24)';
+    // Dry dusty chalk halo + handwritten stroke
+    ctx.fillStyle = 'rgba(237, 232, 221, 0.22)';
     ctx.font = font;
-    ctx.fillText(text, -1.2, 0.8);
+    ctx.fillText(text, -1.3, 1.0);
+    ctx.fillText(text, 0.9, -0.7);
     ctx.fillStyle = `rgba(237, 232, 221, ${opacity})`;
     ctx.fillText(text, 0, 0);
     ctx.restore();
   };
 
   const drawBlock = (x: number, title: string, lines: string[]) => {
-    drawChalkLine(title, x, 102, 0.86, 'italic 400 38px Georgia, "Inter", serif', -0.45);
-    ctx.strokeStyle = 'rgba(237, 232, 221, 0.34)';
-    ctx.lineWidth = 2.2;
+    drawChalkLine(title, x, 102, 0.88, '400 30px "Segoe Print", "Bradley Hand", "Chalkduster", cursive', -0.6);
+    ctx.strokeStyle = 'rgba(237, 232, 221, 0.36)';
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.moveTo(x - 2, 118);
-    ctx.lineTo(x + 195, 117.2);
-    ctx.lineTo(x + 388, 115.6);
+    ctx.quadraticCurveTo(x + 185, 115, x + 382, 119);
     ctx.stroke();
 
     lines.forEach((ln, idx) => {
-      const jit = -0.4 + (idx % 2 === 0 ? 0.12 : -0.1);
-      const dx = (idx % 3 - 1) * 2.5;
-      drawChalkLine(ln, x + dx, 186 + idx * 64, 0.85, '400 22px "Inter", Georgia, sans-serif', jit);
+      const jit = -0.55 + (idx % 2 === 0 ? 0.22 : -0.18);
+      const dx = (idx % 3 - 1) * 3.5;
+      drawChalkLine(ln, x + dx, 186 + idx * 66, 0.84, '400 20px "Segoe Print", "Bradley Hand", "Chalkduster", cursive', jit);
     });
   };
 
@@ -562,7 +562,7 @@ export function makeRackPlateTexture(group: SkillGroup, isActive: boolean): THRE
 
 // Section 1 + 4: Wall frames in Instrument Serif + Chivo Mono (high legibility across distances)
 export function makeFrameTexture(title: string, lines: string[], accent = '#d8a24a'): THREE.CanvasTexture {
-  const key = `frame-v3-${title}`;
+  const key = `frame-v4-${title}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
   c.width = 768;
@@ -575,23 +575,23 @@ export function makeFrameTexture(title: string, lines: string[], accent = '#d8a2
   ctx.lineWidth = 12;
   ctx.strokeRect(26, 26, 716, 908);
   ctx.fillStyle = accent;
-  ctx.fillRect(58, 72, 150, 7);
+  ctx.fillRect(48, 72, 150, 7);
 
   ctx.fillStyle = '#11100e';
-  ctx.font = '400 66px "Instrument Serif", Georgia, serif';
-  ctx.fillText(title, 58, 152);
+  ctx.font = '400 68px "Instrument Serif", Georgia, serif';
+  ctx.fillText(title, 48, 150);
 
-  ctx.fillStyle = '#1b1a17';
-  const fontSize = lines.length >= 7 ? 27 : 31;
-  const stepY = lines.length >= 7 ? 90 : 98;
+  ctx.fillStyle = '#151412';
+  const fontSize = lines.length >= 7 ? 32 : 36;
+  const stepY = lines.length >= 7 ? 94 : 104;
   ctx.font = `700 ${fontSize}px "Chivo Mono", monospace`;
-  lines.forEach((ln, i) => ctx.fillText(ln, 58, 248 + i * stepY));
+  lines.forEach((ln, i) => ctx.fillText(ln, 48, 248 + i * stepY));
   return finalizeTex(key, c);
 }
 
-// Rectilinear campus rooflines in muted warm grey-brown (zero scalloped cloud silhouettes)
+// Crisp daylight campus skyline & rectilinear roofs (replaces flat washed grey-beige)
 export function makeWindowExteriorTexture(isDay: boolean): THREE.CanvasTexture {
-  const key = `window-ext-v4-${isDay ? 'day' : 'night'}`;
+  const key = `window-ext-v5-${isDay ? 'day' : 'night'}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
   c.width = 512;
@@ -600,9 +600,9 @@ export function makeWindowExteriorTexture(isDay: boolean): THREE.CanvasTexture {
 
   const grad = ctx.createLinearGradient(0, 0, 0, 512);
   if (isDay) {
-    grad.addColorStop(0, '#9c978d');
-    grad.addColorStop(0.62, '#c0bab0');
-    grad.addColorStop(1, '#d6d0c6');
+    grad.addColorStop(0, '#7896b2');
+    grad.addColorStop(0.55, '#a8c0d4');
+    grad.addColorStop(1, '#d3dfe8');
   } else {
     grad.addColorStop(0, '#100f0d');
     grad.addColorStop(0.65, '#1d1b18');
@@ -622,29 +622,40 @@ export function makeWindowExteriorTexture(isDay: boolean): THREE.CanvasTexture {
     ctx.fill();
   }
 
-  // Far ridge roofline
-  ctx.fillStyle = isDay ? '#827c73' : '#181613';
-  ctx.fillRect(0, 386, 512, 126);
+  // Far ridge / campus hall silhouette
+  ctx.fillStyle = isDay ? '#566270' : '#181613';
+  ctx.fillRect(0, 382, 512, 130);
 
-  // Foreground campus hall gables & towers
-  ctx.fillStyle = isDay ? '#635d55' : '#12100e';
+  // Foreground campus gables & brick hall towers
+  ctx.fillStyle = isDay ? '#3c434d' : '#12100e';
   ctx.beginPath();
   ctx.moveTo(0, 422);
-  ctx.lineTo(28, 362);
-  ctx.lineTo(96, 362);
-  ctx.lineTo(124, 388);
-  ctx.lineTo(212, 388);
-  ctx.lineTo(212, 344);
-  ctx.lineTo(276, 318);
-  ctx.lineTo(340, 344);
-  ctx.lineTo(340, 384);
-  ctx.lineTo(418, 384);
-  ctx.lineTo(446, 354);
-  ctx.lineTo(512, 354);
+  ctx.lineTo(28, 356);
+  ctx.lineTo(96, 356);
+  ctx.lineTo(124, 386);
+  ctx.lineTo(212, 386);
+  ctx.lineTo(212, 338);
+  ctx.lineTo(276, 308);
+  ctx.lineTo(340, 338);
+  ctx.lineTo(340, 382);
+  ctx.lineTo(418, 382);
+  ctx.lineTo(446, 348);
+  ctx.lineTo(512, 348);
   ctx.lineTo(512, 512);
   ctx.lineTo(0, 512);
   ctx.closePath();
   ctx.fill();
+
+  if (isDay) {
+    // Crisp architectural sunlit window slits & limestone trim on campus gables
+    ctx.fillStyle = 'rgba(218, 228, 238, 0.42)';
+    for (let wx = 44; wx <= 80; wx += 18) ctx.fillRect(wx, 374, 8, 18);
+    for (let wx = 232; wx <= 316; wx += 22) {
+      ctx.fillRect(wx, 354, 10, 20);
+      ctx.fillRect(wx, 392, 10, 20);
+    }
+    for (let wx = 460; wx <= 496; wx += 18) ctx.fillRect(wx, 366, 8, 18);
+  }
 
   return finalizeTex(key, c);
 }

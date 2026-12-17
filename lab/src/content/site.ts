@@ -186,8 +186,8 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
     label: 'Skills',
     section: 'cs',
     preset: 'cs',
-    position: [3.22, 1.18, 0.28],
-    target: [2.98, 0.86, -1.86],
+    position: [3.28, 1.05, 0.72],
+    target: [2.98, 0.78, -1.86],
     minDist: 1.35,
     maxDist: 3.35,
     hotspotPos: [3.02, 1.68, -1.86],
@@ -328,7 +328,15 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
 };
 
-// Unified 01..11 Index & Tour sequence (01..09 presets + 10 Skills + 11 Education)
+// Focused 5-stop Recruiter cut for fast walkthroughs + full 11-stop lab sequence
+export const RECRUITER_TOUR_ORDER: ObjectKey[] = [
+  'about-overview',
+  'experience-shelf',
+  'projects-table',
+  'cs-rack',
+  'front-desk',
+];
+
 export const TOUR_ORDER: ObjectKey[] = [
   'about-overview',
   'cs-terminal',
