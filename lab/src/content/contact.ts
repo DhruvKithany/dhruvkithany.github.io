@@ -34,13 +34,13 @@ EXPERIENCE
 Federated Hermes — Software Developer Intern, Enterprise Architecture (May 2026 – Aug 2026)
 • Built SIRIS multi-agent RAG assistant (Copilot Studio, Azure OpenAI/GPT-5.5, Entra ID, SharePoint, Dataverse) routing to 6 specialist agents with zero net-new access permissions, 165+ rubric eval cases across 5 suites, 20/20 Compliance PoC, and OneView Power BI governance report (2,500+ artifacts).
 
-AEPO Lab, Waisman Center — Undergraduate ML Researcher (Sept 2026 – Present)
+AEPO Lab, Waisman Center — Undergraduate ML Researcher (Sep 2026 – Present)
 • Built dual-pipeline speech-masking engine in BubbleMixer with PyTorch Dataset worker and asyncio + 8-task lookahead (1.5 -> 12 files/sec, ~17 MB memory); fit R mixed-effects models across 16 human subjects.
 
-IDiA Lab for Precision Medicine — Undergraduate ML Researcher (Sept 2026 – Present)
+IDiA Lab for Precision Medicine — Undergraduate ML Researcher (Sep 2026 – Present)
 • MRI stroke-lesion segmentation benchmarking nnU-Net v2, SwinUNETR, and prompted SAM on ISLES 2022 + SOOP with frozen patient-level splits and Docker training on CHTC (Dice, lesion-wise F1, HD95).
 
-Farm 2 Facts — Research Software Engineer (June 2026 – Oct 2026)
+Farm 2 Facts — Research Software Engineer (Jun 2026 – Oct 2026)
 • Backend infrastructure for open-source Ruby on Rails platform supporting 100+ specialty crop farmers across 5 states in an NSF/USDA consortium, USDA grant reporting, and Wisconsin Mesonet REST APIs.
 
 WISCURDS — Undergraduate Researcher & Chief Data Manager (Nov 2025 – Present)
@@ -53,7 +53,7 @@ PROJECTS
 • SIRIS: Multi-Agent RAG Assistant (6 specialist agents, 20/20 compliance, 165+ eval cases)
 • StackScope: C0 Bytecode VM & Visualizer (~525.3 MIPS, 45 opcodes, 96.4% coverage, 48/48 tests)
 • MindMesh: EEG Emotion Decoding (27 emotions, 88 subjects, 11,000+ trials, 30.83% Top-1)
-• Lumina: Vision Coaching HUD (468 facial + 33 skeletal landmarks, 30 FPS, sub-15ms)
+• Lumina: Vision Coaching HUD (468 facial + 33 skeletal landmarks, 30 FPS, <16ms)
 • LobSim: Rust Limit Order Book (10.6M msgs/s native, p50 100ns / p99 200ns, 98.4 KB WASM)
 • NanoInfer: C++20 GPT-2 124M (62.09 tok/s decode, 5.23x vs scalar)
 • BitCheckers: Bitboard PVS Engine (4.14M nodes/sec aggregate, 5.21M endgame)

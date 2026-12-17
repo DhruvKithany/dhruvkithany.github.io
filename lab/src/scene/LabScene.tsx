@@ -110,10 +110,12 @@ function NotebookMesh({
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);
+        useLabStore.getState().setHoveredTooltip({ text: orgShort });
         document.body.style.cursor = 'pointer';
       }}
       onPointerOut={() => {
         setHovered(false);
+        useLabStore.getState().setHoveredTooltip(null);
         document.body.style.cursor = 'auto';
       }}
       onClick={(e) => {
@@ -133,11 +135,6 @@ function NotebookMesh({
           <boxGeometry args={[0.01, 0.014, thickness * 0.92]} />
           <meshStandardMaterial color="#d8a24a" emissive="#d8a24a" emissiveIntensity={0.65} />
         </mesh>
-      )}
-      {hovered && (
-        <Html position={[0.18, 0.18, 0]} center style={{ pointerEvents: 'none' }}>
-          <div className="hover-tooltip">{orgShort}</div>
-        </Html>
       )}
     </group>
   );
@@ -202,10 +199,12 @@ function SpineMesh({
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);
+        useLabStore.getState().setHoveredTooltip({ text: `${String(indexNum).padStart(2, '0')} ${label.toUpperCase()}` });
         document.body.style.cursor = 'pointer';
       }}
       onPointerOut={() => {
         setHovered(false);
+        useLabStore.getState().setHoveredTooltip(null);
         document.body.style.cursor = 'auto';
       }}
       onClick={(e) => {
@@ -225,11 +224,6 @@ function SpineMesh({
           <boxGeometry args={[0.01, 0.014, dims[2] * 0.92]} />
           <meshStandardMaterial color="#d8a24a" emissive="#d8a24a" emissiveIntensity={0.65} />
         </mesh>
-      )}
-      {hovered && (
-        <Html position={[0.15, dims[1] / 2 + 0.06, 0]} center style={{ pointerEvents: 'none' }}>
-          <div className="hover-tooltip">{String(indexNum).padStart(2, '0')} {label.toUpperCase()}</div>
-        </Html>
       )}
     </group>
   );
@@ -296,6 +290,7 @@ export function LabScene() {
   const selectLab = useLabStore((s) => s.selectLab);
   const selectSkillGroup = useLabStore((s) => s.selectSkillGroup);
   const selectReflection = useLabStore((s) => s.selectReflection);
+  const setHoveredTooltip = useLabStore((s) => s.setHoveredTooltip);
   const activeObject = useLabStore((s) => s.activeObject);
   const activeRoleId = useLabStore((s) => s.activeRoleId);
   const activeLabId = useLabStore((s) => s.activeLabId);
@@ -306,14 +301,8 @@ export function LabScene() {
   const lightingPreset = useLabStore((s) => s.lightingPreset);
   const toggleLighting = useLabStore((s) => s.toggleLighting);
 
-  const [windowHovered, setWindowHovered] = useState(false);
-  const [stoolHovered, setStoolHovered] = useState(false);
-  const [hoveredSkillId, setHoveredSkillId] = useState<string | null>(null);
-  const [hoveredResearchId, setHoveredResearchId] = useState<string | null>(null);
   const [laptopHovered, setLaptopHovered] = useState(false);
   const [laptopFocused, setLaptopFocused] = useState(false);
-  const [personalHoveredId, setPersonalHoveredId] = useState<string | null>(null);
-  const [personalFocusedId, setPersonalFocusedId] = useState<string | null>(null);
   const [laptopPdfTex, setLaptopPdfTex] = useState<THREE.CanvasTexture | null>(null);
   const [clockTick, setClockTick] = useState(() => new Date());
   const [fontRev, setFontRev] = useState(0);
@@ -326,6 +315,7 @@ export function LabScene() {
       hoverShowRef.current = null;
     }
     activeHoverKeyRef.current = null;
+    setHoveredTooltip(null);
     document.body.style.cursor = 'auto';
   };
   const startDwellHover = (key: string, apply: () => void) => {
@@ -355,12 +345,7 @@ export function LabScene() {
 
   useEffect(() => {
     clearDwellHover();
-    setWindowHovered(false);
-    setStoolHovered(false);
-    setHoveredSkillId(null);
-    setHoveredResearchId(null);
     setLaptopHovered(false);
-    setPersonalHoveredId(null);
   }, [activeObject, cameraPreset, panelOpen]);
 
   // Single source of truth: render live Resume PDF page 1 directly onto the laptop texture
@@ -706,10 +691,10 @@ export function LabScene() {
       dayBouncePointRef.current.intensity = THREE.MathUtils.lerp(dayBouncePointRef.current.intensity, isDay ? 3.6 : 1.35, step);
     }
     if (deskLampLightRef.current) {
-      deskLampLightRef.current.intensity = THREE.MathUtils.lerp(deskLampLightRef.current.intensity, isDay ? 3.0 : 12.5, step);
+      deskLampLightRef.current.intensity = THREE.MathUtils.lerp(deskLampLightRef.current.intensity, isDay ? 0 : 12.5, step);
     }
     if (floorLampLightRef.current) {
-      floorLampLightRef.current.intensity = THREE.MathUtils.lerp(floorLampLightRef.current.intensity, isDay ? 2.4 : 10.5, step);
+      floorLampLightRef.current.intensity = THREE.MathUtils.lerp(floorLampLightRef.current.intensity, isDay ? 0 : 10.5, step);
     }
     if (statsSpotRef.current) {
       statsSpotRef.current.intensity = THREE.MathUtils.lerp(statsSpotRef.current.intensity, isDay ? 2.5 : 8.5, step);
@@ -847,7 +832,7 @@ export function LabScene() {
         castShadow
         shadowMapSize={512}
       />
-      <pointLight position={[2.12, 1.35, -1.36]} color="#ffb454" intensity={isDay ? 0.5 : 1.6} distance={2.2} decay={2} />
+      <pointLight position={[2.12, 1.35, -1.36]} color="#ffb454" intensity={isDay ? 0 : 1.6} distance={2.2} decay={2} />
 
       {/* Floor Lamp practical (Reading corner) */}
       <DirectedSpot
@@ -862,7 +847,7 @@ export function LabScene() {
         castShadow
         shadowMapSize={512}
       />
-      <pointLight position={[-2.95, 1.48, 2.05]} color="#ffc27a" intensity={isDay ? 0.4 : 1.5} distance={2.6} decay={2} />
+      <pointLight position={[-2.95, 1.48, 2.05]} color="#ffc27a" intensity={isDay ? 0 : 1.5} distance={2.6} decay={2} />
 
       {/* Stats Bench spot */}
       <DirectedSpot
@@ -1018,11 +1003,11 @@ export function LabScene() {
         position={[0.45, 1.65, -2.4]}
         onPointerOver={(e) => {
           e.stopPropagation();
-          setWindowHovered(true);
+          setHoveredTooltip({ text: isDay ? 'SWITCH TO NIGHT SHIFT' : 'SWITCH TO DAY SHIFT' });
           document.body.style.cursor = 'pointer';
         }}
         onPointerOut={() => {
-          setWindowHovered(false);
+          setHoveredTooltip(null);
           document.body.style.cursor = 'auto';
         }}
         onClick={(e) => {
@@ -1095,13 +1080,6 @@ export function LabScene() {
             </mesh>
           ))}
         </group>
-        {windowHovered && (
-          <Html position={[0, 0.6, 0.14]} center style={{ pointerEvents: 'none' }}>
-            <div className="hover-tooltip">
-              {isDay ? 'SWITCH TO NIGHT SHIFT' : 'SWITCH TO DAY SHIFT'}
-            </div>
-          </Html>
-        )}
       </group>
 
       {/* =================== WALL FRAMES (Education, Eagle Scout, Certs — unobstructed by cabinet) =================== */}
@@ -1249,7 +1227,6 @@ export function LabScene() {
         {/* 5 Clickable Lab Artifacts spread cleanly across y=0.816 tabletop */}
         {researchArtifacts.map((art) => {
           const isSelected = activeObject === 'research-bench' && activeLabId === art.labId;
-          const isHovered = hoveredResearchId === art.labId;
           return (
             <group
               key={art.labId}
@@ -1257,11 +1234,10 @@ export function LabScene() {
               rotation={[0, art.rotY, 0]}
               onPointerOver={(e) => {
                 e.stopPropagation();
-                startDwellHover(`research-${art.labId}`, () => setHoveredResearchId(art.labId));
+                startDwellHover(`research-${art.labId}`, () => setHoveredTooltip({ text: art.tooltip }));
               }}
               onPointerOut={() => {
                 clearDwellHover();
-                setHoveredResearchId((cur) => (cur === art.labId ? null : cur));
               }}
               onClick={(e) => {
                 e.stopPropagation();
@@ -1299,19 +1275,17 @@ export function LabScene() {
                   type="button"
                   className="scene-focus-target"
                   aria-label={art.tooltip}
-                  onFocus={() => setHoveredResearchId(art.labId)}
-                  onBlur={() => setHoveredResearchId((cur) => (cur === art.labId ? null : cur))}
+                  onFocus={(e) => {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    setHoveredTooltip({ text: art.tooltip, x: r.left, y: r.top });
+                  }}
+                  onBlur={() => setHoveredTooltip(null)}
                   onClick={(e) => {
                     e.stopPropagation();
                     selectLab(art.labId);
                   }}
                 />
               </Html>
-              {isHovered && (
-                <Html position={[0, art.size[1] / 2 + 0.09, 0]} center style={{ pointerEvents: 'none' }}>
-                  <div className="hover-tooltip">{art.tooltip}</div>
-                </Html>
-              )}
             </group>
           );
         })}
@@ -1374,7 +1348,7 @@ export function LabScene() {
             targetHeight={1.6}
             position={[0.45, 0, 1.02]}
             overrides={[
-              { match: 'light', color: '#fff3d6', emissive: '#ffc27a', emissiveIntensity: isDay ? 0.25 : 1.0 },
+              { match: 'light', color: '#fff3d6', emissive: '#ffc27a', emissiveIntensity: isDay ? 0 : 1.0 },
               { match: 'metal', color: '#9aa0a6', metalness: 0.85, roughness: 0.38 },
               { match: 'grey', color: '#17181a', roughness: 0.4 },
             ]}
@@ -1425,12 +1399,13 @@ export function LabScene() {
           </RoundedBox>
         </group>
 
-        {/* Books #01 -> #20 clustered tightly left-to-right per shelf + brushed steel bookends (no floating gaps) */}
+        {/* Books #01 -> #20 clustered organically left-to-right + right-shelf horizontal book stacks & leaning volumes */}
         {bookSpecs.map(({ r, h, t, d, tilt, color }, i) => {
           const row = i < 7 ? 0 : i < 14 ? 1 : 2;
           const col = row === 0 ? i : row === 1 ? i - 7 : i - 14;
           const shelfTopY = row === 0 ? 1.576 : row === 1 ? 1.314 : 1.052;
-          const sz = row === 2 ? 0.32 - col * 0.058 : 0.33 - col * 0.056;
+          const clusterGap = col >= 4 ? -0.04 : 0;
+          const sz = (row === 2 ? 0.32 - col * 0.058 : 0.33 - col * 0.055) + clusterGap;
           return (
             <SpineMesh
               key={r.slug}
@@ -1440,17 +1415,27 @@ export function LabScene() {
               color={color}
               position={[0.02, shelfTopY + h / 2, sz]}
               dims={[d, h, t]}
-              tilt={tilt * 0.35}
+              tilt={col === 6 ? 0.14 : tilt * 0.42}
               selected={activeObject === 'reading-shelf' && activeReflectionSlug === r.slug}
               fontRev={fontRev}
               onSelect={() => selectReflection(r.slug)}
             />
           );
         })}
+        {/* Horizontal stacks filling right halves of Shelves 0 & 1 cleanly */}
+        <RoundedBox args={[0.15, 0.026, 0.2]} radius={0.004} position={[0.02, 1.589, -0.24]} rotation={[0, 0.05, 0]} castShadow receiveShadow>
+          <meshStandardMaterial color="#3c4654" roughness={0.88} />
+        </RoundedBox>
+        <RoundedBox args={[0.14, 0.024, 0.18]} radius={0.004} position={[0.02, 1.614, -0.24]} rotation={[0, -0.08, 0]} castShadow>
+          <meshStandardMaterial color="#5c2e35" roughness={0.88} />
+        </RoundedBox>
+        <RoundedBox args={[0.15, 0.028, 0.21]} radius={0.004} position={[0.02, 1.328, -0.25]} rotation={[0, -0.04, 0]} castShadow receiveShadow>
+          <meshStandardMaterial color="#2e4a3a" roughness={0.88} />
+        </RoundedBox>
         {[
-          { y: 1.576, z: -0.05 },
-          { y: 1.314, z: -0.05 },
-          { y: 1.052, z: -0.01 },
+          { y: 1.576, z: -0.09 },
+          { y: 1.314, z: -0.09 },
+          { y: 1.052, z: -0.05 },
         ].map((be, bi) => (
           <RoundedBox
             key={bi}
@@ -1493,7 +1478,6 @@ export function LabScene() {
             size: [0.37, 0.49] as [number, number],
           },
         ].map((p) => {
-          const showTip = personalHoveredId === p.id || personalFocusedId === p.id;
           return (
             <group key={p.id} position={p.pos} rotation={[p.rotX, Math.PI / 2, 0]}>
               {/* Off-white archival print sheet casting subtle wall shadow */}
@@ -1513,16 +1497,15 @@ export function LabScene() {
                   <meshStandardMaterial color="#e6dab8" transparent opacity={0.92} roughness={0.82} />
                 </mesh>
               ))}
-              {/* Single front raycast shield prevents tape-to-poster flicker and fires tooltip at 150ms */}
+              {/* Single front raycast shield prevents tape-to-poster flicker and fires cursor tooltip at 150ms */}
               <mesh
                 position={[0, 0, 0.012]}
                 onPointerOver={(e) => {
                   e.stopPropagation();
-                  startDwellHover(`personal-${p.id}`, () => setPersonalHoveredId(p.id));
+                  startDwellHover(`personal-${p.id}`, () => setHoveredTooltip({ text: p.tooltip }));
                 }}
                 onPointerOut={() => {
                   clearDwellHover();
-                  setPersonalHoveredId((cur) => (cur === p.id ? null : cur));
                 }}
               >
                 <planeGeometry args={[p.size[0] + 0.04, p.size[1] + 0.04]} />
@@ -1533,15 +1516,13 @@ export function LabScene() {
                   type="button"
                   className="scene-focus-target"
                   aria-label={p.tooltip}
-                  onFocus={() => setPersonalFocusedId(p.id)}
-                  onBlur={() => setPersonalFocusedId((cur) => (cur === p.id ? null : cur))}
+                  onFocus={(e) => {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    setHoveredTooltip({ text: p.tooltip, x: r.left, y: r.top });
+                  }}
+                  onBlur={() => setHoveredTooltip(null)}
                 />
               </Html>
-              {showTip && (
-                <Html position={[0, p.size[1] / 2 + 0.06, 0.02]} center style={{ pointerEvents: 'none' }}>
-                  <div className="hover-tooltip">{p.tooltip}</div>
-                </Html>
-              )}
             </group>
           );
         })}
@@ -1576,11 +1557,10 @@ export function LabScene() {
             position={[0, 0.02, 0.036]}
             onPointerOver={(e) => {
               e.stopPropagation();
-              startDwellHover('personal-jersey-carr', () => setPersonalHoveredId('jersey-carr'));
+              startDwellHover('personal-jersey-carr', () => setHoveredTooltip({ text: 'Derek Carr — Raiders 4' }));
             }}
             onPointerOut={() => {
               clearDwellHover();
-              setPersonalHoveredId((cur) => (cur === 'jersey-carr' ? null : cur));
             }}
           >
             <planeGeometry args={[0.58, 0.72]} />
@@ -1591,15 +1571,13 @@ export function LabScene() {
               type="button"
               className="scene-focus-target"
               aria-label="Derek Carr — Raiders 4"
-              onFocus={() => setPersonalFocusedId('jersey-carr')}
-              onBlur={() => setPersonalFocusedId((cur) => (cur === 'jersey-carr' ? null : cur))}
+              onFocus={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                setHoveredTooltip({ text: 'Derek Carr — Raiders 4', x: r.left, y: r.top });
+              }}
+              onBlur={() => setHoveredTooltip(null)}
             />
           </Html>
-          {(personalHoveredId === 'jersey-carr' || personalFocusedId === 'jersey-carr') && (
-            <Html position={[0, 0.43, 0.04]} center style={{ pointerEvents: 'none' }}>
-              <div className="hover-tooltip">Derek Carr — Raiders 4</div>
-            </Html>
-          )}
         </group>
 
         {/* 3.5 J. Cole Vinyl Wall Shelf (4 typographic sleeves + partially protruding grooved disc) */}
@@ -1661,11 +1639,10 @@ export function LabScene() {
             position={[0.04, 0.18, 0.02]}
             onPointerOver={(e) => {
               e.stopPropagation();
-              startDwellHover('personal-vinyl-jcole', () => setPersonalHoveredId('vinyl-jcole'));
+              startDwellHover('personal-vinyl-jcole', () => setHoveredTooltip({ text: 'J. Cole — vinyl' }));
             }}
             onPointerOut={() => {
               clearDwellHover();
-              setPersonalHoveredId((cur) => (cur === 'vinyl-jcole' ? null : cur));
             }}
           >
             <boxGeometry args={[0.18, 0.44, 0.68]} />
@@ -1676,15 +1653,13 @@ export function LabScene() {
               type="button"
               className="scene-focus-target"
               aria-label="J. Cole — vinyl"
-              onFocus={() => setPersonalFocusedId('vinyl-jcole')}
-              onBlur={() => setPersonalFocusedId((cur) => (cur === 'vinyl-jcole' ? null : cur))}
+              onFocus={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                setHoveredTooltip({ text: 'J. Cole — vinyl', x: r.left, y: r.top });
+              }}
+              onBlur={() => setHoveredTooltip(null)}
             />
           </Html>
-          {(personalHoveredId === 'vinyl-jcole' || personalFocusedId === 'vinyl-jcole') && (
-            <Html position={[0.04, 0.42, 0]} center style={{ pointerEvents: 'none' }}>
-              <div className="hover-tooltip">J. Cole — vinyl</div>
-            </Html>
-          )}
         </group>
       </group>
 
@@ -1810,6 +1785,11 @@ export function LabScene() {
             defaultColor="#e8e0cc"
             defaultRoughness={0.42}
           />
+          {/* Subtle scroll-wheel ring & split-button dark seam */}
+          <mesh position={[-0.155, 0.924, 0.34]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.0045, 0.0045, 0.006, 12]} />
+            <meshStandardMaterial color="#18191d" roughness={0.6} />
+          </mesh>
           <mesh position={[-0.08, 0.903, 0.33]} rotation={[0, -0.12, Math.PI / 2]} castShadow>
             <cylinderGeometry args={[0.0024, 0.0024, 0.16, 8]} />
             <meshStandardMaterial color="#18191d" roughness={0.75} />
@@ -1820,7 +1800,7 @@ export function LabScene() {
             position={[0.04, 0.9, 0.62]}
             rotation={[0, -2.55, 0]}
             overrides={[
-              { match: 'white', color: '#fff3d6', emissive: '#ffb454', emissiveIntensity: isDay ? 0.3 : 1.0 },
+              { match: 'white', color: '#fff3d6', emissive: '#ffb454', emissiveIntensity: isDay ? 0 : 1.0 },
               { match: 'metal', color: '#9aa0a6', metalness: 0.85, roughness: 0.35 },
               { match: 'black', color: '#e8e0cc', roughness: 0.45 },
             ]}
@@ -1841,11 +1821,11 @@ export function LabScene() {
           position={[-0.78, 0, 0.08]}
           onPointerOver={(e) => {
             e.stopPropagation();
-            setStoolHovered(true);
+            setHoveredTooltip({ text: 'SIT AT TERMINAL' });
             document.body.style.cursor = 'pointer';
           }}
           onPointerOut={() => {
-            setStoolHovered(false);
+            setHoveredTooltip(null);
             document.body.style.cursor = 'auto';
           }}
           onClick={(e) => {
@@ -1877,11 +1857,6 @@ export function LabScene() {
             <cylinderGeometry args={[0.21, 0.21, 0.68, 12]} />
             <meshBasicMaterial transparent opacity={0} depthWrite={false} />
           </mesh>
-          {stoolHovered && (
-            <Html position={[0, 0.78, 0]} center style={{ pointerEvents: 'none' }}>
-              <div className="hover-tooltip">SIT AT TERMINAL</div>
-            </Html>
-          )}
         </group>
       </group>
 
@@ -1912,11 +1887,11 @@ export function LabScene() {
               position={[-0.322, py, 0]}
               onPointerOver={(e) => {
                 e.stopPropagation();
-                setHoveredSkillId(grp.id);
+                setHoveredTooltip({ text: grp.rackLabel });
                 document.body.style.cursor = 'pointer';
               }}
               onPointerOut={() => {
-                setHoveredSkillId(null);
+                setHoveredTooltip(null);
                 document.body.style.cursor = 'auto';
               }}
               onClick={(e) => {
@@ -1928,7 +1903,7 @@ export function LabScene() {
                 <planeGeometry args={[0.48, 0.24]} />
                 <meshStandardMaterial map={rackPlateTextures[gi]} roughness={0.45} metalness={0.4} />
               </mesh>
-              <RoundedBox args={[0.018, 0.014, 0.09]} radius={0.002} position={[0.002, 0, -0.18]} castShadow>
+              <RoundedBox args={[0.018, 0.012, 0.11]} radius={0.002} position={[0.002, 0.078, 0.07]} castShadow>
                 <meshStandardMaterial color="#9aa0a6" metalness={0.85} roughness={0.32} />
               </RoundedBox>
               <mesh position={[-0.002, 0, 0.2]}>
@@ -1937,16 +1912,11 @@ export function LabScene() {
                   ref={(el) => {
                     rackLedsRef.current[gi] = el;
                   }}
-                  color={isGroupSelected ? '#d8a24a' : '#6f6a60'}
-                  emissive={isGroupSelected ? '#d8a24a' : '#6f6a60'}
+                  color={isGroupSelected ? '#d8d2c4' : '#6f6a60'}
+                  emissive={isGroupSelected ? '#d8d2c4' : '#6f6a60'}
                   emissiveIntensity={isGroupSelected ? 0.95 : 0.25}
                 />
               </mesh>
-              {hoveredSkillId === grp.id && (
-                <Html position={[-0.14, 0.14, 0]} center style={{ pointerEvents: 'none' }}>
-                  <div className="hover-tooltip">{grp.rackLabel}</div>
-                </Html>
-              )}
             </group>
           );
         })}
@@ -1983,20 +1953,47 @@ export function LabScene() {
         <RoundedBox args={[0.04, 0.04, 0.98]} radius={0.005} position={[0, 0.18, 0]} castShadow>
           <meshStandardMaterial map={steelTex} metalness={0.78} roughness={0.42} />
         </RoundedBox>
-        {/* Tilted walnut drafting top */}
+        {/* Tilted walnut drafting top dressed with twin regression plots, brass paperweights, set-square, and drafting instruments */}
         <group position={[0, 0.95, 0]} rotation={[0, 0, 0.24]}>
           <RoundedBox args={[0.85, 0.04, 1.2]} radius={0.01} castShadow receiveShadow>
             <meshStandardMaterial map={woodTex} roughness={0.65} />
           </RoundedBox>
-          {/* N9: Paper plot sheet flush on drafting top (top=0.020) */}
-          <mesh position={[0.04, 0.021, -0.06]} rotation={[-Math.PI / 2, 0, -Math.PI / 2]} receiveShadow>
-            <planeGeometry args={[0.68, 0.56]} />
+          {/* Primary EFA statistical plot sheet */}
+          <mesh position={[0.04, 0.021, -0.18]} rotation={[-Math.PI / 2, 0, -Math.PI / 2]} receiveShadow>
+            <planeGeometry args={[0.56, 0.56]} />
             <meshStandardMaterial map={statsTex} roughness={0.9} />
           </mesh>
-          {/* Parallel rule bar cleanly resting on board */}
+          {/* Secondary reference distribution plot sheet angled right */}
+          <mesh position={[0.08, 0.022, 0.3]} rotation={[-Math.PI / 2, 0, -Math.PI / 2 + 0.09]} receiveShadow>
+            <planeGeometry args={[0.36, 0.42]} />
+            <meshStandardMaterial map={plotterTex} roughness={0.9} />
+          </mesh>
+          {/* Brass paperweights holding chart corners flush */}
+          <mesh position={[-0.18, 0.027, -0.4]} castShadow>
+            <cylinderGeometry args={[0.016, 0.016, 0.012, 16]} />
+            <meshStandardMaterial color="#b3883b" metalness={0.8} roughness={0.3} />
+          </mesh>
+          <mesh position={[0.26, 0.027, 0.44]} castShadow>
+            <cylinderGeometry args={[0.016, 0.016, 0.012, 16]} />
+            <meshStandardMaterial color="#b3883b" metalness={0.8} roughness={0.3} />
+          </mesh>
+          {/* Parallel rule bar cleanly resting on board + brushed-steel drafting triangle */}
           <RoundedBox args={[0.036, 0.018, 1.18]} radius={0.003} position={[-0.3, 0.029, 0]} castShadow>
             <meshStandardMaterial color="#9aa0a6" metalness={0.85} roughness={0.35} />
           </RoundedBox>
+          <RoundedBox args={[0.18, 0.008, 0.018]} radius={0.002} position={[-0.16, 0.025, 0.14]} rotation={[0, 0.78, 0]} castShadow>
+            <meshStandardMaterial color="#c4c8ce" metalness={0.82} roughness={0.32} />
+          </RoundedBox>
+          {/* Walnut pencil trough + 3 drafting pencils & scale rule */}
+          <RoundedBox args={[0.06, 0.016, 0.24]} radius={0.003} position={[0.34, 0.028, -0.26]} castShadow>
+            <meshStandardMaterial color="#3c2b20" roughness={0.72} />
+          </RoundedBox>
+          {[-0.31, -0.26, -0.21].map((pz, pi) => (
+            <mesh key={pi} position={[0.34, 0.038, pz]} rotation={[0, 0.06 * (pi - 1), Math.PI / 2]} castShadow>
+              <cylinderGeometry args={[0.0035, 0.0035, 0.16, 8]} />
+              <meshStandardMaterial color={pi === 1 ? '#d8a24a' : '#26282e'} roughness={0.5} />
+            </mesh>
+          ))}
           {/* Grounded Stats placard with wood kickstand */}
           <group position={[-0.25, 0.066, 0.42]} rotation={[0, -Math.PI / 2, 0]}>
             <RoundedBox args={[0.24, 0.11, 0.01]} radius={0.003} rotation={[-0.45, 0, 0]} castShadow>
@@ -2141,7 +2138,10 @@ export function LabScene() {
             position={[0, 0.14, -0.02]}
             onPointerOver={(e) => {
               e.stopPropagation();
-              startDwellHover('resume-laptop', () => setLaptopHovered(true));
+              startDwellHover('resume-laptop', () => {
+                setLaptopHovered(true);
+                setHoveredTooltip({ text: 'Resume — PDF' });
+              });
             }}
             onPointerOut={() => {
               clearDwellHover();
@@ -2196,19 +2196,21 @@ export function LabScene() {
               type="button"
               className="scene-focus-target"
               aria-label="Open resume"
-              onFocus={() => setLaptopFocused(true)}
-              onBlur={() => setLaptopFocused(false)}
+              onFocus={(e) => {
+                setLaptopFocused(true);
+                const r = e.currentTarget.getBoundingClientRect();
+                setHoveredTooltip({ text: 'Resume — PDF', x: r.left, y: r.top });
+              }}
+              onBlur={() => {
+                setLaptopFocused(false);
+                setHoveredTooltip(null);
+              }}
               onClick={(e) => {
                 e.stopPropagation();
                 selectObject('resume-clipboard');
               }}
             />
           </Html>
-          {(laptopHovered || laptopFocused) && (
-            <Html position={[0, 0.32, -0.08]} center style={{ pointerEvents: 'none' }}>
-              <div className="hover-tooltip">Resume — PDF</div>
-            </Html>
-          )}
         </group>
 
         {/* N9 + B9: Connectome hemispheres resting on brass cup + spinal stem flush to desk y=1.050 */}

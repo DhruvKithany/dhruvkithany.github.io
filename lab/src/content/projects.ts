@@ -96,7 +96,7 @@ export const PROJECTS: Project[] = [
       { value: '~525.3 MIPS', label: 'Interpreter throughput', context: '15M ops in 28.55 ms (-O2)' },
       { value: '45', label: 'Bytecode opcodes', context: 'Calls, locals, bounds-checked heap' },
       { value: '96.4%', label: 'Line coverage', context: '48/48 automated suites passing' },
-      { value: '3.58x', label: 'O0 -> O2 speedup', context: '+72.1% faster runtime (-O2 vs -O0)' },
+      { value: '3.58x', label: 'O0 -> O2 speedup', context: '-72.1% runtime (-O2 vs -O0)' },
     ],
     benchmarkTable: {
       caption: 'MinGW GCC i7-12700H median of 15 runs (Baseline = Switch / -O0)',

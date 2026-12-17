@@ -218,11 +218,29 @@ def build_home():
 
             <div class="compact-exp-item">
               <div class="compact-exp-header">
+                <div class="compact-exp-org-head"><span class="neural-anchor" data-node-id="exp-aepo" data-layer="2" data-section="executive" data-date="Sep 2026 – Present"></span>AEPO Lab, Waisman Center (PI: Dr. Bobby Gibbs), Madison, WI</div>
+                <div class="compact-exp-dates">Sep 2026 – Present</div>
+              </div>
+              <div class="compact-exp-role-sub">Undergraduate ML Researcher</div>
+              <p class="compact-exp-line">Built an asyncio dual-pipeline speech-masking engine in BubbleMixer raising synthesis throughput 8x to 12 files/s.</p>
+            </div>
+
+            <div class="compact-exp-item">
+              <div class="compact-exp-header">
                 <div class="compact-exp-org-head">IDiA Lab, Precision Medicine (PI: Dr. Pallavi Tiwari), Madison, WI</div>
-                <div class="compact-exp-dates">Sept 2026 – Present</div>
+                <div class="compact-exp-dates">Sep 2026 – Present</div>
               </div>
               <div class="compact-exp-role-sub">Undergraduate ML Researcher</div>
               <p class="compact-exp-line">Developing deep-learning MRI stroke-lesion segmentation pipelines benchmarking nnU-Net v2, SwinUNETR, and SAM on CHTC.</p>
+            </div>
+
+            <div class="compact-exp-item">
+              <div class="compact-exp-header">
+                <div class="compact-exp-org-head">Farm 2 Facts (Advisor: Dr. Morales), Madison, WI</div>
+                <div class="compact-exp-dates">Jun 2026 – Oct 2026</div>
+              </div>
+              <div class="compact-exp-role-sub">Research Software Engineer</div>
+              <p class="compact-exp-line">Developed Rails backend infrastructure and Wisconsin Mesonet REST APIs for 100+ specialty crop farmers across 5 states.</p>
             </div>
 
             <div class="compact-exp-item">
@@ -232,24 +250,6 @@ def build_home():
               </div>
               <div class="compact-exp-role-sub">Chief Data Manager &amp; Principal Architect</div>
               <p class="compact-exp-line">Architected automated cleansing, NaN audit, and inventory pipelines across 133,000+ survey data cells.</p>
-            </div>
-
-            <div class="compact-exp-item">
-              <div class="compact-exp-header">
-                <div class="compact-exp-org-head"><span class="neural-anchor" data-node-id="exp-aepo" data-layer="2" data-section="executive" data-date="Sept 2026 – Present"></span>AEPO Lab, Waisman Center (PI: Dr. Bobby Gibbs), Madison, WI</div>
-                <div class="compact-exp-dates">Sept 2026 – Present</div>
-              </div>
-              <div class="compact-exp-role-sub">Undergraduate ML Researcher</div>
-              <p class="compact-exp-line">Built an asyncio dual-pipeline speech-masking engine in BubbleMixer raising synthesis throughput 8x to 12 files/s.</p>
-            </div>
-
-            <div class="compact-exp-item">
-              <div class="compact-exp-header">
-                <div class="compact-exp-org-head">Farm 2 Facts (Advisor: Dr. Morales), Madison, WI</div>
-                <div class="compact-exp-dates">June 2026 – Oct 2026</div>
-              </div>
-              <div class="compact-exp-role-sub">Research Software Engineer</div>
-              <p class="compact-exp-line">Developed Rails backend infrastructure and Wisconsin Mesonet REST APIs for 100+ specialty crop farmers across 5 states.</p>
             </div>
 
             <div class="compact-exp-item">
@@ -997,7 +997,7 @@ def build_projects_page():
               <div class="editorial-project-main">
                 <span class="neural-anchor" data-node-id="proj-lumina" data-layer="4" data-section="compute" data-date="2024"></span>
                 <h3 class="editorial-project-title">Lumina: Real-Time Presentation Coaching HUD</h3>
-                <p class="editorial-project-outcome">Real-time computer vision pipeline tracking 468 3D facial landmarks and 33 skeletal points at 30 FPS with sub-15ms latency for presenter feedback.</p>
+                <p class="editorial-project-outcome">Real-time computer vision pipeline tracking 468 3D facial landmarks and 33 skeletal points at 30 FPS (&lt;16ms HUD tick) for presenter feedback.</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/lumina_preview.webp" alt="Lumina facial landmark mesh and presenter coaching HUD interface" class="editorial-project-thumb" width="480" height="300" loading="eager">

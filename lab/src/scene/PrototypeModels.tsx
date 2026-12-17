@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Html, RoundedBox } from '@react-three/drei';
+import { RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { Project } from '../content/types';
 import { useLabStore } from '../store/useLabStore';
@@ -16,6 +16,7 @@ function PrototypeMesh({
   isSelected: boolean;
 }) {
   const selectProject = useLabStore((s) => s.selectProject);
+  const setHoveredTooltip = useLabStore((s) => s.setHoveredTooltip);
   const activeObject = useLabStore((s) => s.activeObject);
   const cameraPreset = useLabStore((s) => s.cameraPreset);
   const panelOpen = useLabStore((s) => s.panelOpen);
@@ -29,7 +30,7 @@ function PrototypeMesh({
     document.body.style.cursor = 'auto';
   }, [activeObject, cameraPreset, panelOpen]);
 
-  const shortName = project.name.split(':')[0];
+  const shortName = project.id === 'defensive-predictor' ? 'Pre-Snap' : project.name.split(':')[0];
   const placardTex = useMemo(
     () => makePlacardTexture(shortName, project.placardMetric, Boolean(project.inDevelopment)),
     [shortName, project.placardMetric, project.inDevelopment]
@@ -307,10 +308,12 @@ function PrototypeMesh({
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);
+        setHoveredTooltip({ text: shortName });
         document.body.style.cursor = 'pointer';
       }}
       onPointerOut={() => {
         setHovered(false);
+        setHoveredTooltip(null);
         document.body.style.cursor = 'auto';
       }}
       onClick={(e) => {
@@ -347,13 +350,6 @@ function PrototypeMesh({
       <RoundedBox args={[0.12, 0.018, 0.02]} radius={0.002} position={[0, 0.009, 0.18]} castShadow>
         <meshStandardMaterial color="#2b241d" roughness={0.7} />
       </RoundedBox>
-
-      {/* Hover name tooltip */}
-      {hovered && (
-        <Html position={[0, 0.22, 0]} center style={{ pointerEvents: 'none' }}>
-          <div className="hover-tooltip">{shortName}</div>
-        </Html>
-      )}
     </group>
   );
 }

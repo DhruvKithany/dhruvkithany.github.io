@@ -436,7 +436,7 @@ export function DetailPanel() {
       break;
     }
 
-    case 'cs-rack': {
+      case 'cs-rack': {
       eyebrow = SKILLS.eyebrow;
       heading = SKILLS.heading;
       body = (
@@ -450,7 +450,13 @@ export function DetailPanel() {
                 className={`skills-ledger-row ${activeSkillGroupId === grp.id ? 'is-active' : ''}`}
               >
                 <div className="skills-ledger-cat">{grp.rackLabel}</div>
-                <div className="skills-ledger-items">{grp.items.join(' · ')}</div>
+                <div className="skills-ledger-grid">
+                  {grp.items.map((item) => (
+                    <span key={item} className="skills-ledger-token">
+                      {item}
+                    </span>
+                  ))}
+                </div>
               </div>
             ))}
           </div>
@@ -990,7 +996,7 @@ export function DetailPanel() {
 
   return (
     <aside
-      className={`detail-panel ${isWide ? 'wide' : ''}`}
+      className={`detail-panel ${isWide ? 'wide' : ''} ${tourActive ? 'tour-active' : ''}`}
       role="dialog"
       aria-label={heading}
     >
@@ -1012,7 +1018,7 @@ export function DetailPanel() {
       {activeObject === 'projects-table' && (
         <nav className="panel-sticky-tabs" role="tablist" aria-label="Switch prototype project">
           {PROJECTS.map((p, i) => {
-            const shortName = p.name.split(':')[0].replace('Pre-Snap ', '');
+            const shortName = p.id === 'defensive-predictor' ? 'Pre-Snap' : p.name.split(':')[0];
             return (
               <button
                 key={p.id}

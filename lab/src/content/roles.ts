@@ -39,7 +39,7 @@ export const ROLES: Role[] = [
     orgShort: 'AEPO LAB',
     title: 'Undergraduate ML Researcher',
     location: 'Madison, WI',
-    dates: 'Sept 2026 – Present',
+    dates: 'Sep 2026 – Present',
     paragraphs: [
       'Built a dual-pipeline speech-masking engine in BubbleMixer combining LibriSpeech speech-in-speech masking with bubble noise and a PyTorch Dataset-compatible worker.',
       'Parallelized synthesis with asyncio and an 8-task lookahead generator (up from 1.5 files/s baseline) and fit R mixed-effects models across a 10-figure study deck.',
@@ -65,7 +65,7 @@ export const ROLES: Role[] = [
     orgShort: 'IDIA LAB',
     title: 'Undergraduate ML Researcher',
     location: 'Madison, WI',
-    dates: 'Sept 2026 – Present',
+    dates: 'Sep 2026 – Present',
     paragraphs: [
       'Developing MRI stroke-lesion segmentation pipelines benchmarking nnU-Net v2, SwinUNETR, and prompted SAM across ISLES 2022 and SOOP.',
       'Enforces frozen patient-level splits and a locked UW holdout, running reproducible Docker-based training on CHTC with Dice, lesion-wise F1, and HD95 evaluation.',
@@ -91,7 +91,7 @@ export const ROLES: Role[] = [
     orgShort: 'FARM 2 FACTS',
     title: 'Research Software Engineer',
     location: 'Madison, WI',
-    dates: 'June 2026 – Oct 2026',
+    dates: 'Jun 2026 – Oct 2026',
     paragraphs: [
       'Developed backend infrastructure for an open-source Ruby on Rails web platform serving specialty crop growers across an NSF/USDA multi-institutional consortium.',
       'Streamlined USDA grant reporting workflows and integrated Wisconsin Mesonet weather REST APIs.',

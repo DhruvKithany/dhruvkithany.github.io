@@ -36,14 +36,19 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
   }, [applyHash, setEntered, caps.webglAvailable, loaderForced]);
 
   useEffect(() => {
-    if (caps.prefersReducedMotion || isGateActive) {
+    if (caps.prefersReducedMotion && !isGateActive && !entered) {
+      setVisibleLines(BOOT_LINES.length);
+      const t = window.setTimeout(() => setEntered(true), 600);
+      return () => window.clearTimeout(t);
+    }
+    if (isGateActive) {
       setVisibleLines(BOOT_LINES.length);
       return;
     }
     if (visibleLines >= BOOT_LINES.length) return;
     const t = setTimeout(() => setVisibleLines((v) => v + 1), 130);
     return () => clearTimeout(t);
-  }, [visibleLines, caps.prefersReducedMotion, isGateActive]);
+  }, [visibleLines, caps.prefersReducedMotion, isGateActive, entered, setEntered]);
 
   const ready = visibleLines >= BOOT_LINES.length;
   const pct = Math.round((visibleLines / BOOT_LINES.length) * 100);
@@ -88,95 +93,106 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
           <div className="loader-eyebrow">DHRUV KITHANY — CS · STATS · MATH (DEC 2027)</div>
           <h1 className="loader-title">Research Lab</h1>
         </div>
-        {BOOT_LINES.slice(0, visibleLines).map((line, i) => (
-          <div key={i} className={`loader-line ${line.endsWith('ok') ? 'ok' : ''}`}>
-            {line}
-          </div>
-        ))}
-
-        {caps.prefersReducedMotion && !isGateActive && (
-          <div className="loader-reduced-note">Reduced motion enabled — instant load</div>
-        )}
-
-        <div className="loader-progress-row">
-          <div
-            className="loader-bar-track"
-            role="progressbar"
-            aria-label="Asset loading progress"
-            aria-valuenow={pct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div className="loader-bar-fill" style={{ width: `${pct}%` }} />
-          </div>
-          <span className="loader-pct">{pct}%</span>
-        </div>
-
-        {isGateActive ? (
-          <div className="loader-gate-section" role="region" aria-label="Fallback options">
-            <div className="loader-role-line">
-              UW–Madison &apos;27 · B.S. CS, Statistics &amp; Mathematics · Systems &amp; ML Researcher
-            </div>
-            <p className="gate-reason">{caps.gateReason}</p>
-            <div className="ledger-actions">
-              {caps.webglAvailable && (
-                <button
-                  type="button"
-                  className="ledger-action-row ledger-action-primary loader-enter-btn"
-                  onClick={handleEnter}
-                  aria-label="Dhruv Kithany's research lab — press Enter to start"
-                >
-                  <span className="ledger-row-num">01</span>
-                  <span className="ledger-row-label">Enter Research Lab</span>
-                  <span className="ledger-row-arrow" aria-hidden="true">→</span>
-                </button>
-              )}
-              <a className="ledger-action-row" href={SITE.classicViewUrl}>
-                <span className="ledger-row-num">{caps.webglAvailable ? '02' : '01'}</span>
-                <span className="ledger-row-label">Classic 2D portfolio</span>
-                <span className="ledger-row-arrow" aria-hidden="true">↗</span>
-              </a>
-              <a
-                className="ledger-action-row"
-                href={SITE.resumeLocalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span className="ledger-row-num">{caps.webglAvailable ? '03' : '02'}</span>
-                <span className="ledger-row-label">Resume PDF</span>
-                <span className="ledger-row-arrow" aria-hidden="true">↗</span>
-              </a>
-              <a className="ledger-action-row" href={`mailto:${CONTACT.email}`}>
-                <span className="ledger-row-num">{caps.webglAvailable ? '04' : '03'}</span>
-                <span className="ledger-row-label">Email — {CONTACT.email}</span>
-                <span className="ledger-row-arrow" aria-hidden="true">→</span>
-              </a>
-            </div>
-          </div>
+        {caps.prefersReducedMotion && !isGateActive ? (
+          <>
+            <button
+              type="button"
+              className="loader-reduced-single loader-enter-btn"
+              onClick={handleEnter}
+              aria-label="Enter Research Lab"
+            >
+              {`${RESEARCH_LABS.length} labs · ${ROLES.length} roles · ${PROJECTS.length} projects · ${REFLECTIONS.length} books — Enter`}
+            </button>
+          </>
         ) : (
-          <div className="ledger-actions">
-            {ready ? (
-              <button
-                type="button"
-                className="ledger-action-row ledger-action-primary loader-enter-btn"
-                onClick={handleEnter}
-                aria-label="Dhruv Kithany's research lab — press Enter to start"
+          <>
+            {BOOT_LINES.slice(0, visibleLines).map((line, i) => (
+              <div key={i} className={`loader-line ${line.endsWith('ok') ? 'ok' : ''}`}>
+                {line}
+              </div>
+            ))}
+
+            <div className="loader-progress-row">
+              <div
+                className="loader-bar-track"
+                role="progressbar"
+                aria-label="Asset loading progress"
+                aria-valuenow={pct}
+                aria-valuemin={0}
+                aria-valuemax={100}
               >
-                <span className="ledger-row-num">01</span>
-                <span className="ledger-row-label">Enter Research Lab</span>
-                <span className="ledger-row-arrow" aria-hidden="true">→</span>
-              </button>
+                <div className="loader-bar-fill" style={{ width: `${pct}%` }} />
+              </div>
+              <span className="loader-pct">{pct}%</span>
+            </div>
+
+            {isGateActive ? (
+              <div className="loader-gate-section" role="region" aria-label="Fallback options">
+                <div className="loader-role-line">
+                  UW–Madison &apos;27 · B.S. CS, Statistics &amp; Mathematics · Systems &amp; ML Researcher
+                </div>
+                <p className="gate-reason">{caps.gateReason}</p>
+                <div className="ledger-actions">
+                  {caps.webglAvailable && (
+                    <button
+                      type="button"
+                      className="ledger-action-row ledger-action-primary loader-enter-btn"
+                      onClick={handleEnter}
+                      aria-label="Dhruv Kithany's research lab — press Enter to start"
+                    >
+                      <span className="ledger-row-num">01</span>
+                      <span className="ledger-row-label">Enter Research Lab</span>
+                      <span className="ledger-row-arrow" aria-hidden="true">→</span>
+                    </button>
+                  )}
+                  <a className="ledger-action-row" href={SITE.classicViewUrl}>
+                    <span className="ledger-row-num">{caps.webglAvailable ? '02' : '01'}</span>
+                    <span className="ledger-row-label">Classic 2D portfolio</span>
+                    <span className="ledger-row-arrow" aria-hidden="true">↗</span>
+                  </a>
+                  <a
+                    className="ledger-action-row"
+                    href={SITE.resumeLocalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span className="ledger-row-num">{caps.webglAvailable ? '03' : '02'}</span>
+                    <span className="ledger-row-label">Resume PDF</span>
+                    <span className="ledger-row-arrow" aria-hidden="true">↗</span>
+                  </a>
+                  <a className="ledger-action-row" href={`mailto:${CONTACT.email}`}>
+                    <span className="ledger-row-num">{caps.webglAvailable ? '04' : '03'}</span>
+                    <span className="ledger-row-label">Email — {CONTACT.email}</span>
+                    <span className="ledger-row-arrow" aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </div>
             ) : (
-              <div className="loader-init-status" aria-live="polite">
-                Initializing 3D lab…
+              <div className="ledger-actions">
+                {ready ? (
+                  <button
+                    type="button"
+                    className="ledger-action-row ledger-action-primary loader-enter-btn"
+                    onClick={handleEnter}
+                    aria-label="Dhruv Kithany's research lab — press Enter to start"
+                  >
+                    <span className="ledger-row-num">01</span>
+                    <span className="ledger-row-label">Enter Research Lab</span>
+                    <span className="ledger-row-arrow" aria-hidden="true">→</span>
+                  </button>
+                ) : (
+                  <div className="loader-init-status" aria-live="polite">
+                    Initializing 3D lab…
+                  </div>
+                )}
+                <a className="ledger-action-row" href={SITE.classicViewUrl}>
+                  <span className="ledger-row-num">02</span>
+                  <span className="ledger-row-label">Classic 2D portfolio</span>
+                  <span className="ledger-row-arrow" aria-hidden="true">↗</span>
+                </a>
               </div>
             )}
-            <a className="ledger-action-row" href={SITE.classicViewUrl}>
-              <span className="ledger-row-num">02</span>
-              <span className="ledger-row-label">Classic 2D portfolio</span>
-              <span className="ledger-row-arrow" aria-hidden="true">↗</span>
-            </a>
-          </div>
+          </>
         )}
       </div>
     </main>

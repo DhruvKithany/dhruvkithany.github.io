@@ -34,8 +34,10 @@ interface LabState {
   resetCounter: number;
   flyNonce: number;
   announcementText: string;
+  hoveredTooltip: { text: string; x?: number; y?: number } | null;
 
   setEntered: (v: boolean) => void;
+  setHoveredTooltip: (tip: { text: string; x?: number; y?: number } | null) => void;
   openLoader: () => void;
   dismissHint: () => void;
   setManualOrbit: (v: boolean) => void;
@@ -156,6 +158,9 @@ export const useLabStore = create<LabState>((set, get) => ({
   resetCounter: 0,
   flyNonce: 0,
   announcementText: '',
+  hoveredTooltip: null,
+
+  setHoveredTooltip: (tip) => set({ hoveredTooltip: tip }),
 
   setEntered: (v) => {
     try {
@@ -199,6 +204,7 @@ export const useLabStore = create<LabState>((set, get) => ({
         seated: false,
         manualOrbit: false,
         openAccordion: null,
+        hoveredTooltip: null,
         resetCounter: s.resetCounter + 1,
         flyNonce: s.flyNonce + 1,
         announcementText: 'Returned to Lab overview',
@@ -219,6 +225,7 @@ export const useLabStore = create<LabState>((set, get) => ({
       seated: false,
       manualOrbit: false,
       openAccordion: nextObj ? accordionForObject(nextObj) : null,
+      hoveredTooltip: null,
       flyNonce: get().flyNonce + 1,
       announcementText: nextObj ? `Opened ${OBJECT_MAP[nextObj].label}` : `Moved to ${cfg.label}`,
     };
@@ -254,6 +261,7 @@ export const useLabStore = create<LabState>((set, get) => ({
       seated: isStool,
       manualOrbit: false,
       openAccordion: accordionForObject(obj),
+      hoveredTooltip: null,
       flyNonce: get().flyNonce + 1,
       announcementText: isStool ? 'Seated at CS terminal. Type "help" or press Escape to stand.' : `Opened ${cfg.label}`,
     };
@@ -299,7 +307,7 @@ export const useLabStore = create<LabState>((set, get) => ({
 
   startTour: () => {
     get().setEntered(true);
-    set({ tourActive: true });
+    set({ tourActive: true, contentsOpen: false, hoveredTooltip: null });
     get().selectObject(TOUR_ORDER[0]);
   },
 
@@ -321,6 +329,7 @@ export const useLabStore = create<LabState>((set, get) => ({
       activePanelAnchor: null,
       seated: false,
       manualOrbit: false,
+      hoveredTooltip: null,
       openAccordion: null,
       cameraPreset: prev,
       activeSection: prevCfg ? prevCfg.accent : 'neutral',
@@ -408,6 +417,7 @@ export const useLabStore = create<LabState>((set, get) => ({
       panelOpen: false,
       seated: false,
       manualOrbit: false,
+      hoveredTooltip: null,
       openAccordion: null,
       resetCounter: s.resetCounter + 1,
       flyNonce: s.flyNonce + 1,

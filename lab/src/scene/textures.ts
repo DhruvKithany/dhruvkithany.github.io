@@ -198,14 +198,14 @@ export function makeBrushedSteelTexture(): THREE.CanvasTexture {
 
 // Chalkboard without diagonal smear sprites: irregular horizontal chalk-dust wipe grain + chalk-white headings (no slide amber)
 export function makeChalkboardTexture(): THREE.CanvasTexture {
-  const key = 'chalkboard-v3';
+  const key = 'chalkboard-v4';
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
   c.width = 1536;
   c.height = 768;
   const ctx = c.getContext('2d')!;
 
-  ctx.fillStyle = '#202824';
+  ctx.fillStyle = '#18221c';
   ctx.fillRect(0, 0, 1536, 768);
 
   let s = 91;
@@ -214,24 +214,23 @@ export function makeChalkboardTexture(): THREE.CanvasTexture {
     return s / 2147483647;
   };
 
-  // Subtle horizontal grain-masked chalk eraser wipe strokes confined safely inside columns
+  // Horizontal brushed-eraser smudges masked safely inside slate columns
   const wipeRegions = [
     { x0: 56, y0: 295, w: 360, h: 90 },
     { x0: 560, y0: 360, w: 370, h: 100 },
     { x0: 1085, y0: 385, w: 340, h: 76 },
   ];
   for (const reg of wipeRegions) {
-    for (let k = 0; k < 220; k++) {
+    for (let k = 0; k < 260; k++) {
       const sy = reg.y0 + rand() * reg.h;
       const sx = reg.x0 + rand() * (reg.w * 0.65);
-      const sw = 18 + rand() * 95;
-      ctx.fillStyle = `rgba(237, 232, 221, ${(0.004 + rand() * 0.014).toFixed(3)})`;
-      ctx.fillRect(sx, sy, sw, 1.5);
+      const sw = 24 + rand() * 110;
+      ctx.fillStyle = `rgba(237, 232, 221, ${(0.008 + rand() * 0.018).toFixed(3)})`;
+      ctx.fillRect(sx, sy, sw, 1.8);
     }
   }
 
-  // Fine isotropic chalk dust speckled heavier toward lower ledger tray
-  for (let i = 0; i < 4200; i++) {
+  for (let i = 0; i < 4600; i++) {
     const x = rand() * 1536;
     const y = Math.pow(rand(), 0.72) * 768;
     ctx.fillStyle = `rgba(237, 232, 221, ${(0.014 + rand() * 0.042).toFixed(3)})`;
@@ -247,33 +246,33 @@ export function makeChalkboardTexture(): THREE.CanvasTexture {
   ctx.lineTo(1024, 720);
   ctx.stroke();
 
-  const drawChalkLine = (text: string, x: number, y: number, color: string, font: string, angleJitter: number) => {
+  const drawChalkLine = (text: string, x: number, y: number, opacity: number, font: string, angleDeg = -0.4) => {
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate((angleJitter * Math.PI) / 180);
-    // Faint secondary dusty chalk offset tooth + primary chalk stroke
-    ctx.fillStyle = 'rgba(237, 232, 221, 0.22)';
+    ctx.rotate((angleDeg * Math.PI) / 180);
+    // Faint dusty tooth underlay + hand-chalk primary stroke
+    ctx.fillStyle = 'rgba(237, 232, 221, 0.24)';
     ctx.font = font;
     ctx.fillText(text, -1.2, 0.8);
-    ctx.fillStyle = color;
+    ctx.fillStyle = `rgba(237, 232, 221, ${opacity})`;
     ctx.fillText(text, 0, 0);
     ctx.restore();
   };
 
   const drawBlock = (x: number, title: string, lines: string[]) => {
-    drawChalkLine(title, x, 102, 'rgba(241, 236, 224, 0.90)', '400 44px "Instrument Serif", Georgia, serif', -0.55);
-    ctx.strokeStyle = 'rgba(237, 232, 221, 0.32)';
+    drawChalkLine(title, x, 102, 0.86, 'italic 400 38px Georgia, "Inter", serif', -0.45);
+    ctx.strokeStyle = 'rgba(237, 232, 221, 0.34)';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(x - 2, 118);
-    ctx.lineTo(x + 195, 119.5);
-    ctx.lineTo(x + 388, 117.5);
+    ctx.lineTo(x + 195, 117.2);
+    ctx.lineTo(x + 388, 115.6);
     ctx.stroke();
 
     lines.forEach((ln, idx) => {
-      const jit = idx % 2 === 0 ? 0.42 : -0.36;
+      const jit = -0.4 + (idx % 2 === 0 ? 0.12 : -0.1);
       const dx = (idx % 3 - 1) * 2.5;
-      drawChalkLine(ln, x + dx, 186 + idx * 64, 'rgba(235, 230, 218, 0.82)', '400 24px "Chivo Mono", monospace', jit);
+      drawChalkLine(ln, x + dx, 186 + idx * 64, 0.85, '400 22px "Inter", Georgia, sans-serif', jit);
     });
   };
 
@@ -522,7 +521,7 @@ export function makeNotebookSpineTexture(indexNum: number, orgShort: string, rol
 
 // Server Rack Category Plate listing ALL tools in group (no "+5 MORE IN PANEL" omission)
 export function makeRackPlateTexture(group: SkillGroup, isActive: boolean): THREE.CanvasTexture {
-  const key = `rack-plate-v2-${group.id}-${isActive ? 'act' : 'idle'}`;
+  const key = `rack-plate-v3-${group.id}-${isActive ? 'act' : 'idle'}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
   c.width = 768;
@@ -531,35 +530,25 @@ export function makeRackPlateTexture(group: SkillGroup, isActive: boolean): THRE
 
   ctx.fillStyle = isActive ? '#221e17' : '#21201d';
   ctx.fillRect(0, 0, 768, 240);
-  ctx.strokeStyle = isActive ? '#d8a24a' : '#3a362e';
-  ctx.lineWidth = isActive ? 6 : 3;
+  ctx.strokeStyle = isActive ? '#d8d2c4' : '#3a362e';
+  ctx.lineWidth = isActive ? 5 : 3;
   ctx.strokeRect(8, 8, 752, 224);
 
-  // Cream/Amber category header pill
-  ctx.fillStyle = isActive ? '#d8a24a' : '#f2ecdc';
-  ctx.fillRect(28, 24, 340, 48);
+  // Cream/neutral category header pill
+  ctx.fillStyle = isActive ? '#d8d2c4' : '#f2ecdc';
+  ctx.fillRect(28, 20, 340, 44);
   ctx.fillStyle = '#141412';
-  ctx.font = '700 28px "Chivo Mono", monospace';
-  ctx.fillText(group.rackLabel, 42, 58);
+  ctx.font = '700 26px "Chivo Mono", monospace';
+  ctx.fillText(group.rackLabel, 42, 51);
 
-  // Wrap ALL items cleanly across up to 3 lines on the physical plate
+  // B6: Clean 2-column grid matching panel (no middle-dot separator orphans)
   ctx.fillStyle = '#ddd6c8';
   ctx.font = '500 18px "Chivo Mono", monospace';
-  const tokens = group.items.map((x) => x.toUpperCase());
-  const lines: string[] = [];
-  let cur = '';
-  for (const tk of tokens) {
-    const cand = cur ? `${cur} · ${tk}` : tk;
-    if (cand.length > 44 && cur) {
-      lines.push(cur);
-      cur = tk;
-    } else {
-      cur = cand;
-    }
-  }
-  if (cur) lines.push(cur);
-  lines.slice(0, 3).forEach((ln, idx) => {
-    ctx.fillText(ln, 28, 108 + idx * 36);
+  const colW = 285;
+  group.items.slice(0, 10).forEach((item, idx) => {
+    const col = idx % 2;
+    const row = Math.floor(idx / 2);
+    ctx.fillText(item, 28 + col * colW, 98 + row * 28);
   });
 
   // Subtle vent slits right edge
@@ -571,9 +560,9 @@ export function makeRackPlateTexture(group: SkillGroup, isActive: boolean): THRE
   return finalizeTex(key, c, 1, 1, 16);
 }
 
-// Section 1 + 4: Wall frames in Instrument Serif + JetBrains Mono (shows all 7 certs legibly)
+// Section 1 + 4: Wall frames in Instrument Serif + Chivo Mono (high legibility across distances)
 export function makeFrameTexture(title: string, lines: string[], accent = '#d8a24a'): THREE.CanvasTexture {
-  const key = `frame-v2-${title}`;
+  const key = `frame-v3-${title}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
   c.width = 768;
@@ -582,21 +571,21 @@ export function makeFrameTexture(title: string, lines: string[], accent = '#d8a2
 
   ctx.fillStyle = '#f2ecdc';
   ctx.fillRect(0, 0, 768, 960);
-  ctx.strokeStyle = '#3a332a';
-  ctx.lineWidth = 10;
-  ctx.strokeRect(28, 28, 712, 904);
+  ctx.strokeStyle = '#2d2822';
+  ctx.lineWidth = 12;
+  ctx.strokeRect(26, 26, 716, 908);
   ctx.fillStyle = accent;
-  ctx.fillRect(62, 74, 140, 6);
+  ctx.fillRect(58, 72, 150, 7);
 
-  ctx.fillStyle = '#141412';
-  ctx.font = '400 62px "Instrument Serif", Georgia, serif';
-  ctx.fillText(title, 62, 152);
+  ctx.fillStyle = '#11100e';
+  ctx.font = '400 66px "Instrument Serif", Georgia, serif';
+  ctx.fillText(title, 58, 152);
 
-  ctx.fillStyle = '#262624';
-  const fontSize = lines.length >= 7 ? 24 : 28;
-  const stepY = lines.length >= 7 ? 88 : 96;
-  ctx.font = `500 ${fontSize}px "Chivo Mono", monospace`;
-  lines.forEach((ln, i) => ctx.fillText(ln, 62, 244 + i * stepY));
+  ctx.fillStyle = '#1b1a17';
+  const fontSize = lines.length >= 7 ? 27 : 31;
+  const stepY = lines.length >= 7 ? 90 : 98;
+  ctx.font = `700 ${fontSize}px "Chivo Mono", monospace`;
+  lines.forEach((ln, i) => ctx.fillText(ln, 58, 248 + i * stepY));
   return finalizeTex(key, c);
 }
 
@@ -660,45 +649,39 @@ export function makeWindowExteriorTexture(isDay: boolean): THREE.CanvasTexture {
   return finalizeTex(key, c);
 }
 
-// Responsive wall clock synced to both Night/Day shift (hour offset + dial lighting) and live local minutes/seconds
+// B10: Clean analog institutional clock synced accurately to local wall time (zero wrong timezone strings)
 export function makeClockFaceTexture(date: Date, isDay: boolean): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = 256;
   c.height = 256;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = isDay ? '#ede7d9' : '#d8cebb';
+  ctx.fillStyle = isDay ? '#f1ece0' : '#dad0bd';
   ctx.beginPath();
   ctx.arc(128, 128, 124, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.strokeStyle = '#171614';
-  ctx.lineWidth = 4;
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
+    ctx.lineWidth = i % 3 === 0 ? 5 : 2.5;
     ctx.beginPath();
-    ctx.moveTo(128 + Math.sin(a) * 96, 128 - Math.cos(a) * 96);
-    ctx.lineTo(128 + Math.sin(a) * 110, 128 - Math.cos(a) * 110);
+    ctx.moveTo(128 + Math.sin(a) * (i % 3 === 0 ? 92 : 98), 128 - Math.cos(a) * (i % 3 === 0 ? 92 : 98));
+    ctx.lineTo(128 + Math.sin(a) * 112, 128 - Math.cos(a) * 112);
     ctx.stroke();
   }
 
-  const mins = date.getMinutes();
-  const secs = date.getSeconds();
-  // Shift-coherent hour (2 PM Day vs 10 PM Night + live minute sweep) so toggling Night<->Day always visibly updates hands & AM/PM dial
-  const shiftHour = isDay ? 14 : 22;
-  const hrs = (shiftHour % 12) + mins / 60;
-
-  // Sub-dial shift pill ("DAY 14:MM" / "NIGHT 22:MM")
-  ctx.fillStyle = '#2e2b26';
-  ctx.fillRect(76, 166, 104, 22);
-  ctx.fillStyle = isDay ? '#ede7d9' : '#d8cebb';
-  ctx.font = '700 13px "Chivo Mono", monospace';
+  ctx.fillStyle = '#171614';
+  ctx.font = '700 18px "Chivo Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(
-    `${isDay ? 'DAY' : 'NGT'} ${String(shiftHour).padStart(2, '0')}:${String(mins).padStart(2, '0')}`,
-    128,
-    177
-  );
+  ctx.fillText('12', 128, 48);
+  ctx.fillText('3', 208, 128);
+  ctx.fillText('6', 128, 208);
+  ctx.fillText('9', 48, 128);
+
+  const mins = date.getMinutes();
+  const secs = date.getSeconds();
+  const hrs = (date.getHours() % 12) + mins / 60;
 
   const drawHand = (ang: number, len: number, width: number, col = '#171614') => {
     ctx.save();
@@ -713,7 +696,7 @@ export function makeClockFaceTexture(date: Date, isDay: boolean): THREE.CanvasTe
     ctx.restore();
   };
 
-  drawHand((hrs / 12) * Math.PI * 2, 64, 6);
+  drawHand((hrs / 12) * Math.PI * 2, 62, 6);
   drawHand((mins / 60) * Math.PI * 2, 92, 4);
   drawHand((secs / 60) * Math.PI * 2, 98, 2, '#d8a24a');
 
@@ -1548,34 +1531,53 @@ export function makeLaptopDeckTexture(): THREE.CanvasTexture {
   return finalizeTex(key, c, 1, 1, 16);
 }
 
-// CS bench custom mechanical keyboard deck texture (cream alphas, dark modifiers, amber Esc)
+// CS bench custom mechanical keyboard deck texture (cream sculpted alphas with legends, dark modifiers, amber Esc)
 export function makeDesktopKeyboardTexture(): THREE.CanvasTexture {
-  const key = 'desktop-kbd-v1';
+  const key = 'desktop-kbd-v2';
   if (CACHE.has(key)) return CACHE.get(key)!;
-  const w = 512;
-  const h = 192;
+  const w = 768;
+  const h = 288;
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   const ctx = c.getContext('2d')!;
 
-  ctx.fillStyle = '#212328';
+  ctx.fillStyle = '#1b1d22';
   ctx.fillRect(0, 0, w, h);
 
-  const cols = [15, 15, 14, 13, 9];
-  cols.forEach((n, r) => {
-    const ky = 14 + r * 33;
-    const kw = (w - 36 - (n - 1) * 4) / n;
-    for (let i = 0; i < n; i++) {
-      const kx = 18 + i * (kw + 4);
-      const isEsc = r === 0 && i === 0;
-      const isMod = i === 0 || i === n - 1 || (r === 4 && (i <= 1 || i >= n - 2));
-      ctx.fillStyle = isEsc ? '#d8a24a' : isMod ? '#454a54' : '#e6decb';
-      ctx.fillRect(kx, ky, kw, 27);
-      ctx.strokeStyle = '#141518';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(kx, ky, kw, 27);
-    }
+  const rowDefs = [
+    ['ESC', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'BKSP'],
+    ['TAB', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\'],
+    ['CAPS', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'RET'],
+    ['SHFT', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'SHFT'],
+    ['CTL', 'OPT', 'CMD', 'SPACE', 'CMD', 'OPT', 'FN', 'CTL'],
+  ];
+
+  rowDefs.forEach((keys, r) => {
+    const ky = 18 + r * 52;
+    const totalGap = (keys.length - 1) * 5;
+    const avail = w - 36 - totalGap;
+    const unitWeight = keys.reduce((acc, k) => acc + (k === 'SPACE' ? 5.2 : k.length > 2 ? 1.55 : 1), 0);
+    let kx = 18;
+    keys.forEach((lbl) => {
+      const wt = lbl === 'SPACE' ? 5.2 : lbl.length > 2 ? 1.55 : 1;
+      const kw = (wt / unitWeight) * avail;
+      const isEsc = lbl === 'ESC';
+      const isMod = lbl.length > 2 && lbl !== 'SPACE';
+      ctx.fillStyle = isEsc ? '#d8a24a' : isMod ? '#3d424d' : '#e6decb';
+      ctx.fillRect(kx, ky, kw, 44);
+      ctx.fillStyle = isEsc || !isMod ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.08)';
+      ctx.fillRect(kx + 2, ky + 2, kw - 4, 6);
+      ctx.strokeStyle = '#111216';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(kx, ky, kw, 44);
+      ctx.fillStyle = isMod ? '#ddd6c8' : '#1b1a17';
+      ctx.font = '700 13px "Chivo Mono", monospace';
+      if (lbl !== 'SPACE') {
+        ctx.fillText(lbl, kx + 6, ky + 25);
+      }
+      kx += kw + 5;
+    });
   });
 
   return finalizeTex(key, c, 1, 1, 8);

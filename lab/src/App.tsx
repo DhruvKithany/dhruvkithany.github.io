@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import { LabScene } from './scene/LabScene';
@@ -9,7 +9,7 @@ import { ZoomControls } from './ui/ZoomControls';
 import { DetailPanel } from './ui/DetailPanel';
 import { AccessibleOutline } from './ui/AccessibleOutline';
 import { CONTACT } from './content/contact';
-import { SITE, TOUR_ORDER } from './content/site';
+import { CAMERA_PRESETS, SITE, TOUR_ORDER } from './content/site';
 import { useLabStore } from './store/useLabStore';
 import { detectCapabilities } from './utils/capabilities';
 
@@ -33,6 +33,8 @@ export function App() {
   const endTour = useLabStore((s) => s.endTour);
   const openLoader = useLabStore((s) => s.openLoader);
   const selectObject = useLabStore((s) => s.selectObject);
+  const selectPreset = useLabStore((s) => s.selectPreset);
+  const hoveredTooltip = useLabStore((s) => s.hoveredTooltip);
   const contentsOpen = useLabStore((s) => s.contentsOpen);
 
   const caps = useMemo(() => detectCapabilities(), []);
@@ -43,6 +45,48 @@ export function App() {
     typeof window !== 'undefined' ? window.innerWidth <= 900 : false
   );
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const cursorPosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const tooltipRef = useRef<HTMLDivElement | null>(null);
+
+  const syncTooltipCoords = (cx: number, cy: number) => {
+    const el = tooltipRef.current;
+    if (!el) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    el.style.left = `${Math.min(vw - 270, Math.max(12, cx + 12))}px`;
+    el.style.top = `${Math.max(76, Math.min(vh - 42, cy + 12))}px`;
+  };
+
+  useEffect(() => {
+    if (hoveredTooltip) {
+      syncTooltipCoords(
+        hoveredTooltip.x ?? cursorPosRef.current.x,
+        hoveredTooltip.y ?? cursorPosRef.current.y
+      );
+    }
+  }, [hoveredTooltip]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-shift', lightingPreset);
+  }, [lightingPreset]);
+
+  useEffect(() => {
+    if (!entered || seated) return;
+    const onNumKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tgt = e.target as HTMLElement | null;
+      if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.isContentEditable)) return;
+      if (e.key >= '1' && e.key <= String(CAMERA_PRESETS.length)) {
+        const preset = CAMERA_PRESETS[Number(e.key) - 1];
+        if (preset) {
+          e.preventDefault();
+          selectPreset(preset.key);
+        }
+      }
+    };
+    window.addEventListener('keydown', onNumKey);
+    return () => window.removeEventListener('keydown', onNumKey);
+  }, [entered, seated, selectPreset]);
 
   useEffect(() => {
     if (caps.webglAvailable && !loaderForced && window.location.hash.length > 2) {
@@ -104,7 +148,15 @@ export function App() {
       <AccessibleOutline />
 
       {caps.webglAvailable && (
-        <div className="lab-canvas-wrap">
+        <div
+          className="lab-canvas-wrap"
+          onPointerMove={(e) => {
+            cursorPosRef.current = { x: e.clientX, y: e.clientY };
+            if (hoveredTooltip && hoveredTooltip.x === undefined) {
+              syncTooltipCoords(e.clientX, e.clientY);
+            }
+          }}
+        >
           <Canvas
             shadows="soft"
             dpr={[1, 1.5]}
@@ -273,6 +325,28 @@ export function App() {
           <PresetNav sceneBarClass={sceneBarClass} />
           <ZoomControls sceneBarClass={sceneBarClass} />
           <DetailPanel />
+
+          {hoveredTooltip && (
+            <div
+              ref={tooltipRef}
+              className="hover-tooltip cursor-tooltip"
+              style={{
+                left: Math.min(
+                  (typeof window !== 'undefined' ? window.innerWidth : 1708) - 270,
+                  Math.max(12, (hoveredTooltip.x ?? cursorPosRef.current.x) + 12)
+                ),
+                top: Math.max(
+                  76,
+                  Math.min(
+                    (typeof window !== 'undefined' ? window.innerHeight : 1080) - 42,
+                    (hoveredTooltip.y ?? cursorPosRef.current.y) + 12
+                  )
+                ),
+              }}
+            >
+              {hoveredTooltip.text}
+            </div>
+          )}
         </>
       )}
     </>
