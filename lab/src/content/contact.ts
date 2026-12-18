@@ -1,8 +1,8 @@
 import { SITE } from './site';
 
 export const CONTACT = {
-  eyebrow: 'CONTACT COUNTER — DIRECT CHANNELS',
-  heading: 'Get in touch.',
+  eyebrow: 'CONTACT',
+  heading: 'Contact',
   inlineStat: '3 majors + DS certificate · UW–Madison, Dec 2027',
   body: 'Systems engineering, machine learning research, and enterprise AI roles at UW–Madison and in Pittsburgh. Direct email and profiles below.',
   email: 'kithany@wisc.edu',
@@ -30,21 +30,21 @@ LEADERSHIP
 Eagle Scout, Boy Scouts of America (May 2020 – Feb 2025)
 • Led 11-person team across 165 hours building 10 wildlife rehabilitation shelters and turtle habitat ($380.30 outlay vs $1,200+ retail, zero public fundraising)
 
-EXPERIENCE
-Federated Hermes — Software Developer Intern, Enterprise Architecture (May 2026 – Aug 2026)
-• Built SIRIS multi-agent RAG assistant (Copilot Studio, Azure OpenAI/GPT-5.5, Entra ID, SharePoint, Dataverse) routing to 6 specialist agents with zero net-new access permissions, 165+ rubric eval cases across 5 suites, 20/20 Compliance PoC, and OneView Power BI governance report (2,500+ artifacts).
-
+EXPERIENCE (Concurrent academic-year research & summer internships)
 AEPO Lab, Waisman Center — Undergraduate ML Researcher (Sep 2026 – Present)
 • Built dual-pipeline speech-masking engine in BubbleMixer with PyTorch Dataset worker and asyncio + 8-task lookahead (1.5 -> 12 files/sec, ~17 MB memory); fit R mixed-effects models across 16 human subjects.
 
 IDiA Lab for Precision Medicine — Undergraduate ML Researcher (Sep 2026 – Present)
 • MRI stroke-lesion segmentation benchmarking nnU-Net v2, SwinUNETR, and prompted SAM on ISLES 2022 + SOOP with frozen patient-level splits and Docker training on CHTC (Dice, lesion-wise F1, HD95).
 
+WISCURDS — Undergraduate Researcher & Chief Data Manager (Nov 2025 – Present)
+• Principal architect of SurveyResponder data flows across 66+ datasets and 133,000+ data cells; authored 11 Quarto memos on PRCA-24 across 25+ models and built a from-scratch JS EFA engine (Jacobi, Horn's Parallel Analysis, Promax).
+
 Farm 2 Facts — Research Software Engineer (Jun 2026 – Oct 2026)
 • Backend infrastructure for open-source Ruby on Rails platform supporting 100+ specialty crop farmers across 5 states in an NSF/USDA consortium, USDA grant reporting, and Wisconsin Mesonet REST APIs.
 
-WISCURDS — Undergraduate Researcher & Chief Data Manager (Nov 2025 – Present)
-• Principal architect of SurveyResponder data flows across 66+ datasets and 133,000+ data cells; authored 11 Quarto memos on PRCA-24 across 25+ models and built a from-scratch JS EFA engine (Jacobi, Horn's Parallel Analysis, Promax).
+Federated Hermes — Software Developer Intern, Enterprise Architecture (May 2026 – Aug 2026)
+• Built SIRIS multi-agent RAG assistant (Copilot Studio, Azure OpenAI/GPT-5.5, Entra ID, SharePoint, Dataverse) routing to 6 specialist agents with zero net-new access permissions, 165+ rubric eval cases across 5 suites, 20/20 Compliance PoC, and OneView Power BI governance report (2,500+ artifacts).
 
 Federated Hermes — Shadow Software Developer (May 2023 – Aug 2025)
 • Built Python FX trading simulators, TensorFlow/Keras LSTM equity-forecasting models, and blockchain digital-asset research across three consecutive summers.

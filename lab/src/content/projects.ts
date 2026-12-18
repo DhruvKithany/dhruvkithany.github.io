@@ -6,7 +6,7 @@ export const PROJECTS: Project[] = [
     id: 'siris',
     name: 'SIRIS: Multi-Agent RAG Assistant',
     eyebrow: 'PROJECT 01 — ENTERPRISE RAG',
-    lede: 'router + 6 specialists + Compliance PoC agent, 6 SharePoint libraries, 0 standing AI privileges, 165+ eval cases / 5 suites, 20/20 compliance.',
+    lede: 'Router + 6 specialists + Compliance PoC agent, 6 SharePoint libraries, 0 standing AI privileges, 165+ eval cases / 5 suites, 20/20 compliance.',
     paragraph:
       'Company-wide production multi-agent RAG assistant built on Copilot Studio, Azure OpenAI/GPT-5.5, Entra ID, SharePoint, and Dataverse with identity-scoped retrieval and zero net-new access permissions.',
     questionContext:

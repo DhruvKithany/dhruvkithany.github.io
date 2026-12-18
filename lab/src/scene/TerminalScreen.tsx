@@ -33,6 +33,7 @@ export function TerminalScreen({
   const cameraPreset = useLabStore((s) => s.cameraPreset);
   const seated = useLabStore((s) => s.seated);
   const entered = useLabStore((s) => s.entered);
+  const setTerminalState = useLabStore((s) => s.setTerminalState);
 
   const isFramed =
     entered &&
@@ -64,14 +65,16 @@ export function TerminalScreen({
     return t;
   }, [canvas]);
 
+  // Hydrate and persist CRT session state in Zustand store across navigation & back-forward history
+  const storeSnap = useLabStore.getState();
   const stateRef = useRef({
-    started: false,
-    done: false,
-    typedChars: 0,
-    scrollOffset: 0,
+    started: storeSnap.terminalStarted,
+    done: storeSnap.terminalDone,
+    typedChars: storeSnap.terminalTypedChars,
+    scrollOffset: storeSnap.terminalScrollOffset,
     blinkTimer: 0,
-    input: '',
-    extraLines: [] as string[],
+    input: storeSnap.terminalInput,
+    extraLines: [...storeSnap.terminalExtraLines],
   });
 
   const totalChars = useMemo(
@@ -79,9 +82,25 @@ export function TerminalScreen({
     [fullBody]
   );
 
-  // B9: Interactive shell commands when seated at terminal
+  // Sync runtime CRT state back to Zustand store when updated or leaving terminal
+  const persistTerminal = () => {
+    const st = stateRef.current;
+    setTerminalState({
+      terminalStarted: st.started,
+      terminalDone: st.done,
+      terminalTypedChars: st.typedChars,
+      terminalScrollOffset: st.scrollOffset,
+      terminalInput: st.input,
+      terminalExtraLines: [...st.extraLines],
+    });
+  };
+
+  // Interactive shell commands when seated at terminal
   useEffect(() => {
-    if (!seated) return;
+    if (!seated) {
+      persistTerminal();
+      return;
+    }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') return;
@@ -113,17 +132,21 @@ export function TerminalScreen({
           st.extraLines.push(...wrapText(`zsh: command not found: ${cmd}`, 40));
         }
         st.input = '';
-        if (st.extraLines.length > 8) {
-          st.extraLines = st.extraLines.slice(-8);
+        if (st.extraLines.length > 10) {
+          st.extraLines = st.extraLines.slice(-10);
         }
         st.scrollOffset = Math.min(200, st.extraLines.length * 24);
       } else if (e.key.length === 1) {
         e.preventDefault();
         if (st.input.length < 28) st.input += e.key;
       }
+      persistTerminal();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      persistTerminal();
+      window.removeEventListener('keydown', onKey);
+    };
   }, [seated, totalChars]);
 
   useEffect(() => {

@@ -93,7 +93,7 @@ export const RESEARCH_LABS: ResearchLab[] = [
         flyTo: 'experience-shelf',
       },
       {
-        label: 'Numerical math on Math chalkboard',
+        label: 'Mathematics chalkboard numerical notes',
         href: '#/math',
         flyTo: 'math-chalkboard',
       },
@@ -166,7 +166,7 @@ export const RESEARCH_LABS: ResearchLab[] = [
         flyTo: 'experience-shelf',
       },
       {
-        label: 'SIRIS on Projects table',
+        label: 'SIRIS in Projects',
         href: '#/projects/siris',
         flyTo: 'projects-table',
       },

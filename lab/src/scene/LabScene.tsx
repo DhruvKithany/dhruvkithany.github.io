@@ -22,6 +22,7 @@ import {
   makeClockFaceTexture,
   makeDesktopKeyboardTexture,
   makeDrakePosterTexture,
+  makeExperienceWorkLogTexture,
   makeFrameTexture,
   makeJerseyTexture,
   makeLaptopDeckTexture,
@@ -419,6 +420,7 @@ export function LabScene() {
   const desktopKbdTex = useMemo(() => makeDesktopKeyboardTexture(), []);
   const contactCardTex = useMemo(() => makePlacardTexture('CONTACT', 'kithany@wisc.edu'), [fontRev]);
   const researchBoardTex = useMemo(() => makeResearchBoardTexture(), [fontRev]);
+  const experienceLogTex = useMemo(() => makeExperienceWorkLogTexture(), [fontRev]);
   const researchArtifacts = useMemo(
     () => [
       {
@@ -1202,6 +1204,16 @@ export function LabScene() {
             onSelect={() => selectRole(nb.id)}
           />
         ))}
+        {/* Work-only schedule plaque centered cleanly under Experience binders (clear of open Lab Index) */}
+        <group position={[-0.2, 1.04, 0.24]} rotation={[0, Math.PI / 2, 0]}>
+          <RoundedBox args={[0.38, 0.26, 0.014]} radius={0.003} castShadow receiveShadow>
+            <meshStandardMaterial map={woodTex} roughness={0.62} />
+          </RoundedBox>
+          <mesh position={[0, 0, 0.0085]}>
+            <planeGeometry args={[0.34, 0.22]} />
+            <meshStandardMaterial map={experienceLogTex} roughness={0.88} />
+          </mesh>
+        </group>
         {/* Set dressing on credenza top (horizontal folio stack + ceramic mug + instrument tray, grounded at y=0.88) */}
         <group position={[0.04, 0.88, 0.25]}>
           <RoundedBox args={[0.24, 0.024, 0.32]} radius={0.004} position={[0, 0.012, -0.35]} castShadow>
@@ -1209,6 +1221,9 @@ export function LabScene() {
           </RoundedBox>
           <RoundedBox args={[0.22, 0.022, 0.28]} radius={0.004} position={[0.01, 0.035, -0.34]} rotation={[0, 0.14, 0]} castShadow>
             <meshStandardMaterial color="#5c2e35" roughness={0.85} />
+          </RoundedBox>
+          <RoundedBox args={[0.2, 0.018, 0.26]} radius={0.003} position={[0.04, 0.01, 0.44]} rotation={[0, -0.1, 0]} castShadow>
+            <meshStandardMaterial color="#22352c" roughness={0.86} />
           </RoundedBox>
           <mesh position={[-0.02, 0.045, 0.28]} castShadow>
             <cylinderGeometry args={[0.04, 0.036, 0.09, 16]} />
@@ -2163,7 +2178,7 @@ export function LabScene() {
           position={[0.02, 1.094, 0.06]}
           onPointerOver={(e) => {
             e.stopPropagation();
-            setHoveredTooltip({ text: 'Contact — Contact Counter' });
+            setHoveredTooltip({ text: 'Contact' });
             document.body.style.cursor = 'pointer';
           }}
           onPointerOut={() => {

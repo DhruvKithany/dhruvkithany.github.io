@@ -48,20 +48,21 @@ export interface PresetConfig {
   defaultObject?: ObjectKey;
 }
 
-// Tuned for 7.2 x 4.8 m research lab floorplate; literal labels aligned with geometry, Tour, and Index
+// Canonical 11-section order shared 1:1 across PresetNav, Lab Index, TOUR_ORDER, Footer Prev/Next, and About
 export const CAMERA_PRESETS: PresetConfig[] = [
   {
-    key: 'lab',
-    label: 'The Lab',
+    key: 'about',
+    label: 'About',
     accent: 'neutral',
     position: [5.45, 4.3, 5.75],
     target: [-0.25, 0.92, -0.15],
     minDist: 4.8,
     maxDist: 11.8,
+    defaultObject: 'about-overview',
   },
   {
     key: 'cs',
-    label: 'CS Desk',
+    label: 'CS',
     accent: 'cs',
     position: [1.45, 1.46, 0.25],
     target: [1.84, 1.12, -1.58],
@@ -71,7 +72,7 @@ export const CAMERA_PRESETS: PresetConfig[] = [
   },
   {
     key: 'stats',
-    label: 'Statistics Table',
+    label: 'Statistics',
     accent: 'stats',
     position: [2.48, 1.98, 2.52],
     target: [2.22, 0.96, 0.78],
@@ -81,7 +82,7 @@ export const CAMERA_PRESETS: PresetConfig[] = [
   },
   {
     key: 'math',
-    label: 'Math Board',
+    label: 'Mathematics',
     accent: 'math',
     position: [-1.55, 1.75, 1.55],
     target: [-1.62, 1.62, -2.36],
@@ -101,7 +102,7 @@ export const CAMERA_PRESETS: PresetConfig[] = [
   },
   {
     key: 'research',
-    label: 'Research Table',
+    label: 'Research',
     accent: 'research',
     position: [-1.72, 1.82, -0.42],
     target: [-2.42, 0.88, -2.04],
@@ -121,7 +122,7 @@ export const CAMERA_PRESETS: PresetConfig[] = [
   },
   {
     key: 'reading',
-    label: 'Reading Shelf',
+    label: 'Reading',
     accent: 'reading',
     position: [-1.05, 1.34, 1.92],
     target: [-3.36, 1.24, 1.15],
@@ -130,14 +131,34 @@ export const CAMERA_PRESETS: PresetConfig[] = [
     defaultObject: 'reading-shelf',
   },
   {
-    key: 'desk',
-    label: 'Contact Counter',
+    key: 'contact',
+    label: 'Contact',
     accent: 'contact',
     position: [1.52, 1.66, 3.45],
     target: [0.85, 1.02, 1.85],
     minDist: 0.72,
     maxDist: 3.65,
     defaultObject: 'front-desk',
+  },
+  {
+    key: 'skills',
+    label: 'Skills',
+    accent: 'cs',
+    position: [3.28, 1.05, 0.72],
+    target: [2.98, 0.78, -1.86],
+    minDist: 1.35,
+    maxDist: 3.35,
+    defaultObject: 'cs-rack',
+  },
+  {
+    key: 'education',
+    label: 'Education',
+    accent: 'education',
+    position: [1.98, 1.84, 0.65],
+    target: [1.98, 1.84, -2.36],
+    minDist: 1.85,
+    maxDist: 3.8,
+    defaultObject: 'wall-frames',
   },
 ];
 
@@ -160,18 +181,18 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
     key: 'about-overview',
     label: 'About',
     section: 'neutral',
-    preset: 'lab',
-    position: [3.2, 2.5, 3.6],
-    target: [0.35, 1.0, 0.1],
-    minDist: 3.0,
-    maxDist: 8.5,
+    preset: 'about',
+    position: [5.45, 4.3, 5.75],
+    target: [-0.25, 0.92, -0.15],
+    minDist: 4.8,
+    maxDist: 11.8,
     hotspotPos: [0.35, 1.1, 0.1],
     leaderOffset: [0, 0.5, 0],
     hiddenInOverview: true,
   },
   'cs-terminal': {
     key: 'cs-terminal',
-    label: 'CS Desk',
+    label: 'Computer Science',
     section: 'cs',
     preset: 'cs',
     position: [1.45, 1.46, 0.25],
@@ -183,9 +204,9 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'cs-rack': {
     key: 'cs-rack',
-    label: 'Skills Cabinet',
+    label: 'Skills',
     section: 'cs',
-    preset: 'cs',
+    preset: 'skills',
     position: [3.28, 1.05, 0.72],
     target: [2.98, 0.78, -1.86],
     minDist: 1.35,
@@ -195,7 +216,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'cs-stool': {
     key: 'cs-stool',
-    label: 'Sit at terminal',
+    label: 'Sit at CRT',
     section: 'cs',
     preset: 'cs',
     position: [1.75, 1.24, -0.76],
@@ -207,7 +228,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'stats-table': {
     key: 'stats-table',
-    label: 'Statistics Table',
+    label: 'Statistics',
     section: 'stats',
     preset: 'stats',
     position: [2.48, 1.98, 2.52],
@@ -219,7 +240,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'math-chalkboard': {
     key: 'math-chalkboard',
-    label: 'Math Board',
+    label: 'Mathematics',
     section: 'math',
     preset: 'math',
     position: [-1.55, 1.75, 1.55],
@@ -243,7 +264,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'research-bench': {
     key: 'research-bench',
-    label: 'Research Table',
+    label: 'Research',
     section: 'research',
     preset: 'research',
     position: [-1.72, 1.82, -0.42],
@@ -267,7 +288,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'reading-shelf': {
     key: 'reading-shelf',
-    label: 'Reading Shelf',
+    label: 'Reading',
     section: 'reading',
     preset: 'reading',
     position: [-1.05, 1.34, 1.92],
@@ -279,9 +300,9 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'wall-frames': {
     key: 'wall-frames',
-    label: 'Education & Credentials',
+    label: 'Education',
     section: 'education',
-    preset: 'lab',
+    preset: 'education',
     position: [1.98, 1.84, 0.65],
     target: [1.98, 1.84, -2.36],
     minDist: 1.85,
@@ -291,9 +312,9 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'front-desk': {
     key: 'front-desk',
-    label: 'Contact Counter',
+    label: 'Contact',
     section: 'contact',
-    preset: 'desk',
+    preset: 'contact',
     position: [1.52, 1.66, 3.45],
     target: [0.85, 1.02, 1.85],
     minDist: 1.3,
@@ -305,7 +326,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
     key: 'resume-clipboard',
     label: 'Resume',
     section: 'contact',
-    preset: 'desk',
+    preset: 'contact',
     position: [0.76, 1.38, 2.52],
     target: [0.48, 1.16, 1.78],
     minDist: 0.36,
@@ -317,7 +338,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
     key: 'connectome-easter-egg',
     label: 'Neural Connectome',
     section: 'contact',
-    preset: 'desk',
+    preset: 'contact',
     position: [1.58, 1.48, 2.55],
     target: [1.31, 1.12, 1.72],
     minDist: 0.75,
@@ -328,7 +349,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
 };
 
-// Focused 5-stop Recruiter cut across 5 distinct locations + full 11-stop sequence
+// Focused 5-stop Recruiter cut across 5 distinct locations + canonical 11-stop order
 export const RECRUITER_TOUR_ORDER: ObjectKey[] = [
   'experience-shelf',
   'research-bench',
@@ -346,7 +367,7 @@ export const TOUR_ORDER: ObjectKey[] = [
   'research-bench',
   'projects-table',
   'reading-shelf',
+  'front-desk',
   'cs-rack',
   'wall-frames',
-  'front-desk',
 ];

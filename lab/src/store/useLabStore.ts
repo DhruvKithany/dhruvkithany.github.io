@@ -36,9 +36,26 @@ interface LabState {
   flyNonce: number;
   announcementText: string;
   hoveredTooltip: { text: string; x?: number; y?: number } | null;
+  terminalStarted: boolean;
+  terminalDone: boolean;
+  terminalTypedChars: number;
+  terminalScrollOffset: number;
+  terminalInput: string;
+  terminalExtraLines: string[];
 
   setEntered: (v: boolean) => void;
   setHoveredTooltip: (tip: { text: string; x?: number; y?: number } | null) => void;
+  announce: (text: string) => void;
+  setTerminalState: (
+    patch: Partial<{
+      terminalStarted: boolean;
+      terminalDone: boolean;
+      terminalTypedChars: number;
+      terminalScrollOffset: number;
+      terminalInput: string;
+      terminalExtraLines: string[];
+    }>
+  ) => void;
   openLoader: () => void;
   dismissHint: () => void;
   setManualOrbit: (v: boolean) => void;
@@ -68,6 +85,7 @@ interface LabState {
 }
 
 function accordionForObject(obj: ObjectKey): string | null {
+  if (obj === 'cs-terminal' || obj === 'cs-stool') return '02';
   if (obj === 'experience-shelf') return '05';
   if (obj === 'research-bench') return '06';
   if (obj === 'projects-table') return '07';
@@ -157,8 +175,16 @@ export const useLabStore = create<LabState>((set, get) => ({
   flyNonce: 0,
   announcementText: '',
   hoveredTooltip: null,
+  terminalStarted: false,
+  terminalDone: false,
+  terminalTypedChars: 0,
+  terminalScrollOffset: 0,
+  terminalInput: '',
+  terminalExtraLines: [],
 
   setHoveredTooltip: (tip) => set({ hoveredTooltip: tip }),
+  announce: (text) => set({ announcementText: text }),
+  setTerminalState: (patch) => set(patch),
 
   setEntered: (v) => {
     try {
@@ -311,8 +337,9 @@ export const useLabStore = create<LabState>((set, get) => ({
   },
 
   endTour: () => {
-    set({ tourActive: false, announcementText: 'Ended guided tour' });
+    set({ tourActive: false });
     get().closePanel();
+    set({ announcementText: 'Ended guided tour' });
   },
 
   closePanel: () => {
@@ -349,7 +376,7 @@ export const useLabStore = create<LabState>((set, get) => ({
       manualOrbit: false,
       openAccordion: null,
       flyNonce: s.flyNonce + 1,
-      announcementText: 'Stood up to CS Desk',
+      announcementText: 'Stood up to Computer Science',
     }));
   },
 
@@ -462,6 +489,9 @@ export const useLabStore = create<LabState>((set, get) => ({
     const [seg, sub] = clean.split('/');
     get().setEntered(true);
     switch (seg) {
+    case 'lab':
+        get().selectPreset('lab');
+        return true;
       case 'about':
         get().selectObject('about-overview', undefined, anchor);
         return true;
@@ -494,16 +524,8 @@ export const useLabStore = create<LabState>((set, get) => ({
         get().selectObject('wall-frames', undefined, anchor);
         return true;
       case 'contact':
-        get().selectObject('front-desk');
-        return true;
-      case 'resume':
-        get().selectObject('resume-clipboard');
-        return true;
-      case 'connectome':
-        get().selectObject('connectome-easter-egg');
-        return true;
       case 'desk':
-        get().selectPreset('desk');
+        get().selectObject('front-desk');
         return true;
       default:
         return false;

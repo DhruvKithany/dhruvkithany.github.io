@@ -2,8 +2,9 @@ import { CAMERA_PRESETS } from '../content/site';
 import { ObjectKey, PresetKey } from '../content/types';
 import { useLabStore } from '../store/useLabStore';
 
-// N5: Pressed state matches the actual open panel's primary preset
+// Pressed state matches all 11 canonical sections
 const OBJECT_PRIMARY_PRESET: Partial<Record<ObjectKey, PresetKey>> = {
+  'about-overview': 'about',
   'cs-terminal': 'cs',
   'cs-stool': 'cs',
   'stats-table': 'stats',
@@ -12,7 +13,10 @@ const OBJECT_PRIMARY_PRESET: Partial<Record<ObjectKey, PresetKey>> = {
   'research-bench': 'research',
   'projects-table': 'projects',
   'reading-shelf': 'reading',
-  'front-desk': 'desk',
+  'front-desk': 'contact',
+  'resume-clipboard': 'contact',
+  'cs-rack': 'skills',
+  'wall-frames': 'education',
 };
 
 export function PresetNav({ sceneBarClass = '' }: { sceneBarClass?: string }) {

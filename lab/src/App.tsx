@@ -23,6 +23,7 @@ export function App() {
   const hintDismissed = useLabStore((s) => s.hintDismissed);
   const dismissHint = useLabStore((s) => s.dismissHint);
   const announcementText = useLabStore((s) => s.announcementText);
+  const announce = useLabStore((s) => s.announce);
   const applyHash = useLabStore((s) => s.applyHash);
   const lightingPreset = useLabStore((s) => s.lightingPreset);
   const labelsOn = useLabStore((s) => s.labelsOn);
@@ -44,6 +45,7 @@ export function App() {
     typeof window !== 'undefined' ? window.innerWidth <= 900 : false
   );
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [toastText, setToastText] = useState('');
   const cursorPosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const tooltipRef = useRef<HTMLDivElement | null>(null);
 
@@ -142,6 +144,13 @@ export function App() {
     };
   }, [entered, hintDismissed, dismissHint]);
 
+  useEffect(() => {
+    if (!announcementText) return;
+    setToastText(announcementText);
+    const id = window.setTimeout(() => setToastText(''), 2200);
+    return () => window.clearTimeout(id);
+  }, [announcementText]);
+
   const pauseCanvas = !tabVisible || (isMobileViewport && panelOpen);
   const activeTourOrder = tourMode === 'recruiter' ? RECRUITER_TOUR_ORDER : TOUR_ORDER;
   const tourStep =
@@ -152,6 +161,7 @@ export function App() {
   const copyQuickEmail = () => {
     navigator.clipboard?.writeText(CONTACT.email).catch(() => {});
     setCopiedEmail(true);
+    announce(`Copied email ${CONTACT.email}`);
     window.setTimeout(() => setCopiedEmail(false), 1600);
   };
 
@@ -160,44 +170,9 @@ export function App() {
 
   return (
     <>
-      <a href="#lab-nav" className="skip-link">
-        Skip to lab navigation
+      <a href="#main-nav" className="skip-link">
+        Skip to navigation
       </a>
-
-      <div className="sr-only" aria-live="polite">
-        {announcementText}
-      </div>
-
-      <AccessibleOutline />
-
-      {caps.webglAvailable && (
-        <div
-          className="lab-canvas-wrap"
-          onPointerMove={(e) => {
-            cursorPosRef.current = { x: e.clientX, y: e.clientY };
-            if (hoveredTooltip && hoveredTooltip.x === undefined) {
-              syncTooltipCoords(e.clientX, e.clientY);
-            }
-          }}
-        >
-          <Canvas
-            shadows="soft"
-            dpr={[1, 1.5]}
-            frameloop={pauseCanvas ? 'demand' : 'always'}
-            gl={{
-              alpha: true,
-              antialias: true,
-              toneMapping: THREE.ACESFilmicToneMapping,
-              toneMappingExposure: 1.15,
-              outputColorSpace: THREE.SRGBColorSpace,
-            }}
-            camera={{ position: [5.45, 4.3, 5.75], fov: 42, near: 0.1, far: 100 }}
-            aria-label="The Lab — interactive 3D research workspace. Drag to rotate, scroll to zoom, or use Lab Index to explore."
-          >
-            <LabScene />
-          </Canvas>
-        </div>
-      )}
 
       {!entered && <Loader caps={caps} />}
 
@@ -205,7 +180,7 @@ export function App() {
         <>
           {!seated && (
             <>
-              <header className={`top-plate ${sceneBarClass}`} aria-label="Portfolio navigation and identity">
+              <header id="main-nav" className={`top-plate ${sceneBarClass}`} aria-label="Portfolio navigation and identity">
                 <button
                   type="button"
                   className="plate-identity"
@@ -213,10 +188,10 @@ export function App() {
                   title="About Dhruv Kithany"
                 >
                   <span className="plate-name">The Lab — Dhruv Kithany</span>
-                  <span className="plate-sub">CS · Stats · Math — Working Research Lab</span>
+                  <span className="plate-sub">CS · Stats · Math — Research &amp; Systems Portfolio</span>
                 </button>
 
-                <nav className="plate-group plate-nav-group" aria-label="Lab navigation">
+                <nav className="plate-group plate-nav-group" aria-label="Primary navigation">
                   <button
                     type="button"
                     className={`plate-item ${contentsOpen ? 'is-active' : ''}`}
@@ -239,7 +214,7 @@ export function App() {
                     className={`plate-item plate-tour-btn ${tourActive ? 'is-active' : ''}`}
                     aria-pressed={tourActive}
                     onClick={() => (tourActive ? endTour() : startTour('recruiter'))}
-                    title={tourActive ? 'Exit lab tour' : '5-stop recruiter lab tour (Experience, Research Table, Projects, Skills, Contact Counter)'}
+                    title={tourActive ? 'Exit lab tour' : '5-stop recruiter tour (Experience, Research, Projects, Skills, Contact)'}
                   >
                     {tourActive
                       ? `Tour ${String(tourStep).padStart(2, '0')}/${String(activeTourOrder.length).padStart(2, '0')}`
@@ -307,6 +282,12 @@ export function App() {
             </>
           )}
 
+          {toastText && !seated && (
+            <div className={`status-toast ${sceneBarClass}`} role="status" aria-hidden="true">
+              {toastText}
+            </div>
+          )}
+
           <ContentsIndex />
 
           {!hintDismissed && !seated && !panelOpen && !contentsOpen && (
@@ -342,6 +323,41 @@ export function App() {
           )}
         </>
       )}
+
+      {caps.webglAvailable && (
+        <div
+          className="lab-canvas-wrap"
+          onPointerMove={(e) => {
+            cursorPosRef.current = { x: e.clientX, y: e.clientY };
+            if (hoveredTooltip && hoveredTooltip.x === undefined) {
+              syncTooltipCoords(e.clientX, e.clientY);
+            }
+          }}
+        >
+          <Canvas
+            shadows="soft"
+            dpr={[1, 1.5]}
+            frameloop={pauseCanvas ? 'demand' : 'always'}
+            gl={{
+              alpha: true,
+              antialias: true,
+              toneMapping: THREE.ACESFilmicToneMapping,
+              toneMappingExposure: 1.15,
+              outputColorSpace: THREE.SRGBColorSpace,
+            }}
+            camera={{ position: [5.45, 4.3, 5.75], fov: 42, near: 0.1, far: 100 }}
+            aria-label="The Lab — interactive 3D research workspace. Drag to rotate, scroll to zoom, or use Lab Index to explore."
+          >
+            <LabScene />
+          </Canvas>
+        </div>
+      )}
+
+      <div className="sr-only" aria-live="polite">
+        {announcementText}
+      </div>
+
+      <AccessibleOutline />
     </>
   );
 }

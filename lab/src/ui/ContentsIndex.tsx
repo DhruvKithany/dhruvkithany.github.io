@@ -35,6 +35,7 @@ export function ContentsIndex() {
   const selectLab = useLabStore((s) => s.selectLab);
   const selectProject = useLabStore((s) => s.selectProject);
   const selectReflection = useLabStore((s) => s.selectReflection);
+  const announce = useLabStore((s) => s.announce);
   const activeObject = useLabStore((s) => s.activeObject);
   const activeRoleId = useLabStore((s) => s.activeRoleId);
   const activeLabId = useLabStore((s) => s.activeLabId);
@@ -50,15 +51,16 @@ export function ContentsIndex() {
   const handleCopyEmail = () => {
     navigator.clipboard?.writeText(CONTACT.email).catch(() => {});
     setCopiedEmail(true);
+    announce(`Copied email ${CONTACT.email}`);
     window.setTimeout(() => setCopiedEmail(false), 1600);
   };
 
-  // Single Numbering System: top-level sections have NO ordinal numerals (collection sub-items keep 01..NN)
+  // Canonical 11-section order matching Presets, Tour, Footer Prev/Next, and About
   const items: ContentsEntry[] = [
     { num: '01', label: 'About', objectKey: 'about-overview' },
     {
       num: '02',
-      label: 'CS Desk',
+      label: 'Computer Science',
       objectKey: 'cs-terminal',
       matchObjects: ['cs-terminal', 'cs-stool'],
       subItems: [
@@ -70,14 +72,14 @@ export function ContentsIndex() {
         },
         {
           id: 'cs-stool',
-          label: 'Sit at terminal',
+          label: 'Sit at CRT terminal',
           isActive: panelOpen && activeObject === 'cs-stool',
           onClick: () => selectObject('cs-stool'),
         },
       ],
     },
-    { num: '03', label: 'Statistics Table', objectKey: 'stats-table' },
-    { num: '04', label: 'Mathematics — Chalkboard', objectKey: 'math-chalkboard' },
+    { num: '03', label: 'Statistics', objectKey: 'stats-table' },
+    { num: '04', label: 'Mathematics', objectKey: 'math-chalkboard' },
     {
       num: '05',
       label: 'Experience',
@@ -92,7 +94,7 @@ export function ContentsIndex() {
     },
     {
       num: '06',
-      label: 'Research Table',
+      label: 'Research',
       count: RESEARCH_LABS.length,
       objectKey: 'research-bench',
       subItems: RESEARCH_LABS.map((lab) => ({
@@ -116,7 +118,7 @@ export function ContentsIndex() {
     },
     {
       num: '08',
-      label: 'Reading Shelf',
+      label: 'Reading',
       count: REFLECTIONS.length,
       objectKey: 'reading-shelf',
       subItems: [
@@ -136,13 +138,13 @@ export function ContentsIndex() {
     },
     {
       num: '09',
-      label: 'Contact Counter',
+      label: 'Contact',
       objectKey: 'front-desk',
       matchObjects: ['front-desk', 'resume-clipboard'],
       subItems: [
         {
           id: 'contact',
-          label: 'Contact Counter',
+          label: 'Contact details',
           isActive: panelOpen && activeObject === 'front-desk',
           onClick: () => selectObject('front-desk'),
         },
@@ -173,7 +175,7 @@ export function ContentsIndex() {
     { num: '10', label: 'Skills', count: 32, objectKey: 'cs-rack' },
     {
       num: '11',
-      label: 'Education & Credentials',
+      label: 'Education',
       count: EDUCATION.certifications.length,
       objectKey: 'wall-frames',
     },
@@ -183,7 +185,7 @@ export function ContentsIndex() {
     <aside className="contents-shell" id="lab-nav" aria-label="Lab Index">
       <div className="contents-panel">
         <div className="contents-header">
-          <div className="contents-header-title">INDEX — LAB SECTIONS</div>
+          <div className="contents-header-title">INDEX — SECTIONS</div>
           <button
             type="button"
             className="contents-close-btn"
@@ -211,22 +213,27 @@ export function ContentsIndex() {
                     type="button"
                     className="contents-row-btn"
                     aria-current={isActiveRow ? 'true' : undefined}
-                    aria-expanded={hasSub ? isOpen : undefined}
-                    onClick={() => {
-                      if (hasSub) toggleAccordion(item.num);
-                      else selectObject(item.objectKey);
-                    }}
+                    onClick={() => selectObject(item.objectKey)}
                   >
                     <span className="contents-label">{item.label}</span>
                     {typeof item.count === 'number' && (
                       <span className="contents-count">{item.count}</span>
                     )}
-                    {hasSub && (
-                      <span className={`contents-chevron ${isOpen ? 'open' : ''}`} aria-hidden="true">
-                        {isOpen ? '▾' : '▸'}
-                      </span>
-                    )}
                   </button>
+                  {hasSub && (
+                    <button
+                      type="button"
+                      className={`contents-chevron-btn ${isOpen ? 'open' : ''}`}
+                      aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${item.label}`}
+                      aria-expanded={isOpen}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleAccordion(item.num);
+                      }}
+                    >
+                      <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+                    </button>
+                  )}
                 </div>
 
                 {hasSub && isOpen && item.subItems && (

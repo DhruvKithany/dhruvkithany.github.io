@@ -304,6 +304,7 @@ export function DetailPanel() {
   const prevObject = useLabStore((s) => s.prevObject);
   const seated = useLabStore((s) => s.seated);
   const standUp = useLabStore((s) => s.standUp);
+  const announce = useLabStore((s) => s.announce);
   const tourActive = useLabStore((s) => s.tourActive);
   const tourMode = useLabStore((s) => s.tourMode);
   const endTour = useLabStore((s) => s.endTour);
@@ -551,6 +552,9 @@ export function DetailPanel() {
             </span>
             <span className="date-plain">{role.dates}</span>
           </div>
+          <div className="role-concurrency-note">
+            Concurrent schedule: university research (Present) runs part-time during terms; summer internships run full-time May–Aug.
+          </div>
           {role.paragraphs.map((p, i) => (
             <p key={i} className="panel-p">
               {p}
@@ -597,7 +601,7 @@ export function DetailPanel() {
 
     case 'research-bench': {
       const lab = RESEARCH_LABS.find((l) => l.id === activeLabId) || RESEARCH_LABS[0];
-      eyebrow = `LAB ${lab.num} — RESEARCH TABLE`;
+      eyebrow = `RESEARCH — ${lab.num} OF ${String(RESEARCH_LABS.length).padStart(2, '0')}`;
       heading = lab.name;
       const specFields = [
         { k: 'QUESTION', v: lab.question },
@@ -612,6 +616,9 @@ export function DetailPanel() {
       body = (
         <>
           <div className="panel-inline-fact">{lab.focus}</div>
+          <div className="role-concurrency-note">
+            2 research labs (AEPO, IDiA) + 3 research and engineering programs (WISCURDS, Farm 2 Facts, SIRIS).
+          </div>
 
           <SectionHead title="Research ledger" />
           <div className="research-ledger">
@@ -626,7 +633,7 @@ export function DetailPanel() {
           <SectionHead title="Artifacts & cross-links" />
           <PanelLinksLedger links={lab.artifacts} />
 
-          <SectionHead title="All research labs (01–05)" />
+          <SectionHead title="All research items (01–05)" />
           <div className="ledger-switcher" role="tablist" aria-label="Select research lab">
             {RESEARCH_LABS.map((l) => (
               <button
@@ -654,6 +661,7 @@ export function DetailPanel() {
       heading = proj.name;
       body = (
         <>
+          <div className="panel-outcome-lead">{proj.lede}</div>
           {proj.inDevelopment && <div className="dev-badge">In development</div>}
           <SectionHead title="01 Question / Context" />
           <p className="panel-p">{proj.questionContext}</p>
@@ -742,12 +750,12 @@ export function DetailPanel() {
     }
 
     case 'reading-shelf': {
-      eyebrow = `READING SHELF — 20 BOOKS`;
-      heading = `Reading Shelf (${REFLECTIONS.length})`;
+      eyebrow = `READING — 20 BOOKS`;
+      heading = `Reading`;
       body = (
         <>
           <p className="panel-p">
-            <strong>{WRITING_META.heading}</strong> — {WRITING_META.tagline}
+            <strong>{WRITING_META.heading}</strong> ({REFLECTIONS.length}) — {WRITING_META.tagline}
           </p>
           <div className="reading-list">
             {REFLECTIONS.map((ref, idx) => {
@@ -869,7 +877,7 @@ export function DetailPanel() {
     }
 
     case 'front-desk': {
-      eyebrow = 'CONTACT COUNTER — DIRECT CHANNELS';
+      eyebrow = CONTACT.eyebrow;
       heading = CONTACT.heading;
       body = (
         <>
@@ -889,6 +897,7 @@ export function DetailPanel() {
                 onClick: () => {
                   navigator.clipboard?.writeText(CONTACT.email).catch(() => {});
                   setCopied(true);
+                  announce(`Copied email ${CONTACT.email}`);
                   setTimeout(() => setCopied(false), 1600);
                 },
               },
@@ -1020,8 +1029,8 @@ export function DetailPanel() {
       {tourActive && (
         <div className="tour-banner" role="note">
           {tourMode === 'recruiter'
-            ? 'Recruiter Tour · 5 stops: Experience → Research Table → Projects → Skills → Contact Counter'
-            : 'Full Lab Tour · 11 stops across the lab'}
+            ? 'Recruiter Tour · 5 stops: Experience → Research → Projects → Skills → Contact'
+            : 'Full Tour · 11 sections: About → Education'}
         </div>
       )}
 

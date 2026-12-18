@@ -209,15 +209,6 @@ def build_home():
           <div class="compact-exp-list">
             <div class="compact-exp-item">
               <div class="compact-exp-header">
-                <div class="compact-exp-org-head"><span class="neural-anchor" data-node-id="exp-hermes" data-layer="1" data-section="executive" data-date="May 2026 – Aug 2026"></span>Federated Hermes, Pittsburgh, PA</div>
-                <div class="compact-exp-dates">May 2026 – Aug 2026</div>
-              </div>
-              <div class="compact-exp-role-sub">Software Developer Intern, Enterprise Architecture</div>
-              <p class="compact-exp-line">Built SIRIS, a production multi-agent RAG assistant with identity-scoped retrieval and zero net-new permissions.</p>
-            </div>
-
-            <div class="compact-exp-item">
-              <div class="compact-exp-header">
                 <div class="compact-exp-org-head"><span class="neural-anchor" data-node-id="exp-aepo" data-layer="2" data-section="executive" data-date="Sep 2026 – Present"></span>AEPO Lab, Waisman Center (PI: Dr. Bobby Gibbs), Madison, WI</div>
                 <div class="compact-exp-dates">Sep 2026 – Present</div>
               </div>
@@ -236,6 +227,15 @@ def build_home():
 
             <div class="compact-exp-item">
               <div class="compact-exp-header">
+                <div class="compact-exp-org-head"><span class="neural-anchor" data-node-id="exp-wiscurds" data-layer="2" data-section="compute" data-date="Nov 2025 – Present"></span>WISCURDS (Advisor: Dr. Adam Ross Nelson), Madison, WI</div>
+                <div class="compact-exp-dates">Nov 2025 – Present</div>
+              </div>
+              <div class="compact-exp-role-sub">Chief Data Manager &amp; Principal Architect</div>
+              <p class="compact-exp-line">Architected automated cleansing, NaN audit, and inventory pipelines across 133,000+ survey data cells.</p>
+            </div>
+
+            <div class="compact-exp-item">
+              <div class="compact-exp-header">
                 <div class="compact-exp-org-head">Farm 2 Facts (Advisor: Dr. Morales), Madison, WI</div>
                 <div class="compact-exp-dates">Jun 2026 – Oct 2026</div>
               </div>
@@ -245,11 +245,11 @@ def build_home():
 
             <div class="compact-exp-item">
               <div class="compact-exp-header">
-                <div class="compact-exp-org-head"><span class="neural-anchor" data-node-id="exp-wiscurds" data-layer="2" data-section="compute" data-date="Nov 2025 – Present"></span>WISCURDS (Advisor: Dr. Adam Ross Nelson), Madison, WI</div>
-                <div class="compact-exp-dates">Nov 2025 – Present</div>
+                <div class="compact-exp-org-head"><span class="neural-anchor" data-node-id="exp-hermes" data-layer="1" data-section="executive" data-date="May 2026 – Aug 2026"></span>Federated Hermes, Pittsburgh, PA</div>
+                <div class="compact-exp-dates">May 2026 – Aug 2026</div>
               </div>
-              <div class="compact-exp-role-sub">Chief Data Manager &amp; Principal Architect</div>
-              <p class="compact-exp-line">Architected automated cleansing, NaN audit, and inventory pipelines across 133,000+ survey data cells.</p>
+              <div class="compact-exp-role-sub">Software Developer Intern, Enterprise Architecture</div>
+              <p class="compact-exp-line">Built SIRIS, a production multi-agent RAG assistant with identity-scoped retrieval and zero net-new permissions.</p>
             </div>
 
             <div class="compact-exp-item">
@@ -655,7 +655,7 @@ def build_home():
             <a href="experience.html" class="hero-btn hero-btn-secondary" id="hero-resume-btn">Experience</a>
             <a href="lab/" class="hero-btn hero-btn-secondary hero-lab-btn" id="hero-lab-btn">Enter the Lab →</a>
           </div>
-          <p class="hero-now" id="hero-lab-note">Browse this 2D Classic Site below, or <strong>Enter the Lab</strong> for the 3D research lab across CS, statistics, mathematics, and five research labs.</p>
+          <p class="hero-now" id="hero-lab-note">Browse this 2D Classic Site below, or <strong>Enter the Lab</strong> for the interactive 3D workspace covering CS, statistics, mathematics, 2 research labs, and 3 engineering programs.</p>
 
           <div class="stat-strip" id="hero-stat-strip">
             <div class="stat-item"><span class="stat-val">165+</span> <span class="stat-lbl">eval cases</span></div>
@@ -754,17 +754,17 @@ def build_experience_page():
   <main id="main-content" class="experience-page-wrap">
     <header class="experience-page-header">
       <h1 class="experience-page-title">Experience &amp; Research</h1>
-      <p class="experience-page-desc">Complete technical breakdowns, quantitative telemetry, and architectural schematics across enterprise roles and machine learning research labs.</p>
+      <p class="experience-page-desc">Complete technical breakdowns, quantitative telemetry, and architectural schematics across internships and university research (part-time academic research runs alongside summer industry roles).</p>
       <div class="experience-page-meta-bar">
-        <span>Federated Hermes</span>
-        <span class="sep">,</span>
         <span>AEPO Lab (Waisman Center)</span>
         <span class="sep">,</span>
         <span>IDiA Lab (Precision Medicine)</span>
         <span class="sep">,</span>
+        <span>WISCURDS</span>
+        <span class="sep">,</span>
         <span>Farm 2 Facts</span>
         <span class="sep">,</span>
-        <span>WISCURDS</span>
+        <span>Federated Hermes</span>
       </div>
     </header>
 

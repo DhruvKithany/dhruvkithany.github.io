@@ -46,7 +46,7 @@ export function CameraRig() {
   const flyNonce = useLabStore((s) => s.flyNonce);
   const setManualOrbit = useLabStore((s) => s.setManualOrbit);
 
-  const isOverview = cameraPreset === 'lab' && !activeObject && !seated;
+  const isOverview = (cameraPreset === 'lab' || cameraPreset === 'about') && !seated;
   const aspect = size.width / Math.max(1, size.height);
 
   const objCfg = activeObject && OBJECT_MAP[activeObject] ? OBJECT_MAP[activeObject] : null;

@@ -10,9 +10,9 @@ import { useLabStore } from '../store/useLabStore';
 const NARROW_OFFSETS: Partial<Record<ObjectKey, [number, number, number]>> = {
   'reading-shelf': [-0.28, 1.25, 0.2],
   'experience-shelf': [0.12, -0.14, 0.25],
-  'research-bench': [-0.22, 0.74, -0.15],
-  'math-chalkboard': [-0.48, 1.02, 0.04],
-  'wall-frames': [0.56, 0.98, 0.14],
+  'research-bench': [-0.36, 0.68, -0.15],
+  'math-chalkboard': [-0.38, 1.22, 0.04],
+  'wall-frames': [0.7, 1.06, 0.14],
   'cs-rack': [0.24, 0.44, -0.1],
   'cs-terminal': [-0.24, -0.08, 0.16],
   'projects-table': [-0.28, 0.38, -0.05],
@@ -47,6 +47,7 @@ export function HotspotLabels() {
   const panelOpen = useLabStore((s) => s.panelOpen);
   const contentsOpen = useLabStore((s) => s.contentsOpen);
   const selectObject = useLabStore((s) => s.selectObject);
+  const setHoveredTooltip = useLabStore((s) => s.setHoveredTooltip);
 
   const { size } = useThree();
   const isNarrow = size.width < 760;
@@ -164,6 +165,27 @@ export function HotspotLabels() {
                 onClick={(e) => {
                   e.stopPropagation();
                   selectObject(key);
+                }}
+                onMouseEnter={() => {
+                  if (key === 'resume-clipboard') {
+                    setHoveredTooltip({ text: 'Resume — PDF' });
+                  }
+                }}
+                onMouseLeave={() => {
+                  if (key === 'resume-clipboard') {
+                    setHoveredTooltip(null);
+                  }
+                }}
+                onFocus={(e) => {
+                  if (key === 'resume-clipboard') {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    setHoveredTooltip({ text: 'Resume — PDF', x: r.left, y: r.top });
+                  }
+                }}
+                onBlur={() => {
+                  if (key === 'resume-clipboard') {
+                    setHoveredTooltip(null);
+                  }
                 }}
                 onKeyDown={(e) => onPillKeyDown(e, idx)}
                 aria-label={`Inspect ${cfg.label}`}

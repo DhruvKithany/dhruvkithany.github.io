@@ -1,38 +1,8 @@
 import { Role } from './types';
 import { portfolioUrl } from './site';
 
+// Ordered with Current (Present) university research first, followed chronologically by completed internships/roles
 export const ROLES: Role[] = [
-  {
-    id: 'federated-hermes-intern',
-    org: 'Federated Hermes',
-    orgShort: 'HERMES · INTERN',
-    title: 'Software Developer Intern',
-    location: 'Pittsburgh, PA',
-    dates: 'May 2026 – Aug 2026',
-    paragraphs: [
-      'Built SIRIS, a production multi-agent RAG assistant (Copilot Studio, Azure OpenAI/GPT-5.5, Entra ID, SharePoint, Dataverse) routing queries to isolated specialist agents with zero net-new access permissions.',
-      'Authored rubric evaluations across five suites for enterprise compliance governance, alongside the OneView Power BI report across ~4,000 employees.',
-    ],
-    stats: [
-      { value: '165+', label: 'Rubric eval cases', context: 'Across 5 enterprise compliance suites' },
-      { value: '6', label: 'Specialist agents', context: 'Isolated Microsoft Entra ID retrieval' },
-      { value: '20/20', label: 'Compliance validation', context: 'Zero net-new permissions' },
-      { value: '2,500+', label: 'OneView artifacts', context: 'Governance report across ~4,000 staff' },
-    ],
-    links: [
-      {
-        label: 'Explore SIRIS architecture case study',
-        href: portfolioUrl('siris.html'),
-        external: true,
-      },
-      {
-        label: 'Full experience',
-        href: portfolioUrl('experience.html'),
-        external: true,
-      },
-    ],
-    spineColor: '#1e3a5f',
-  },
   {
     id: 'aepo-lab',
     org: 'AEPO Lab, Waisman Center',
@@ -86,6 +56,32 @@ export const ROLES: Role[] = [
     spineColor: '#1f4434',
   },
   {
+    id: 'wiscurds',
+    org: 'WISCURDS',
+    orgShort: 'WISCURDS',
+    title: 'Chief Data Manager & Architect',
+    location: 'Madison, WI',
+    dates: 'Nov 2025 – Present',
+    paragraphs: [
+      'Chief Data Manager and Principal Architect of SurveyResponder data flows, building Python pipelines for automated cleaning, NaN auditing, and lineage receipts.',
+      'Authored reproducible Quarto evaluation memos on PRCA-24 and built a JavaScript EFA engine using Jacobi eigendecomposition, Horn’s Parallel Analysis, and Promax rotation.',
+    ],
+    stats: [
+      { value: '133,000+', label: 'Audited data cells', context: 'SurveyResponder Python lineage' },
+      { value: '66+', label: 'Curated datasets', context: 'Automated NaN & schema receipts' },
+      { value: '11', label: 'Quarto memos', context: 'PRCA-24 statistical evaluations' },
+      { value: '25+', label: 'Evaluated LLMs', context: 'From-scratch JS EFA + Promax' },
+    ],
+    links: [
+      {
+        label: 'Full experience',
+        href: portfolioUrl('experience.html'),
+        external: true,
+      },
+    ],
+    spineColor: '#2b303a',
+  },
+  {
     id: 'farm-2-facts',
     org: 'Farm 2 Facts',
     orgShort: 'FARM 2 FACTS',
@@ -112,30 +108,35 @@ export const ROLES: Role[] = [
     spineColor: '#6b5335',
   },
   {
-    id: 'wiscurds',
-    org: 'WISCURDS',
-    orgShort: 'WISCURDS',
-    title: 'Chief Data Manager & Architect',
-    location: 'Madison, WI',
-    dates: 'Nov 2025 – Present',
+    id: 'federated-hermes-intern',
+    org: 'Federated Hermes',
+    orgShort: 'HERMES · INTERN',
+    title: 'Software Developer Intern',
+    location: 'Pittsburgh, PA',
+    dates: 'May 2026 – Aug 2026',
     paragraphs: [
-      'Chief Data Manager and Principal Architect of SurveyResponder data flows, building Python pipelines for automated cleaning, NaN auditing, and lineage receipts.',
-      'Authored reproducible Quarto evaluation memos on PRCA-24 and built a JavaScript EFA engine using Jacobi eigendecomposition, Horn’s Parallel Analysis, and Promax rotation.',
+      'Built SIRIS, a production multi-agent RAG assistant (Copilot Studio, Azure OpenAI/GPT-5.5, Entra ID, SharePoint, Dataverse) routing queries to isolated specialist agents with zero net-new access permissions.',
+      'Authored rubric evaluations across five suites for enterprise compliance governance, alongside the OneView Power BI report across ~4,000 employees.',
     ],
     stats: [
-      { value: '133,000+', label: 'Audited data cells', context: 'SurveyResponder Python lineage' },
-      { value: '66+', label: 'Curated datasets', context: 'Automated NaN & schema receipts' },
-      { value: '11', label: 'Quarto memos', context: 'PRCA-24 statistical evaluations' },
-      { value: '25+', label: 'Evaluated LLMs', context: 'From-scratch JS EFA + Promax' },
+      { value: '165+', label: 'Rubric eval cases', context: 'Across 5 enterprise compliance suites' },
+      { value: '6', label: 'Specialist agents', context: 'Isolated Microsoft Entra ID retrieval' },
+      { value: '20/20', label: 'Compliance validation', context: 'Zero net-new permissions' },
+      { value: '2,500+', label: 'OneView artifacts', context: 'Governance report across ~4,000 staff' },
     ],
     links: [
+      {
+        label: 'Explore SIRIS architecture case study',
+        href: portfolioUrl('siris.html'),
+        external: true,
+      },
       {
         label: 'Full experience',
         href: portfolioUrl('experience.html'),
         external: true,
       },
     ],
-    spineColor: '#2b303a',
+    spineColor: '#1e3a5f',
   },
   {
     id: 'federated-hermes-shadow',

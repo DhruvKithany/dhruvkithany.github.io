@@ -485,37 +485,92 @@ export function makeSpineLabelTexture(indexNum: number, title: string, bgColor: 
   return finalizeTex(key, c, 1, 1, 16);
 }
 
-// Crisp Experience binder spine (160x512, large Chivo Mono label legible on close-up)
+// Crisp Experience binder spine (192x560, large Chivo Mono org + readable role title)
 export function makeNotebookSpineTexture(indexNum: number, orgShort: string, roleTitle: string, bgColor: string): THREE.CanvasTexture {
-  const key = `binder-v3-${indexNum}-${orgShort}-${bgColor}`;
+  const key = `binder-v4-${indexNum}-${orgShort}-${bgColor}`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
-  c.width = 160;
-  c.height = 512;
+  c.width = 192;
+  c.height = 560;
   const ctx = c.getContext('2d')!;
 
   ctx.fillStyle = bgColor;
-  ctx.fillRect(0, 0, 160, 512);
+  ctx.fillRect(0, 0, 192, 560);
 
   ctx.fillStyle = '#f2ecdc';
-  ctx.fillRect(14, 34, 132, 444);
-  ctx.strokeStyle = '#2e2b26';
+  ctx.fillRect(14, 30, 164, 500);
+  ctx.strokeStyle = '#26231e';
   ctx.lineWidth = 4;
-  ctx.strokeRect(18, 38, 124, 436);
+  ctx.strokeRect(18, 34, 156, 492);
 
   ctx.save();
-  ctx.translate(80, 256);
+  ctx.translate(96, 280);
   ctx.rotate(-Math.PI / 2);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#141412';
-  ctx.font = '700 44px "Chivo Mono", monospace';
-  ctx.fillText(`${String(indexNum).padStart(2, '0')} ${orgShort.toUpperCase().slice(0, 14)}`, 0, -16);
-  ctx.fillStyle = '#4a4742';
-  ctx.font = '500 22px "Chivo Mono", monospace';
-  ctx.fillText(roleTitle.toUpperCase().slice(0, 22), 0, 24);
+  ctx.fillStyle = '#11100e';
+  ctx.font = '700 48px "Chivo Mono", monospace';
+  ctx.fillText(`${String(indexNum).padStart(2, '0')} ${orgShort.toUpperCase().slice(0, 14)}`, 0, -22);
+  ctx.fillStyle = '#2b2823';
+  ctx.font = '700 24px "Chivo Mono", monospace';
+  ctx.fillText(roleTitle.toUpperCase().slice(0, 26), 0, 24);
   ctx.restore();
 
+  return finalizeTex(key, c, 1, 1, 16);
+}
+
+// Work-only Role Timeline & Concurrency Plaque mounted near Experience wall (no personal memorabilia)
+export function makeExperienceWorkLogTexture(): THREE.CanvasTexture {
+  const key = 'experience-work-log-v1';
+  if (CACHE.has(key)) return CACHE.get(key)!;
+  const w = 640;
+  const h = 440;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = '#f0eadb';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#26231e';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(14, 14, w - 28, h - 28);
+
+  ctx.fillStyle = '#141412';
+  ctx.font = '700 24px "Chivo Mono", monospace';
+  ctx.fillText('EXPERIENCE SCHEDULE · 2023–PRESENT', 34, 58);
+  ctx.fillStyle = '#5a544a';
+  ctx.font = '500 17px "Chivo Mono", monospace';
+  ctx.fillText('Concurrent academic-year labs & May–Aug internships', 34, 88);
+
+  ctx.strokeStyle = '#b3883b';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(34, 108);
+  ctx.lineTo(w - 34, 108);
+  ctx.stroke();
+
+  const rows = [
+    ['01 AEPO LAB', 'ML Researcher', 'Sep 2026 – Present'],
+    ['02 IDiA LAB', 'ML Researcher', 'Sep 2026 – Present'],
+    ['03 WISCURDS', 'Chief Data Mgr', 'Nov 2025 – Present'],
+    ['04 FARM 2 FACTS', 'Research SWE', 'Jun – Oct 2026'],
+    ['05 HERMES', 'SWE Intern', 'May – Aug 2026'],
+    ['06 HERMES', 'Shadow Dev', 'May 2023 – Aug 2025'],
+  ];
+  rows.forEach(([org, role, dt], idx) => {
+    const ry = 148 + idx * 46;
+    ctx.fillStyle = '#141412';
+    ctx.font = '700 19px "Chivo Mono", monospace';
+    ctx.fillText(org, 34, ry);
+    ctx.fillStyle = '#38342e';
+    ctx.font = '500 17px "Chivo Mono", monospace';
+    ctx.fillText(role, 224, ry);
+    ctx.fillStyle = idx < 3 ? '#1f4434' : '#5a544a';
+    ctx.fillText(dt, 412, ry);
+  });
+
+  applyPaperGrainAndWear(ctx, w, h, 601, 0.9);
   return finalizeTex(key, c, 1, 1, 16);
 }
 
@@ -854,9 +909,9 @@ export function makeResearchBoardTexture(): THREE.CanvasTexture {
   return finalizeTex(key, c, 1, 1, 16);
 }
 
-// 5 distinct clickable artifact plates resting on the Research Bench
+// 5 distinct clickable artifact plates resting on the Research surface (strong high-contrast micro-labels)
 export function makeResearchArtifactTexture(kind: 'aepo' | 'idia' | 'wiscurds' | 'f2f' | 'siris'): THREE.CanvasTexture {
-  const key = `research-artifact-${kind}-v1`;
+  const key = `research-artifact-${kind}-v2`;
   if (CACHE.has(key)) return CACHE.get(key)!;
   const w = 512;
   const h = 640;
@@ -869,37 +924,37 @@ export function makeResearchArtifactTexture(kind: 'aepo' | 'idia' | 'wiscurds' |
     ctx.fillStyle = '#efe8d7';
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#141412';
-    ctx.font = '700 24px "Chivo Mono", monospace';
-    ctx.fillText('AEPO LAB · WAVEOUT', 34, 56);
-    ctx.fillStyle = '#4f4a40';
-    ctx.font = '500 17px "Chivo Mono", monospace';
-    ctx.fillText('Speech masking · 12 files/s', 34, 88);
+    ctx.font = '700 32px "Chivo Mono", monospace';
+    ctx.fillText('AEPO LAB · WAVEOUT', 32, 62);
+    ctx.fillStyle = '#38342e';
+    ctx.font = '700 21px "Chivo Mono", monospace';
+    ctx.fillText('12 files/s · 8x speed', 32, 98);
     ctx.strokeStyle = '#181816';
-    ctx.lineWidth = 2.2;
-    ctx.strokeRect(34, 120, 444, 210);
-    ctx.strokeStyle = '#2c3a55';
     ctx.lineWidth = 2.5;
+    ctx.strokeRect(32, 130, 448, 210);
+    ctx.strokeStyle = '#2c3a55';
+    ctx.lineWidth = 3;
     ctx.beginPath();
     for (let x = 44; x < 468; x += 4) {
       const amp = Math.sin(x * 0.08) * Math.cos(x * 0.021) * 72;
-      const y = 225 + amp;
+      const y = 235 + amp;
       if (x === 44) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
     ctx.stroke();
-    ctx.fillStyle = '#4f4a40';
-    ctx.font = '500 16px "Chivo Mono", monospace';
-    ctx.fillText('BubbleMixer · PyTorch 17 MB cap · N=16', 34, 378);
+    ctx.fillStyle = '#24221f';
+    ctx.font = '700 20px "Chivo Mono", monospace';
+    ctx.fillText('BubbleMixer · 17 MB · N=16', 32, 388);
     applyPaperGrainAndWear(ctx, w, h, 811, 0.9);
   } else if (kind === 'idia') {
     ctx.fillStyle = '#16181c';
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#e8e2d4';
-    ctx.font = '700 24px "Chivo Mono", monospace';
-    ctx.fillText('IDiA LAB · STROKE MRI', 34, 56);
-    ctx.fillStyle = '#9f988c';
-    ctx.font = '500 17px "Chivo Mono", monospace';
-    ctx.fillText('ISLES 2022 + SOOP · LOCKED HOLDOUT', 34, 88);
+    ctx.font = '700 32px "Chivo Mono", monospace';
+    ctx.fillText('IDiA LAB · STROKE MRI', 32, 62);
+    ctx.fillStyle = '#d8a24a';
+    ctx.font = '700 20px "Chivo Mono", monospace';
+    ctx.fillText('ISLES + SOOP · HOLDOUT', 32, 98);
     const drawSlice = (cx: number, cy: number, lesion: boolean) => {
       ctx.fillStyle = '#090a0c';
       ctx.fillRect(cx - 95, cy - 95, 190, 190);
@@ -915,7 +970,7 @@ export function makeResearchArtifactTexture(kind: 'aepo' | 'idia' | 'wiscurds' |
       ctx.lineTo(cx, cy + 76);
       ctx.stroke();
       if (lesion) {
-        ctx.fillStyle = 'rgba(216, 162, 74, 0.72)';
+        ctx.fillStyle = 'rgba(216, 162, 74, 0.78)';
         ctx.beginPath();
         ctx.ellipse(cx + 28, cy - 12, 16, 22, 0.3, 0, Math.PI * 2);
         ctx.fill();
@@ -929,55 +984,55 @@ export function makeResearchArtifactTexture(kind: 'aepo' | 'idia' | 'wiscurds' |
     ctx.fillStyle = '#ebe4d2';
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#141412';
-    ctx.font = '700 24px "Chivo Mono", monospace';
-    ctx.fillText('WISCURDS · SURVEY LOG', 34, 56);
-    ctx.fillStyle = '#4f4a40';
-    ctx.font = '500 17px "Chivo Mono", monospace';
-    ctx.fillText('PRCA-24 · 133,000+ CELLS · 11 MEMOS', 34, 88);
+    ctx.font = '700 32px "Chivo Mono", monospace';
+    ctx.fillText('WISCURDS · EFA LOG', 32, 62);
+    ctx.fillStyle = '#38342e';
+    ctx.font = '700 20px "Chivo Mono", monospace';
+    ctx.fillText('133k+ CELLS · 11 MEMOS', 32, 98);
     ctx.strokeStyle = '#38342e';
     ctx.lineWidth = 2;
-    for (let y = 132; y <= 540; y += 44) {
+    for (let y = 136; y <= 540; y += 44) {
       ctx.beginPath();
-      ctx.moveTo(34, y);
-      ctx.lineTo(478, y);
+      ctx.moveTo(32, y);
+      ctx.lineTo(480, y);
       ctx.stroke();
     }
-    ctx.fillStyle = '#24221f';
-    ctx.font = '500 16px "Chivo Mono", monospace';
+    ctx.fillStyle = '#141412';
+    ctx.font = '700 18px "Chivo Mono", monospace';
     ['GPT-4o / Claude', 'Llama-3.1-70B', 'Gemini / Mistral', 'Qwen / Command-R'].forEach((m, i) => {
-      ctx.fillText(`0${i + 1}  ${m}     EFA PASS`, 42, 164 + i * 88);
+      ctx.fillText(`0${i + 1}  ${m}   PASS`, 40, 168 + i * 88);
     });
     applyPaperGrainAndWear(ctx, w, h, 812, 0.95);
   } else if (kind === 'f2f') {
     ctx.fillStyle = '#f0ead9';
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#171614';
-    ctx.font = '700 24px "Chivo Mono", monospace';
-    ctx.fillText('FARM 2 FACTS · MESONET', 34, 56);
+    ctx.font = '700 31px "Chivo Mono", monospace';
+    ctx.fillText('FARM 2 FACTS', 32, 62);
     ctx.fillStyle = '#2e4a3a';
-    ctx.font = '600 17px "Chivo Mono", monospace';
-    ctx.fillText('NSF/USDA CONSORTIUM · 100+ FARMS', 34, 88);
+    ctx.font = '700 20px "Chivo Mono", monospace';
+    ctx.fillText('MESONET · 100+ FARMS', 32, 98);
     ctx.strokeStyle = '#2e4a3a';
     ctx.lineWidth = 3;
-    ctx.strokeRect(34, 126, 444, 240);
+    ctx.strokeRect(32, 130, 448, 240);
     ctx.fillStyle = '#141412';
-    ctx.font = '500 18px "Chivo Mono", monospace';
-    ctx.fillText('TEMP 68.4F · SOIL 54.2% · 5 STATES', 54, 186);
-    ctx.fillText('RAILS API · GRANT REPORTING SYNC', 54, 238);
+    ctx.font = '700 20px "Chivo Mono", monospace';
+    ctx.fillText('TEMP 68.4F · 5 STATES', 50, 190);
+    ctx.fillText('RAILS · USDA GRANTS', 50, 242);
     ctx.fillStyle = '#2e4a3a';
-    ctx.fillRect(54, 286, 360, 26);
+    ctx.fillRect(50, 290, 360, 26);
     applyPaperGrainAndWear(ctx, w, h, 813, 0.95);
   } else {
     ctx.fillStyle = '#1b1d22';
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#ebe4d3';
-    ctx.fillRect(54, 140, w - 108, 220);
+    ctx.fillRect(46, 130, w - 92, 240);
     ctx.fillStyle = '#141412';
-    ctx.font = '700 28px "Chivo Mono", monospace';
-    ctx.fillText('SIRIS AUDIT', 86, 210);
-    ctx.font = '500 18px "Chivo Mono", monospace';
-    ctx.fillText('6 SPECIALISTS · ENTRA ID', 86, 262);
-    ctx.fillText('20/20 COMPLIANCE · 165+ EVALS', 86, 304);
+    ctx.font = '700 34px "Chivo Mono", monospace';
+    ctx.fillText('SIRIS AUDIT', 76, 204);
+    ctx.font = '700 21px "Chivo Mono", monospace';
+    ctx.fillText('6 AGENTS · ENTRA ID', 76, 260);
+    ctx.fillText('20/20 COMPLIANCE', 76, 306);
   }
 
   return finalizeTex(key, c, 1, 1, 16);

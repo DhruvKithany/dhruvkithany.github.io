@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ROLES } from '../content/roles';
-import { RESEARCH_LABS } from '../content/research';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS } from '../content/reflections';
 import { CONTACT } from '../content/contact';
@@ -79,7 +78,7 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
         {isGateActive ? (
           <div className="loader-gate-section" role="region" aria-label="Fallback options">
             <div className="loader-role-line">
-              UW–Madison &apos;27 · B.S. CS, Statistics &amp; Mathematics · {RESEARCH_LABS.length} research labs
+              UW–Madison &apos;27 · B.S. CS, Statistics &amp; Mathematics · 2 research labs + 3 engineering programs
             </div>
             <p className="gate-reason">{caps.gateReason}</p>
             <div className="ledger-actions">
@@ -114,7 +113,7 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
           </div>
         ) : (
           <div className="loader-reduced-single">
-            {`${RESEARCH_LABS.length} labs · ${ROLES.length} roles · ${PROJECTS.length} case studies · ${REFLECTIONS.length} books`}
+            {`2 labs · 3 programs · ${ROLES.length} roles · ${PROJECTS.length} projects · ${REFLECTIONS.length} books`}
           </div>
         )}
       </div>

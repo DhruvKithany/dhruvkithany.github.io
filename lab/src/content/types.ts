@@ -12,6 +12,7 @@ export type AccentKey =
 
 export type PresetKey =
   | 'lab'
+  | 'about'
   | 'cs'
   | 'stats'
   | 'math'
@@ -19,6 +20,9 @@ export type PresetKey =
   | 'research'
   | 'projects'
   | 'reading'
+  | 'contact'
+  | 'skills'
+  | 'education'
   | 'desk';
 
 export type ObjectKey =

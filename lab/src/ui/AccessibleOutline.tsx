@@ -34,7 +34,7 @@ export function AccessibleOutline() {
         ))}
       </ul>
 
-      <h2>Research ({RESEARCH_LABS.length})</h2>
+      <h2>Research ({RESEARCH_LABS.length} — 2 labs + 3 engineering programs)</h2>
       <ul>
         {RESEARCH_LABS.map((lab) => (
           <li key={lab.id}>
