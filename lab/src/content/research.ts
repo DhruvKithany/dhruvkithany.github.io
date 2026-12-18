@@ -166,7 +166,7 @@ export const RESEARCH_LABS: ResearchLab[] = [
         flyTo: 'experience-shelf',
       },
       {
-        label: 'SIRIS prototype on Projects bench',
+        label: 'SIRIS on Projects table',
         href: '#/projects/siris',
         flyTo: 'projects-table',
       },

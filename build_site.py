@@ -203,7 +203,7 @@ def build_home():
     compact_exp_html = """        <section id="experience" class="section-wrap" data-section="experience">
           <div class="section-header">
             <h2 class="section-title"><span class="neural-anchor" data-node-id="exp-crossbar" data-layer="1" data-section="executive"></span>Experience</h2>
-            <p class="section-desc">Enterprise software engineering and academic machine learning research appointments.</p>
+            <p class="section-desc">Enterprise software engineering and academic machine learning research roles.</p>
           </div>
 
           <div class="compact-exp-list">
@@ -258,7 +258,7 @@ def build_home():
                 <div class="compact-exp-dates">May 2023 – Aug 2025</div>
               </div>
               <div class="compact-exp-role-sub">Shadow Software Developer</div>
-              <p class="compact-exp-line">Built Python FX carry-trade simulators and LSTM equity-forecasting prototypes in TensorFlow/Keras.</p>
+              <p class="compact-exp-line">Built Python FX carry-trade simulators and LSTM equity-forecasting models in TensorFlow/Keras.</p>
             </div>
           </div>
 
@@ -655,7 +655,7 @@ def build_home():
             <a href="experience.html" class="hero-btn hero-btn-secondary" id="hero-resume-btn">Experience</a>
             <a href="lab/" class="hero-btn hero-btn-secondary hero-lab-btn" id="hero-lab-btn">Enter the Lab →</a>
           </div>
-          <p class="hero-now" id="hero-lab-note">Browse this 2D Classic Site below, or <strong>Enter the Lab</strong> for the 3D research workspace across three benches and five labs.</p>
+          <p class="hero-now" id="hero-lab-note">Browse this 2D Classic Site below, or <strong>Enter the Lab</strong> for the 3D research lab across CS, statistics, mathematics, and five research labs.</p>
 
           <div class="stat-strip" id="hero-stat-strip">
             <div class="stat-item"><span class="stat-val">165+</span> <span class="stat-lbl">eval cases</span></div>
@@ -709,8 +709,8 @@ def build_experience_page():
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Experience &amp; Research Appointments, Dhruv Kithany</title>
-  <meta name="description" content="Professional enterprise software engineering and academic machine learning research appointments by Dhruv Kithany.">
+  <title>Experience &amp; Research Roles, Dhruv Kithany</title>
+  <meta name="description" content="Professional enterprise software engineering and academic machine learning research roles by Dhruv Kithany.">
   <link rel="canonical" href="https://dhruvkithany.github.io/experience.html">
 
   <!-- Structured Data: Google Schema.org Person Graph -->
@@ -734,14 +734,14 @@ def build_experience_page():
   </script>
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Experience &amp; Research Appointments, Dhruv Kithany">
-  <meta property="og:description" content="Professional enterprise software engineering and academic machine learning research appointments by Dhruv Kithany.">
+  <meta property="og:title" content="Experience &amp; Research Roles, Dhruv Kithany">
+  <meta property="og:description" content="Professional enterprise software engineering and academic machine learning research roles by Dhruv Kithany.">
   <meta property="og:url" content="https://dhruvkithany.github.io/experience.html">
   <meta property="og:image" content="https://dhruvkithany.github.io/assets/images/og-experience.png">
   <meta name="twitter:image" content="https://dhruvkithany.github.io/assets/images/og-experience.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Experience &amp; Research Appointments, Dhruv Kithany">
-  <meta name="twitter:description" content="Professional enterprise software engineering and academic machine learning research appointments by Dhruv Kithany.">
+  <meta name="twitter:title" content="Experience &amp; Research Roles, Dhruv Kithany">
+  <meta name="twitter:description" content="Professional enterprise software engineering and academic machine learning research roles by Dhruv Kithany.">
 
 {shared_components.get_shared_head_assets()}
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23070709%22 stroke=%22%23F4F3EF%22 stroke-width=%228%22/><text y=%2258%22 x=%2250%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22700%22 font-size=%2246%22 fill=%22%23F4F3EF%22>D</text></svg>">

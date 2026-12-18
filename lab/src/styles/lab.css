@@ -1920,10 +1920,10 @@ a:focus-visible,
     top: auto;
     left: 8px;
     right: 8px;
-    bottom: 114px;
+    bottom: 128px;
     width: auto;
     max-width: none;
-    max-height: calc(100vh - 246px);
+    max-height: calc(100vh - 256px);
   }
 
   .panel-top {
@@ -1978,7 +1978,7 @@ a:focus-visible,
 
   .view-cluster {
     left: 8px;
-    bottom: 88px;
+    bottom: 98px;
     gap: 6px;
     padding: 3px 6px;
   }
@@ -2000,7 +2000,7 @@ a:focus-visible,
   .zoom-cluster.panel-open,
   .zoom-cluster.panel-wide {
     right: 8px;
-    bottom: 88px;
+    bottom: 98px;
     gap: 4px;
     padding: 3px 6px;
   }

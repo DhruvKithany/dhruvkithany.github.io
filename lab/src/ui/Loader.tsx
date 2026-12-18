@@ -89,13 +89,11 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
                   className="ledger-action-row ledger-action-primary loader-enter-btn"
                   onClick={handleEnter}
                 >
-                  <span className="ledger-row-num">01</span>
                   <span className="ledger-row-label">Enter The Lab</span>
                   <span className="ledger-row-arrow" aria-hidden="true">→</span>
                 </button>
               )}
               <a className="ledger-action-row" href={SITE.classicViewUrl}>
-                <span className="ledger-row-num">{caps.webglAvailable ? '02' : '01'}</span>
                 <span className="ledger-row-label">Classic Site</span>
                 <span className="ledger-row-arrow" aria-hidden="true">↗</span>
               </a>
@@ -105,12 +103,10 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span className="ledger-row-num">{caps.webglAvailable ? '03' : '02'}</span>
                 <span className="ledger-row-label">Resume PDF</span>
                 <span className="ledger-row-arrow" aria-hidden="true">↗</span>
               </a>
               <a className="ledger-action-row" href={`mailto:${CONTACT.email}`}>
-                <span className="ledger-row-num">{caps.webglAvailable ? '04' : '03'}</span>
                 <span className="ledger-row-label">Email — {CONTACT.email}</span>
                 <span className="ledger-row-arrow" aria-hidden="true">→</span>
               </a>
@@ -118,7 +114,7 @@ export function Loader({ caps }: { caps: EnvironmentCapabilities }) {
           </div>
         ) : (
           <div className="loader-reduced-single">
-            {`${RESEARCH_LABS.length} labs · ${ROLES.length} appointments · ${PROJECTS.length} case studies · ${REFLECTIONS.length} reflections`}
+            {`${RESEARCH_LABS.length} labs · ${ROLES.length} roles · ${PROJECTS.length} case studies · ${REFLECTIONS.length} books`}
           </div>
         )}
       </div>

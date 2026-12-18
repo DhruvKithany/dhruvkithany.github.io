@@ -4,8 +4,8 @@ import { portfolioUrl } from './site';
 export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
   cs: {
     id: 'cs',
-    eyebrow: 'CS BENCH — TERMINALS & RUNTIMES',
-    heading: 'Systems, runtimes, and AI pipelines.',
+    eyebrow: 'CS DESK — TERMINAL & SYSTEMS',
+    heading: 'Systems, compilers, and AI pipelines.',
     paragraphs: [
       'B.S. Computer Science at UW–Madison focused on bytecode VMs, SIMD transformer inference, parallel search engines, and identity-scoped RAG pipelines.',
       'Key systems: StackScope (ANSI C99 VM), NanoInfer (C++20 AVX2 GPT-2 124M engine), LobSim (Rust matching engine), and SIRIS.',
@@ -61,7 +61,7 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
         external: true,
       },
       {
-        label: 'Inspect StackScope on prototype table',
+        label: 'Inspect StackScope on Projects table',
         href: '#/projects/stackscope',
         flyTo: 'projects-table',
       },
@@ -69,7 +69,7 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
   },
   stats: {
     id: 'stats',
-    eyebrow: 'STATISTICS BENCH — MODELING & DATA',
+    eyebrow: 'STATISTICS TABLE — MODELING & DATA',
     heading: 'Statistical modeling and probability.',
     paragraphs: [
       'B.S. Statistics and Data Science Certificate covering statistical modeling, experimental design, stochastic processes, and R computation.',
@@ -122,8 +122,8 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
   },
   math: {
     id: 'math',
-    eyebrow: 'MATHEMATICS BENCH — PROOFS & LINEAR ALGEBRA',
-    heading: 'Mathematics and numerical computing.',
+    eyebrow: 'MATHEMATICS — CHALKBOARD & PROOFS',
+    heading: 'Mathematics — Chalkboard.',
     paragraphs: [
       'B.S. Mathematics (Programming & Computing) connecting linear algebra, multivariable calculus, combinatorics, and probability to ML algorithms.',
       'Applied in Jacobi eigendecomposition and Promax rotation for factor analysis, planar homography in vision, and EEG manifold geometry.',

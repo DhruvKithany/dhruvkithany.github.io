@@ -99,8 +99,8 @@ export const COURSEWORK_LEDGER: CourseTermBlock[] = [
 ];
 
 export const EDUCATION = {
-  eyebrow: 'CREDENTIALS — EDUCATION & 7 CERTS',
-  heading: 'Education, Leadership & Certifications.',
+  eyebrow: 'EDUCATION & CREDENTIALS — 7 CERTS',
+  heading: 'Education & Credentials.',
   inlineStat: '3 majors + DS certificate · UW–Madison, Dec 2027',
   uwMadison: {
     institution: 'University of Wisconsin–Madison',

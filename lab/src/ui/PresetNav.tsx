@@ -35,9 +35,8 @@ export function PresetNav({ sceneBarClass = '' }: { sceneBarClass?: string }) {
 
   return (
     <nav className={`preset-ruler ${sceneBarClass}`} aria-label="Camera presets">
-      {CAMERA_PRESETS.map((p, idx) => {
+      {CAMERA_PRESETS.map((p) => {
         const active = pressedPreset === p.key;
-        const num = String(idx + 1).padStart(2, '0');
         return (
           <button
             key={p.key}
@@ -46,7 +45,6 @@ export function PresetNav({ sceneBarClass = '' }: { sceneBarClass?: string }) {
             aria-pressed={active}
             onClick={() => selectPreset(p.key)}
           >
-            <span className="ruler-num">{num}</span>
             <span className="ruler-lbl">{p.label}</span>
           </button>
         );

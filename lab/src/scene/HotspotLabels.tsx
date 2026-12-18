@@ -10,16 +10,16 @@ import { useLabStore } from '../store/useLabStore';
 const NARROW_OFFSETS: Partial<Record<ObjectKey, [number, number, number]>> = {
   'reading-shelf': [-0.28, 1.25, 0.2],
   'experience-shelf': [0.12, -0.14, 0.25],
-  'research-bench': [0.22, 0.62, -0.15],
-  'math-chalkboard': [-0.48, 0.96, 0.04],
-  'wall-frames': [0.22, 0.65, 0.14],
+  'research-bench': [-0.22, 0.74, -0.15],
+  'math-chalkboard': [-0.48, 1.02, 0.04],
+  'wall-frames': [0.56, 0.98, 0.14],
   'cs-rack': [0.24, 0.44, -0.1],
   'cs-terminal': [-0.24, -0.08, 0.16],
   'projects-table': [-0.28, 0.38, -0.05],
   'cs-stool': [0.3, -0.44, 0.36],
   'resume-clipboard': [-0.46, 0.34, 0.2],
-  'front-desk': [0.22, -0.82, 0.58],
-  'stats-table': [0.32, -1.06, 0.7],
+  'front-desk': [-0.36, -0.78, 0.46],
+  'stats-table': [-0.08, -1.24, 0.7],
 };
 
 // Ordered left-to-right across overview for keyboard arrow tour

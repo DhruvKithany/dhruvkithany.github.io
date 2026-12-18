@@ -1,7 +1,7 @@
 import { SITE } from './site';
 
 export const CONTACT = {
-  eyebrow: 'FRONT DESK — CONTACT',
+  eyebrow: 'CONTACT COUNTER — DIRECT CHANNELS',
   heading: 'Get in touch.',
   inlineStat: '3 majors + DS certificate · UW–Madison, Dec 2027',
   body: 'Systems engineering, machine learning research, and enterprise AI roles at UW–Madison and in Pittsburgh. Direct email and profiles below.',
@@ -47,7 +47,7 @@ WISCURDS — Undergraduate Researcher & Chief Data Manager (Nov 2025 – Present
 • Principal architect of SurveyResponder data flows across 66+ datasets and 133,000+ data cells; authored 11 Quarto memos on PRCA-24 across 25+ models and built a from-scratch JS EFA engine (Jacobi, Horn's Parallel Analysis, Promax).
 
 Federated Hermes — Shadow Software Developer (May 2023 – Aug 2025)
-• Built Python FX trading simulators, TensorFlow/Keras LSTM equity-forecasting prototypes, and blockchain digital-asset research across three consecutive summers.
+• Built Python FX trading simulators, TensorFlow/Keras LSTM equity-forecasting models, and blockchain digital-asset research across three consecutive summers.
 
 PROJECTS
 • SIRIS: Multi-Agent RAG Assistant (6 specialist agents, 20/20 compliance, 165+ eval cases)

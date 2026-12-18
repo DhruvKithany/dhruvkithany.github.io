@@ -145,12 +145,12 @@ export const ROLES: Role[] = [
     location: 'Pittsburgh, PA',
     dates: 'May 2023 – Aug 2025',
     paragraphs: [
-      'Built Python FX trading simulators and LSTM equity-forecasting prototypes in TensorFlow/Keras over three consecutive summers.',
+      'Built Python FX trading simulators and LSTM equity-forecasting models in TensorFlow/Keras over three consecutive summers.',
       'Conducted blockchain digital-asset management research alongside portfolio engineering teams.',
     ],
     stats: [
       { value: '3 summers', label: 'Tenure', context: 'Consecutive Pittsburgh rotations' },
-      { value: 'FX sim', label: 'Carry-trade backtesting', context: 'Python simulation prototypes' },
+      { value: 'FX sim', label: 'Carry-trade backtesting', context: 'Python simulation models' },
       { value: 'LSTM', label: 'Equity forecasting', context: 'TensorFlow / Keras models' },
       { value: 'Digital assets', label: 'Blockchain research', context: 'Portfolio engineering workflows' },
     ],

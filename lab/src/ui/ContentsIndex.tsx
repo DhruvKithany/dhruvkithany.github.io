@@ -53,12 +53,12 @@ export function ContentsIndex() {
     window.setTimeout(() => setCopiedEmail(false), 1600);
   };
 
-  // Unified 01..11 Lab Directory matching Preset Ruler (01..09) + Instruments (10) + Credentials (11)
+  // Single Numbering System: top-level sections have NO ordinal numerals (collection sub-items keep 01..NN)
   const items: ContentsEntry[] = [
-    { num: '01', label: 'About · Front Desk', objectKey: 'about-overview' },
+    { num: '01', label: 'About', objectKey: 'about-overview' },
     {
       num: '02',
-      label: 'CS Bench',
+      label: 'CS Desk',
       objectKey: 'cs-terminal',
       matchObjects: ['cs-terminal', 'cs-stool'],
       subItems: [
@@ -70,17 +70,17 @@ export function ContentsIndex() {
         },
         {
           id: 'cs-stool',
-          label: 'Sit at working terminal',
+          label: 'Sit at terminal',
           isActive: panelOpen && activeObject === 'cs-stool',
           onClick: () => selectObject('cs-stool'),
         },
       ],
     },
-    { num: '03', label: 'Statistics Bench', objectKey: 'stats-table' },
-    { num: '04', label: 'Mathematics Bench', objectKey: 'math-chalkboard' },
+    { num: '03', label: 'Statistics Table', objectKey: 'stats-table' },
+    { num: '04', label: 'Mathematics — Chalkboard', objectKey: 'math-chalkboard' },
     {
       num: '05',
-      label: 'Experience · Lab Appointments',
+      label: 'Experience',
       count: ROLES.length,
       objectKey: 'experience-shelf',
       subItems: ROLES.map((r, i) => ({
@@ -92,7 +92,7 @@ export function ContentsIndex() {
     },
     {
       num: '06',
-      label: 'Research Bench',
+      label: 'Research Table',
       count: RESEARCH_LABS.length,
       objectKey: 'research-bench',
       subItems: RESEARCH_LABS.map((lab) => ({
@@ -104,7 +104,7 @@ export function ContentsIndex() {
     },
     {
       num: '07',
-      label: 'Prototypes · Case Studies',
+      label: 'Projects',
       count: PROJECTS.length,
       objectKey: 'projects-table',
       subItems: PROJECTS.map((p, idx) => ({
@@ -116,7 +116,7 @@ export function ContentsIndex() {
     },
     {
       num: '08',
-      label: 'Reading Corner',
+      label: 'Reading Shelf',
       count: REFLECTIONS.length,
       objectKey: 'reading-shelf',
       subItems: [
@@ -136,13 +136,13 @@ export function ContentsIndex() {
     },
     {
       num: '09',
-      label: 'Front Desk · Contact',
+      label: 'Contact Counter',
       objectKey: 'front-desk',
       matchObjects: ['front-desk', 'resume-clipboard'],
       subItems: [
         {
           id: 'contact',
-          label: 'Front Desk contact',
+          label: 'Contact Counter',
           isActive: panelOpen && activeObject === 'front-desk',
           onClick: () => selectObject('front-desk'),
         },
@@ -170,20 +170,20 @@ export function ContentsIndex() {
         },
       ],
     },
-    { num: '10', label: 'Instruments · Skills', count: 32, objectKey: 'cs-rack' },
+    { num: '10', label: 'Skills', count: 32, objectKey: 'cs-rack' },
     {
       num: '11',
-      label: 'Credentials · Education',
+      label: 'Education & Credentials',
       count: EDUCATION.certifications.length,
       objectKey: 'wall-frames',
     },
   ];
 
   return (
-    <aside className="contents-shell" id="lab-nav" aria-label="Lab Directory">
+    <aside className="contents-shell" id="lab-nav" aria-label="Lab Index">
       <div className="contents-panel">
         <div className="contents-header">
-          <div className="contents-header-title">DIRECTORY — {items.length} STATIONS</div>
+          <div className="contents-header-title">INDEX — LAB SECTIONS</div>
           <button
             type="button"
             className="contents-close-btn"
@@ -205,7 +205,7 @@ export function ContentsIndex() {
                 Boolean(item.matchObjects && activeObject && item.matchObjects.includes(activeObject)));
 
             return (
-              <div key={item.num} className="contents-group">
+              <div key={item.objectKey} className="contents-group">
                 <div className={`contents-row ${isActiveRow ? 'is-active' : ''}`}>
                   <button
                     type="button"
@@ -217,7 +217,6 @@ export function ContentsIndex() {
                       else selectObject(item.objectKey);
                     }}
                   >
-                    <span className="contents-num">{item.num}</span>
                     <span className="contents-label">{item.label}</span>
                     {typeof item.count === 'number' && (
                       <span className="contents-count">{item.count}</span>
@@ -273,7 +272,7 @@ export function ContentsIndex() {
             type="button"
             className="contents-footer-btn"
             onClick={() => startTour('full')}
-            title="Walk all 11 lab benches"
+            title="Walk all 11 lab sections"
           >
             Full tour (11)
           </button>

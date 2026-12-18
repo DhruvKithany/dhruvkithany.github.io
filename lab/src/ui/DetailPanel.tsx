@@ -66,20 +66,18 @@ interface ActionRowSpec {
 function LedgerActions({ rows }: { rows: ActionRowSpec[] }) {
   return (
     <div className="ledger-actions">
-      {rows.map((row, idx) => {
-        const num = String(idx + 1).padStart(2, '0');
+      {rows.map((row) => {
         const cls = `ledger-action-row ${row.primary ? 'ledger-action-primary' : ''}`;
         const arrow = row.external ? '↗' : '→';
         if (row.href) {
           return (
             <a
-              key={`${num}-${row.label}`}
+              key={row.label}
               className={cls}
               href={row.href}
               target={row.external ? '_blank' : undefined}
               rel={row.external ? 'noopener noreferrer' : undefined}
             >
-              <span className="ledger-row-num">{num}</span>
               <span className="ledger-row-label">{row.label}</span>
               <span className="ledger-row-arrow" aria-hidden="true">
                 {row.rightText || arrow}
@@ -88,8 +86,7 @@ function LedgerActions({ rows }: { rows: ActionRowSpec[] }) {
           );
         }
         return (
-          <button key={`${num}-${row.label}`} type="button" className={cls} onClick={row.onClick}>
-            <span className="ledger-row-num">{num}</span>
+          <button key={row.label} type="button" className={cls} onClick={row.onClick}>
             <span className="ledger-row-label">{row.label}</span>
             <span className="ledger-row-arrow" aria-hidden="true">
               {row.rightText || arrow}
@@ -393,7 +390,7 @@ export function DetailPanel() {
           <div className="panel-inline-fact">{ABOUT.inlineStat}</div>
           <p className="panel-p">{ABOUT.bio}</p>
           <p className="panel-p">{ABOUT.nowLine}</p>
-          <SectionHead title="In this lab" />
+          <SectionHead title="Sections" />
           <PanelLinksLedger links={ABOUT.ledgerLinks} />
         </>
       );
@@ -544,7 +541,7 @@ export function DetailPanel() {
       const role = ROLES.find((r) => r.id === activeRoleId) || ROLES[0];
       const roleIdx = ROLES.findIndex((r) => r.id === role.id) + 1;
       const matchingLab = RESEARCH_LABS.find((l) => l.experienceRoleId === role.id);
-      eyebrow = `ROLE ${String(roleIdx).padStart(2, '0')} — LAB APPOINTMENTS`;
+      eyebrow = `ROLE ${String(roleIdx).padStart(2, '0')} — EXPERIENCE`;
       heading = role.title;
       body = (
         <>
@@ -600,7 +597,7 @@ export function DetailPanel() {
 
     case 'research-bench': {
       const lab = RESEARCH_LABS.find((l) => l.id === activeLabId) || RESEARCH_LABS[0];
-      eyebrow = `LAB ${lab.num} — RESEARCH BENCH`;
+      eyebrow = `LAB ${lab.num} — RESEARCH TABLE`;
       heading = lab.name;
       const specFields = [
         { k: 'QUESTION', v: lab.question },
@@ -629,7 +626,7 @@ export function DetailPanel() {
           <SectionHead title="Artifacts & cross-links" />
           <PanelLinksLedger links={lab.artifacts} />
 
-          <SectionHead title="All research stations (01–05)" />
+          <SectionHead title="All research labs (01–05)" />
           <div className="ledger-switcher" role="tablist" aria-label="Select research lab">
             {RESEARCH_LABS.map((l) => (
               <button
@@ -653,7 +650,7 @@ export function DetailPanel() {
 
     case 'projects-table': {
       const proj = PROJECTS.find((p) => p.id === activeProjectId) || PROJECTS[0];
-      eyebrow = proj.eyebrow.replace('—', '— PROTOTYPES ·');
+      eyebrow = proj.eyebrow;
       heading = proj.name;
       body = (
         <>
@@ -745,11 +742,13 @@ export function DetailPanel() {
     }
 
     case 'reading-shelf': {
-      eyebrow = `READING CORNER — 20 REFLECTIONS`;
-      heading = `${WRITING_META.heading} (${REFLECTIONS.length})`;
+      eyebrow = `READING SHELF — 20 BOOKS`;
+      heading = `Reading Shelf (${REFLECTIONS.length})`;
       body = (
         <>
-          <p className="panel-p">{WRITING_META.tagline}</p>
+          <p className="panel-p">
+            <strong>{WRITING_META.heading}</strong> — {WRITING_META.tagline}
+          </p>
           <div className="reading-list">
             {REFLECTIONS.map((ref, idx) => {
               const isHighlighted = activeReflectionSlug === ref.slug;
@@ -870,7 +869,7 @@ export function DetailPanel() {
     }
 
     case 'front-desk': {
-      eyebrow = 'FRONT DESK — CONTACT';
+      eyebrow = 'CONTACT COUNTER — DIRECT CHANNELS';
       heading = CONTACT.heading;
       body = (
         <>
@@ -1021,13 +1020,13 @@ export function DetailPanel() {
       {tourActive && (
         <div className="tour-banner" role="note">
           {tourMode === 'recruiter'
-            ? 'Recruiter Lab Tour · 5 stations: Front Desk → Experience → Prototypes → Instruments → Contact'
-            : 'Full Lab Tour · 11 stations across disciplinary benches, labs, and records'}
+            ? 'Recruiter Tour · 5 stops: Experience → Research Table → Projects → Skills → Contact Counter'
+            : 'Full Lab Tour · 11 stops across the lab'}
         </div>
       )}
 
       {activeObject === 'projects-table' && (
-        <nav className="panel-sticky-tabs" role="tablist" aria-label="Switch prototype project">
+        <nav className="panel-sticky-tabs" role="tablist" aria-label="Switch project">
           {PROJECTS.map((p, i) => {
             const shortName = p.id === 'defensive-predictor' ? 'Pre-Snap' : p.name.split(':')[0];
             return (

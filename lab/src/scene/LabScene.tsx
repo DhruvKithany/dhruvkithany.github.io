@@ -647,18 +647,18 @@ export function LabScene() {
   // B2: Guarantee single-source-of-truth immediate light sync whenever lightingPreset or seated changes
   useEffect(() => {
     if (hemiRef.current) {
-      hemiRef.current.intensity = isDay ? 1.42 : 0.52;
+      hemiRef.current.intensity = isDay ? 1.42 : 0.2;
       hemiRef.current.color.set(isDay ? '#e2eeff' : '#3a465e');
     }
     if (windowLightRef.current) {
-      windowLightRef.current.intensity = isDay ? 4.0 : 1.4;
+      windowLightRef.current.intensity = isDay ? 4.0 : 0.58;
       windowLightRef.current.color.set(isDay ? '#fff6e5' : '#7fa8d9');
     }
     if (dayCeilingFillRef.current) {
-      dayCeilingFillRef.current.intensity = isDay ? 1.25 : 0.38;
+      dayCeilingFillRef.current.intensity = isDay ? 1.25 : 0.12;
     }
     if (dayBouncePointRef.current) {
-      dayBouncePointRef.current.intensity = isDay ? 3.6 : 1.35;
+      dayBouncePointRef.current.intensity = isDay ? 3.6 : 0.42;
     }
   }, [isDay]);
 
@@ -668,26 +668,26 @@ export function LabScene() {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const step = reduced ? 1 : Math.min(1, delta * 3.8);
 
-    // P3 + Section 7 + B9: Real daylight vs clearly-lit Night shift (ambient raised so plaster walls never turn black)
+    // Night shift: deep shadow contrast so warm desk/floor/table pools carve the lab instead of flat wash
     state.gl.toneMappingExposure = THREE.MathUtils.lerp(
       state.gl.toneMappingExposure,
-      isDay ? 1.26 : 1.18,
+      isDay ? 1.26 : 1.05,
       step
     );
 
     if (hemiRef.current) {
-      hemiRef.current.intensity = THREE.MathUtils.lerp(hemiRef.current.intensity, isDay ? 1.42 : 0.52, step);
+      hemiRef.current.intensity = THREE.MathUtils.lerp(hemiRef.current.intensity, isDay ? 1.42 : 0.2, step);
       hemiRef.current.color.lerp(new THREE.Color(isDay ? '#e2eeff' : '#3a465e'), step);
     }
     if (windowLightRef.current) {
-      windowLightRef.current.intensity = THREE.MathUtils.lerp(windowLightRef.current.intensity, isDay ? 4.4 : 1.3, step);
-      windowLightRef.current.color.lerp(new THREE.Color(isDay ? '#f2f6fb' : '#b2a898'), step);
+      windowLightRef.current.intensity = THREE.MathUtils.lerp(windowLightRef.current.intensity, isDay ? 4.4 : 0.58, step);
+      windowLightRef.current.color.lerp(new THREE.Color(isDay ? '#f2f6fb' : '#7fa8d9'), step);
     }
     if (dayCeilingFillRef.current) {
-      dayCeilingFillRef.current.intensity = THREE.MathUtils.lerp(dayCeilingFillRef.current.intensity, isDay ? 1.15 : 0.38, step);
+      dayCeilingFillRef.current.intensity = THREE.MathUtils.lerp(dayCeilingFillRef.current.intensity, isDay ? 1.15 : 0.12, step);
     }
     if (dayBouncePointRef.current) {
-      dayBouncePointRef.current.intensity = THREE.MathUtils.lerp(dayBouncePointRef.current.intensity, isDay ? 2.4 : 1.35, step);
+      dayBouncePointRef.current.intensity = THREE.MathUtils.lerp(dayBouncePointRef.current.intensity, isDay ? 2.4 : 0.42, step);
     }
     if (deskLampLightRef.current) {
       deskLampLightRef.current.intensity = isDay ? 0 : THREE.MathUtils.lerp(deskLampLightRef.current.intensity, 12.5, step);
@@ -749,15 +749,15 @@ export function LabScene() {
         <Lightformer form="rect" intensity={0.8} color="#f4f3ef" position={[-3.0, 4.0, 2.0]} rotation={[Math.PI / 2, 0, 0]} scale={[4, 4, 1]} />
       </Environment>
 
-      {/* Section 6 + Section 7 + P3 Lighting Rig (crisp cool daylight bounce vs warm Night shift) */}
-      <hemisphereLight ref={hemiRef} args={['#3a465e', '#1a140e', isDay ? 1.42 : 0.52]} />
+      {/* Section 6 + Section 7 + Night Identity Lighting Rig */}
+      <hemisphereLight ref={hemiRef} args={['#3a465e', '#1a140e', isDay ? 1.42 : 0.2]} />
       <directionalLight
         ref={dayCeilingFillRef}
         position={[1.8, 5.2, 3.2]}
-        intensity={isDay ? 1.15 : 0.38}
+        intensity={isDay ? 1.15 : 0.12}
         color={isDay ? '#f4f7fb' : '#fff8ee'}
       />
-      <pointLight ref={dayBouncePointRef} position={[0, 2.4, 0.4]} intensity={isDay ? 2.4 : 1.35} color={isDay ? '#e8eef5' : '#f5ede0'} distance={10} decay={2} />
+      <pointLight ref={dayBouncePointRef} position={[0, 2.4, 0.4]} intensity={isDay ? 2.4 : 0.42} color={isDay ? '#e8eef5' : '#f5ede0'} distance={10} decay={2} />
       {/* Grounded architectural laboratory floorplate frame & dark slate reveal */}
       <RoundedBox args={[7.26, 0.036, 4.86]} radius={0.008} position={[0, -0.17, 0]} receiveShadow>
         <meshStandardMaterial color="#161b22" roughness={0.85} metalness={0.18} />
@@ -766,10 +766,10 @@ export function LabScene() {
         <meshStandardMaterial color="#0b0d10" roughness={0.96} metalness={0.04} envMapIntensity={0.15} />
       </RoundedBox>
 
-      {/* Dedicated interior plaster wash along Back Wall so no corner turns black */}
-      <pointLight position={[0.45, 1.75, -2.08]} intensity={isDay ? 1.9 : 0.85} color={isDay ? '#eef4fa' : '#c8bfb0'} distance={5.0} decay={2} />
-      <pointLight position={[-1.8, 2.15, -1.25]} intensity={isDay ? 1.4 : 1.05} color={isDay ? '#edf2f7' : '#f0dfc6'} distance={5.5} decay={2} />
-      <pointLight position={[1.95, 2.15, -1.25]} intensity={isDay ? 1.4 : 1.05} color={isDay ? '#edf2f7' : '#f0dfc6'} distance={5.5} decay={2} />
+      {/* Restrained plaster wash along Back Wall so silhouettes stay legible without washing Night shadows */}
+      <pointLight position={[0.45, 1.75, -2.08]} intensity={isDay ? 1.9 : 0.28} color={isDay ? '#eef4fa' : '#c8bfb0'} distance={5.0} decay={2} />
+      <pointLight position={[-1.8, 2.15, -1.25]} intensity={isDay ? 1.4 : 0.32} color={isDay ? '#edf2f7' : '#f0dfc6'} distance={5.5} decay={2} />
+      <pointLight position={[1.95, 2.15, -1.25]} intensity={isDay ? 1.4 : 0.32} color={isDay ? '#edf2f7' : '#f0dfc6'} distance={5.5} decay={2} />
 
       {/* Window exterior light casting shadows through open window + blinds */}
       <primitive object={windowTargetObj} />
@@ -777,8 +777,8 @@ export function LabScene() {
         ref={windowLightRef}
         position={[0.45, 2.3, -4.4]}
         target={windowTargetObj}
-        intensity={isDay ? 4.4 : 1.3}
-        color={isDay ? '#f2f6fb' : '#b2a898'}
+        intensity={isDay ? 4.4 : 0.58}
+        color={isDay ? '#f2f6fb' : '#7fa8d9'}
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0002}
@@ -1498,7 +1498,7 @@ export function LabScene() {
         {[
           {
             id: 'poster-shai',
-            tooltip: 'Shai Gilgeous-Alexander — OKC 2',
+            tooltip: 'Shai Gilgeous-Alexander — OKC #2 · Outside lab hours',
             tex: shaiPosterTex,
             pos: [-3.588, 1.93, -1.16] as [number, number, number],
             rotX: -0.026,
@@ -1506,7 +1506,7 @@ export function LabScene() {
           },
           {
             id: 'poster-rocky',
-            tooltip: 'A$AP Rocky',
+            tooltip: 'A$AP Rocky — Custom print · Personal wall',
             tex: rockyPosterTex,
             pos: [-3.588, 1.96, -0.74] as [number, number, number],
             rotX: 0.03,
@@ -1514,7 +1514,7 @@ export function LabScene() {
           },
           {
             id: 'poster-drake',
-            tooltip: 'Drake',
+            tooltip: 'Drake — Custom print · Personal wall',
             tex: drakePosterTex,
             pos: [-3.588, 1.94, 0.44] as [number, number, number],
             rotX: -0.024,
@@ -1598,9 +1598,9 @@ export function LabScene() {
           </mesh>
           <mesh
             position={[0, 0.02, 0.036]}
-            onPointerOver={(e) => {
+              onPointerOver={(e) => {
               e.stopPropagation();
-              startDwellHover('personal-jersey-carr', () => setHoveredTooltip({ text: 'Derek Carr — Raiders 4' }));
+              startDwellHover('personal-jersey-carr', () => setHoveredTooltip({ text: 'Derek Carr — Raiders #4 · Outside lab hours' }));
             }}
             onPointerOut={() => {
               clearDwellHover();
@@ -1613,10 +1613,10 @@ export function LabScene() {
             <button
               type="button"
               className="scene-focus-target"
-              aria-label="Derek Carr — Raiders 4"
+              aria-label="Derek Carr — Raiders #4 · Outside lab hours"
               onFocus={(e) => {
                 const r = e.currentTarget.getBoundingClientRect();
-                setHoveredTooltip({ text: 'Derek Carr — Raiders 4', x: r.left, y: r.top });
+                setHoveredTooltip({ text: 'Derek Carr — Raiders #4 · Outside lab hours', x: r.left, y: r.top });
               }}
               onBlur={() => setHoveredTooltip(null)}
             />
@@ -1682,7 +1682,7 @@ export function LabScene() {
             position={[0.04, 0.18, 0.02]}
             onPointerOver={(e) => {
               e.stopPropagation();
-              startDwellHover('personal-vinyl-jcole', () => setHoveredTooltip({ text: 'J. Cole — vinyl' }));
+              startDwellHover('personal-vinyl-jcole', () => setHoveredTooltip({ text: 'J. Cole — 4 LP records · Outside lab hours' }));
             }}
             onPointerOut={() => {
               clearDwellHover();
@@ -1695,10 +1695,10 @@ export function LabScene() {
             <button
               type="button"
               className="scene-focus-target"
-              aria-label="J. Cole — vinyl"
+              aria-label="J. Cole — 4 LP records · Outside lab hours"
               onFocus={(e) => {
                 const r = e.currentTarget.getBoundingClientRect();
-                setHoveredTooltip({ text: 'J. Cole — vinyl', x: r.left, y: r.top });
+                setHoveredTooltip({ text: 'J. Cole — 4 LP records · Outside lab hours', x: r.left, y: r.top });
               }}
               onBlur={() => setHoveredTooltip(null)}
             />
@@ -2163,7 +2163,7 @@ export function LabScene() {
           position={[0.02, 1.094, 0.06]}
           onPointerOver={(e) => {
             e.stopPropagation();
-            setHoveredTooltip({ text: 'Contact — Front Desk' });
+            setHoveredTooltip({ text: 'Contact — Contact Counter' });
             document.body.style.cursor = 'pointer';
           }}
           onPointerOut={() => {

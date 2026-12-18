@@ -232,14 +232,14 @@ export function App() {
                     aria-pressed={panelOpen && activeObject === 'cs-rack'}
                     onClick={() => selectObject('cs-rack')}
                   >
-                    Instruments
+                    Skills
                   </button>
                   <button
                     type="button"
                     className={`plate-item plate-tour-btn ${tourActive ? 'is-active' : ''}`}
                     aria-pressed={tourActive}
                     onClick={() => (tourActive ? endTour() : startTour('recruiter'))}
-                    title={tourActive ? 'Exit lab tour' : '5-stop recruiter lab tour (Front Desk, Experience, Prototypes, Instruments, Contact)'}
+                    title={tourActive ? 'Exit lab tour' : '5-stop recruiter lab tour (Experience, Research Table, Projects, Skills, Contact Counter)'}
                   >
                     {tourActive
                       ? `Tour ${String(tourStep).padStart(2, '0')}/${String(activeTourOrder.length).padStart(2, '0')}`
@@ -311,7 +311,7 @@ export function App() {
 
           {!hintDismissed && !seated && !panelOpen && !contentsOpen && (
             <div className="idle-hint" aria-hidden="true">
-              Drag to orbit · Click any bench or start Lab Tour
+              Drag to orbit · Click any object or start Lab Tour
             </div>
           )}
 

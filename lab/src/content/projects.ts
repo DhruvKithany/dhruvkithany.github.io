@@ -230,7 +230,7 @@ export const PROJECTS: Project[] = [
       ],
     },
     statusLimitations: [
-      'Functional desktop prototype + interactive 468-pt browser telemetry HUD simulator.',
+      'Functional desktop application + interactive 468-pt browser telemetry HUD simulator.',
       'CPU-bound Python MediaPipe/OpenCV threads heat laptops over long talks vs ONNX/WebGPU, and heuristic gaze thresholds require per-session calibration.',
     ],
     caseStudyUrl: portfolioUrl('lumina.html'),

@@ -349,7 +349,7 @@ export const useLabStore = create<LabState>((set, get) => ({
       manualOrbit: false,
       openAccordion: null,
       flyNonce: s.flyNonce + 1,
-      announcementText: 'Stood up to Computer Science bench',
+      announcementText: 'Stood up to CS Desk',
     }));
   },
 
