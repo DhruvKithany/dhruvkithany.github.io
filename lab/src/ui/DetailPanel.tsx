@@ -423,7 +423,7 @@ export function DetailPanel() {
           <LedgerActions
             rows={[
               {
-                label: 'Take the stool — live terminal',
+                label: 'Sit at working terminal — type "help"',
                 primary: true,
                 onClick: () => selectObject('cs-stool'),
               },
@@ -544,7 +544,7 @@ export function DetailPanel() {
       const role = ROLES.find((r) => r.id === activeRoleId) || ROLES[0];
       const roleIdx = ROLES.findIndex((r) => r.id === role.id) + 1;
       const matchingLab = RESEARCH_LABS.find((l) => l.experienceRoleId === role.id);
-      eyebrow = `ROLE ${String(roleIdx).padStart(2, '0')} — EXPERIENCE`;
+      eyebrow = `ROLE ${String(roleIdx).padStart(2, '0')} — LAB APPOINTMENTS`;
       heading = role.title;
       body = (
         <>
@@ -600,7 +600,7 @@ export function DetailPanel() {
 
     case 'research-bench': {
       const lab = RESEARCH_LABS.find((l) => l.id === activeLabId) || RESEARCH_LABS[0];
-      eyebrow = `LAB ${lab.num} — RESEARCH`;
+      eyebrow = `LAB ${lab.num} — RESEARCH BENCH`;
       heading = lab.name;
       const specFields = [
         { k: 'QUESTION', v: lab.question },
@@ -653,7 +653,7 @@ export function DetailPanel() {
 
     case 'projects-table': {
       const proj = PROJECTS.find((p) => p.id === activeProjectId) || PROJECTS[0];
-      eyebrow = proj.eyebrow;
+      eyebrow = proj.eyebrow.replace('—', '— PROTOTYPES ·');
       heading = proj.name;
       body = (
         <>
@@ -745,7 +745,7 @@ export function DetailPanel() {
     }
 
     case 'reading-shelf': {
-      eyebrow = `READING — 20 REFLECTIONS`;
+      eyebrow = `READING CORNER — 20 REFLECTIONS`;
       heading = `${WRITING_META.heading} (${REFLECTIONS.length})`;
       body = (
         <>
@@ -870,7 +870,7 @@ export function DetailPanel() {
     }
 
     case 'front-desk': {
-      eyebrow = 'CONTACT — FRONT DESK';
+      eyebrow = 'FRONT DESK — CONTACT';
       heading = CONTACT.heading;
       body = (
         <>
@@ -1017,6 +1017,14 @@ export function DetailPanel() {
           <CloseIcon />
         </button>
       </div>
+
+      {tourActive && (
+        <div className="tour-banner" role="note">
+          {tourMode === 'recruiter'
+            ? 'Recruiter Lab Tour · 5 stations: Front Desk → Experience → Prototypes → Instruments → Contact'
+            : 'Full Lab Tour · 11 stations across disciplinary benches, labs, and records'}
+        </div>
+      )}
 
       {activeObject === 'projects-table' && (
         <nav className="panel-sticky-tabs" role="tablist" aria-label="Switch prototype project">

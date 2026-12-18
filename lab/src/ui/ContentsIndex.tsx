@@ -53,15 +53,34 @@ export function ContentsIndex() {
     window.setTimeout(() => setCopiedEmail(false), 1600);
   };
 
-  // Unified 01..11 Index order matching Preset Ruler (01..09) + Skills (10) + Education (11)
+  // Unified 01..11 Lab Directory matching Preset Ruler (01..09) + Instruments (10) + Credentials (11)
   const items: ContentsEntry[] = [
-    { num: '01', label: 'About', objectKey: 'about-overview' },
-    { num: '02', label: 'Computer Science', objectKey: 'cs-terminal' },
-    { num: '03', label: 'Statistics', objectKey: 'stats-table' },
-    { num: '04', label: 'Mathematics', objectKey: 'math-chalkboard' },
+    { num: '01', label: 'About · Front Desk', objectKey: 'about-overview' },
+    {
+      num: '02',
+      label: 'CS Bench',
+      objectKey: 'cs-terminal',
+      matchObjects: ['cs-terminal', 'cs-stool'],
+      subItems: [
+        {
+          id: 'cs-ledger',
+          label: 'Coursework ledger (9 terms)',
+          isActive: panelOpen && activeObject === 'cs-terminal',
+          onClick: () => selectObject('cs-terminal'),
+        },
+        {
+          id: 'cs-stool',
+          label: 'Sit at working terminal',
+          isActive: panelOpen && activeObject === 'cs-stool',
+          onClick: () => selectObject('cs-stool'),
+        },
+      ],
+    },
+    { num: '03', label: 'Statistics Bench', objectKey: 'stats-table' },
+    { num: '04', label: 'Mathematics Bench', objectKey: 'math-chalkboard' },
     {
       num: '05',
-      label: 'Experience',
+      label: 'Experience · Lab Appointments',
       count: ROLES.length,
       objectKey: 'experience-shelf',
       subItems: ROLES.map((r, i) => ({
@@ -73,7 +92,7 @@ export function ContentsIndex() {
     },
     {
       num: '06',
-      label: 'Research',
+      label: 'Research Bench',
       count: RESEARCH_LABS.length,
       objectKey: 'research-bench',
       subItems: RESEARCH_LABS.map((lab) => ({
@@ -85,7 +104,7 @@ export function ContentsIndex() {
     },
     {
       num: '07',
-      label: 'Projects',
+      label: 'Prototypes · Case Studies',
       count: PROJECTS.length,
       objectKey: 'projects-table',
       subItems: PROJECTS.map((p, idx) => ({
@@ -97,13 +116,13 @@ export function ContentsIndex() {
     },
     {
       num: '08',
-      label: 'Reading',
+      label: 'Reading Corner',
       count: REFLECTIONS.length,
       objectKey: 'reading-shelf',
       subItems: [
         {
           id: 'all',
-          label: 'All 20 reflections',
+          label: 'All 20 written reflections',
           isActive: panelOpen && activeObject === 'reading-shelf' && !activeReflectionSlug,
           onClick: () => selectObject('reading-shelf'),
         },
@@ -117,13 +136,13 @@ export function ContentsIndex() {
     },
     {
       num: '09',
-      label: 'Contact & Resume',
+      label: 'Front Desk · Contact',
       objectKey: 'front-desk',
       matchObjects: ['front-desk', 'resume-clipboard'],
       subItems: [
         {
           id: 'contact',
-          label: 'Contact desk',
+          label: 'Front Desk contact',
           isActive: panelOpen && activeObject === 'front-desk',
           onClick: () => selectObject('front-desk'),
         },
@@ -135,7 +154,7 @@ export function ContentsIndex() {
         },
         {
           id: 'email',
-          label: copiedEmail ? `Email — copied (${CONTACT.email})` : `Copy email (${CONTACT.email})`,
+          label: copiedEmail ? `Copied ✓ (${CONTACT.email})` : `Copy email (${CONTACT.email})`,
           isActive: copiedEmail,
           onClick: handleCopyEmail,
         },
@@ -151,20 +170,20 @@ export function ContentsIndex() {
         },
       ],
     },
-    { num: '10', label: 'Skills', objectKey: 'cs-rack' },
+    { num: '10', label: 'Instruments · Skills', count: 32, objectKey: 'cs-rack' },
     {
       num: '11',
-      label: 'Education & Certs',
+      label: 'Credentials · Education',
       count: EDUCATION.certifications.length,
       objectKey: 'wall-frames',
     },
   ];
 
   return (
-    <aside className="contents-shell" id="lab-nav" aria-label="Lab index">
+    <aside className="contents-shell" id="lab-nav" aria-label="Lab Directory">
       <div className="contents-panel">
         <div className="contents-header">
-          <div className="contents-header-title">INDEX — {items.length} SECTIONS</div>
+          <div className="contents-header-title">DIRECTORY — {items.length} STATIONS</div>
           <button
             type="button"
             className="contents-close-btn"

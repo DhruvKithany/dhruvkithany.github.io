@@ -147,11 +147,7 @@ export const useLabStore = create<LabState>((set, get) => ({
     window.localStorage.getItem('lab.labelsOn') === 'false'
       ? false
       : true,
-  lightingPreset:
-    typeof window !== 'undefined' &&
-    window.localStorage.getItem('lab.lightingPreset') === 'day'
-      ? 'day'
-      : 'night',
+  lightingPreset: 'night',
   seated: false,
   panelOpen: false,
   contentsOpen: false,
@@ -371,22 +367,14 @@ export const useLabStore = create<LabState>((set, get) => ({
       };
     }),
 
-  setLightingPreset: (next) =>
-    set(() => {
-      try {
-        window.localStorage.setItem('lab.lightingPreset', next);
-      } catch {
-        // ignore storage errors
-      }
-      return {
-        lightingPreset: next,
-        announcementText: `Switched to ${next === 'night' ? 'Night shift' : 'Day shift'} lighting`,
-      };
-    }),
+  setLightingPreset: () =>
+    set(() => ({
+      lightingPreset: 'night',
+      announcementText: 'Night shift lighting active',
+    })),
 
   toggleLighting: () => {
-    const next = get().lightingPreset === 'night' ? 'day' : 'night';
-    get().setLightingPreset(next);
+    set({ lightingPreset: 'night' });
   },
 
   toggleContents: () => set((s) => ({ contentsOpen: !s.contentsOpen })),

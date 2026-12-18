@@ -1,7 +1,7 @@
 import { SITE } from './site';
 
 export const CONTACT = {
-  eyebrow: 'DESK — CONTACT',
+  eyebrow: 'FRONT DESK — CONTACT',
   heading: 'Get in touch.',
   inlineStat: '3 majors + DS certificate · UW–Madison, Dec 2027',
   body: 'Systems engineering, machine learning research, and enterprise AI roles at UW–Madison and in Pittsburgh. Direct email and profiles below.',

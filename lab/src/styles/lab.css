@@ -150,6 +150,18 @@ a:focus-visible,
   position: fixed;
   inset: 0;
   z-index: 1;
+  background: linear-gradient(180deg, #0b0d10 0%, #12161c 100%);
+}
+
+.lab-canvas-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
 }
 
 /* ==========================================================================
@@ -202,6 +214,14 @@ a:focus-visible,
   line-height: 1.08;
   font-weight: 400;
   color: var(--fg-primary);
+}
+
+.loader-sub {
+  margin: 8px 0 0;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--fg-muted);
 }
 
 .loader-line {
@@ -525,21 +545,38 @@ a:focus-visible,
   right: 656px;
 }
 
-@media (max-width: 1440px) and (min-width: 761px) {
-  .preset-ruler.panel-open .ruler-seg,
-  .preset-ruler.panel-wide .ruler-seg {
+.preset-ruler.panel-open .ruler-seg,
+.preset-ruler.panel-wide .ruler-seg {
+  gap: 4px;
+  padding: 0 3px 4px;
+}
+
+.preset-ruler.panel-open .ruler-lbl,
+.preset-ruler.panel-wide .ruler-lbl {
+  font-size: 9px;
+  letter-spacing: 0.03em;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.15;
+}
+
+@media (max-width: 1520px) and (min-width: 901px) {
+  .preset-ruler .ruler-seg {
     gap: 2px;
-    padding: 0 2px 5px;
+    padding: 0 2px 4px;
     overflow: hidden;
+    white-space: normal;
   }
   .preset-ruler.panel-open .ruler-num,
   .preset-ruler.panel-wide .ruler-num {
     display: none;
   }
-  .preset-ruler.panel-open .ruler-lbl,
-  .preset-ruler.panel-wide .ruler-lbl {
-    font-size: 9px;
-    letter-spacing: 0.03em;
+  .preset-ruler .ruler-lbl {
+    font-size: 8.5px;
+    letter-spacing: 0.02em;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.15;
   }
 }
 
@@ -645,43 +682,36 @@ a:focus-visible,
 }
 
 /* ==========================================================================
-   UNBOXED 3D HOTSPOT SPECIMENS — Quiet white square by default, amber on hover
+   INSTRUMENT HOTSPOT TAGS — Monochrome dark lab plates (no balloon/scale)
    ========================================================================== */
 .hotspot-specimen {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 3px 5px;
-  background: transparent;
-  border: 0;
+  gap: 6px;
+  padding: 3px 7px;
+  background: rgba(11, 13, 16, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 2px;
   color: var(--fg-primary);
   font-family: var(--font-mono);
-  font-size: var(--fs-xs);
+  font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.98), 0 0 7px rgba(0, 0, 0, 0.96), 0 0 14px rgba(0, 0, 0, 0.85);
-}
-
-[data-shift='day'] .hotspot-specimen {
-  padding: 3px 7px;
-  border-radius: 2px;
-  background: rgba(24, 20, 16, 0.78);
-  font-size: 11px;
-  text-shadow: none;
 }
 
 .hotspot-square {
-  width: 6px;
-  height: 6px;
-  background: rgba(242, 239, 233, 0.92);
+  width: 5px;
+  height: 5px;
+  background: rgba(242, 239, 233, 0.88);
   flex-shrink: 0;
   transition: background 120ms ease;
 }
 
 .hotspot-specimen:hover,
 .hotspot-specimen:focus-visible {
+  border-color: rgba(242, 239, 233, 0.42);
   color: var(--fg-primary);
 }
 
@@ -996,6 +1026,16 @@ a:focus-visible,
 .panel-close-btn:hover {
   border-color: var(--hairline);
   color: var(--fg-primary);
+}
+
+.tour-banner {
+  padding: 7px 28px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface-subtle);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--fg-muted);
 }
 
 .panel-sticky-tabs {
@@ -1917,9 +1957,23 @@ a:focus-visible,
 
   .ruler-seg {
     flex: 1 0 33.333%;
-    height: 28px;
-    padding: 0 2px 4px;
-    gap: 4px;
+    min-height: 30px;
+    height: auto;
+    padding: 4px 2px;
+    gap: 3px;
+    white-space: normal;
+    overflow: hidden;
+  }
+  .ruler-num {
+    font-size: 8px;
+    flex-shrink: 0;
+  }
+  .ruler-lbl {
+    font-size: 8.5px;
+    letter-spacing: 0.02em;
+    line-height: 1.12;
+    text-align: center;
+    white-space: normal;
   }
 
   .view-cluster {

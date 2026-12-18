@@ -34,7 +34,7 @@ def get_shared_nav(prefix=""):
 
 def get_shared_controls(prefix=""):
     return f"""    <div class="header-controls">
-      <a href="{prefix}lab/" class="header-btn header-lab-btn" title="Open interactive 3D research lab">3D Lab →</a>
+      <a href="{prefix}lab/" class="header-btn header-lab-btn" title="Enter The Lab — interactive 3D research workspace">Enter the Lab →</a>
       <button type="button" class="header-btn" id="theme-toggle" aria-label="Toggle color theme">light</button>
     </div>"""
 

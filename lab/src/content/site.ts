@@ -31,7 +31,7 @@ export function portfolioUrl(relPath = ''): string {
 }
 
 export const SITE = {
-  title: 'Dhruv Kithany | Systems & Machine Learning Engineering',
+  title: 'The Lab — Dhruv Kithany',
   classicViewUrl: portfolioUrl(''),
   resumeLocalUrl: './Dhruv_Kithany_Resume__Website.pdf',
   email: 'kithany@wisc.edu',
@@ -48,11 +48,11 @@ export interface PresetConfig {
   defaultObject?: ObjectKey;
 }
 
-// Tuned for 7.2 x 4.8 m room; strict 01..09 sequence matching Index, Tour, and Panel Eyebrows
+// Tuned for 7.2 x 4.8 m research lab floorplate; 01..09 sequence matching Lab Index, Tour, and Panel Eyebrows
 export const CAMERA_PRESETS: PresetConfig[] = [
   {
     key: 'lab',
-    label: 'Overview',
+    label: 'The Lab',
     accent: 'neutral',
     position: [5.45, 4.3, 5.75],
     target: [-0.25, 0.92, -0.15],
@@ -61,7 +61,7 @@ export const CAMERA_PRESETS: PresetConfig[] = [
   },
   {
     key: 'cs',
-    label: 'CS',
+    label: 'CS Bench',
     accent: 'cs',
     position: [1.45, 1.46, 0.25],
     target: [1.84, 1.12, -1.58],
@@ -71,7 +71,7 @@ export const CAMERA_PRESETS: PresetConfig[] = [
   },
   {
     key: 'stats',
-    label: 'Stats',
+    label: 'Statistics Bench',
     accent: 'stats',
     position: [2.48, 1.98, 2.52],
     target: [2.22, 0.96, 0.78],
@@ -81,7 +81,7 @@ export const CAMERA_PRESETS: PresetConfig[] = [
   },
   {
     key: 'math',
-    label: 'Math',
+    label: 'Mathematics Bench',
     accent: 'math',
     position: [-1.55, 1.75, 1.55],
     target: [-1.62, 1.62, -2.36],
@@ -101,7 +101,7 @@ export const CAMERA_PRESETS: PresetConfig[] = [
   },
   {
     key: 'research',
-    label: 'Research',
+    label: 'Research Bench',
     accent: 'research',
     position: [-1.72, 1.82, -0.42],
     target: [-2.42, 0.96, -2.04],
@@ -111,7 +111,7 @@ export const CAMERA_PRESETS: PresetConfig[] = [
   },
   {
     key: 'projects',
-    label: 'Projects',
+    label: 'Prototypes',
     accent: 'projects',
     position: [-0.14, 2.28, 2.95],
     target: [-0.35, 0.86, 0.25],
@@ -131,7 +131,7 @@ export const CAMERA_PRESETS: PresetConfig[] = [
   },
   {
     key: 'desk',
-    label: 'Contact',
+    label: 'Front Desk',
     accent: 'contact',
     position: [1.52, 1.66, 3.45],
     target: [0.85, 1.02, 1.85],
@@ -171,7 +171,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'cs-terminal': {
     key: 'cs-terminal',
-    label: 'Computer Science',
+    label: 'CS Bench',
     section: 'cs',
     preset: 'cs',
     position: [1.45, 1.46, 0.25],
@@ -183,7 +183,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'cs-rack': {
     key: 'cs-rack',
-    label: 'Skills',
+    label: 'Instruments',
     section: 'cs',
     preset: 'cs',
     position: [3.28, 1.05, 0.72],
@@ -195,7 +195,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'cs-stool': {
     key: 'cs-stool',
-    label: 'Take the stool',
+    label: 'Sit at terminal',
     section: 'cs',
     preset: 'cs',
     position: [1.75, 1.24, -0.76],
@@ -207,7 +207,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'stats-table': {
     key: 'stats-table',
-    label: 'Statistics',
+    label: 'Statistics Bench',
     section: 'stats',
     preset: 'stats',
     position: [2.48, 1.98, 2.52],
@@ -219,7 +219,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'math-chalkboard': {
     key: 'math-chalkboard',
-    label: 'Mathematics',
+    label: 'Mathematics Bench',
     section: 'math',
     preset: 'math',
     position: [-1.55, 1.75, 1.55],
@@ -243,7 +243,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'research-bench': {
     key: 'research-bench',
-    label: 'Research',
+    label: 'Research Bench',
     section: 'research',
     preset: 'research',
     position: [-1.72, 1.82, -0.42],
@@ -255,7 +255,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'projects-table': {
     key: 'projects-table',
-    label: 'Projects',
+    label: 'Prototypes',
     section: 'projects',
     preset: 'projects',
     position: [-0.14, 2.28, 2.95],
@@ -267,7 +267,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'reading-shelf': {
     key: 'reading-shelf',
-    label: 'Reading',
+    label: 'Reading Corner',
     section: 'reading',
     preset: 'reading',
     position: [-1.05, 1.34, 1.92],
@@ -279,7 +279,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'wall-frames': {
     key: 'wall-frames',
-    label: 'Education',
+    label: 'Credentials',
     section: 'education',
     preset: 'lab',
     position: [1.98, 1.84, 0.65],
@@ -291,7 +291,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
   },
   'front-desk': {
     key: 'front-desk',
-    label: 'Contact',
+    label: 'Front Desk',
     section: 'contact',
     preset: 'desk',
     position: [1.52, 1.66, 3.45],

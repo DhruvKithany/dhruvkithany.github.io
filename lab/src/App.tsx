@@ -25,7 +25,6 @@ export function App() {
   const announcementText = useLabStore((s) => s.announcementText);
   const applyHash = useLabStore((s) => s.applyHash);
   const lightingPreset = useLabStore((s) => s.lightingPreset);
-  const setLightingPreset = useLabStore((s) => s.setLightingPreset);
   const labelsOn = useLabStore((s) => s.labelsOn);
   const toggleLabels = useLabStore((s) => s.toggleLabels);
   const seated = useLabStore((s) => s.seated);
@@ -186,13 +185,14 @@ export function App() {
             dpr={[1, 1.5]}
             frameloop={pauseCanvas ? 'demand' : 'always'}
             gl={{
+              alpha: true,
               antialias: true,
               toneMapping: THREE.ACESFilmicToneMapping,
               toneMappingExposure: 1.15,
               outputColorSpace: THREE.SRGBColorSpace,
             }}
             camera={{ position: [5.45, 4.3, 5.75], fov: 42, near: 0.1, far: 100 }}
-            aria-label="3D research lab. Drag to rotate, scroll to zoom, or use the Index to explore."
+            aria-label="The Lab — interactive 3D research workspace. Drag to rotate, scroll to zoom, or use Lab Index to explore."
           >
             <LabScene />
           </Canvas>
@@ -212,8 +212,8 @@ export function App() {
                   onClick={() => selectObject('about-overview')}
                   title="About Dhruv Kithany"
                 >
-                  <span className="plate-name">Dhruv Kithany</span>
-                  <span className="plate-sub">CS · Stats · Math — UW–Madison &apos;27</span>
+                  <span className="plate-name">The Lab — Dhruv Kithany</span>
+                  <span className="plate-sub">CS · Stats · Math — Working Research Lab</span>
                 </button>
 
                 <nav className="plate-group plate-nav-group" aria-label="Lab navigation">
@@ -224,7 +224,7 @@ export function App() {
                     aria-pressed={contentsOpen}
                     onClick={toggleContents}
                   >
-                    Index
+                    Lab Index
                   </button>
                   <button
                     type="button"
@@ -232,18 +232,18 @@ export function App() {
                     aria-pressed={panelOpen && activeObject === 'cs-rack'}
                     onClick={() => selectObject('cs-rack')}
                   >
-                    Skills
+                    Instruments
                   </button>
                   <button
                     type="button"
                     className={`plate-item plate-tour-btn ${tourActive ? 'is-active' : ''}`}
                     aria-pressed={tourActive}
                     onClick={() => (tourActive ? endTour() : startTour('recruiter'))}
-                    title={tourActive ? 'Exit guided tour' : '5-stop recruiter tour (About, Experience, Projects, Skills, Contact)'}
+                    title={tourActive ? 'Exit lab tour' : '5-stop recruiter lab tour (Front Desk, Experience, Prototypes, Instruments, Contact)'}
                   >
                     {tourActive
                       ? `Tour ${String(tourStep).padStart(2, '0')}/${String(activeTourOrder.length).padStart(2, '0')}`
-                      : 'Guided tour'}
+                      : 'Lab Tour'}
                   </button>
                 </nav>
 
@@ -283,9 +283,9 @@ export function App() {
                   <a
                     className="plate-item"
                     href={SITE.classicViewUrl}
-                    title="Switch to Classic 2D portfolio"
+                    title="Return to Classic 2D portfolio site"
                   >
-                    Classic
+                    Classic Site
                   </a>
                 </div>
               </header>
@@ -293,7 +293,7 @@ export function App() {
               <div
                 className="view-cluster"
                 role="group"
-                aria-label="Scene display controls"
+                aria-label="Lab display toggle"
               >
                 <button
                   type="button"
@@ -303,30 +303,6 @@ export function App() {
                 >
                   Labels
                 </button>
-                <button
-                  type="button"
-                  className="lamp-toggle"
-                  aria-pressed={lightingPreset === 'night'}
-                  onClick={() => setLightingPreset('night')}
-                >
-                  <span
-                    className={`pilot-lamp ${lightingPreset === 'night' ? 'lit' : ''}`}
-                    aria-hidden="true"
-                  />
-                  <span>Night</span>
-                </button>
-                <button
-                  type="button"
-                  className="lamp-toggle"
-                  aria-pressed={lightingPreset === 'day'}
-                  onClick={() => setLightingPreset('day')}
-                >
-                  <span
-                    className={`pilot-lamp ${lightingPreset === 'day' ? 'lit' : ''}`}
-                    aria-hidden="true"
-                  />
-                  <span>Day</span>
-                </button>
               </div>
             </>
           )}
@@ -335,7 +311,7 @@ export function App() {
 
           {!hintDismissed && !seated && !panelOpen && !contentsOpen && (
             <div className="idle-hint" aria-hidden="true">
-              Drag to orbit · Click any bench or start Guided tour
+              Drag to orbit · Click any bench or start Lab Tour
             </div>
           )}
 

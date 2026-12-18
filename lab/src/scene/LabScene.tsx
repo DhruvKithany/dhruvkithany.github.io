@@ -299,7 +299,6 @@ export function LabScene() {
   const cameraPreset = useLabStore((s) => s.cameraPreset);
   const panelOpen = useLabStore((s) => s.panelOpen);
   const lightingPreset = useLabStore((s) => s.lightingPreset);
-  const toggleLighting = useLabStore((s) => s.toggleLighting);
 
   const [laptopHovered, setLaptopHovered] = useState(false);
   const [laptopFocused, setLaptopFocused] = useState(false);
@@ -740,7 +739,6 @@ export function LabScene() {
 
   return (
     <>
-      <color attach="background" args={['#070709']} />
       <CameraRig />
       <HotspotLabels />
 
@@ -760,9 +758,12 @@ export function LabScene() {
         color={isDay ? '#f4f7fb' : '#fff8ee'}
       />
       <pointLight ref={dayBouncePointRef} position={[0, 2.4, 0.4]} intensity={isDay ? 2.4 : 1.35} color={isDay ? '#e8eef5' : '#f5ede0'} distance={10} decay={2} />
-      {/* Subtle architectural plinth margin under the floor slab to catch shadows without a harsh horizon plane */}
+      {/* Grounded architectural laboratory floorplate frame & dark slate reveal */}
+      <RoundedBox args={[7.26, 0.036, 4.86]} radius={0.008} position={[0, -0.17, 0]} receiveShadow>
+        <meshStandardMaterial color="#161b22" roughness={0.85} metalness={0.18} />
+      </RoundedBox>
       <RoundedBox args={[8.2, 0.05, 5.8]} radius={0.012} position={[0, -0.205, 0]} receiveShadow>
-        <meshStandardMaterial color="#101013" roughness={0.96} metalness={0.04} envMapIntensity={0.15} />
+        <meshStandardMaterial color="#0b0d10" roughness={0.96} metalness={0.04} envMapIntensity={0.15} />
       </RoundedBox>
 
       {/* Dedicated interior plaster wash along Back Wall so no corner turns black */}
@@ -998,21 +999,63 @@ export function LabScene() {
         </RoundedBox>
       </group>
 
+      {/* Mathematics Bench Proof Lectern (clear of Research Bench [-2.38] & Chalkboard, visually anchors Math in Overview) */}
+      <group
+        position={[-1.22, 0, -2.04]}
+        onClick={(e) => {
+          e.stopPropagation();
+          selectObject('math-chalkboard');
+        }}
+      >
+        {[
+          [-0.24, -0.16],
+          [0.24, -0.16],
+          [-0.24, 0.16],
+          [0.24, 0.16],
+        ].map(([lx, lz], i) => (
+          <mesh key={i} position={[lx, 0.37, lz]} castShadow>
+            <boxGeometry args={[0.028, 0.74, 0.028]} />
+            <meshStandardMaterial map={steelTex} metalness={0.82} roughness={0.38} />
+          </mesh>
+        ))}
+        <RoundedBox args={[0.56, 0.028, 0.38]} radius={0.006} position={[0, 0.75, 0]} rotation={[0.12, 0, 0]} castShadow receiveShadow>
+          <meshStandardMaterial map={woodTex} roughness={0.62} />
+        </RoundedBox>
+        {/* Lower shelf of proof ledgers */}
+        <RoundedBox args={[0.5, 0.02, 0.34]} radius={0.004} position={[0, 0.22, 0]} castShadow receiveShadow>
+          <meshStandardMaterial map={steelTex} metalness={0.78} roughness={0.42} />
+        </RoundedBox>
+        <RoundedBox args={[0.24, 0.028, 0.28]} radius={0.004} position={[-0.08, 0.245, 0]} castShadow>
+          <meshStandardMaterial color="#2c3a55" roughness={0.88} />
+        </RoundedBox>
+        <RoundedBox args={[0.24, 0.028, 0.28]} radius={0.004} position={[0.06, 0.275, 0.01]} rotation={[0, 0.08, 0]} castShadow>
+          <meshStandardMaterial color="#2e4a3a" roughness={0.88} />
+        </RoundedBox>
+        {/* Open bound theorem ledger + brass divider compass on top */}
+        <RoundedBox args={[0.32, 0.016, 0.23]} radius={0.003} position={[-0.06, 0.774, 0]} rotation={[0.12, 0.04, 0]} castShadow>
+          <meshStandardMaterial color="#f2ecdc" roughness={0.92} />
+        </RoundedBox>
+        <mesh position={[-0.06, 0.784, 0]} rotation={[0.12, 0.04, 0]}>
+          <boxGeometry args={[0.006, 0.004, 0.22]} />
+          <meshStandardMaterial color="#2b241d" roughness={0.8} />
+        </mesh>
+        <mesh position={[0.17, 0.78, 0.04]} rotation={[0.12, 0.35, Math.PI / 2]} castShadow>
+          <cylinderGeometry args={[0.005, 0.005, 0.14, 10]} />
+          <meshStandardMaterial color="#d8a24a" metalness={0.88} roughness={0.28} />
+        </mesh>
+      </group>
+
       {/* =================== WINDOW + MULLIONS + VENETIAN BLINDS + PARALLAX EXTERIOR =================== */}
       <group
         position={[0.45, 1.65, -2.4]}
         onPointerOver={(e) => {
           e.stopPropagation();
-          setHoveredTooltip({ text: isDay ? 'SWITCH TO NIGHT SHIFT' : 'SWITCH TO DAY SHIFT' });
+          setHoveredTooltip({ text: 'UW–Madison Campus · Night Shift' });
           document.body.style.cursor = 'pointer';
         }}
         onPointerOut={() => {
           setHoveredTooltip(null);
           document.body.style.cursor = 'auto';
-        }}
-        onClick={(e) => {
-          e.stopPropagation();
-          toggleLighting();
         }}
       >
         {/* Sealed 4-wall interior exterior cavity (no floating wide planes peeking on L/R orbit) */}

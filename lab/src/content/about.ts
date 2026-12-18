@@ -10,34 +10,34 @@ export interface SkillGroup {
 }
 
 export const ABOUT = {
-  eyebrow: 'ABOUT — LAB OVERVIEW',
-  heading: 'Triple-major systems and ML researcher.',
+  eyebrow: 'ABOUT — FRONT DESK',
+  heading: 'A working lab for CS, statistics, and mathematics.',
   inlineStat: '3 majors + DS certificate · UW–Madison, Dec 2027',
-  bio: 'Undergraduate researcher at UW–Madison (Aug 2025 – Dec 2027) pursuing a B.S. in Computer Science, Statistics, and Mathematics (Programming & Computing), plus a Certificate in Data Science.',
+  bio: 'I run systems engineering, statistical modeling, and ML research across five lab appointments and three disciplinary benches at UW–Madison (triple major: B.S. Computer Science, Statistics, Mathematics & Data Science Certificate, Dec 2027).',
   nowLine:
-    'Active research covers cochlear-implant speech masking at AEPO Lab, stroke MRI segmentation at IDiA Lab, and LLM evaluation pipelines at WISCURDS.',
+    'Appointments span cochlear-implant speech masking at AEPO Lab, stroke MRI segmentation at IDiA Lab, and LLM survey-bias analysis at WISCURDS; back-wall memorabilia stays outside lab benches.',
   terminalIntro:
     'Undergraduate researcher at UW-Madison building multi-agent systems, neural pipelines, and C0/C++ runtimes.',
   terminalNow:
     'Labs: AEPO (speech masking), IDiA (MRI), WISCURDS (LLM evals). Type "help" to explore.',
   ledgerLinks: [
     {
-      label: 'Computer Science bench — systems and runtimes',
+      label: 'CS Bench — working terminal & 9-term coursework',
       href: '#/cs',
       flyTo: 'cs-terminal',
     },
     {
-      label: 'Research bench — 5 labs and empirical systems',
+      label: 'Research Bench — 5 clickable lab artifacts',
       href: '#/research',
       flyTo: 'research-bench',
     },
     {
-      label: `Experience — ${ROLES.length} research and engineering roles`,
+      label: `Experience — ${ROLES.length} lab & engineering appointments`,
       href: '#/experience',
       flyTo: 'experience-shelf',
     },
     {
-      label: `Education & ${EDUCATION.certifications.length} certifications — UW–Madison '27`,
+      label: `Credentials — UW–Madison & ${EDUCATION.certifications.length} certifications`,
       href: '#/education#certs',
       flyTo: 'wall-frames',
     },
@@ -45,8 +45,8 @@ export const ABOUT = {
 };
 
 export const SKILLS = {
-  eyebrow: 'SKILLS — 32 TOOLS',
-  heading: 'Languages, ML frameworks, and infrastructure.',
+  eyebrow: 'INSTRUMENTS — SKILLS (32)',
+  heading: 'Instruments, runtimes & ML stack.',
   groups: [
     {
       id: 'languages',
