@@ -199,7 +199,7 @@ export function App() {
                   title="About Dhruv Kithany"
                 >
                   <span className="plate-name">The Lab — Dhruv Kithany</span>
-                  <span className="plate-sub">CS · Stats · Math — Research &amp; Systems Portfolio</span>
+                  <span className="plate-sub">CS · Stats · Math · UW–Madison · Summer 2027 SWE / ML</span>
                 </button>
 
                 <nav className="plate-group plate-nav-group" aria-label="Primary navigation">
@@ -301,53 +301,6 @@ export function App() {
 
           <ContentsIndex />
           <DetailPanel />
-
-          {!seated && !panelOpen && !contentsOpen && (
-            <aside className="ledger-plaque" aria-label="Recruiter summary plaque">
-              <span className="plaque-corner plaque-tl" aria-hidden="true" />
-              <span className="plaque-corner plaque-tr" aria-hidden="true" />
-              <span className="plaque-corner plaque-bl" aria-hidden="true" />
-              <span className="plaque-corner plaque-br" aria-hidden="true" />
-              <div className="plaque-row0">
-                <span>ENTRY 00 — RECRUITER</span>
-                <span>DEC 2027</span>
-              </div>
-              <div className="plaque-headline">Summer 2027 — SWE / ML internships</div>
-              <div className="plaque-ruled">
-                <span className="plaque-key">UW–Madison</span>
-                <span className="plaque-dots" aria-hidden="true" />
-                <span className="plaque-val">CS · Statistics · Mathematics</span>
-              </div>
-              <div className="plaque-ruled">
-                <span className="plaque-key">Federated Hermes RAG</span>
-                <span className="plaque-dots" aria-hidden="true" />
-                <span className="plaque-val">AEPO · IDiA</span>
-              </div>
-              <div className="plaque-actions">
-                <button
-                  type="button"
-                  className="plaque-act"
-                  onClick={() => selectObject('resume-clipboard')}
-                >
-                  Resume PDF →
-                </button>
-                <button
-                  type="button"
-                  className="plaque-act"
-                  onClick={() => selectObject('projects-table', 'siris')}
-                >
-                  SIRIS Case →
-                </button>
-                <button
-                  type="button"
-                  className="plaque-act"
-                  onClick={() => startTour('recruiter')}
-                >
-                  Tour →
-                </button>
-              </div>
-            </aside>
-          )}
 
           {!seated && (
             <div
