@@ -6,7 +6,8 @@ export const PROJECTS: Project[] = [
     id: 'siris',
     name: 'SIRIS: Multi-Agent RAG Assistant',
     eyebrow: 'PROJECT 01 — ENTERPRISE RAG',
-    lede: 'Router + 6 specialists + Compliance PoC agent, 6 SharePoint libraries, 0 standing AI privileges, 165+ eval cases / 5 suites, 20/20 compliance.',
+    metaLine: 'Summer 2026 · Deployed at Federated Hermes (Proprietary — case study)',
+    lede: '165+ eval cases across 5 suites covering 6 SharePoint libraries · Summer 2026 · 6 specialists, 20/20 compliance, 0 standing privileges.',
     paragraph:
       'Company-wide production multi-agent RAG assistant built on Copilot Studio, Azure OpenAI/GPT-5.5, Entra ID, SharePoint, and Dataverse with identity-scoped retrieval and zero net-new access permissions.',
     questionContext:
@@ -62,6 +63,7 @@ export const PROJECTS: Project[] = [
     id: 'stackscope',
     name: 'StackScope: C0 VM & Visualizer',
     eyebrow: 'PROJECT 02 — C99 BYTECODE VM',
+    metaLine: '2026 · Complete · GitHub + live visualizer',
     lede: '~525.3 MIPS, 45 opcodes, 96.4% coverage, 48/48 tests.',
     paragraph:
       'Stack-based C0 bytecode virtual machine in ANSI C99 implementing 45 opcodes, 56-byte activation call frames, bounds-checked heap arrays, and setjmp/longjmp traps paired with a time-travel visualizer.',
@@ -123,6 +125,7 @@ export const PROJECTS: Project[] = [
     id: 'mindmesh',
     name: 'MindMesh: EEG Emotion Decoding',
     eyebrow: 'PROJECT 03 — EEG GEOMETRIC ML',
+    metaLine: '2026 · Complete · GitHub',
     lede: '27 emotions, 88 subjects, 11,000+ trials, 30.83% Top-1 (8.3x chance), 79.83% Top-5.',
     paragraph:
       'End-to-end scalp EEG signal processing, manifold geometry, and subject-disjoint decoding pipeline across 88 subjects, 14 channels @ 128 Hz, and 27 fine-grained emotion categories.',
@@ -183,7 +186,8 @@ export const PROJECTS: Project[] = [
     id: 'lumina',
     name: 'Lumina: Vision Coaching HUD',
     eyebrow: 'PROJECT 04 — REAL-TIME VISION HUD',
-    lede: '468 facial + 33 skeletal landmarks, 30 FPS capture, 16ms PyQt6 HUD, >2.5s VAD Groq probes.',
+    metaLine: '2025 · Complete · GitHub (desktop + HUD)',
+    lede: '468 facial + 33 skeletal landmarks, 30 FPS (<15 ms capture), 16 ms PyQt6 HUD, >2.5 s VAD Groq probes.',
     paragraph:
       'Real-time affective computing layer turning standard laptop webcams into a transparent frameless PyQt6 presenter HUD with gaze tracking, wrist fidget entropy, and sub-500ms Groq stall probes.',
     questionContext:
@@ -242,7 +246,8 @@ export const PROJECTS: Project[] = [
     id: 'lobsim',
     name: 'LobSim: Rust Limit Order Book',
     eyebrow: 'PROJECT 05 — RUST LOB · IN DEV',
-    lede: '10.6M msgs/s native, p50 100ns / p99 200ns, 0 heap allocs, 98.4 KB WASM.',
+    metaLine: '2026 · In development · Live 98.4 KB WASM Worker demo (repo WIP)',
+    lede: '10.63M msgs/s native (+4.4% vs 10.18M BTreeMap ref), p50 100ns / p99 200ns tail, 0 heap allocs, 98.4 KB WASM.',
     paragraph:
       'Zero-allocation Rust limit order book matching engine (#![forbid(unsafe_code)], 56 B/node arena + u64 bitmap + intrusive FIFO) compiled identically to native x86_64 and a 98.4 KB WebAssembly Worker.',
     questionContext:
@@ -302,6 +307,7 @@ export const PROJECTS: Project[] = [
     id: 'nanoinfer',
     name: 'NanoInfer: C++20 GPT-2 124M',
     eyebrow: 'PROJECT 06 — GPT-2 124M RUNTIME',
+    metaLine: '2026 · Complete · GitHub + logit trace inspector',
     lede: '62.09 tok/s decode, 5.23x vs scalar FP32, 19.6 KB/tok KV-INT8, 50,257 BPE.',
     paragraph:
       'Zero-dependency C++20 GPT-2 small (124M) inference engine with exported byte-level BPE tokenizer, contiguous [12][12][1024][64] KV-cache, AVX2 FMA + OpenMP kernels, and INT8 weight/KV quantization.',
@@ -363,6 +369,7 @@ export const PROJECTS: Project[] = [
     id: 'bitcheckers',
     name: 'BitCheckers: Bitboard PVS Engine',
     eyebrow: 'PROJECT 07 — C++20 BITBOARD PVS',
+    metaLine: '2026 · Complete · GitHub + interactive WASM arena',
     lede: '4.14M nodes/sec aggregate, 5.21M endgame, 1M-entry Zobrist TT.',
     paragraph:
       'Chinook-style C++20 English Draughts engine packing all 32 playable squares into uint32_t bitmasks, driven by Iterative Deepening Principal Variation Search, quiescence, and a 1M-entry Zobrist TT.',
@@ -423,6 +430,7 @@ export const PROJECTS: Project[] = [
     id: 'defensive-predictor',
     name: 'Pre-Snap Defensive Predictor',
     eyebrow: 'PROJECT 08 — YOLOV8N · IN DEV',
+    metaLine: '2026 · In development · GitHub + case study',
     lede: '16,124 plays, 80.90% man/zone vs 69.75% base, 8.525 yd homography error honesty.',
     paragraph:
       'End-to-end computer vision (YOLOv8n + FieldKeypointNet homography) and LightGBM pre-snap coverage pipeline on 16,124 Big Data Bowl plays quantifying spatial signal vs real broadcast vision error.',

@@ -54,6 +54,16 @@ export function App() {
     if (!el) return;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
+    // Suppress personal-wall or canvas tooltips while cursor sits over an open drawer/index
+    const overPanel = Array.from(document.querySelectorAll('.detail-panel, .contents-panel')).some((panelEl) => {
+      const pr = panelEl.getBoundingClientRect();
+      return pr.width > 0 && cx >= pr.left && cx <= pr.right && cy >= pr.top && cy <= pr.bottom;
+    });
+    if (overPanel) {
+      el.style.display = 'none';
+      return;
+    }
+    el.style.display = '';
     const tipW = el.offsetWidth || 220;
     const tipH = el.offsetHeight || 28;
     let x = Math.min(vw - tipW - 12, Math.max(12, cx + 12));
@@ -214,11 +224,11 @@ export function App() {
                     className={`plate-item plate-tour-btn ${tourActive ? 'is-active' : ''}`}
                     aria-pressed={tourActive}
                     onClick={() => (tourActive ? endTour() : startTour('recruiter'))}
-                    title={tourActive ? 'Exit lab tour' : '5-stop recruiter tour (Experience, Research, Projects, Skills, Contact)'}
+                    title={tourActive ? 'Exit recruiter tour' : '5-stop recruiter tour (Experience, Research, Projects, Skills, Contact)'}
                   >
                     {tourActive
                       ? `Tour ${String(tourStep).padStart(2, '0')}/${String(activeTourOrder.length).padStart(2, '0')}`
-                      : 'Lab Tour'}
+                      : 'Recruiter Tour'}
                   </button>
                 </nav>
 
@@ -264,41 +274,82 @@ export function App() {
                   </a>
                 </div>
               </header>
-
-              <div
-                className="view-cluster"
-                role="group"
-                aria-label="Lab display toggle"
-              >
-                <button
-                  type="button"
-                  className={`lamp-toggle lamp-text-only ${labelsOn ? 'is-on' : ''}`}
-                  aria-pressed={labelsOn}
-                  onClick={toggleLabels}
-                >
-                  Labels
-                </button>
-              </div>
             </>
           )}
 
           {toastText && !seated && (
-            <div className={`status-toast ${sceneBarClass}`} role="status" aria-hidden="true">
+            <div
+              className={`status-toast ${sceneBarClass} ${contentsOpen ? 'contents-open' : ''}`}
+              role="status"
+              aria-hidden="true"
+            >
               {toastText}
             </div>
           )}
 
           <ContentsIndex />
+          <DetailPanel />
+
+          {!seated && !panelOpen && !contentsOpen && (
+            <section className="recruiter-card" aria-label="Recruiter identity summary">
+              <div className="recruiter-eyebrow">DHRUV KITHANY · UW–MADISON (DEC 2027)</div>
+              <div className="recruiter-seeking">
+                CS · Statistics · Mathematics — Seeking Summer 2027 SWE / ML internships
+              </div>
+              <div className="recruiter-proof">
+                RAG @ Federated Hermes · 2 research labs (AEPO, IDiA) · ~525 MIPS C0 VM
+              </div>
+              <div className="recruiter-actions">
+                <button
+                  type="button"
+                  className="recruiter-act recruiter-act-primary"
+                  onClick={() => selectObject('resume-clipboard')}
+                >
+                  Resume PDF
+                </button>
+                <button
+                  type="button"
+                  className="recruiter-act"
+                  onClick={() => selectObject('projects-table', 'siris')}
+                >
+                  SIRIS Case
+                </button>
+                <button
+                  type="button"
+                  className="recruiter-act"
+                  onClick={() => startTour('recruiter')}
+                >
+                  Recruiter Tour
+                </button>
+              </div>
+            </section>
+          )}
+
+          {!seated && (
+            <div
+              className="view-cluster"
+              role="group"
+              aria-label="Lab display toggle"
+            >
+              <button
+                type="button"
+                className={`lamp-toggle lamp-text-only ${labelsOn ? 'is-on' : ''}`}
+                aria-pressed={labelsOn}
+                onClick={toggleLabels}
+              >
+                Labels
+              </button>
+            </div>
+          )}
 
           {!hintDismissed && !seated && !panelOpen && !contentsOpen && (
             <div className="idle-hint" aria-hidden="true">
-              Drag to orbit · Click any object or start Lab Tour
+              Drag to orbit · Click any object or start Recruiter Tour
             </div>
           )}
 
           <PresetNav sceneBarClass={sceneBarClass} />
           <ZoomControls sceneBarClass={sceneBarClass} />
-          <DetailPanel />
 
           {hoveredTooltip && (
             <div

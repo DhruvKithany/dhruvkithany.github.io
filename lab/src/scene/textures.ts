@@ -591,10 +591,10 @@ export function makeRackPlateTexture(group: SkillGroup, isActive: boolean): THRE
 
   // Cream/neutral category header pill
   ctx.fillStyle = isActive ? '#d8d2c4' : '#f2ecdc';
-  ctx.fillRect(28, 20, 340, 44);
+  ctx.fillRect(28, 20, 396, 44);
   ctx.fillStyle = '#141412';
-  ctx.font = '700 26px "Chivo Mono", monospace';
-  ctx.fillText(group.rackLabel, 42, 51);
+  ctx.font = '700 24px "Chivo Mono", monospace';
+  ctx.fillText(group.rackLabel, 42, 50);
 
   // B6: Clean 2-column grid matching panel (no middle-dot separator orphans)
   ctx.fillStyle = '#ddd6c8';
@@ -1208,93 +1208,148 @@ export function makeJerseyTexture(): THREE.CanvasTexture {
   return finalizeTex(key, c, 1, 1, 16);
 }
 
-// 2. Shai Gilgeous-Alexander typographic screen-print poster (1024 x 1360, NO NBA/Thunder logo)
-export function makeShaiPosterTexture(): THREE.CanvasTexture {
-  const key = 'poster-shai-v1';
+// 2. Shai Gilgeous-Alexander #2 OKC Thunder sleeveless basketball jersey (1024 x 1280, NO NBA/Thunder marks)
+export function makeShaiJerseyTexture(): THREE.CanvasTexture {
+  const key = 'jersey-shai-2-v1';
   if (CACHE.has(key)) return CACHE.get(key)!;
   const w = 1024;
-  const h = 1360;
+  const h = 1280;
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   const ctx = c.getContext('2d')!;
 
-  ctx.fillStyle = '#efe8d8';
+  // Primary OKC royal athletic blue base + breathable basketball jersey pinhole mesh weave
+  ctx.fillStyle = '#007AC1';
   ctx.fillRect(0, 0, w, h);
 
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(56, 56, w - 112, h - 112);
-  ctx.clip();
-
-  ctx.fillStyle = '#1274ad';
-  ctx.beginPath();
-  ctx.moveTo(56, 980);
-  ctx.lineTo(w - 56, 440);
-  ctx.lineTo(w - 56, 700);
-  ctx.lineTo(56, 1240);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#d94b2b';
-  ctx.beginPath();
-  ctx.moveTo(56, 1140);
-  ctx.lineTo(w - 56, 610);
-  ctx.lineTo(w - 56, 730);
-  ctx.lineTo(56, 1260);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = 'rgba(18, 116, 173, 0.22)';
-  for (let py = 360; py < 880; py += 20) {
-    const r = Math.max(1.5, ((py - 360) / 520) * 6.5);
-    for (let px = 72; px < w - 72; px += 20) {
-      ctx.beginPath();
-      ctx.arc(px, py, r, 0, Math.PI * 2);
-      ctx.fill();
+  const rand = makeSeededRand(202);
+  for (let y = 0; y < h; y += 7) {
+    const offset = (y / 7) % 2 === 0 ? 0 : 3.5;
+    for (let x = offset; x < w; x += 7) {
+      const dark = rand() > 0.48;
+      ctx.fillStyle = dark ? 'rgba(0, 42, 74, 0.30)' : 'rgba(42, 164, 232, 0.16)';
+      ctx.fillRect(x, y, 3, 3);
     }
   }
-  ctx.restore();
 
-  ctx.strokeStyle = '#1d1c19';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(56, 56, w - 112, h - 112);
+  // Deep navy side panels + orange/white piping seams along torso flanks
+  ctx.fillStyle = '#002D62';
+  ctx.fillRect(0, 210, 74, h - 210);
+  ctx.fillRect(w - 74, 210, 74, h - 210);
+  ctx.fillStyle = '#EF3B24';
+  ctx.fillRect(74, 210, 16, h - 210);
+  ctx.fillRect(w - 90, 210, 16, h - 210);
+  ctx.fillStyle = '#f4f6f9';
+  ctx.fillRect(90, 210, 10, h - 210);
+  ctx.fillRect(w - 100, 210, 10, h - 210);
 
-  ctx.fillStyle = '#181816';
-  ctx.font = '700 26px "Chivo Mono", monospace';
-  ctx.fillText('OKLAHOMA CITY', 92, 122);
-  ctx.textAlign = 'right';
-  ctx.fillText('EDITION 02', w - 92, 122);
-  ctx.textAlign = 'left';
-
-  ctx.fillStyle = '#141412';
-  ctx.font = '700 250px Impact, "Arial Narrow", sans-serif';
-  ctx.fillText('SHAI', 86, 368);
-
-  ctx.fillStyle = '#242320';
-  ctx.font = '600 40px "Chivo Mono", monospace';
-  ctx.fillText('GILGEOUS-ALEXANDER', 92, 434);
-
-  ctx.strokeStyle = '#141412';
-  ctx.lineWidth = 3;
+  // Ribbed multi-stripe armhole & scooped neckline trim (navy / sunset-orange / white)
+  ctx.strokeStyle = '#002D62';
+  ctx.lineWidth = 24;
   ctx.beginPath();
-  ctx.moveTo(92, 466);
-  ctx.lineTo(w - 92, 466);
+  ctx.arc(w / 2, 48, 128, 0.08 * Math.PI, 0.92 * Math.PI);
+  ctx.stroke();
+  ctx.strokeStyle = '#EF3B24';
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.arc(w / 2, 48, 128, 0.08 * Math.PI, 0.92 * Math.PI);
+  ctx.stroke();
+  ctx.strokeStyle = '#f4f6f9';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(w / 2, 48, 138, 0.08 * Math.PI, 0.92 * Math.PI);
   ctx.stroke();
 
-  ctx.fillStyle = 'rgba(24, 24, 22, 0.16)';
-  ctx.font = '700 660px Georgia, "Instrument Serif", serif';
-  ctx.fillText('2', 540, 1188);
-  ctx.fillStyle = '#151513';
-  ctx.fillText('2', 524, 1172);
+  // Left & right sleeveless armhole knit ribbing curves
+  const drawArmholeTrim = (cx: number, startAng: number, endAng: number) => {
+    ctx.strokeStyle = '#002D62';
+    ctx.lineWidth = 24;
+    ctx.beginPath();
+    ctx.arc(cx, 250, 148, startAng, endAng);
+    ctx.stroke();
+    ctx.strokeStyle = '#EF3B24';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.arc(cx, 250, 148, startAng, endAng);
+    ctx.stroke();
+    ctx.strokeStyle = '#f4f6f9';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(cx, 250, 136, startAng, endAng);
+    ctx.stroke();
+  };
+  drawArmholeTrim(44, -0.35 * Math.PI, 0.42 * Math.PI);
+  drawArmholeTrim(w - 44, 0.58 * Math.PI, 1.35 * Math.PI);
 
-  ctx.fillStyle = '#efe8d8';
-  ctx.fillRect(88, 1212, 420, 56);
-  ctx.fillStyle = '#181816';
-  ctx.font = '500 22px "Chivo Mono", monospace';
-  ctx.fillText('GUARD · OKC · SERIES NO. 02', 104, 1248);
+  // Back-of-jersey nameplate strip & Oklahoma City subtle woven neck badge
+  ctx.fillStyle = '#002D62';
+  ctx.fillRect(w / 2 - 140, 206, 280, 34);
+  ctx.fillStyle = '#f4f6f9';
+  ctx.font = '700 20px "Chivo Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('OKLAHOMA CITY', w / 2, 224);
 
-  applyPaperGrainAndWear(ctx, w, h, 202, 1.1);
+  // Crisp white arched/tracked GILGEOUS-ALEXANDER nameplate across upper shoulders
+  ctx.fillStyle = '#f5f7fa';
+  ctx.strokeStyle = '#002D62';
+  ctx.lineWidth = 7;
+  ctx.font = '700 54px "Chivo Mono", ui-sans-serif, sans-serif';
+  ctx.strokeText('GILGEOUS-ALEXANDER', w / 2, 318);
+  ctx.fillText('GILGEOUS-ALEXANDER', w / 2, 318);
+
+  // Large stitched block "2" numeral (white fill + sunset orange inner bevel + navy outer stitch)
+  ctx.save();
+  ctx.font = '800 590px "Arial Narrow", Impact, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 34;
+  ctx.strokeStyle = '#002D62';
+  ctx.strokeText('2', w / 2, 748);
+  ctx.lineWidth = 18;
+  ctx.strokeStyle = '#EF3B24';
+  ctx.strokeText('2', w / 2, 748);
+  ctx.fillStyle = '#f5f7fa';
+  ctx.fillText('2', w / 2, 748);
+  ctx.setLineDash([7, 6]);
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = 'rgba(0, 45, 98, 0.52)';
+  ctx.strokeText('2', w / 2, 748);
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // Soft vertical cloth-drape shading matching hanger folds
+  const foldShade = ctx.createLinearGradient(0, 0, w, 0);
+  foldShade.addColorStop(0.18, 'rgba(0,0,0,0)');
+  foldShade.addColorStop(0.38, 'rgba(255,255,255,0.06)');
+  foldShade.addColorStop(0.5, 'rgba(0,0,0,0.14)');
+  foldShade.addColorStop(0.68, 'rgba(255,255,255,0.05)');
+  foldShade.addColorStop(0.84, 'rgba(0,0,0,0)');
+  ctx.fillStyle = foldShade;
+  ctx.fillRect(0, 0, w, h);
+
+  // Bottom hem twin-needle stitch + locker jock tag
+  ctx.strokeStyle = 'rgba(244, 246, 249, 0.35)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([8, 6]);
+  ctx.beginPath();
+  ctx.moveTo(96, h - 42);
+  ctx.lineTo(w - 96, h - 42);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#002D62';
+  ctx.fillRect(140, h - 126, 210, 56);
+  ctx.strokeStyle = '#EF3B24';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(140, h - 126, 210, 56);
+  ctx.fillStyle = '#f4f6f9';
+  ctx.font = '600 18px "Chivo Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('OKC · NO. 02', 245, h - 98);
+
   return finalizeTex(key, c, 1, 1, 16);
 }
 

@@ -1,12 +1,20 @@
-import { PanelLink } from './types';
+import { ObjectKey, PanelLink } from './types';
 import { ROLES } from './roles';
 import { EDUCATION } from './education';
+
+export interface SkillProof {
+  label: string;
+  objectKey: ObjectKey;
+  subId?: string;
+}
 
 export interface SkillGroup {
   id: string;
   name: string;
   rackLabel: string;
   items: string[];
+  tiers?: Record<string, 'Core' | 'Working' | 'Exposure'>;
+  proofs?: Record<string, SkillProof>;
 }
 
 export const ABOUT = {
@@ -62,7 +70,7 @@ export const ABOUT = {
       flyTo: 'front-desk',
     },
     {
-      label: 'Skills — 32 languages, frameworks, cloud & tools',
+      label: 'Skills — 36 languages, ML frameworks, cloud & systems tools',
       href: '#/skills',
       flyTo: 'cs-rack',
     },
@@ -75,32 +83,117 @@ export const ABOUT = {
 };
 
 export const SKILLS = {
-  eyebrow: 'SKILLS — 32 TOTAL',
+  eyebrow: 'SKILLS — 36 TOTAL',
   heading: 'Skills',
   groups: [
     {
       id: 'languages',
       name: 'Languages',
       rackLabel: 'LANGUAGES · 9',
-      items: ['Python', 'Java', 'C/C++', 'SQL', 'NoSQL', 'JavaScript/TypeScript', 'R', 'Ruby', 'HTML/CSS'],
+      items: ['Python', 'C (C99)', 'C++20', 'Rust', 'Java', 'JavaScript/TypeScript', 'SQL', 'R', 'Ruby'],
+      tiers: {
+        Python: 'Core',
+        'C (C99)': 'Core',
+        'C++20': 'Core',
+        Rust: 'Core',
+        'JavaScript/TypeScript': 'Core',
+        Java: 'Working',
+        SQL: 'Working',
+        R: 'Working',
+        Ruby: 'Working',
+      },
+      proofs: {
+        Python: { label: 'AEPO / WISCURDS', objectKey: 'research-bench', subId: 'aepo-lab' },
+        'C (C99)': { label: 'StackScope VM', objectKey: 'projects-table', subId: 'stackscope' },
+        'C++20': { label: 'NanoInfer / BitCheckers', objectKey: 'projects-table', subId: 'nanoinfer' },
+        Rust: { label: 'LobSim LOB', objectKey: 'projects-table', subId: 'lobsim' },
+        'JavaScript/TypeScript': { label: 'WISCURDS EFA', objectKey: 'research-bench', subId: 'wiscurds' },
+        R: { label: 'AEPO mixed-effects', objectKey: 'experience-shelf', subId: 'aepo-lab' },
+        Ruby: { label: 'Farm 2 Facts', objectKey: 'experience-shelf', subId: 'farm-2-facts' },
+      },
     },
     {
       id: 'frameworks',
-      name: 'Frameworks & Libraries',
-      rackLabel: 'FRAMEWORKS · 10',
-      items: ['TensorFlow', 'Keras', 'PyTorch', 'Scikit-learn', 'Pandas', 'NumPy', 'OpenCV', 'MediaPipe', 'React', 'Node.js'],
+      name: 'ML & Vision Frameworks',
+      rackLabel: 'ML + FRAMEWORKS · 10',
+      items: [
+        'PyTorch',
+        'TensorFlow/Keras',
+        'nnU-Net v2',
+        'SwinUNETR',
+        'SAM',
+        'YOLOv8n',
+        'LightGBM',
+        'Scikit-learn',
+        'OpenCV/MediaPipe',
+        'Pandas/NumPy',
+      ],
+      tiers: {
+        PyTorch: 'Core',
+        LightGBM: 'Core',
+        'Scikit-learn': 'Core',
+        'Pandas/NumPy': 'Core',
+        'nnU-Net v2': 'Working',
+        SwinUNETR: 'Working',
+        YOLOv8n: 'Working',
+        'OpenCV/MediaPipe': 'Working',
+        'TensorFlow/Keras': 'Working',
+        SAM: 'Exposure',
+      },
+      proofs: {
+        PyTorch: { label: 'AEPO / IDiA Lab', objectKey: 'research-bench', subId: 'aepo-lab' },
+        'nnU-Net v2': { label: 'IDiA Stroke MRI', objectKey: 'research-bench', subId: 'idia-lab' },
+        SwinUNETR: { label: 'IDiA Stroke MRI', objectKey: 'research-bench', subId: 'idia-lab' },
+        SAM: { label: 'IDiA Stroke MRI', objectKey: 'research-bench', subId: 'idia-lab' },
+        YOLOv8n: { label: 'Pre-Snap Predictor', objectKey: 'projects-table', subId: 'defensive-predictor' },
+        LightGBM: { label: 'Pre-Snap Predictor', objectKey: 'projects-table', subId: 'defensive-predictor' },
+        'OpenCV/MediaPipe': { label: 'Lumina HUD', objectKey: 'projects-table', subId: 'lumina' },
+      },
     },
     {
       id: 'cloud-data',
-      name: 'Cloud & Data',
-      rackLabel: 'CLOUD + DATA · 7',
-      items: ['Azure', 'Azure OpenAI', 'Databricks', 'Power BI', 'Power Automate', 'MongoDB', 'MySQL'],
+      name: 'Cloud & Data Platforms',
+      rackLabel: 'CLOUD + DATA · 8',
+      items: ['Azure', 'Azure OpenAI', 'Databricks', 'Dataverse', 'SharePoint', 'Power BI', 'Power Automate', 'MongoDB/MySQL'],
+      tiers: {
+        Azure: 'Core',
+        'Azure OpenAI': 'Core',
+        Dataverse: 'Core',
+        SharePoint: 'Working',
+        'Power BI': 'Working',
+        Databricks: 'Exposure',
+        'Power Automate': 'Exposure',
+        'MongoDB/MySQL': 'Working',
+      },
+      proofs: {
+        Azure: { label: 'SIRIS Enterprise RAG', objectKey: 'projects-table', subId: 'siris' },
+        'Azure OpenAI': { label: 'SIRIS Enterprise RAG', objectKey: 'projects-table', subId: 'siris' },
+        Dataverse: { label: 'SIRIS Index Quota', objectKey: 'projects-table', subId: 'siris' },
+        'Power BI': { label: 'OneView Governance', objectKey: 'experience-shelf', subId: 'federated-hermes-intern' },
+      },
     },
     {
       id: 'dev-tools',
-      name: 'Dev Tools',
-      rackLabel: 'DEV TOOLS · 6',
-      items: ['Git', 'GitHub Actions', 'pytest', 'REST APIs', 'Microsoft Graph API', 'Copilot Studio'],
+      name: 'Systems & Dev Tools',
+      rackLabel: 'SYSTEMS + TOOLS · 9',
+      items: ['Docker (CHTC)', 'WebAssembly', 'React/Node.js', 'Ruby on Rails', 'Git/GitHub Actions', 'pytest/ASan', 'REST/Graph API', 'Copilot Studio', 'Quarto'],
+      tiers: {
+        'Docker (CHTC)': 'Core',
+        WebAssembly: 'Core',
+        'Git/GitHub Actions': 'Core',
+        'Copilot Studio': 'Core',
+        'React/Node.js': 'Working',
+        'Ruby on Rails': 'Working',
+        'pytest/ASan': 'Working',
+        'REST/Graph API': 'Working',
+        Quarto: 'Working',
+      },
+      proofs: {
+        'Docker (CHTC)': { label: 'IDiA CHTC Training', objectKey: 'research-bench', subId: 'idia-lab' },
+        WebAssembly: { label: 'LobSim 98.4 KB WASM', objectKey: 'projects-table', subId: 'lobsim' },
+        'Copilot Studio': { label: 'SIRIS Router', objectKey: 'projects-table', subId: 'siris' },
+        Quarto: { label: 'WISCURDS 11 Memos', objectKey: 'research-bench', subId: 'wiscurds' },
+      },
     },
   ] as SkillGroup[],
 };

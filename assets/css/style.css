@@ -6480,6 +6480,7 @@ html, body {
 
 .attn-tokens {
   position: relative;
+  min-width: 86px;
   height: 134px;
   padding-left: 8px;
   justify-content: flex-start;

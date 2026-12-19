@@ -1019,8 +1019,9 @@
   // 9. SECTION HUD (Plain Words)
   // -------------------------------------------------------------
   function drawSectionHUD() {
-    // Replaced by live section readout on desktop (>=1280px)
-    if (width >= 1280) return;
+    // Replaced by live attention readout whenever desktop HUD (>=1025px) is mounted
+    if (width >= 1025) return;
+    if (readoutNav && window.getComputedStyle(readoutNav).display !== 'none') return;
     if (width < 768) return;
 
     const activeSecKey = getActiveSectionKey();

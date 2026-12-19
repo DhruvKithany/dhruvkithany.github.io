@@ -3,7 +3,6 @@ import { ROLES } from '../content/roles';
 import { RESEARCH_LABS } from '../content/research';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS } from '../content/reflections';
-import { EDUCATION } from '../content/education';
 import { CONTACT } from '../content/contact';
 import { ObjectKey } from '../content/types';
 import { useLabStore } from '../store/useLabStore';
@@ -172,11 +171,16 @@ export function ContentsIndex() {
         },
       ],
     },
-    { num: '10', label: 'Skills', count: 32, objectKey: 'cs-rack' },
+    {
+      num: '10',
+      label: 'Skills',
+      count: 36,
+      objectKey: 'cs-rack',
+    },
     {
       num: '11',
       label: 'Education',
-      count: EDUCATION.certifications.length,
+      count: 3,
       objectKey: 'wall-frames',
     },
   ];

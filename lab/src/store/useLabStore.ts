@@ -6,6 +6,7 @@ import { RESEARCH_LABS } from '../content/research';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS } from '../content/reflections';
 import { SKILLS } from '../content/about';
+import { detectCapabilities } from '../utils/capabilities';
 
 interface LabState {
   entered: boolean;
@@ -94,10 +95,11 @@ function accordionForObject(obj: ObjectKey): string | null {
   return null;
 }
 
-function syncHash(hash: string) {
+function syncHash(hash: string, replace = false) {
   if (typeof window === 'undefined') return;
   if (window.location.hash !== hash) {
-    window.history.pushState(null, '', hash);
+    if (replace) window.history.replaceState(null, '', hash);
+    else window.history.pushState(null, '', hash);
   }
 }
 
@@ -139,9 +141,7 @@ function objectToHash(obj: ObjectKey, state: LabState): string {
 }
 
 export const useLabStore = create<LabState>((set, get) => ({
-  entered:
-    typeof window !== 'undefined' &&
-    window.sessionStorage.getItem('lab.entered') === 'true',
+  entered: typeof window !== 'undefined' ? detectCapabilities().webglAvailable : true,
   loaderForced: false,
   tourActive: false,
   tourMode: 'recruiter',
@@ -337,9 +337,8 @@ export const useLabStore = create<LabState>((set, get) => ({
   },
 
   endTour: () => {
-    set({ tourActive: false });
-    get().closePanel();
-    set({ announcementText: 'Ended guided tour' });
+    get().selectObject('front-desk');
+    set({ tourActive: false, announcementText: 'Ended recruiter tour — Contact' });
   },
 
   closePanel: () => {
@@ -365,7 +364,8 @@ export const useLabStore = create<LabState>((set, get) => ({
   },
 
   standUp: () => {
-    syncHash('#/cs');
+    const fromStoolHash = typeof window !== 'undefined' && window.location.hash === '#/cs/stool';
+    syncHash('#/cs', fromStoolHash);
     set((s) => ({
       seated: false,
       activeObject: 'cs-terminal',

@@ -33,7 +33,7 @@ import {
   makeResearchBoardTexture,
   makeResumeFallbackScreenTexture,
   makeRockyPosterTexture,
-  makeShaiPosterTexture,
+  makeShaiJerseyTexture,
   makeSpineLabelTexture,
   makeStatsPlotTexture,
   makeVinylDiscTexture,
@@ -480,7 +480,7 @@ export function LabScene() {
     [fontRev]
   );
   const jerseyTex = useMemo(() => makeJerseyTexture(), [fontRev]);
-  const shaiPosterTex = useMemo(() => makeShaiPosterTexture(), [fontRev]);
+  const shaiJerseyTex = useMemo(() => makeShaiJerseyTexture(), [fontRev]);
   const rockyPosterTex = useMemo(() => makeRockyPosterTexture(), [fontRev]);
   const drakePosterTex = useMemo(() => makeDrakePosterTexture(), [fontRev]);
   const vinylDiscTex = useMemo(() => makeVinylDiscTexture(), []);
@@ -560,6 +560,52 @@ export function LabScene() {
     return geo;
   }, []);
   useEffect(() => () => jerseyGeo.dispose(), [jerseyGeo]);
+
+  // Sleeveless NBA basketball jersey mesh for Shai Gilgeous-Alexander #2 OKC Thunder
+  const basketballJerseyGeo = useMemo(() => {
+    const s = new THREE.Shape();
+    s.moveTo(-0.072, 0.305);
+    s.quadraticCurveTo(0, 0.215, 0.072, 0.305);
+    s.lineTo(0.155, 0.295);
+    s.quadraticCurveTo(0.132, 0.165, 0.175, 0.085);
+    s.lineTo(0.168, -0.10);
+    s.lineTo(0.182, -0.31);
+    s.quadraticCurveTo(0.09, -0.316, 0, -0.309);
+    s.quadraticCurveTo(-0.09, -0.316, -0.182, -0.31);
+    s.lineTo(-0.168, -0.10);
+    s.lineTo(-0.175, 0.085);
+    s.quadraticCurveTo(-0.132, 0.165, -0.155, 0.295);
+    s.closePath();
+
+    const geo = new THREE.ExtrudeGeometry(s, {
+      depth: 0.022,
+      bevelEnabled: true,
+      bevelSize: 0.006,
+      bevelThickness: 0.008,
+      bevelSegments: 2,
+      curveSegments: 12,
+    });
+    const pos = geo.attributes.position;
+    const uv = geo.attributes.uv;
+    for (let i = 0; i < pos.count; i++) {
+      const vx = pos.getX(i);
+      const vy = pos.getY(i);
+      let vz = pos.getZ(i);
+      if (vy < 0.14) {
+        const weight = (0.14 - vy) / 0.45;
+        vz += 0.02 * Math.pow(weight, 1.4) + Math.sin(vx * 24) * 0.007 * weight;
+        pos.setZ(i, vz);
+      }
+      const u = THREE.MathUtils.clamp((vx + 0.188) / 0.376, 0, 1);
+      const v = THREE.MathUtils.clamp((vy + 0.316) / 0.621, 0, 1);
+      uv.setXY(i, u, v);
+    }
+    pos.needsUpdate = true;
+    uv.needsUpdate = true;
+    geo.computeVertexNormals();
+    return geo;
+  }, []);
+  useEffect(() => () => basketballJerseyGeo.dispose(), [basketballJerseyGeo]);
   const archiveNotesTex = useMemo(() => makeArchiveBoxLabelTexture('FIELD NOTES', '#2c3a55'), [fontRev]);
   const archiveLogsTex = useMemo(() => makeArchiveBoxLabelTexture('LAB ARCHIVE', '#3a362e'), [fontRev]);
   const archiveFoliosTex = useMemo(() => makeArchiveBoxLabelTexture('FOLIO PRINTS', '#2a2d33'), [fontRev]);
@@ -1507,18 +1553,10 @@ export function LabScene() {
         ))}
       </group>
 
-      {/* =================== PERSONAL WALL ZONE (Derek Carr #4 Jersey, 3 Taped Posters, J. Cole Vinyls) =================== */}
+      {/* =================== PERSONAL WALL ZONE (Carr #4 & Shai #2 Jerseys, 2 Taped Posters, J. Cole Vinyls) =================== */}
       <group>
-        {/* 3.2–3.4 Pinned typographic studio posters with translucent masking-tape corners and natural rotations */}
+        {/* 3.3–3.4 Pinned typographic studio posters with translucent masking-tape corners and natural rotations */}
         {[
-          {
-            id: 'poster-shai',
-            tooltip: 'Shai Gilgeous-Alexander — OKC #2 · Outside lab hours',
-            tex: shaiPosterTex,
-            pos: [-3.588, 1.93, -1.16] as [number, number, number],
-            rotX: -0.026,
-            size: [0.35, 0.47] as [number, number],
-          },
           {
             id: 'poster-rocky',
             tooltip: 'A$AP Rocky — Custom print · Personal wall',
@@ -1584,6 +1622,62 @@ export function LabScene() {
             </group>
           );
         })}
+
+        {/* 3.2 Shai Gilgeous-Alexander #2 OKC Thunder Sleeveless NBA Jersey on Wooden Hanger + Brass Peg */}
+        <group position={[-3.555, 1.92, -1.16]} rotation={[0, Math.PI / 2, 0]}>
+          <mesh position={[0, 0.36, -0.016]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.008, 0.011, 0.048, 12]} />
+            <meshStandardMaterial color="#b3883b" metalness={0.82} roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 0.328, 0.008]} rotation={[0, 0, -Math.PI * 0.1]} castShadow>
+            <torusGeometry args={[0.02, 0.0035, 10, 20, Math.PI * 1.4]} />
+            <meshStandardMaterial color="#a6acb3" metalness={0.88} roughness={0.28} />
+          </mesh>
+          <mesh position={[0, 0.3, 0.012]} castShadow>
+            <cylinderGeometry args={[0.0032, 0.0032, 0.026, 8]} />
+            <meshStandardMaterial color="#a6acb3" metalness={0.88} roughness={0.28} />
+          </mesh>
+          <RoundedBox args={[0.16, 0.016, 0.014]} radius={0.004} position={[-0.072, 0.28, 0.014]} rotation={[0, 0, 0.2]} castShadow>
+            <meshStandardMaterial map={woodTex} roughness={0.62} />
+          </RoundedBox>
+          <RoundedBox args={[0.16, 0.016, 0.014]} radius={0.004} position={[0.072, 0.28, 0.014]} rotation={[0, 0, -0.2]} castShadow>
+            <meshStandardMaterial map={woodTex} roughness={0.62} />
+          </RoundedBox>
+          <mesh geometry={basketballJerseyGeo} position={[0, 0, 0.006]} castShadow receiveShadow>
+            <meshStandardMaterial map={shaiJerseyTex} roughness={0.82} metalness={0.05} />
+          </mesh>
+          <mesh
+            position={[0, 0.02, 0.036]}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              startDwellHover('personal-jersey-shai', () =>
+                setHoveredTooltip({ text: 'Shai Gilgeous-Alexander — OKC #2 Jersey · Outside lab hours' })
+              );
+            }}
+            onPointerOut={() => {
+              clearDwellHover();
+            }}
+          >
+            <planeGeometry args={[0.42, 0.72]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+          <Html position={[0, 0, 0.04]} center style={{ pointerEvents: 'none' }}>
+            <button
+              type="button"
+              className="scene-focus-target"
+              aria-label="Shai Gilgeous-Alexander — OKC #2 Jersey · Outside lab hours"
+              onFocus={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                setHoveredTooltip({
+                  text: 'Shai Gilgeous-Alexander — OKC #2 Jersey · Outside lab hours',
+                  x: r.left,
+                  y: r.top,
+                });
+              }}
+              onBlur={() => setHoveredTooltip(null)}
+            />
+          </Html>
+        </group>
 
         {/* 3.1 Derek Carr #4 Raiders Black/Silver Jersey standing proud off wall on Wooden Hanger + Steel Hook */}
         <group position={[-3.555, 1.92, -0.1]} rotation={[0, Math.PI / 2, 0]}>

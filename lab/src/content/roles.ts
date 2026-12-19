@@ -10,6 +10,7 @@ export const ROLES: Role[] = [
     title: 'Undergraduate ML Researcher',
     location: 'Madison, WI',
     dates: 'Sep 2026 – Present',
+    lede: '8x synthesis throughput (1.5 -> 12 files/s) at ~17 MB peak RAM across 16 human subjects.',
     paragraphs: [
       'Built a dual-pipeline speech-masking engine in BubbleMixer combining LibriSpeech speech-in-speech masking with bubble noise and a PyTorch Dataset-compatible worker.',
       'Parallelized synthesis with asyncio and an 8-task lookahead generator (up from 1.5 files/s baseline) and fit R mixed-effects models across a 10-figure study deck.',
@@ -36,6 +37,7 @@ export const ROLES: Role[] = [
     title: 'Undergraduate ML Researcher',
     location: 'Madison, WI',
     dates: 'Sep 2026 – Present',
+    lede: 'Containerized nnU-Net v2, SwinUNETR & prompted SAM stroke MRI baselines on CHTC with locked patient splits.',
     paragraphs: [
       'Developing MRI stroke-lesion segmentation pipelines benchmarking nnU-Net v2, SwinUNETR, and prompted SAM across ISLES 2022 and SOOP.',
       'Enforces frozen patient-level splits and a locked UW holdout, running reproducible Docker-based training on CHTC with Dice, lesion-wise F1, and HD95 evaluation.',
@@ -59,9 +61,10 @@ export const ROLES: Role[] = [
     id: 'wiscurds',
     org: 'WISCURDS',
     orgShort: 'WISCURDS',
-    title: 'Chief Data Manager & Architect',
+    title: 'Chief Data Manager & Principal Architect',
     location: 'Madison, WI',
     dates: 'Nov 2025 – Present',
+    lede: 'Governed 133,000+ cells across 66+ datasets & 25+ LLMs; authored 11 Quarto memos and a JS EFA engine.',
     paragraphs: [
       'Chief Data Manager and Principal Architect of SurveyResponder data flows, building Python pipelines for automated cleaning, NaN auditing, and lineage receipts.',
       'Authored reproducible Quarto evaluation memos on PRCA-24 and built a JavaScript EFA engine using Jacobi eigendecomposition, Horn’s Parallel Analysis, and Promax rotation.',
@@ -88,6 +91,7 @@ export const ROLES: Role[] = [
     title: 'Research Software Engineer',
     location: 'Madison, WI',
     dates: 'Jun 2026 – Oct 2026',
+    lede: 'Shipped Rails backend infrastructure & Mesonet weather REST ingest serving 100+ growers across 5 states.',
     paragraphs: [
       'Developed backend infrastructure for an open-source Ruby on Rails web platform serving specialty crop growers across an NSF/USDA multi-institutional consortium.',
       'Streamlined USDA grant reporting workflows and integrated Wisconsin Mesonet weather REST APIs.',
@@ -114,6 +118,7 @@ export const ROLES: Role[] = [
     title: 'Software Developer Intern',
     location: 'Pittsburgh, PA',
     dates: 'May 2026 – Aug 2026',
+    lede: 'Deployed SIRIS production RAG across ~4,000 staff (6 specialists, 165+ eval cases, 20/20 compliance, 0 standing privileges).',
     paragraphs: [
       'Built SIRIS, a production multi-agent RAG assistant (Copilot Studio, Azure OpenAI/GPT-5.5, Entra ID, SharePoint, Dataverse) routing queries to isolated specialist agents with zero net-new access permissions.',
       'Authored rubric evaluations across five suites for enterprise compliance governance, alongside the OneView Power BI report across ~4,000 employees.',
@@ -145,6 +150,7 @@ export const ROLES: Role[] = [
     title: 'Shadow Software Developer',
     location: 'Pittsburgh, PA',
     dates: 'May 2023 – Aug 2025',
+    lede: 'Built Python FX carry-trade simulators and TensorFlow/Keras LSTM models over 3 consecutive summers.',
     paragraphs: [
       'Built Python FX trading simulators and LSTM equity-forecasting models in TensorFlow/Keras over three consecutive summers.',
       'Conducted blockchain digital-asset management research alongside portfolio engineering teams.',

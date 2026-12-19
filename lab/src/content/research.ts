@@ -8,6 +8,7 @@ export const RESEARCH_LABS: ResearchLab[] = [
     name: 'AEPO Lab, Waisman Center',
     orgShort: 'AEPO LAB',
     focus: 'Auditory Encoding & Cochlear-Implant Masking',
+    lede: 'Audio masking synthesis scaled 8x (1.5 -> 12 files/s, ~17 MB RAM) across 16 human subjects.',
     question:
       'How can speech-in-speech and modulated bubble-noise masking stimuli be synthesized cleanly in real time while quantifying listener sensitivity across masking conditions?',
     methods:
@@ -42,6 +43,7 @@ export const RESEARCH_LABS: ResearchLab[] = [
     name: 'IDiA Lab for Precision Medicine',
     orgShort: 'IDIA LAB',
     focus: 'Clinical Stroke MRI Lesion Segmentation',
+    lede: 'Acute stroke MRI segmentation comparing nnU-Net v2, SwinUNETR & SAM on frozen ISLES 2022 + SOOP splits.',
     question:
       'How do convolutional, transformer-hybrid, and prompted foundation segmentation architectures compare on acute stroke lesion MRI under strict zero-leakage patient splits?',
     methods:
@@ -75,6 +77,7 @@ export const RESEARCH_LABS: ResearchLab[] = [
     name: 'WISCURDS — SurveyResponder',
     orgShort: 'WISCURDS',
     focus: 'LLM Psychometric Proxy Bias & Lineage',
+    lede: 'Audited 66+ datasets (133,000+ cells, 4,700+ responses, 25+ LLMs) with custom Jacobi/Promax EFA and 11 Quarto memos.',
     question:
       'Do simulated LLM respondents preserve human latent factor structures and construct validity (PRCA-24), and how do factor distortions shift across model families?',
     methods:
@@ -114,6 +117,7 @@ export const RESEARCH_LABS: ResearchLab[] = [
     name: 'Farm 2 Facts',
     orgShort: 'FARM 2 FACTS',
     focus: 'NSF/USDA Consortium Agronomic Telemetry',
+    lede: 'Standardized USDA grant export workflows and Wisconsin Mesonet weather REST APIs across 100+ growers in 5 states.',
     question:
       'How can diverse multi-state specialty crop grower metrics and live weather station feeds be normalized into standardized USDA federal grant workflows?',
     methods:
@@ -148,6 +152,7 @@ export const RESEARCH_LABS: ResearchLab[] = [
     name: 'SIRIS — Zero-Trust Enterprise RAG',
     orgShort: 'SIRIS',
     focus: 'Identity-Scoped Multi-Agent Retrieval',
+    lede: 'Identity-scoped 6-specialist RAG router passing 165+ evals across 5 suites (20/20 compliance, 0 standing privileges).',
     question:
       'Can a multi-agent RAG router synthesize across six restricted corporate governance libraries without introducing net-new permissions or privilege escalation?',
     methods:

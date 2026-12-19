@@ -82,6 +82,7 @@ export interface Role {
   title: string;
   location: string;
   dates: string;
+  lede?: string;
   paragraphs: string[];
   stats: StatItem[];
   links: PanelLink[];
@@ -103,6 +104,7 @@ export interface Project {
   id: string;
   name: string;
   eyebrow: string;
+  metaLine: string;
   lede: string;
   paragraph: string;
   questionContext: string;
@@ -140,6 +142,7 @@ export interface ResearchLab {
   name: string;
   orgShort: string;
   focus: string;
+  lede?: string;
   question: string;
   methods: string;
   data: string;

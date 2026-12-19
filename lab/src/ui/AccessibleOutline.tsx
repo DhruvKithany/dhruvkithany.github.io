@@ -12,6 +12,8 @@ export function AccessibleOutline() {
   return (
     <section className="sr-only" aria-label="Portfolio text outline">
       <h1>{SITE.title}</h1>
+
+      <h2>About</h2>
       <p>{ABOUT.bio}</p>
       <p>{ABOUT.nowLine}</p>
 
@@ -66,7 +68,18 @@ export function AccessibleOutline() {
         ))}
       </ul>
 
-      <h2>Education &amp; Certifications</h2>
+      <h2>Contact</h2>
+      <p>{CONTACT.body}</p>
+      <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+      <a href={CONTACT.resume.localPdfPath}>Resume PDF</a>
+      <a href={SITE.classicViewUrl}>Classic 2D portfolio</a>
+
+      <h2>Skills ({SKILLS.groups.reduce((n, g) => n + g.items.length, 0)})</h2>
+      {SKILLS.groups.map((g) => (
+        <p key={g.name}>{g.name}: {g.items.join(', ')}</p>
+      ))}
+
+      <h2>Education</h2>
       <p>{EDUCATION.uwMadison.institution}: {EDUCATION.uwMadison.degrees}; {EDUCATION.uwMadison.certificate} ({EDUCATION.uwMadison.dates}).</p>
       <p>{EDUCATION.cmu.institution}: {EDUCATION.cmu.program} — {EDUCATION.cmu.course}.</p>
       <p>{EDUCATION.eagleScout.title}: {EDUCATION.eagleScout.summary}</p>
@@ -77,17 +90,6 @@ export function AccessibleOutline() {
           </li>
         ))}
       </ul>
-
-      <h2>Skills</h2>
-      {SKILLS.groups.map((g) => (
-        <p key={g.name}>{g.name}: {g.items.join(', ')}</p>
-      ))}
-
-      <h2>Contact</h2>
-      <p>{CONTACT.body}</p>
-      <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-      <a href={CONTACT.resume.localPdfPath}>Resume PDF</a>
-      <a href={SITE.classicViewUrl}>Classic 2D portfolio</a>
     </section>
   );
 }

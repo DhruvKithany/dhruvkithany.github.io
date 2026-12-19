@@ -442,7 +442,7 @@ export function DetailPanel() {
       heading = SKILLS.heading;
       body = (
         <>
-          <SectionHead title="Grouped inventory" />
+          <SectionHead title="Grouped inventory & evidence" />
           <div className="skills-ledger">
             {SKILLS.groups.map((grp) => (
               <div
@@ -452,11 +452,25 @@ export function DetailPanel() {
               >
                 <div className="skills-ledger-cat">{grp.rackLabel}</div>
                 <div className="skills-ledger-grid">
-                  {grp.items.map((item) => (
-                    <span key={item} className="skills-ledger-token">
-                      {item}
-                    </span>
-                  ))}
+                  {grp.items.map((item) => {
+                    const tier = grp.tiers?.[item];
+                    const proof = grp.proofs?.[item];
+                    return (
+                      <div key={item} className="skills-ledger-item">
+                        <span className="skills-ledger-token">{item}</span>
+                        {tier && <span className="skills-tier-tag">{tier}</span>}
+                        {proof && (
+                          <button
+                            type="button"
+                            className="skills-proof-btn"
+                            onClick={() => selectObject(proof.objectKey, proof.subId)}
+                          >
+                            {proof.label} →
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             ))}
@@ -546,6 +560,7 @@ export function DetailPanel() {
       heading = role.title;
       body = (
         <>
+          {role.lede && <div className="panel-outcome-lead">{role.lede}</div>}
           <div className="role-meta-line">
             <span>
               {role.org} · {role.location}
@@ -615,6 +630,7 @@ export function DetailPanel() {
       ];
       body = (
         <>
+          {lab.lede && <div className="panel-outcome-lead">{lab.lede}</div>}
           <div className="panel-inline-fact">{lab.focus}</div>
           <div className="role-concurrency-note">
             2 research labs (AEPO, IDiA) + 3 research and engineering programs (WISCURDS, Farm 2 Facts, SIRIS).
@@ -661,6 +677,7 @@ export function DetailPanel() {
       heading = proj.name;
       body = (
         <>
+          <div className="proj-meta-line">{proj.metaLine}</div>
           <div className="panel-outcome-lead">{proj.lede}</div>
           {proj.inDevelopment && <div className="dev-badge">In development</div>}
           <SectionHead title="01 Question / Context" />
@@ -829,19 +846,29 @@ export function DetailPanel() {
           <SectionHead title="Coursework ledger by term" />
           <CourseworkLedger terms={COURSEWORK_LEDGER} />
 
-          <SectionHead title={`Licenses & certifications (${EDUCATION.certifications.length})`} />
-          <div className="cert-ledger" data-anchor="certs" id="certs">
-            {EDUCATION.certifications.map((cert, ci) => (
-              <div key={cert.title} className="cert-ledger-row">
-                <span className="ledger-row-num">{String(ci + 1).padStart(2, '0')}</span>
-                <div className="cert-ledger-main">
-                  <div className="cert-ledger-title">{cert.title}</div>
-                  <div className="cert-ledger-issuer">{cert.issuer}</div>
+          <details
+            className="cert-details"
+            data-anchor="certs"
+            id="certs"
+            open={activePanelAnchor === 'certs'}
+          >
+            <summary className="cert-summary">
+              <span>Compliance &amp; coursework ({EDUCATION.certifications.length})</span>
+              <span className="cert-summary-hint">Click to expand dates &amp; issuers</span>
+            </summary>
+            <div className="cert-ledger">
+              {EDUCATION.certifications.map((cert, ci) => (
+                <div key={cert.title} className="cert-ledger-row">
+                  <span className="ledger-row-num">{String(ci + 1).padStart(2, '0')}</span>
+                  <div className="cert-ledger-main">
+                    <div className="cert-ledger-title">{cert.title}</div>
+                    <div className="cert-ledger-issuer">{cert.issuer}</div>
+                  </div>
+                  <span className="cert-ledger-date">{cert.date}</span>
                 </div>
-                <span className="cert-ledger-date">{cert.date}</span>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </details>
 
           <SectionHead title="Pre-college & leadership" />
           <div className="edu-block">
