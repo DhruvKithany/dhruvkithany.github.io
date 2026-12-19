@@ -128,7 +128,7 @@
     const lane = document.querySelector('.neural-trunk-lane');
     if (lane && window.getComputedStyle(lane).display !== 'none') {
       const rect = lane.getBoundingClientRect();
-      trunkScreenX = Math.round(rect.left + rect.width * 0.72);
+      trunkScreenX = Math.round(rect.left + rect.width * 0.86);
     } else {
       trunkScreenX = 18;
     }

@@ -6423,19 +6423,21 @@ html, body {
    ATTENTION ARCS TOY UPGRADE (FLUID + PLUCKABLE + DIAL + SAMPLE)
    ========================================================================== */
 .attention-hud {
-  width: auto;
-  bottom: 28px;
+  width: 186px;
+  max-width: calc(18vw - 8px);
+  bottom: 24px;
   left: 14px;
+  overflow: hidden;
 }
 
 .attn-stage {
-  height: 134px;
+  height: 118px;
   align-items: flex-start;
 }
 
 .attn-svg {
-  width: 182px;
-  height: 134px;
+  width: 114px;
+  height: 118px;
   will-change: transform;
   pointer-events: auto;
 }
@@ -6480,25 +6482,25 @@ html, body {
 
 .attn-tokens {
   position: relative;
-  min-width: 86px;
-  height: 134px;
-  padding-left: 8px;
+  min-width: 68px;
+  height: 118px;
+  padding-left: 6px;
   justify-content: flex-start;
   display: block;
 }
 
 .attn-token {
   position: absolute;
-  left: 8px;
+  left: 6px;
   transform: translateY(-50%);
   will-change: transform, opacity;
 }
 
-.attn-token[data-section="work"] { top: 26px; }
-.attn-token[data-section="experience"] { top: 48px; }
-.attn-token[data-section="education"] { top: 70px; }
-.attn-token[data-section="writing"] { top: 92px; }
-.attn-token[data-section="contact"] { top: 114px; }
+.attn-token[data-section="work"] { top: 23px; }
+.attn-token[data-section="experience"] { top: 42px; }
+.attn-token[data-section="education"] { top: 62px; }
+.attn-token[data-section="writing"] { top: 81px; }
+.attn-token[data-section="contact"] { top: 100px; }
 
 .attn-token.is-flashed {
   text-decoration: underline;

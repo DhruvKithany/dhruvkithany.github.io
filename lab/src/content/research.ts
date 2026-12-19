@@ -152,7 +152,7 @@ export const RESEARCH_LABS: ResearchLab[] = [
     name: 'SIRIS — Zero-Trust Enterprise RAG',
     orgShort: 'SIRIS',
     focus: 'Identity-Scoped Multi-Agent Retrieval',
-    lede: 'Identity-scoped 6-specialist RAG router passing 165+ evals across 5 suites (20/20 compliance, 0 standing privileges).',
+    lede: '165+ rubric cases across 5 suites (100 Master ARB · 20 Compliance · 45+ Access/Refusal/Grounding) with 20/20 compliance & 0 standing privileges.',
     question:
       'Can a multi-agent RAG router synthesize across six restricted corporate governance libraries without introducing net-new permissions or privilege escalation?',
     methods:
@@ -161,9 +161,9 @@ export const RESEARCH_LABS: ResearchLab[] = [
     model:
       'Deterministic intent classification + 6 domain specialist RAG pipelines with per-user ACL enforcement and a dedicated Compliance PoC auditor agent.',
     evaluation:
-      '5-suite rubric evaluation harness (165+ test cases covering routing precision, citation grounding, off-topic boundaries, and unauthorized-document refusal).',
+      '5-suite CSV rubric harness totaling 165+ test cases: Master ARB (100), Compliance PoC (20), plus 3 Access, Refusal, and Grounding suites (45+).',
     results:
-      'Passed 20/20 on the enterprise Compliance PoC security audit with zero standing AI privileges and 165+ rubric checks across 5 suites.',
+      'Passed 20/20 on the enterprise Compliance PoC security audit with zero standing AI privileges and 165+ verified checks across all 5 CSV suites.',
     artifacts: [
       {
         label: 'Role & dates in Experience',

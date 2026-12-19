@@ -277,11 +277,12 @@ function getAdjacentLabels(
     };
   }
   const atTourStart = tourActive && idx === 0;
+  const atTourEnd = tourActive && idx === order.length - 1;
   const prevKey = order[(idx - 1 + order.length) % order.length];
   const nextKey = order[(idx + 1) % order.length];
   return {
     prevLabel: atTourStart ? null : OBJECT_MAP[prevKey].label,
-    nextLabel: OBJECT_MAP[nextKey].label,
+    nextLabel: atTourEnd ? 'Restart tour' : OBJECT_MAP[nextKey].label,
   };
 }
 
@@ -686,7 +687,7 @@ export function DetailPanel() {
           <SectionHead title="02 Architecture" />
           {proj.figure && (
             <figure className="project-figure-plate">
-              <img src={proj.figure.src} alt={proj.figure.alt} loading="lazy" />
+              <img src={proj.figure.src} alt={proj.figure.alt} decoding="async" />
               <figcaption>{proj.figure.caption}</figcaption>
             </figure>
           )}
@@ -1102,7 +1103,7 @@ export function DetailPanel() {
           </button>
         )}
         <button type="button" className="tour-link-btn" onClick={nextObject}>
-          {nextLabel} →
+          {nextLabel === 'Restart tour' ? 'Restart tour ↺' : `${nextLabel} →`}
         </button>
       </div>
     </aside>

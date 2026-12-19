@@ -60,8 +60,8 @@ interface LabState {
   openLoader: () => void;
   dismissHint: () => void;
   setManualOrbit: (v: boolean) => void;
-  selectPreset: (preset: PresetKey) => void;
-  selectObject: (obj: ObjectKey, subId?: string, anchor?: string | null) => void;
+  selectPreset: (preset: PresetKey, updateHistory?: boolean) => void;
+  selectObject: (obj: ObjectKey, subId?: string, anchor?: string | null, updateHistory?: boolean) => void;
   selectRole: (roleId: string) => void;
   selectLab: (labId: string) => void;
   selectProject: (projectId: string) => void;
@@ -95,11 +95,37 @@ function accordionForObject(obj: ObjectKey): string | null {
   return null;
 }
 
-function syncHash(hash: string, replace = false) {
-  if (typeof window === 'undefined') return;
-  if (window.location.hash !== hash) {
-    if (replace) window.history.replaceState(null, '', hash);
-    else window.history.pushState(null, '', hash);
+let hasSpaSubEntry = false;
+
+function normalizeOverviewHash(h: string): string {
+  return !h || h === '#' || h === '#/' ? '#/' : h;
+}
+
+function syncHash(hash: string, options?: { replace?: boolean; updateHistory?: boolean }) {
+  if (typeof window === 'undefined' || options?.updateHistory === false) return;
+  const target = normalizeOverviewHash(hash);
+  const current = normalizeOverviewHash(window.location.hash);
+
+  // Returning cleanly to Overview (`#/`) from an internal SPA entry
+  if (target === '#/') {
+    if (hasSpaSubEntry || (window.history.state && (window.history.state as { labSub?: boolean }).labSub)) {
+      hasSpaSubEntry = false;
+      window.history.back();
+      return;
+    }
+    if (current !== '#/') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    return;
+  }
+
+  if (current === target) return;
+  const alreadySub = hasSpaSubEntry || Boolean(window.history.state && (window.history.state as { labSub?: boolean }).labSub);
+  if (options?.replace || alreadySub) {
+    window.history.replaceState(hasSpaSubEntry ? { labSub: true } : window.history.state, '', target);
+  } else {
+    hasSpaSubEntry = true;
+    window.history.pushState({ labSub: true }, '', target);
   }
 }
 
@@ -209,12 +235,12 @@ export const useLabStore = create<LabState>((set, get) => ({
 
   setManualOrbit: (v) => set({ manualOrbit: v }),
 
-  selectPreset: (preset) => {
+  selectPreset: (preset, updateHistory = true) => {
     const cfg = CAMERA_PRESETS.find((p) => p.key === preset);
     if (!cfg) return;
     get().dismissHint();
     if (preset === 'lab') {
-      syncHash('#/');
+      syncHash('#/', { updateHistory });
       set((s) => ({
         cameraPreset: 'lab',
         previousPreset: 'lab',
@@ -258,13 +284,13 @@ export const useLabStore = create<LabState>((set, get) => ({
     else if (nextObj === 'projects-table') patch.activeProjectId = PROJECTS[0].id;
     set(patch);
     if (nextObj) {
-      syncHash(objectToHash(nextObj, get()));
+      syncHash(objectToHash(nextObj, get()), { updateHistory });
     } else {
-      syncHash(presetToHash(preset));
+      syncHash(presetToHash(preset), { updateHistory });
     }
   },
 
-  selectObject: (obj, subId, anchor = null) => {
+  selectObject: (obj, subId, anchor = null, updateHistory = true) => {
     const cfg = OBJECT_MAP[obj];
     if (!cfg) return;
     get().dismissHint();
@@ -301,7 +327,7 @@ export const useLabStore = create<LabState>((set, get) => ({
     }
 
     set(patch);
-    syncHash(objectToHash(obj, get()));
+    syncHash(objectToHash(obj, get()), { updateHistory });
   },
 
   selectRole: (roleId) => {
@@ -364,8 +390,7 @@ export const useLabStore = create<LabState>((set, get) => ({
   },
 
   standUp: () => {
-    const fromStoolHash = typeof window !== 'undefined' && window.location.hash === '#/cs/stool';
-    syncHash('#/cs', fromStoolHash);
+    syncHash('#/cs', { replace: true });
     set((s) => ({
       seated: false,
       activeObject: 'cs-terminal',
@@ -490,42 +515,42 @@ export const useLabStore = create<LabState>((set, get) => ({
     get().setEntered(true);
     switch (seg) {
     case 'lab':
-        get().selectPreset('lab');
+        get().selectPreset('lab', false);
         return true;
       case 'about':
-        get().selectObject('about-overview', undefined, anchor);
+        get().selectObject('about-overview', undefined, anchor, false);
         return true;
       case 'cs':
-        if (sub === 'stool') get().selectObject('cs-stool');
-        else get().selectObject('cs-terminal');
+        if (sub === 'stool') get().selectObject('cs-stool', undefined, null, false);
+        else get().selectObject('cs-terminal', undefined, null, false);
         return true;
       case 'skills':
-        get().selectObject('cs-rack', sub && SKILLS.groups.some((g) => g.id === sub) ? sub : undefined, anchor);
+        get().selectObject('cs-rack', sub && SKILLS.groups.some((g) => g.id === sub) ? sub : undefined, anchor, false);
         return true;
       case 'stats':
-        get().selectObject('stats-table');
+        get().selectObject('stats-table', undefined, null, false);
         return true;
       case 'math':
-        get().selectObject('math-chalkboard');
+        get().selectObject('math-chalkboard', undefined, null, false);
         return true;
       case 'experience':
-        get().selectObject('experience-shelf', sub && ROLES.some((r) => r.id === sub) ? sub : ROLES[0].id);
+        get().selectObject('experience-shelf', sub && ROLES.some((r) => r.id === sub) ? sub : ROLES[0].id, null, false);
         return true;
       case 'research':
-        get().selectObject('research-bench', sub && RESEARCH_LABS.some((l) => l.id === sub) ? sub : RESEARCH_LABS[0].id);
+        get().selectObject('research-bench', sub && RESEARCH_LABS.some((l) => l.id === sub) ? sub : RESEARCH_LABS[0].id, null, false);
         return true;
       case 'projects':
-        get().selectObject('projects-table', sub && PROJECTS.some((p) => p.id === sub) ? sub : undefined);
+        get().selectObject('projects-table', sub && PROJECTS.some((p) => p.id === sub) ? sub : undefined, null, false);
         return true;
       case 'reading':
-        get().selectObject('reading-shelf', sub && REFLECTIONS.some((r) => r.slug === sub) ? sub : undefined);
+        get().selectObject('reading-shelf', sub && REFLECTIONS.some((r) => r.slug === sub) ? sub : undefined, null, false);
         return true;
       case 'education':
-        get().selectObject('wall-frames', undefined, anchor);
+        get().selectObject('wall-frames', undefined, anchor, false);
         return true;
       case 'contact':
       case 'desk':
-        get().selectObject('front-desk');
+        get().selectObject('front-desk', undefined, null, false);
         return true;
       default:
         return false;

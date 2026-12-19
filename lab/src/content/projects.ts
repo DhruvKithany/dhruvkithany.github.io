@@ -6,8 +6,8 @@ export const PROJECTS: Project[] = [
     id: 'siris',
     name: 'SIRIS: Multi-Agent RAG Assistant',
     eyebrow: 'PROJECT 01 — ENTERPRISE RAG',
-    metaLine: 'Summer 2026 · Deployed at Federated Hermes (Proprietary — case study)',
-    lede: '165+ eval cases across 5 suites covering 6 SharePoint libraries · Summer 2026 · 6 specialists, 20/20 compliance, 0 standing privileges.',
+    metaLine: 'May–Aug 2026 · Production at Federated Hermes (Proprietary — case study)',
+    lede: '165+ rubric cases across 5 CSV suites (100 Master ARB · 20 Compliance PoC · 45+ Access/Refusal/Grounding) covering 6 SharePoint libraries · May–Aug 2026 · 0 standing privileges.',
     paragraph:
       'Company-wide production multi-agent RAG assistant built on Copilot Studio, Azure OpenAI/GPT-5.5, Entra ID, SharePoint, and Dataverse with identity-scoped retrieval and zero net-new access permissions.',
     questionContext:
@@ -42,13 +42,13 @@ export const PROJECTS: Project[] = [
       { value: '20/20', label: 'Compliance verification', context: 'Permission-boundary audit pass' },
     ],
     benchmarkTable: {
-      caption: 'Measured evaluation suites vs baseline manual & platform graders',
-      columns: ['Suite', 'Cases', 'Baseline', 'Measured Result'],
+      caption: '165+ cases across 5 CSV suites vs manual & platform baselines (4,000+ staff rollout)',
+      columns: ['Suite / Scope', 'Sample', 'Baseline', 'Measured Result'],
       rows: [
-        ['Master ARB', '100', 'Manual SME lookup', '6/6 domains verified'],
-        ['Compliance PoC', '20', 'Ad-hoc review', '20/20 (100% pass)'],
-        ['Access Audit', '45', 'Shared service RAG', '0 permission leaks'],
-        ['Prod Rollout', '4,000+ staff', 'Preview canvas (dups)', '0 prod duplicates'],
+        ['Master ARB (Suite 1)', '100 cases', 'Manual SME lookup', '6/6 domains verified'],
+        ['Compliance PoC (Suite 2)', '20 cases', 'Ad-hoc review', '20/20 (100% pass)'],
+        ['Access, Refusal & Grounding (Suites 3–5)', '45+ cases', 'Shared-service RAG', '0 permission leaks (165+ total)'],
+        ['Prod Deployment Scope', '4,000+ staff', 'Preview canvas (dups)', '0 prod duplicates across 6 libraries'],
       ],
     },
     statusLimitations: [
@@ -246,7 +246,7 @@ export const PROJECTS: Project[] = [
     id: 'lobsim',
     name: 'LobSim: Rust Limit Order Book',
     eyebrow: 'PROJECT 05 — RUST LOB · IN DEV',
-    metaLine: '2026 · In development · Live 98.4 KB WASM Worker demo (repo WIP)',
+    metaLine: 'Jul 2026 – Present · In development · Live 98.4 KB WASM Worker demo (repo WIP)',
     lede: '10.63M msgs/s native (+4.4% vs 10.18M BTreeMap ref), p50 100ns / p99 200ns tail, 0 heap allocs, 98.4 KB WASM.',
     paragraph:
       'Zero-allocation Rust limit order book matching engine (#![forbid(unsafe_code)], 56 B/node arena + u64 bitmap + intrusive FIFO) compiled identically to native x86_64 and a 98.4 KB WebAssembly Worker.',

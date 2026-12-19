@@ -35,6 +35,7 @@ export function App() {
   const selectObject = useLabStore((s) => s.selectObject);
   const selectPreset = useLabStore((s) => s.selectPreset);
   const hoveredTooltip = useLabStore((s) => s.hoveredTooltip);
+  const setHoveredTooltip = useLabStore((s) => s.setHoveredTooltip);
   const contentsOpen = useLabStore((s) => s.contentsOpen);
 
   const caps = useMemo(() => detectCapabilities(), []);
@@ -236,8 +237,19 @@ export function App() {
                   <button
                     type="button"
                     className="plate-item plate-item-primary"
+                    title="Resume — PDF"
                     aria-pressed={panelOpen && activeObject === 'resume-clipboard'}
                     onClick={() => selectObject('resume-clipboard')}
+                    onPointerEnter={(e) => {
+                      cursorPosRef.current = { x: e.clientX, y: e.clientY };
+                      setHoveredTooltip({ text: 'Resume — PDF', x: e.clientX, y: Math.max(76, e.clientY + 12) });
+                    }}
+                    onPointerLeave={() => setHoveredTooltip(null)}
+                    onFocus={(e) => {
+                      const r = e.currentTarget.getBoundingClientRect();
+                      setHoveredTooltip({ text: 'Resume — PDF', x: r.left, y: Math.max(76, r.bottom + 8) });
+                    }}
+                    onBlur={() => setHoveredTooltip(null)}
                   >
                     Resume
                   </button>
@@ -291,38 +303,50 @@ export function App() {
           <DetailPanel />
 
           {!seated && !panelOpen && !contentsOpen && (
-            <section className="recruiter-card" aria-label="Recruiter identity summary">
-              <div className="recruiter-eyebrow">DHRUV KITHANY · UW–MADISON (DEC 2027)</div>
-              <div className="recruiter-seeking">
-                CS · Statistics · Mathematics — Seeking Summer 2027 SWE / ML internships
+            <aside className="ledger-plaque" aria-label="Recruiter summary plaque">
+              <span className="plaque-corner plaque-tl" aria-hidden="true" />
+              <span className="plaque-corner plaque-tr" aria-hidden="true" />
+              <span className="plaque-corner plaque-bl" aria-hidden="true" />
+              <span className="plaque-corner plaque-br" aria-hidden="true" />
+              <div className="plaque-row0">
+                <span>ENTRY 00 — RECRUITER</span>
+                <span>DEC 2027</span>
               </div>
-              <div className="recruiter-proof">
-                RAG @ Federated Hermes · 2 research labs (AEPO, IDiA) · ~525 MIPS C0 VM
+              <div className="plaque-headline">Summer 2027 — SWE / ML internships</div>
+              <div className="plaque-ruled">
+                <span className="plaque-key">UW–Madison</span>
+                <span className="plaque-dots" aria-hidden="true" />
+                <span className="plaque-val">CS · Statistics · Mathematics</span>
               </div>
-              <div className="recruiter-actions">
+              <div className="plaque-ruled">
+                <span className="plaque-key">Federated Hermes RAG</span>
+                <span className="plaque-dots" aria-hidden="true" />
+                <span className="plaque-val">AEPO · IDiA</span>
+              </div>
+              <div className="plaque-actions">
                 <button
                   type="button"
-                  className="recruiter-act recruiter-act-primary"
+                  className="plaque-act"
                   onClick={() => selectObject('resume-clipboard')}
                 >
-                  Resume PDF
+                  Resume PDF →
                 </button>
                 <button
                   type="button"
-                  className="recruiter-act"
+                  className="plaque-act"
                   onClick={() => selectObject('projects-table', 'siris')}
                 >
-                  SIRIS Case
+                  SIRIS Case →
                 </button>
                 <button
                   type="button"
-                  className="recruiter-act"
+                  className="plaque-act"
                   onClick={() => startTour('recruiter')}
                 >
-                  Recruiter Tour
+                  Tour →
                 </button>
               </div>
-            </section>
+            </aside>
           )}
 
           {!seated && (
