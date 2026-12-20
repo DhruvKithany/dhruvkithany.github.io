@@ -68,7 +68,7 @@
           <h1 class="siris-hero-title">NanoInfer: C++20 GPT-2 124M Inference Engine</h1>
           <p class="siris-hero-subtitle">Zero-dependency C++20 runtime for GPT-2 small (124M) featuring a 50,257-token byte-level BPE tokenizer, contiguous <code>[layer][head][max_T][d_head]</code> KV-cache, AVX2 FMA + OpenMP kernels, and INT8 weight/KV quantization.</p>
           <div class="project-links" style="margin-top:var(--space-3);">
-            <a href="demos/nanoinfer/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Launch Live Logit Inspector</span></a>
+            <a href="demos/nanoinfer/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Launch Recorded Trace Inspector</span></a>
             <a href="https://github.com/DhruvKithany/NanoInfer" target="_blank" rel="noopener noreferrer" class="btn-secondary"><span>GitHub Repository</span></a>
           </div>
         </div>
@@ -191,14 +191,14 @@ Prompt ──► GPT2Tokenizer::encode() ──► prefill() [Batched Prompt Pas
         <aside class="rail-left">
           <div class="sticky-rail">
             <span class="section-index">04 // SYSTEM VIEW</span>
-            <h2 class="section-title">Live Interface Capture</h2>
-            <p class="rail-desc">Direct capture from the local application.</p>
+            <h2 class="section-title">Recorded Trace Inspector Capture</h2>
+            <p class="rail-desc">Direct capture of the offline recorded-trace browser inspector.</p>
           </div>
         </aside>
         <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
           <figure class="case-study-figure">
-            <img src="assets/images/nanoinfer_preview.png" alt="NanoInfer GPT-2 logit and entropy trace inspector" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
-            <figcaption class="case-study-figure-caption">NanoInfer 3-panel logit &amp; entropy inspector driven by real JSON traces from <code>nanoinfer.exe --json-trace</code>.</figcaption>
+            <img src="assets/images/nanoinfer_preview.png" alt="NanoInfer Dark Signal recorded GPT-2 logit and entropy trace inspector" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
+            <figcaption class="case-study-figure-caption">NanoInfer Dark Signal recorded-trace inspector (11 pre-recorded GPT-2 124M runs from <code>nanoinfer.exe --json-trace</code>, dual-axis entropy &amp; Top-1 chart, and reconciled CPU benchmarks).</figcaption>
           </figure>
         </div>
       </div>
@@ -225,7 +225,7 @@ Prompt ──► GPT2Tokenizer::encode() ──► prefill() [Batched Prompt Pas
             </div>
           </div>
           <div class="project-links" style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline);">
-            <a href="demos/nanoinfer/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Launch Live Logit Inspector</span></a>
+            <a href="demos/nanoinfer/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Launch Recorded Trace Inspector</span></a>
             <a href="https://github.com/DhruvKithany/NanoInfer" target="_blank" rel="noopener noreferrer" class="btn-secondary"><span>GitHub Repository</span></a>
             <a href="projects.html" class="btn-secondary">Back to All Projects</a>
           </div>
