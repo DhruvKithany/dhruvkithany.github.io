@@ -44,6 +44,7 @@ export function HotspotLabels() {
   const seated = useLabStore((s) => s.seated);
   const activeObject = useLabStore((s) => s.activeObject);
   const cameraPreset = useLabStore((s) => s.cameraPreset);
+  const activeViewpoint = useLabStore((s) => s.activeViewpoint);
   const panelOpen = useLabStore((s) => s.panelOpen);
   const contentsOpen = useLabStore((s) => s.contentsOpen);
   const selectObject = useLabStore((s) => s.selectObject);
@@ -53,10 +54,13 @@ export function HotspotLabels() {
   const isNarrow = size.width < 760;
 
   const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const lineRefs = useRef<Record<string, THREE.Group | null>>({});
   const projVec = useMemo(() => new THREE.Vector3(), []);
+  const toPoint = useMemo(() => new THREE.Vector3(), []);
+  const camFwd = useMemo(() => new THREE.Vector3(), []);
 
   useEffect(() => {
-    if (!entered || !labelsOn || seated || panelOpen || cameraPreset !== 'lab') return;
+    if (!entered || !labelsOn || seated || panelOpen || activeViewpoint || cameraPreset !== 'lab') return;
     const onGlobalKey = (e: KeyboardEvent) => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
       const activeEl = document.activeElement;
@@ -70,32 +74,77 @@ export function HotspotLabels() {
     };
     window.addEventListener('keydown', onGlobalKey);
     return () => window.removeEventListener('keydown', onGlobalKey);
-  }, [entered, labelsOn, seated, panelOpen, cameraPreset]);
+  }, [entered, labelsOn, seated, panelOpen, activeViewpoint, cameraPreset]);
 
   useFrame(({ camera }) => {
-    if (!entered || !labelsOn || seated || panelOpen || cameraPreset !== 'lab') return;
+    if (!entered || !labelsOn || seated || panelOpen || (!activeViewpoint && cameraPreset !== 'lab')) return;
 
     const minX = !isNarrow && contentsOpen ? 260 : 12;
     const maxX = size.width - 12;
-    const minY = 62;
-    const maxY = size.height - 74;
+    const minY = size.width <= 820 ? 132 : 82;
+    const maxY = size.height - 96;
+
+    camera.getWorldDirection(camFwd);
 
     const roomDist = camera.position.length();
-    const overviewScale = isNarrow ? 1.0 : THREE.MathUtils.clamp(9.0 / Math.max(4.5, roomDist), 0.78, 1.0);
+    const overviewScale = activeViewpoint
+      ? 1.0
+      : isNarrow
+        ? 1.0
+        : THREE.MathUtils.clamp(9.0 / Math.max(4.5, roomDist), 0.78, 1.0);
     const fadeStart = isNarrow ? 26.0 : 11.4;
-    const fadeOpacity = roomDist > fadeStart ? THREE.MathUtils.clamp(1.0 - (roomDist - fadeStart) * 0.5, 0.25, 1.0) : 1.0;
+    const fadeOpacity = activeViewpoint
+      ? 1.0
+      : roomDist > fadeStart
+        ? THREE.MathUtils.clamp(1.0 - (roomDist - fadeStart) * 0.5, 0.25, 1.0)
+        : 1.0;
 
     for (const key of ORDERED_OVERVIEW_OBJECTS) {
       const cfg = OBJECT_MAP[key];
       const p1 = cfg.hotspotPos;
-      const offset = (isNarrow && NARROW_OFFSETS[key]) || cfg.leaderOffset;
+      const offset = (!activeViewpoint && isNarrow && NARROW_OFFSETS[key]) || cfg.leaderOffset;
       const p2x = p1[0] + offset[0];
       const p2y = p1[1] + offset[1];
       const p2z = p1[2] + offset[2];
 
+      toPoint.set(p2x - camera.position.x, p2y - camera.position.y, p2z - camera.position.z);
+      const dist = toPoint.length();
+      if (dist > 0.001) toPoint.divideScalar(dist);
+      projVec.set(p2x, p2y, p2z).project(camera);
+
+      // In Standing Viewpoints, hide any hotspot outside the forward frustum rather than pinning it onto UI edges
+      const inFront = !activeViewpoint
+        ? true
+        : toPoint.dot(camFwd) > 0.35 &&
+          dist < 4.8 &&
+          projVec.z < 1 &&
+          projVec.z > -1 &&
+          Math.abs(projVec.x) <= 0.92 &&
+          projVec.y >= -0.74 &&
+          projVec.y <= 0.80;
+
+      const lineGrp = lineRefs.current[key];
+      if (lineGrp) {
+        lineGrp.visible = inFront;
+      }
+
       const btn = btnRefs.current[key];
       if (btn) {
-        projVec.set(p2x, p2y, p2z).project(camera);
+        if (!inFront) {
+          btn.style.visibility = 'hidden';
+          btn.style.pointerEvents = 'none';
+          continue;
+        }
+        btn.style.visibility = 'visible';
+        btn.style.pointerEvents = 'auto';
+
+        if (activeViewpoint) {
+          btn.style.translate = '0px 0px';
+          btn.style.scale = '1';
+          btn.style.opacity = '1';
+          continue;
+        }
+
         const sx = (projVec.x * 0.5 + 0.5) * size.width;
         const sy = (-projVec.y * 0.5 + 0.5) * size.height;
         const halfW = ((btn.offsetWidth || 86) * overviewScale) / 2;
@@ -116,7 +165,7 @@ export function HotspotLabels() {
     }
   });
 
-  if (!entered || !labelsOn || seated || panelOpen || cameraPreset !== 'lab') {
+  if (!entered || !labelsOn || seated || panelOpen || (!activeViewpoint && cameraPreset !== 'lab')) {
     return null;
   }
 
@@ -139,7 +188,7 @@ export function HotspotLabels() {
       {visibleKeys.map((key, idx) => {
         const cfg = OBJECT_MAP[key];
         const p1 = cfg.hotspotPos;
-        const offset = (isNarrow && NARROW_OFFSETS[key]) || cfg.leaderOffset;
+        const offset = (!activeViewpoint && isNarrow && NARROW_OFFSETS[key]) || cfg.leaderOffset;
         const p2: [number, number, number] = [
           p1[0] + offset[0],
           p1[1] + offset[1],
@@ -148,13 +197,19 @@ export function HotspotLabels() {
 
         return (
           <group key={key}>
-            <Line
-              points={[p1, p2]}
-              color="#c9c6c0"
-              lineWidth={1}
-              transparent
-              opacity={0.35}
-            />
+            <group
+              ref={(el) => {
+                lineRefs.current[key] = el;
+              }}
+            >
+              <Line
+                points={[p1, p2]}
+                color="#c9c6c0"
+                lineWidth={1}
+                transparent
+                opacity={0.35}
+              />
+            </group>
             <Html position={p2} center zIndexRange={[10, 0]}>
               <button
                 ref={(el) => {

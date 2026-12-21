@@ -7,7 +7,8 @@ import { ROLES } from '../content/roles';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS } from '../content/reflections';
 import { SKILLS } from '../content/about';
-import { SITE } from '../content/site';
+import { SITE, VIEWPOINTS } from '../content/site';
+import { ViewpointId } from '../content/types';
 import { renderResumeLaptopCanvas } from '../utils/resumePdf';
 import { CameraRig } from './CameraRig';
 import { HotspotLabels } from './HotspotLabels';
@@ -291,18 +292,22 @@ export function LabScene() {
   const selectLab = useLabStore((s) => s.selectLab);
   const selectSkillGroup = useLabStore((s) => s.selectSkillGroup);
   const selectReflection = useLabStore((s) => s.selectReflection);
+  const enterViewpoint = useLabStore((s) => s.enterViewpoint);
   const setHoveredTooltip = useLabStore((s) => s.setHoveredTooltip);
   const activeObject = useLabStore((s) => s.activeObject);
+  const activeViewpoint = useLabStore((s) => s.activeViewpoint);
   const activeRoleId = useLabStore((s) => s.activeRoleId);
   const activeLabId = useLabStore((s) => s.activeLabId);
   const activeSkillGroupId = useLabStore((s) => s.activeSkillGroupId);
   const activeReflectionSlug = useLabStore((s) => s.activeReflectionSlug);
   const cameraPreset = useLabStore((s) => s.cameraPreset);
   const panelOpen = useLabStore((s) => s.panelOpen);
+  const seated = useLabStore((s) => s.seated);
   const lightingPreset = useLabStore((s) => s.lightingPreset);
 
   const [laptopHovered, setLaptopHovered] = useState(false);
   const [laptopFocused, setLaptopFocused] = useState(false);
+  const [hoveredVp, setHoveredVp] = useState<ViewpointId | null>(null);
   const [laptopPdfTex, setLaptopPdfTex] = useState<THREE.CanvasTexture | null>(null);
   const [clockTick, setClockTick] = useState(() => new Date());
   const [fontRev, setFontRev] = useState(0);
@@ -346,7 +351,8 @@ export function LabScene() {
   useEffect(() => {
     clearDwellHover();
     setLaptopHovered(false);
-  }, [activeObject, cameraPreset, panelOpen]);
+    setHoveredVp(null);
+  }, [activeObject, activeViewpoint, cameraPreset, panelOpen]);
 
   // Single source of truth: render live Resume PDF page 1 directly onto the laptop texture
   useEffect(() => {
@@ -2416,6 +2422,88 @@ export function LabScene() {
           </mesh>
         </group>
       </group>
+
+      {/* =================== STANDING VIEWPOINT FLOOR RINGS (subtle architectural brass/stone inlay) =================== */}
+      {!seated && !panelOpen && (
+        <group>
+          {VIEWPOINTS.map((vp) => {
+            if (activeViewpoint === vp.id) return null;
+            const facingYaw = Math.atan2(
+              vp.facingTarget[0] - vp.eye[0],
+              vp.facingTarget[2] - vp.eye[2]
+            );
+            const isHovered = hoveredVp === vp.id;
+            return (
+              <group key={vp.id} position={vp.floorSpot} rotation={[0, facingYaw, 0]}>
+                <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]}>
+                  <ringGeometry args={[0.165, 0.192, 36]} />
+                  <meshStandardMaterial
+                    color={isHovered ? '#d8a24a' : '#d8d2c4'}
+                    roughness={0.48}
+                    metalness={0.45}
+                    transparent
+                    opacity={isHovered ? 0.92 : 0.44}
+                  />
+                </mesh>
+                {[-0.044, 0.044].map((fx, fi) => (
+                  <mesh
+                    key={fi}
+                    rotation={[-Math.PI / 2, 0, 0]}
+                    position={[fx, 0.0025, fi === 0 ? 0.008 : -0.008]}
+                    scale={[0.62, 1.5, 1]}
+                  >
+                    <circleGeometry args={[0.036, 18]} />
+                    <meshStandardMaterial
+                      color={isHovered ? '#d8a24a' : '#c9c6c0'}
+                      roughness={0.62}
+                      transparent
+                      opacity={isHovered ? 0.72 : 0.34}
+                    />
+                  </mesh>
+                ))}
+                <mesh
+                  position={[0, 0.02, 0]}
+                  onPointerOver={(e) => {
+                    e.stopPropagation();
+                    setHoveredVp(vp.id);
+                    setHoveredTooltip({ text: `Viewpoint — ${vp.label}` });
+                    document.body.style.cursor = 'pointer';
+                  }}
+                  onPointerOut={() => {
+                    setHoveredVp((cur) => (cur === vp.id ? null : cur));
+                    setHoveredTooltip(null);
+                    document.body.style.cursor = 'auto';
+                  }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setHoveredTooltip(null);
+                    enterViewpoint(vp.id);
+                  }}
+                >
+                  <cylinderGeometry args={[0.24, 0.24, 0.05, 24]} />
+                  <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+                </mesh>
+                <Html position={[0, 0.03, 0]} center style={{ pointerEvents: 'none' }}>
+                  <button
+                    type="button"
+                    className="scene-focus-target"
+                    aria-label={`Stand at ${vp.label} viewpoint`}
+                    onFocus={(e) => {
+                      const r = e.currentTarget.getBoundingClientRect();
+                      setHoveredTooltip({ text: `Viewpoint — ${vp.label}`, x: r.left, y: r.top });
+                    }}
+                    onBlur={() => setHoveredTooltip(null)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      enterViewpoint(vp.id);
+                    }}
+                  />
+                </Html>
+              </group>
+            );
+          })}
+        </group>
+      )}
 
     </>
   );

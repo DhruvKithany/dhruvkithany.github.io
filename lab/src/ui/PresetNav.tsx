@@ -22,6 +22,7 @@ const OBJECT_PRIMARY_PRESET: Partial<Record<ObjectKey, PresetKey>> = {
 export function PresetNav({ sceneBarClass = '' }: { sceneBarClass?: string }) {
   const cameraPreset = useLabStore((s) => s.cameraPreset);
   const activeObject = useLabStore((s) => s.activeObject);
+  const activeViewpoint = useLabStore((s) => s.activeViewpoint);
   const panelOpen = useLabStore((s) => s.panelOpen);
   const manualOrbit = useLabStore((s) => s.manualOrbit);
   const selectPreset = useLabStore((s) => s.selectPreset);
@@ -29,7 +30,7 @@ export function PresetNav({ sceneBarClass = '' }: { sceneBarClass?: string }) {
 
   if (seated) return null;
 
-  const pressedPreset: PresetKey | null = manualOrbit
+  const pressedPreset: PresetKey | null = activeViewpoint || manualOrbit
     ? null
     : panelOpen && activeObject
       ? (OBJECT_PRIMARY_PRESET[activeObject] ?? null)

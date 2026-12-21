@@ -1,4 +1,4 @@
-import { AccentKey, ObjectKey, PresetKey } from './types';
+import { AccentKey, ObjectKey, PresetKey, ViewpointConfig } from './types';
 
 export const ACCENTS: Record<AccentKey, string> = {
   neutral: '#d8a24a',
@@ -247,8 +247,8 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
     target: [-1.62, 1.62, -2.36],
     minDist: 2.0,
     maxDist: 4.4,
-    hotspotPos: [-1.28, 2.18, -2.34],
-    leaderOffset: [0.12, 0.24, 0.12],
+    hotspotPos: [-0.82, 1.08, -2.34],
+    leaderOffset: [0.06, 0.12, 0.10],
   },
   'experience-shelf': {
     key: 'experience-shelf',
@@ -259,8 +259,8 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
     target: [-3.32, 1.12, -1.06],
     minDist: 1.05,
     maxDist: 2.85,
-    hotspotPos: [-3.38, 1.22, -1.0],
-    leaderOffset: [0.46, 0.12, 0.16],
+    hotspotPos: [-3.38, 1.02, -1.0],
+    leaderOffset: [0.46, -0.14, 0.24],
   },
   'research-bench': {
     key: 'research-bench',
@@ -272,7 +272,7 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
     minDist: 1.25,
     maxDist: 3.2,
     hotspotPos: [-2.38, 0.88, -2.02],
-    leaderOffset: [-0.26, 0.34, 0.14],
+    leaderOffset: [-0.20, 0.58, 0.14],
   },
   'projects-table': {
     key: 'projects-table',
@@ -295,8 +295,8 @@ export const OBJECT_MAP: Record<ObjectKey, ObjectCameraConfig> = {
     target: [-3.36, 1.24, 1.15],
     minDist: 1.35,
     maxDist: 3.05,
-    hotspotPos: [-3.35, 1.9, 1.18],
-    leaderOffset: [-0.08, 0.44, 0.34],
+    hotspotPos: [-3.35, 1.56, 1.18],
+    leaderOffset: [0.12, 0.04, 0.26],
   },
   'wall-frames': {
     key: 'wall-frames',
@@ -370,4 +370,40 @@ export const TOUR_ORDER: ObjectKey[] = [
   'front-desk',
   'cs-rack',
   'wall-frames',
+];
+
+// Standing viewpoints inside the lab (eye height ~1.6m, plain topic names only)
+export const VIEWPOINTS: ViewpointConfig[] = [
+  {
+    id: 'mathematics',
+    label: 'Mathematics',
+    eye: [-1.78, 1.6, -0.02],
+    facingTarget: [-1.62, 1.44, -2.385],
+    floorSpot: [-1.78, 0.008, -0.02],
+    defaultObject: 'math-chalkboard',
+  },
+  {
+    id: 'research',
+    label: 'Research',
+    eye: [-2.26, 1.6, -0.78],
+    facingTarget: [-2.48, 1.06, -2.06],
+    floorSpot: [-2.26, 0.008, -0.78],
+    defaultObject: 'research-bench',
+  },
+  {
+    id: 'reading',
+    label: 'Reading',
+    eye: [-1.48, 1.6, 1.24],
+    facingTarget: [-3.38, 1.22, 1.32],
+    floorSpot: [-1.48, 0.008, 1.24],
+    defaultObject: 'reading-shelf',
+  },
+  {
+    id: 'experience',
+    label: 'Experience',
+    eye: [-1.82, 1.6, -0.96],
+    facingTarget: [-3.38, 1.26, -1.0],
+    floorSpot: [-1.82, 0.008, -0.96],
+    defaultObject: 'experience-shelf',
+  },
 ];

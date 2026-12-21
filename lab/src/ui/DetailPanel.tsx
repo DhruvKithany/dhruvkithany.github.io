@@ -309,6 +309,8 @@ export function DetailPanel() {
   const tourActive = useLabStore((s) => s.tourActive);
   const tourMode = useLabStore((s) => s.tourMode);
   const endTour = useLabStore((s) => s.endTour);
+  const activeViewpoint = useLabStore((s) => s.activeViewpoint);
+  const exitViewpoint = useLabStore((s) => s.exitViewpoint);
 
   const [copied, setCopied] = useState(false);
   const [resumeTextMode, setResumeTextMode] = useState(false);
@@ -320,6 +322,7 @@ export function DetailPanel() {
       if (e.key === 'Escape') {
         if (seated) standUp();
         else if (panelOpen) closePanel();
+        else if (activeViewpoint) exitViewpoint();
         return;
       }
       if (panelOpen && !seated && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
@@ -339,7 +342,7 @@ export function DetailPanel() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [seated, panelOpen, standUp, closePanel, nextObject, prevObject]);
+  }, [seated, panelOpen, activeViewpoint, standUp, closePanel, exitViewpoint, nextObject, prevObject]);
 
   // Reset scroll offset on every panel switch OR role / lab / project tab change
   useEffect(() => {

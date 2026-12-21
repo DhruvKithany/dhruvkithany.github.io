@@ -196,9 +196,9 @@ export function makeBrushedSteelTexture(): THREE.CanvasTexture {
   return finalizeTex(key, c);
 }
 
-// Chalkboard without diagonal smear sprites: irregular horizontal chalk-dust wipe grain + chalk-white headings (no slide amber)
+// Chalkboard with Dhruv's applied mathematics (Factor Analysis, Probability, Projective Geometry & Combinatorics)
 export function makeChalkboardTexture(): THREE.CanvasTexture {
-  const key = 'chalkboard-v5';
+  const key = 'chalkboard-v6';
   if (CACHE.has(key)) return CACHE.get(key)!;
   const c = document.createElement('canvas');
   c.width = 1536;
@@ -216,9 +216,9 @@ export function makeChalkboardTexture(): THREE.CanvasTexture {
 
   // Horizontal brushed-eraser smudges masked inside slate columns
   const wipeRegions = [
-    { x0: 56, y0: 295, w: 360, h: 90 },
-    { x0: 560, y0: 360, w: 370, h: 100 },
-    { x0: 1085, y0: 385, w: 340, h: 76 },
+    { x0: 46, y0: 278, w: 380, h: 112 },
+    { x0: 554, y0: 332, w: 390, h: 118 },
+    { x0: 1068, y0: 395, w: 380, h: 92 },
   ];
   for (const reg of wipeRegions) {
     for (let k = 0; k < 280; k++) {
@@ -240,81 +240,169 @@ export function makeChalkboardTexture(): THREE.CanvasTexture {
   ctx.strokeStyle = 'rgba(237, 232, 221, 0.16)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(510, 48);
-  ctx.lineTo(510, 720);
-  ctx.moveTo(1024, 48);
-  ctx.lineTo(1024, 720);
+  ctx.moveTo(510, 44);
+  ctx.lineTo(510, 696);
+  ctx.moveTo(1024, 44);
+  ctx.lineTo(1024, 696);
   ctx.stroke();
 
-  const drawChalkLine = (text: string, x: number, y: number, opacity: number, font: string, angleDeg = -0.5) => {
+  const handFont = (px: number) => `${px}px "Segoe Print", "Bradley Hand", "Chalkduster", Georgia, serif`;
+
+  const drawChalkLine = (text: string, x: number, y: number, opacity: number, px: number, angleDeg = -0.5) => {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate((angleDeg * Math.PI) / 180);
-    // Dry dusty chalk halo + handwritten stroke
-    ctx.fillStyle = 'rgba(237, 232, 221, 0.22)';
-    ctx.font = font;
-    ctx.fillText(text, -1.3, 1.0);
-    ctx.fillText(text, 0.9, -0.7);
+    ctx.fillStyle = 'rgba(237, 232, 221, 0.2)';
+    ctx.font = handFont(px);
+    ctx.fillText(text, -1.2, 0.9);
+    ctx.fillText(text, 0.8, -0.7);
     ctx.fillStyle = `rgba(237, 232, 221, ${opacity})`;
     ctx.fillText(text, 0, 0);
     ctx.restore();
   };
 
-  const drawBlock = (x: number, title: string, lines: string[]) => {
-    drawChalkLine(title, x, 102, 0.88, '400 30px "Segoe Print", "Bradley Hand", "Chalkduster", cursive', -0.6);
+  const drawHeader = (x: number, title: string, width = 396) => {
+    drawChalkLine(title, x, 92, 0.9, 31, -0.55);
     ctx.strokeStyle = 'rgba(237, 232, 221, 0.36)';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.moveTo(x - 2, 118);
-    ctx.quadraticCurveTo(x + 185, 115, x + 382, 119);
+    ctx.moveTo(x - 2, 108);
+    ctx.quadraticCurveTo(x + width * 0.5, 105, x + width, 109);
     ctx.stroke();
-
-    lines.forEach((ln, idx) => {
-      const jit = -0.55 + (idx % 2 === 0 ? 0.22 : -0.18);
-      const dx = (idx % 3 - 1) * 3.5;
-      drawChalkLine(ln, x + dx, 186 + idx * 66, 0.84, '400 20px "Segoe Print", "Bradley Hand", "Chalkduster", cursive', jit);
-    });
   };
 
-  drawBlock(48, 'Linear Algebra', [
-    'A = Q Λ Q⁻¹',
-    'A vᵢ = λᵢ vᵢ',
-    'Jacobi rotations (EFA)',
-    "Horn's Parallel Analysis",
-    'Promax oblique rotation',
-  ]);
+  // Helper to draw base + optional superscript / subscript crisply without font glyph missing boxes
+  const drawSub = (base: string, sub: string, x: number, y: number, basePx: number, opacity = 0.86) => {
+    ctx.font = handFont(basePx);
+    const bw = ctx.measureText(base).width;
+    drawChalkLine(base, x, y, opacity, basePx, -0.4);
+    drawChalkLine(sub, x + bw + 1, y + Math.round(basePx * 0.24), opacity * 0.92, Math.round(basePx * 0.62), -0.4);
+  };
 
-  drawBlock(548, 'Probability', [
-    'P(A|B) = P(B|A)P(A)/P(B)',
-    'E[X] = Σ x · p(x)',
-    'Var(X) = E[X²] − E[X]²',
-    'W₁(P, Q) Wasserstein',
-  ]);
+  // ---- COLUMN 1: Factor analysis (WISCURDS / Statistics) ----
+  drawHeader(44, 'Factor analysis');
+  drawChalkLine('X = ΛF + ε', 48, 174, 0.9, 25, -0.45);
+  // Σ ≈ ΛΛᵀ + Ψ drawn with crisp chalk superscript T
+  drawChalkLine('Σ ≈ ΛΛ', 44, 240, 0.9, 25, -0.45);
+  ctx.font = handFont(25);
+  const sigPrefixW = ctx.measureText('Σ ≈ ΛΛ').width;
+  drawChalkLine('T', 44 + sigPrefixW + 2, 226, 0.88, 16, -0.45);
+  drawChalkLine('+ Ψ', 44 + sigPrefixW + 17, 240, 0.9, 25, -0.45);
+  drawChalkLine('PRCA-24 · EFA from scratch', 48, 298, 0.68, 18, -0.3);
 
-  drawBlock(1062, 'Discrete Math', [
-    'G = (V, E)',
-    'Base: P(0)',
-    'Step: P(k) → P(k+1)',
-    '∴ ∀n ∈ ℕ, P(n)',
-  ]);
+  // Small F1 / F2 loadings axes sketch (no fake loadings numbers)
+  const ox = 128;
+  const oy = 618;
+  ctx.strokeStyle = 'rgba(237, 232, 221, 0.56)';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(ox, oy);
+  ctx.lineTo(ox + 260, oy);
+  ctx.moveTo(ox, oy);
+  ctx.lineTo(ox, oy - 210);
+  // arrowheads
+  ctx.moveTo(ox + 250, oy - 6);
+  ctx.lineTo(ox + 260, oy);
+  ctx.lineTo(ox + 250, oy + 6);
+  ctx.moveTo(ox - 6, oy - 200);
+  ctx.lineTo(ox, oy - 210);
+  ctx.lineTo(ox + 6, oy - 200);
+  ctx.stroke();
+  drawSub('F', '1', ox + 268, oy + 7, 19, 0.82);
+  drawSub('F', '2', ox - 28, oy - 214, 19, 0.82);
 
-  const nodes: [number, number][] = [[1130, 525], [1295, 495], [1410, 610], [1195, 668]];
-  ctx.strokeStyle = 'rgba(237, 232, 221, 0.54)';
-  ctx.lineWidth = 2.5;
-  [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]].forEach(([a, b]) => {
-    ctx.beginPath();
-    ctx.moveTo(nodes[a][0], nodes[a][1]);
-    ctx.lineTo(nodes[b][0], nodes[b][1]);
-    ctx.stroke();
-  });
+  const pts: [number, number][] = [
+    [ox + 58, oy - 48],
+    [ox + 78, oy - 66],
+    [ox + 98, oy - 54],
+    [ox + 184, oy - 134],
+    [ox + 206, oy - 154],
+    [ox + 196, oy - 170],
+    [ox + 224, oy - 144],
+    [ox + 132, oy - 108],
+  ];
   ctx.fillStyle = 'rgba(237, 232, 221, 0.88)';
-  nodes.forEach(([nx, ny]) => {
+  pts.forEach(([px, py]) => {
     ctx.beginPath();
-    ctx.arc(nx, ny, 6.5, 0, Math.PI * 2);
+    ctx.arc(px, py, 4.6, 0, Math.PI * 2);
     ctx.fill();
   });
 
-  // Chalk dust grain pass subtly softening printed vector crispness
+  // ---- COLUMN 2: Probability (IDiA + coursework) ----
+  drawHeader(546, 'Probability');
+  drawChalkLine('P(A|B) = P(B|A)P(A) / P(B)', 542, 174, 0.9, 21, -0.45);
+  drawChalkLine('Dice = 2TP / (2TP + FP + FN)', 546, 240, 0.9, 21, -0.45);
+  drawChalkLine('stroke segmentation · locked holdout', 548, 298, 0.68, 17.5, -0.3);
+
+  // Bell curve sketch over unlabeled axes, labeled N(0,1) only
+  const bx = 768;
+  const by = 618;
+  ctx.strokeStyle = 'rgba(237, 232, 221, 0.5)';
+  ctx.lineWidth = 2.1;
+  ctx.beginPath();
+  ctx.moveTo(574, by);
+  ctx.lineTo(962, by);
+  ctx.moveTo(bx, by + 6);
+  ctx.lineTo(bx, by - 196);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(237, 232, 221, 0.86)';
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  for (let gx = -175; gx <= 175; gx += 4) {
+    const z = gx / 58;
+    const py = by - 168 * Math.exp(-0.5 * z * z);
+    if (gx === -175) ctx.moveTo(bx + gx, py);
+    else ctx.lineTo(bx + gx, py);
+  }
+  ctx.stroke();
+  drawChalkLine('N(0,1)', bx + 68, by - 156, 0.82, 20, -0.4);
+
+  // ---- COLUMN 3: Projective geometry & Combinatorics ----
+  drawHeader(1058, 'Projective geometry');
+  drawChalkLine("p′ ≃ H p", 1064, 170, 0.9, 25, -0.4);
+
+  // Hand-drawn 3x3 matrix H = [h11..h33]
+  drawChalkLine('H =', 1066, 266, 0.88, 23, -0.35);
+  const mx = 1138;
+  const myTop = 200;
+  const myBot = 336;
+  ctx.strokeStyle = 'rgba(237, 232, 221, 0.68)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  // Left bracket
+  ctx.moveTo(mx + 14, myTop);
+  ctx.lineTo(mx, myTop);
+  ctx.lineTo(mx, myBot);
+  ctx.lineTo(mx + 14, myBot);
+  // Right bracket
+  ctx.moveTo(mx + 258, myTop);
+  ctx.lineTo(mx + 272, myTop);
+  ctx.lineTo(mx + 272, myBot);
+  ctx.lineTo(mx + 258, myBot);
+  ctx.stroke();
+
+  const rowLabels = [
+    ['11', '12', '13'],
+    ['21', '22', '23'],
+    ['31', '32', '33'],
+  ];
+  rowLabels.forEach((row, rIdx) => {
+    row.forEach((sub, cIdx) => {
+      drawSub('h', sub, mx + 26 + cIdx * 82, 232 + rIdx * 42, 21, 0.88);
+    });
+  });
+
+  drawChalkLine('field homography · pre-snap', 1066, 386, 0.68, 18, -0.3);
+
+  // Combinatorics sub-block below
+  drawChalkLine('C(n,k) = n! / (k!(n−k)!)', 1062, 502, 0.88, 22, -0.45);
+  drawChalkLine('STAT 475', 1068, 560, 0.68, 18, -0.3);
+
+  // Small footer chalk line
+  drawChalkLine('CS · Statistics · Mathematics', 52, 738, 0.56, 17, -0.2);
+
+  // Subtle chalk dust grain softening vector crispness
   ctx.fillStyle = 'rgba(32, 40, 36, 0.28)';
   for (let d = 0; d < 1600; d++) {
     ctx.fillRect(rand() * 1536, rand() * 720, 1.5, 1.5);

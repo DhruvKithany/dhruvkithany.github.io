@@ -9,7 +9,7 @@ import { ZoomControls } from './ui/ZoomControls';
 import { DetailPanel } from './ui/DetailPanel';
 import { AccessibleOutline } from './ui/AccessibleOutline';
 import { CONTACT } from './content/contact';
-import { CAMERA_PRESETS, RECRUITER_TOUR_ORDER, SITE, TOUR_ORDER } from './content/site';
+import { CAMERA_PRESETS, RECRUITER_TOUR_ORDER, SITE, TOUR_ORDER, VIEWPOINTS } from './content/site';
 import { useLabStore } from './store/useLabStore';
 import { detectCapabilities } from './utils/capabilities';
 
@@ -34,6 +34,8 @@ export function App() {
   const endTour = useLabStore((s) => s.endTour);
   const selectObject = useLabStore((s) => s.selectObject);
   const selectPreset = useLabStore((s) => s.selectPreset);
+  const activeViewpoint = useLabStore((s) => s.activeViewpoint);
+  const exitViewpoint = useLabStore((s) => s.exitViewpoint);
   const hoveredTooltip = useLabStore((s) => s.hoveredTooltip);
   const setHoveredTooltip = useLabStore((s) => s.setHoveredTooltip);
   const contentsOpen = useLabStore((s) => s.contentsOpen);
@@ -178,6 +180,7 @@ export function App() {
 
   const isWidePanel = panelOpen && activeObject === 'resume-clipboard';
   const sceneBarClass = panelOpen ? (isWidePanel ? 'panel-wide' : 'panel-open') : '';
+  const activeVpCfg = activeViewpoint ? VIEWPOINTS.find((v) => v.id === activeViewpoint) || null : null;
 
   return (
     <>
@@ -199,7 +202,11 @@ export function App() {
                   title="About Dhruv Kithany"
                 >
                   <span className="plate-name">The Lab — Dhruv Kithany</span>
-                  <span className="plate-sub">CS · Stats · Math · UW–Madison · Summer 2027 SWE / ML</span>
+                  <span className="plate-sub">
+                    <span className="plate-sub-majors">CS · Stats · Math · </span>UW–Madison
+                    <span className="plate-sub-year"> Dec ’27</span> ·{' '}
+                    <span className="plate-sub-seek">Seeking Summer 2027 SWE/ML</span>
+                  </span>
                 </button>
 
                 <nav className="plate-group plate-nav-group" aria-label="Primary navigation">
@@ -319,9 +326,30 @@ export function App() {
             </div>
           )}
 
-          {!hintDismissed && !seated && !panelOpen && !contentsOpen && (
+          {!hintDismissed && !seated && !panelOpen && !contentsOpen && !activeViewpoint && (
             <div className="idle-hint" aria-hidden="true">
               Drag to orbit · Click any object or start Recruiter Tour
+            </div>
+          )}
+
+          {activeVpCfg && !seated && (
+            <div
+              className={`viewpoint-bar ${sceneBarClass}`}
+              role="region"
+              aria-label={`Standing viewpoint: ${activeVpCfg.label}`}
+            >
+              <span className="viewpoint-bar-label">
+                <strong>{activeVpCfg.label}</strong>
+                <span className="viewpoint-bar-hint"> — drag or use arrow keys to look</span>
+              </span>
+              <button
+                type="button"
+                className="viewpoint-back-btn"
+                onClick={() => exitViewpoint()}
+                aria-label={`Step back from ${activeVpCfg.label} viewpoint`}
+              >
+                Esc / Step back
+              </button>
             </div>
           )}
 

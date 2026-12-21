@@ -155,6 +155,17 @@ export interface ResearchLab {
   experienceRoleId: string;
 }
 
+export type ViewpointId = 'mathematics' | 'research' | 'reading' | 'experience';
+
+export interface ViewpointConfig {
+  id: ViewpointId;
+  label: string;
+  eye: [number, number, number];
+  facingTarget: [number, number, number];
+  floorSpot: [number, number, number];
+  defaultObject: ObjectKey;
+}
+
 export interface BenchContent {
   id: string;
   eyebrow: string;

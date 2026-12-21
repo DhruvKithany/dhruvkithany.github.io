@@ -1,12 +1,13 @@
 import { create } from 'zustand';
-import { AccentKey, ObjectKey, PresetKey } from '../content/types';
-import { CAMERA_PRESETS, OBJECT_MAP, RECRUITER_TOUR_ORDER, TOUR_ORDER } from '../content/site';
+import { AccentKey, ObjectKey, PresetKey, ViewpointId } from '../content/types';
+import { CAMERA_PRESETS, OBJECT_MAP, RECRUITER_TOUR_ORDER, TOUR_ORDER, VIEWPOINTS } from '../content/site';
 import { ROLES } from '../content/roles';
 import { RESEARCH_LABS } from '../content/research';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS } from '../content/reflections';
 import { SKILLS } from '../content/about';
 import { detectCapabilities } from '../utils/capabilities';
+import { isCanvasDragClickBlocked } from '../utils/dragGuard';
 
 interface LabState {
   entered: boolean;
@@ -29,6 +30,7 @@ interface LabState {
   labelsOn: boolean;
   lightingPreset: 'night' | 'day';
   seated: boolean;
+  activeViewpoint: ViewpointId | null;
   panelOpen: boolean;
   contentsOpen: boolean;
   openAccordion: string | null;
@@ -71,6 +73,8 @@ interface LabState {
   endTour: () => void;
   closePanel: () => void;
   standUp: () => void;
+  enterViewpoint: (id: ViewpointId, updateHistory?: boolean) => void;
+  exitViewpoint: (updateHistory?: boolean) => void;
   toggleLabels: () => void;
   toggleLighting: () => void;
   setLightingPreset: (preset: 'night' | 'day') => void;
@@ -193,6 +197,7 @@ export const useLabStore = create<LabState>((set, get) => ({
       : true,
   lightingPreset: 'night',
   seated: false,
+  activeViewpoint: null,
   panelOpen: false,
   contentsOpen: false,
   openAccordion: null,
@@ -246,6 +251,7 @@ export const useLabStore = create<LabState>((set, get) => ({
         previousPreset: 'lab',
         activeSection: 'neutral',
         activeObject: null,
+        activeViewpoint: null,
         projectsFocused: false,
         activeSkillGroupId: null,
         activePanelAnchor: null,
@@ -264,6 +270,7 @@ export const useLabStore = create<LabState>((set, get) => ({
     const nextObj = cfg.defaultObject || null;
     const prevPreset = get().panelOpen ? get().previousPreset : get().cameraPreset;
     const patch: Partial<LabState> = {
+      activeViewpoint: null,
       cameraPreset: preset,
       previousPreset: prevPreset,
       activeSection: cfg.accent,
@@ -291,10 +298,14 @@ export const useLabStore = create<LabState>((set, get) => ({
   },
 
   selectObject: (obj, subId, anchor = null, updateHistory = true) => {
+    if (updateHistory && isCanvasDragClickBlocked()) return;
     const cfg = OBJECT_MAP[obj];
     if (!cfg) return;
     get().dismissHint();
     const isStool = obj === 'cs-stool';
+    const curViewpoint = get().activeViewpoint;
+    const stayInViewpoint = Boolean(curViewpoint) && !isStool && obj !== 'about-overview';
+
     const prevPreset = isStool
       ? 'lab'
       : get().panelOpen
@@ -303,16 +314,17 @@ export const useLabStore = create<LabState>((set, get) => ({
 
     const patch: Partial<LabState> = {
       previousPreset: prevPreset,
-      cameraPreset: cfg.preset,
+      cameraPreset: stayInViewpoint ? get().cameraPreset : cfg.preset,
       activeSection: cfg.section,
       activeObject: obj,
+      activeViewpoint: stayInViewpoint ? curViewpoint : null,
       activePanelAnchor: anchor,
       panelOpen: !isStool,
       seated: isStool,
-      manualOrbit: false,
+      manualOrbit: stayInViewpoint ? get().manualOrbit : false,
       openAccordion: accordionForObject(obj),
       hoveredTooltip: null,
-      flyNonce: get().flyNonce + 1,
+      flyNonce: stayInViewpoint ? get().flyNonce : get().flyNonce + 1,
       announcementText: isStool ? 'Seated at CS terminal. Type "help" or press Escape to stand.' : `Opened ${cfg.label}`,
     };
     if (obj === 'experience-shelf') patch.activeRoleId = subId || ROLES[0].id;
@@ -327,7 +339,9 @@ export const useLabStore = create<LabState>((set, get) => ({
     }
 
     set(patch);
-    syncHash(objectToHash(obj, get()), { updateHistory });
+    if (!stayInViewpoint) {
+      syncHash(objectToHash(obj, get()), { updateHistory });
+    }
   },
 
   selectRole: (roleId) => {
@@ -357,17 +371,33 @@ export const useLabStore = create<LabState>((set, get) => ({
 
   startTour: (mode = 'recruiter') => {
     get().setEntered(true);
-    set({ tourActive: true, tourMode: mode, contentsOpen: false, hoveredTooltip: null });
+    set({ tourActive: true, tourMode: mode, activeViewpoint: null, contentsOpen: false, hoveredTooltip: null });
     const order = mode === 'recruiter' ? RECRUITER_TOUR_ORDER : TOUR_ORDER;
     get().selectObject(order[0]);
   },
 
   endTour: () => {
+    set({ activeViewpoint: null });
     get().selectObject('front-desk');
     set({ tourActive: false, announcementText: 'Ended recruiter tour — Contact' });
   },
 
   closePanel: () => {
+    const curViewpoint = get().activeViewpoint;
+    if (curViewpoint) {
+      set({
+        panelOpen: false,
+        activeObject: null,
+        tourActive: false,
+        projectsFocused: false,
+        activeSkillGroupId: null,
+        activePanelAnchor: null,
+        hoveredTooltip: null,
+        openAccordion: null,
+        announcementText: `Closed panel`,
+      });
+      return;
+    }
     const prev = get().previousPreset || 'lab';
     const prevCfg = CAMERA_PRESETS.find((p) => p.key === prev);
     syncHash(presetToHash(prev));
@@ -389,10 +419,61 @@ export const useLabStore = create<LabState>((set, get) => ({
     }));
   },
 
+  enterViewpoint: (id, updateHistory = true) => {
+    if (updateHistory && isCanvasDragClickBlocked()) return;
+    const vp = VIEWPOINTS.find((v) => v.id === id);
+    if (!vp) return;
+    get().dismissHint();
+    const mappedPreset: PresetKey = id === 'mathematics' ? 'math' : id;
+    set((s) => ({
+      activeViewpoint: id,
+      panelOpen: false,
+      activeObject: null,
+      tourActive: false,
+      projectsFocused: false,
+      activeSkillGroupId: null,
+      activePanelAnchor: null,
+      seated: false,
+      manualOrbit: false,
+      contentsOpen: false,
+      openAccordion: null,
+      hoveredTooltip: null,
+      cameraPreset: mappedPreset,
+      previousPreset: 'lab',
+      activeSection: id === 'mathematics' ? 'math' : id,
+      flyNonce: s.flyNonce + 1,
+      announcementText: `Standing at ${vp.label}. Drag or use arrow keys to look around. Escape to step back.`,
+    }));
+    syncHash(`#/view/${id}`, { updateHistory });
+  },
+
+  exitViewpoint: (updateHistory = true) => {
+    syncHash('#/', { updateHistory });
+    set((s) => ({
+      activeViewpoint: null,
+      panelOpen: false,
+      activeObject: null,
+      tourActive: false,
+      projectsFocused: false,
+      activeSkillGroupId: null,
+      activePanelAnchor: null,
+      seated: false,
+      manualOrbit: false,
+      hoveredTooltip: null,
+      openAccordion: null,
+      cameraPreset: 'lab',
+      previousPreset: 'lab',
+      activeSection: 'neutral',
+      flyNonce: s.flyNonce + 1,
+      announcementText: 'Stepped back to Overview',
+    }));
+  },
+
   standUp: () => {
     syncHash('#/cs', { replace: true });
     set((s) => ({
       seated: false,
+      activeViewpoint: null,
       activeObject: 'cs-terminal',
       panelOpen: true,
       cameraPreset: 'cs',
@@ -453,6 +534,7 @@ export const useLabStore = create<LabState>((set, get) => ({
       previousPreset: 'lab',
       activeSection: 'neutral',
       activeObject: null,
+      activeViewpoint: null,
       tourActive: false,
       projectsFocused: false,
       activeSkillGroupId: null,
@@ -499,6 +581,7 @@ export const useLabStore = create<LabState>((set, get) => ({
       set({
         panelOpen: false,
         activeObject: null,
+        activeViewpoint: null,
         projectsFocused: false,
         activeSkillGroupId: null,
         activePanelAnchor: null,
@@ -552,6 +635,14 @@ export const useLabStore = create<LabState>((set, get) => ({
       case 'desk':
         get().selectObject('front-desk', undefined, null, false);
         return true;
+      case 'view': {
+        const vp = VIEWPOINTS.find((v) => v.id === sub);
+        if (vp) {
+          get().enterViewpoint(vp.id, false);
+          return true;
+        }
+        return false;
+      }
       default:
         return false;
     }

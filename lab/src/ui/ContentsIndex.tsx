@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ROLES } from '../content/roles';
 import { RESEARCH_LABS } from '../content/research';
 import { PROJECTS } from '../content/projects';
 import { REFLECTIONS } from '../content/reflections';
 import { CONTACT } from '../content/contact';
+import { VIEWPOINTS } from '../content/site';
 import { ObjectKey } from '../content/types';
 import { useLabStore } from '../store/useLabStore';
 
@@ -42,8 +43,44 @@ export function ContentsIndex() {
   const activeReflectionSlug = useLabStore((s) => s.activeReflectionSlug);
   const panelOpen = useLabStore((s) => s.panelOpen);
   const seated = useLabStore((s) => s.seated);
+  const activeViewpoint = useLabStore((s) => s.activeViewpoint);
+  const enterViewpoint = useLabStore((s) => s.enterViewpoint);
   const startTour = useLabStore((s) => s.startTour);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [canScrollDown, setCanScrollDown] = useState(false);
+  const listRef = useRef<HTMLDivElement | null>(null);
+
+  const checkScroll = () => {
+    const el = listRef.current;
+    if (!el) return;
+    setCanScrollDown(el.scrollHeight - el.clientHeight - el.scrollTop > 8);
+  };
+
+  useEffect(() => {
+    if (seated || !contentsOpen) return;
+    checkScroll();
+    const id = window.requestAnimationFrame(checkScroll);
+    const tid = window.setTimeout(checkScroll, 60);
+    const el = listRef.current;
+    let ro: ResizeObserver | null = null;
+    let mo: MutationObserver | null = null;
+    if (el && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(checkScroll);
+      ro.observe(el);
+    }
+    if (el && typeof MutationObserver !== 'undefined') {
+      mo = new MutationObserver(checkScroll);
+      mo.observe(el, { childList: true, subtree: true });
+    }
+    window.addEventListener('resize', checkScroll);
+    return () => {
+      window.cancelAnimationFrame(id);
+      window.clearTimeout(tid);
+      ro?.disconnect();
+      mo?.disconnect();
+      window.removeEventListener('resize', checkScroll);
+    };
+  }, [contentsOpen, openAccordion, seated]);
 
   if (seated || !contentsOpen) return null;
 
@@ -201,74 +238,104 @@ export function ContentsIndex() {
           </button>
         </div>
 
-        <div className="contents-list">
-          {items.map((item) => {
-            const hasSub = Boolean(item.subItems && item.subItems.length > 0);
-            const isOpen = openAccordion === item.num;
-            const isActiveRow =
-              panelOpen &&
-              (activeObject === item.objectKey ||
-                Boolean(item.matchObjects && activeObject && item.matchObjects.includes(activeObject)));
+        <div className="contents-list-wrap">
+          <div className="contents-list" ref={listRef} onScroll={checkScroll}>
+            {items.map((item) => {
+              const hasSub = Boolean(item.subItems && item.subItems.length > 0);
+              const isOpen = openAccordion === item.num;
+              const isActiveRow =
+                panelOpen &&
+                (activeObject === item.objectKey ||
+                  Boolean(item.matchObjects && activeObject && item.matchObjects.includes(activeObject)));
 
-            return (
-              <div key={item.objectKey} className="contents-group">
-                <div className={`contents-row ${isActiveRow ? 'is-active' : ''}`}>
-                  <button
-                    type="button"
-                    className="contents-row-btn"
-                    aria-current={isActiveRow ? 'true' : undefined}
-                    onClick={() => selectObject(item.objectKey)}
-                  >
-                    <span className="contents-label">{item.label}</span>
-                    {typeof item.count === 'number' && (
-                      <span className="contents-count">{item.count}</span>
-                    )}
-                  </button>
-                  {hasSub && (
+              return (
+                <div key={item.objectKey} className="contents-group">
+                  <div className={`contents-row ${isActiveRow ? 'is-active' : ''}`}>
                     <button
                       type="button"
-                      className={`contents-chevron-btn ${isOpen ? 'open' : ''}`}
-                      aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${item.label}`}
-                      aria-expanded={isOpen}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleAccordion(item.num);
-                      }}
+                      className="contents-row-btn"
+                      aria-current={isActiveRow ? 'true' : undefined}
+                      onClick={() => selectObject(item.objectKey)}
                     >
-                      <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+                      <span className="contents-label">{item.label}</span>
+                      {typeof item.count === 'number' && (
+                        <span className="contents-count">{item.count}</span>
+                      )}
                     </button>
-                  )}
-                </div>
-
-                {hasSub && isOpen && item.subItems && (
-                  <div className="contents-sublist">
-                    {item.subItems.map((sub) =>
-                      sub.href ? (
-                        <a
-                          key={sub.id}
-                          className="contents-subbtn"
-                          href={sub.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {sub.label}
-                        </a>
-                      ) : (
-                        <button
-                          key={sub.id}
-                          type="button"
-                          className={`contents-subbtn ${sub.isActive ? 'is-active' : ''}`}
-                          onClick={sub.onClick}
-                        >
-                          {sub.label}
-                        </button>
-                      )
+                    {hasSub && (
+                      <button
+                        type="button"
+                        className={`contents-chevron-btn ${isOpen ? 'open' : ''}`}
+                        aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${item.label}`}
+                        aria-expanded={isOpen}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleAccordion(item.num);
+                        }}
+                      >
+                        <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+                      </button>
                     )}
                   </div>
-                )}
+
+                  {hasSub && isOpen && item.subItems && (
+                    <div className="contents-sublist">
+                      {item.subItems.map((sub) =>
+                        sub.href ? (
+                          <a
+                            key={sub.id}
+                            className="contents-subbtn"
+                            href={sub.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {sub.label}
+                          </a>
+                        ) : (
+                          <button
+                            key={sub.id}
+                            type="button"
+                            className={`contents-subbtn ${sub.isActive ? 'is-active' : ''}`}
+                            onClick={sub.onClick}
+                          >
+                            {sub.label}
+                          </button>
+                        )
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            <div className="contents-viewpoints" role="group" aria-label="Standing viewpoints">
+              <div className="contents-vp-head">VIEWPOINTS</div>
+              <div className="contents-vp-list">
+                {VIEWPOINTS.map((vp) => (
+                  <button
+                    key={vp.id}
+                    type="button"
+                    className={`contents-vp-btn ${activeViewpoint === vp.id ? 'is-active' : ''}`}
+                    aria-pressed={activeViewpoint === vp.id}
+                    onClick={() => enterViewpoint(vp.id)}
+                  >
+                    {vp.label}
+                  </button>
+                ))}
               </div>
-            );
-          })}
+            </div>
+          </div>
+
+          {canScrollDown && (
+            <button
+              type="button"
+              className="contents-scroll-hint"
+              onClick={() => listRef.current?.scrollBy({ top: 180, behavior: 'smooth' })}
+              aria-label="Scroll index list down"
+            >
+              More below ↓
+            </button>
+          )}
         </div>
 
         <div className="contents-footer">

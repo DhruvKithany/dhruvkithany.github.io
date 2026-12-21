@@ -5,10 +5,11 @@ export function ZoomControls({ sceneBarClass = '' }: { sceneBarClass?: string })
   const resetView = useLabStore((s) => s.resetView);
   const resetSectionView = useLabStore((s) => s.resetSectionView);
   const cameraPreset = useLabStore((s) => s.cameraPreset);
+  const activeViewpoint = useLabStore((s) => s.activeViewpoint);
   const panelOpen = useLabStore((s) => s.panelOpen);
   const seated = useLabStore((s) => s.seated);
 
-  if (seated) return null;
+  if (seated || activeViewpoint) return null;
 
   const inSection = cameraPreset !== 'lab' || panelOpen;
 
