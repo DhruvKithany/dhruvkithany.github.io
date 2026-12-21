@@ -132,7 +132,7 @@ a:focus-visible,
 
 .status-toast {
   position: fixed;
-  top: 76px;
+  top: 56px;
   left: 20px;
   transform: none;
   z-index: 35;
@@ -355,34 +355,37 @@ a:focus-visible,
 }
 
 /* ==========================================================================
-   SINGLE TOP PLATE — Zero segment dividers, spans exact ruler width
+   SINGLE TOP RULER BAR — Mirrors bottom preset ruler in font, surface & ticks
    ========================================================================== */
 .top-plate {
   position: fixed;
-  top: 20px;
+  top: 0;
   left: 20px;
   right: 20px;
   z-index: 26;
   height: 48px;
-  padding: 0 20px 0 18px;
-  background: var(--surface-plate);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-ui);
+  padding: 0 18px;
+  background: linear-gradient(to top, rgba(7, 7, 9, 0.72), rgba(7, 7, 9, 0.94));
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  border-radius: 0;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
-  gap: 32px;
+  gap: 24px;
 }
 
 @media (min-width: 1451px) {
   .top-plate.panel-open {
     right: 516px;
-    gap: 16px;
-    padding: 0 16px;
+    gap: 12px;
+    padding: 0 14px;
   }
 
-  .top-plate.panel-open .plate-group {
-    gap: 14px;
+  .top-plate.panel-open .plate-item {
+    padding: 0 9px;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
   }
 
   .top-plate.panel-open .plate-sub-year {
@@ -391,12 +394,14 @@ a:focus-visible,
 
   .top-plate.panel-wide {
     right: 656px;
-    gap: 12px;
-    padding: 0 14px;
+    gap: 10px;
+    padding: 0 12px;
   }
 
-  .top-plate.panel-wide .plate-group {
-    gap: 12px;
+  .top-plate.panel-wide .plate-item {
+    padding: 0 7px;
+    font-size: 10px;
+    letter-spacing: 0.05em;
   }
 
   .top-plate.panel-wide .plate-sub-year,
@@ -410,7 +415,7 @@ a:focus-visible,
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   max-width: 575px;
   flex-shrink: 0;
   padding: 0;
@@ -422,25 +427,29 @@ a:focus-visible,
 }
 
 .plate-name {
-  font-family: var(--font-serif);
-  font-size: 17px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
   line-height: 1.05;
-  font-weight: 400;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--fg-primary);
 }
 
 .plate-sub {
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  line-height: 1.15;
-  color: var(--fg-muted);
+  font-size: 10px;
+  line-height: 1.1;
+  font-weight: 400;
+  color: #8c867c;
   letter-spacing: 0.07em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .plate-sub-seek {
-  color: #f2b64f;
-  font-weight: 600;
+  color: var(--accent-ui);
+  font-weight: 500;
 }
 
 @media (max-width: 1320px) {
@@ -448,10 +457,11 @@ a:focus-visible,
     display: none;
   }
   .top-plate {
-    gap: 16px;
+    gap: 14px;
+    padding: 0 14px;
   }
-  .plate-group {
-    gap: 16px;
+  .plate-item {
+    padding: 0 10px;
   }
 }
 
@@ -460,31 +470,50 @@ a:focus-visible,
     display: none;
   }
   .top-plate {
-    gap: 12px;
-    padding: 0 14px;
+    gap: 10px;
+    padding: 0 12px;
   }
-  .plate-group {
-    gap: 12px;
+  .plate-item {
+    padding: 0 8px;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
   }
 }
 
 .plate-group {
   display: inline-flex;
-  align-items: center;
-  gap: 22px;
+  align-items: stretch;
+  height: 100%;
+  gap: 0;
 }
 
 .plate-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
   background: transparent;
   border: 0;
-  padding: 4px 2px;
-  font-family: var(--font-sans);
-  font-size: var(--fs-sm);
-  line-height: 1.2;
-  color: var(--fg-body);
+  padding: 0 13px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c4bdb1;
   cursor: pointer;
   white-space: nowrap;
   transition: color 120ms ease;
+}
+
+.plate-item + .plate-item::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 5px;
+  background: var(--hairline);
 }
 
 .plate-item:hover {
@@ -493,10 +522,22 @@ a:focus-visible,
 
 .plate-item.is-active {
   color: var(--fg-primary);
-  font-weight: 600;
+  font-weight: 700;
 }
 
-/* Reserved single amber CTA in top plate: Resume */
+.plate-item.is-active::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 14px);
+  max-width: 78px;
+  height: 2px;
+  background: var(--accent-ui);
+}
+
+/* Reserved single amber CTA in top bar: RESUME */
 .plate-item-primary {
   color: var(--accent-ui);
   font-weight: 500;
@@ -507,8 +548,8 @@ a:focus-visible,
 }
 
 .plate-tour-btn {
-  min-width: 82px;
-  text-align: left;
+  min-width: auto;
+  text-align: center;
 }
 
 /* ==========================================================================
@@ -617,7 +658,7 @@ a:focus-visible,
 }
 
 /* ==========================================================================
-   PRESET RULER — >= 72% dark backing, 9 equal segments, visible inset amber tick
+   PRESET RULER — Evenly spaced across full width, >= 72% dark backing
    ========================================================================== */
 .preset-ruler {
   position: fixed;
@@ -628,8 +669,9 @@ a:focus-visible,
   height: 42px;
   display: flex;
   align-items: stretch;
-  gap: 12px;
-  padding: 0 8px;
+  justify-content: space-between;
+  gap: 0;
+  padding: 0;
   overflow-x: auto;
   scrollbar-width: none;
   border-top: 1px solid var(--hairline);
@@ -650,8 +692,8 @@ a:focus-visible,
 
 @media (max-width: 1580px) and (min-width: 1401px) {
   .preset-ruler.panel-open {
-    gap: 5px;
-    padding: 0 6px;
+    gap: 0;
+    padding: 0;
   }
   .preset-ruler.panel-open .ruler-seg {
     padding: 0 4px;
@@ -675,7 +717,7 @@ a:focus-visible,
 
 .ruler-seg {
   position: relative;
-  flex: none;
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -691,7 +733,7 @@ a:focus-visible,
   content: '';
   position: absolute;
   top: 0;
-  left: -6px;
+  left: 0;
   width: 1px;
   height: 5px;
   background: var(--hairline);
@@ -742,7 +784,7 @@ a:focus-visible,
 .idle-hint {
   position: fixed;
   right: 20px;
-  top: 76px;
+  top: 56px;
   z-index: 16;
   padding: 4px 10px;
   background: var(--surface-cluster);
@@ -910,7 +952,7 @@ a:focus-visible,
    ========================================================================== */
 .contents-shell {
   position: fixed;
-  top: 76px;
+  top: 56px;
   left: 20px;
   z-index: 25;
 }
@@ -1221,8 +1263,8 @@ a:focus-visible,
 
 @media (max-width: 1450px) {
   .detail-panel {
-    top: 78px;
-    max-height: calc(100vh - 98px);
+    top: 56px;
+    max-height: calc(100vh - 76px);
   }
 }
 
@@ -2223,15 +2265,17 @@ a:focus-visible,
    ========================================================================== */
 @media (max-width: 820px) {
   .top-plate {
-    top: 8px;
+    top: 0;
     left: 8px;
     right: 8px;
     width: auto;
     height: auto;
-    padding: 8px 12px;
+    padding: 8px 10px;
+    border-radius: 0;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-start;
-    gap: 8px 14px;
+    gap: 6px 12px;
   }
 
   .plate-identity {
@@ -2242,13 +2286,24 @@ a:focus-visible,
   }
 
   .plate-group {
-    gap: 12px;
+    height: auto;
+    gap: 6px 12px;
     flex-wrap: wrap;
   }
 
   .plate-item {
-    font-size: 12px;
-    padding: 2px 0;
+    height: auto;
+    font-size: 10.5px;
+    padding: 3px 0 5px;
+  }
+
+  .plate-item.is-active::before {
+    width: 100%;
+    max-width: none;
+  }
+
+  .plate-item + .plate-item::after {
+    display: none;
   }
 }
 
@@ -2259,13 +2314,13 @@ a:focus-visible,
   }
 
   .contents-shell {
-    top: 76px;
+    top: 56px;
     left: 8px;
   }
 
   .contents-panel {
     width: min(320px, calc(100vw - 16px));
-    max-height: calc(100vh - 180px);
+    max-height: calc(100vh - 160px);
   }
 
   .idle-hint {
@@ -2274,13 +2329,13 @@ a:focus-visible,
 
   .detail-panel,
   .detail-panel.wide {
-    top: 76px;
+    top: 56px;
     left: 8px;
     right: 8px;
     bottom: 90px;
     width: auto;
     max-width: none;
-    max-height: calc(100vh - 168px);
+    max-height: calc(100vh - 148px);
   }
 
   .status-toast,
@@ -2289,7 +2344,7 @@ a:focus-visible,
   .status-toast.panel-wide,
   .status-toast.contents-open.panel-open,
   .status-toast.contents-open.panel-wide {
-    top: 76px;
+    top: 56px;
     left: 8px;
     right: 8px;
     max-width: none;
@@ -2323,17 +2378,17 @@ a:focus-visible,
 
 @media (max-width: 820px) {
   .contents-shell {
-    top: 122px;
+    top: 84px;
   }
 
   .contents-panel {
-    max-height: calc(100vh - 216px);
+    max-height: calc(100vh - 180px);
   }
 
   .detail-panel,
   .detail-panel.wide {
-    top: 122px;
-    max-height: calc(100vh - 212px);
+    top: 84px;
+    max-height: calc(100vh - 176px);
   }
 
   .status-toast,
@@ -2342,7 +2397,32 @@ a:focus-visible,
   .status-toast.panel-wide,
   .status-toast.contents-open.panel-open,
   .status-toast.contents-open.panel-wide {
-    top: 122px;
+    top: 84px;
+  }
+}
+
+@media (max-width: 540px) {
+  .contents-shell {
+    top: 130px;
+  }
+
+  .contents-panel {
+    max-height: calc(100vh - 226px);
+  }
+
+  .detail-panel,
+  .detail-panel.wide {
+    top: 130px;
+    max-height: calc(100vh - 222px);
+  }
+
+  .status-toast,
+  .status-toast.contents-open,
+  .status-toast.panel-open,
+  .status-toast.panel-wide,
+  .status-toast.contents-open.panel-open,
+  .status-toast.contents-open.panel-wide {
+    top: 130px;
   }
 }
 
@@ -2373,11 +2453,11 @@ a:focus-visible,
     left: 8px;
     right: 8px;
     height: 40px;
-    gap: 6px;
-    padding: 0 8px;
+    gap: 0;
+    padding: 0;
     overflow-x: auto;
     flex-wrap: nowrap;
-    justify-content: flex-start;
+    justify-content: space-between;
   }
 
   .ruler-seg + .ruler-seg::after {
@@ -2385,7 +2465,7 @@ a:focus-visible,
   }
 
   .ruler-seg {
-    flex: none;
+    flex: 1 1 auto;
     min-height: 0;
     height: 100%;
     padding: 0 6px;
