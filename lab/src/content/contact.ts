@@ -56,7 +56,7 @@ PROJECTS
 • Lumina: Vision Coaching HUD (468 facial + 33 skeletal landmarks, 30 FPS, <16ms)
 • LobSim: Rust Limit Order Book (10.6M msgs/s native, p50 100ns / p99 200ns, 98.4 KB WASM)
 • NanoInfer: C++20 GPT-2 124M (62.09 tok/s decode, 5.23x vs scalar)
-• BitCheckers: Bitboard PVS Engine (4.14M nodes/sec aggregate, 5.21M endgame)
+• BitCheckers: Bitboard PVS Engine (1.65M nodes/sec native, 4.50M endgame, Perft D1–D7)
 • Pre-Snap Defensive Predictor (16,124 plays, 80.90% man/zone, 0.9624 mAP@0.5)`,
   },
   connectome: {

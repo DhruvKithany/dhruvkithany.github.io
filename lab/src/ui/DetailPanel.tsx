@@ -690,7 +690,7 @@ export function DetailPanel() {
           <SectionHead title="02 Architecture" />
           {proj.figure && (
             <figure className="project-figure-plate">
-              <img src={proj.figure.src} alt={proj.figure.alt} decoding="async" />
+              <img key={proj.figure.src} src={proj.figure.src} alt={proj.figure.alt} loading="eager" decoding="sync" />
               <figcaption>{proj.figure.caption}</figcaption>
             </figure>
           )}

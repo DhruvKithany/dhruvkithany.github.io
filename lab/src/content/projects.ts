@@ -71,7 +71,7 @@ export const PROJECTS: Project[] = [
       'Execute CMU C0 bytecode natively in pure ANSI C99 (< 100 KB binary) above 500 MIPS with deterministic bounds-checked fault trapping and a step-reversible browser execution inspector.',
     figure: {
       src: './figures/stackscope_visualizer.png',
-      caption: 'FIG. 1 — Time-travel C0 VM debugger showing disassembly, operand stack, and call stack',
+      caption: 'FIG. 1 — Light instrument C0 bytecode VM debugger showing disassembly, operand stack, and call stack',
       alt: 'StackScope C0 VM visualizer',
     },
     asciiDiagram:
@@ -112,8 +112,8 @@ export const PROJECTS: Project[] = [
       ],
     },
     statusLimitations: [
-      'Complete ANSI C99 VM & browser trace inspector; live WebAssembly visualizer published online.',
-      'Browser trace playback inspects exported bytecode cycles rather than executing native C99 pointers directly; relies on compile-time num_vars metadata.',
+      'Complete ANSI C99 VM & live in-browser JS C0 compiler/bytecode interpreter (not WebAssembly) published online.',
+      'Browser mode executes .bc0 bytecode in JavaScript with deterministic symbolic heap IDs (heap#N) and live browser MIPS benchmark; native C99 ~525 MIPS benchmarks run separately on i7-12700H via MinGW GCC.',
     ],
     caseStudyUrl: portfolioUrl('stackscope.html'),
     githubUrl: 'https://github.com/DhruvKithany/StackScope',
@@ -298,7 +298,8 @@ export const PROJECTS: Project[] = [
       'Browser terminal currently simulates single bounded book with JSON Worker frames; full LOBSTER L3 CSV replay runs via crates/flow and CLI.',
     ],
     caseStudyUrl: portfolioUrl('lobsim.html'),
-    demoUrl: portfolioUrl('demos/lobsim/'),
+    githubUrl: 'https://github.com/DhruvKithany/LobSim',
+    demoUrl: 'https://dhruvkithany.github.io/LobSim/',
     inDevelopment: true,
     placardMetric: '10.6M msgs/s · p99 200ns',
     prototype: 'lobsim',
@@ -307,7 +308,7 @@ export const PROJECTS: Project[] = [
     id: 'nanoinfer',
     name: 'NanoInfer: C++20 GPT-2 124M',
     eyebrow: 'PROJECT 06 — GPT-2 124M RUNTIME',
-    metaLine: '2026 · Complete · GitHub + logit trace inspector',
+    metaLine: '2026 · Complete · GitHub + recorded trace inspector',
     lede: '62.09 tok/s decode, 5.23x vs scalar FP32, 19.6 KB/tok KV-INT8, 50,257 BPE.',
     paragraph:
       'Zero-dependency C++20 GPT-2 small (124M) inference engine with exported byte-level BPE tokenizer, contiguous [12][12][1024][64] KV-cache, AVX2 FMA + OpenMP kernels, and INT8 weight/KV quantization.',
@@ -315,8 +316,8 @@ export const PROJECTS: Project[] = [
       'Remove Python and ML framework abstractions to measure exact Transformer cache layouts, AVX2 SIMD dot-product scaling, and per-tensor INT8 perplexity degradation on CPU.',
     figure: {
       src: './figures/nanoinfer_preview.png',
-      caption: 'FIG. 1 — Kernel scaling across Scalar FP32 -> AVX2 INT8 + KV-INT8 on Core i9-12900H',
-      alt: 'NanoInfer GPT-2 124M throughput and KV-cache charts',
+      caption: 'FIG. 1 — Dark Signal recorded-trace inspector (11 pre-recorded GPT-2 124M runs & reconciled CPU benchmarks)',
+      alt: 'NanoInfer Dark Signal recorded GPT-2 logit and entropy trace inspector',
     },
     asciiDiagram:
       'HuggingFace GPT-2 (124M) -> gpt2_fp32.bin (474.7 MB) + 50,257 BPE -> prefill()\n  -> Contiguous KVCache [12][12][1024][64] -> decode_step() AVX2/INT8 -> trace.json',
@@ -356,12 +357,12 @@ export const PROJECTS: Project[] = [
       ],
     },
     statusLimitations: [
-      'Standalone C++20 runtime with ASan/UBSan tests plus interactive browser logit trace inspector.',
+      'Standalone C++20 runtime with ASan/UBSan tests plus offline recorded-trace inspector (11 pre-recorded runs from nanoinfer.exe --json-trace).',
       'Symmetric per-tensor activation quantization suffers on GPT-2 MLP outliers (PPL 106.5 -> 156.8); 32-element block quantization (Q8_0) is planned to recover accuracy.',
     ],
     caseStudyUrl: portfolioUrl('nanoinfer.html'),
     githubUrl: 'https://github.com/DhruvKithany/NanoInfer',
-    demoUrl: portfolioUrl('demos/nanoinfer/'),
+    demoUrl: 'https://dhruvkithany.github.io/NanoInfer/',
     placardMetric: 'GPT-2 124M · 62.09 tok/s',
     prototype: 'nanoinfer',
   },
@@ -369,8 +370,8 @@ export const PROJECTS: Project[] = [
     id: 'bitcheckers',
     name: 'BitCheckers: Bitboard PVS Engine',
     eyebrow: 'PROJECT 07 — C++20 BITBOARD PVS',
-    metaLine: '2026 · Complete · GitHub + interactive WASM arena',
-    lede: '4.14M nodes/sec aggregate, 5.21M endgame, 1M-entry Zobrist TT.',
+    metaLine: '2026 · Complete · GitHub + live GitHub Pages arena',
+    lede: '1.65M nodes/sec native aggregate, 4.50M endgame, 1M-entry Zobrist TT, Perft D1–D7.',
     paragraph:
       'Chinook-style C++20 English Draughts engine packing all 32 playable squares into uint32_t bitmasks, driven by Iterative Deepening Principal Variation Search, quiescence, and a 1M-entry Zobrist TT.',
     questionContext:
@@ -393,7 +394,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'Zobrist 1M TT',
-        value: 'Direct-mapped 1M-entry cache achieves 15,745 TT hits and 40,227 beta cutoffs on suite.',
+        value: 'Direct-mapped 1M-entry cache achieves 15,745 depth hits (28,135 order hits) and 32,150 beta cutoffs.',
       },
       {
         label: 'Move Ordering',
@@ -401,29 +402,29 @@ export const PROJECTS: Project[] = [
       },
     ],
     stats: [
-      { value: '4.14M/s', label: 'Aggregate nodes/sec', context: '120,065 nodes in 29.0 ms' },
-      { value: '5.21M/s', label: 'Endgame search rate', context: 'Depth 12 in 1.756 ms' },
-      { value: '40,227', label: 'Beta cutoffs', context: 'PVS + killer/history ordering' },
+      { value: '1.65M/s', label: 'Native aggregate NPS', context: '120,065 nodes in 72.81 ms (g++ -O3)' },
+      { value: '4.50M/s', label: 'Native endgame NPS', context: 'Depth 12 in 2.032 ms' },
+      { value: '32,150', label: 'Search beta cutoffs', context: 'PVS 120,065 vs AB 125,875 nodes' },
       { value: '15,745', label: 'Zobrist TT hits', context: '1M-entry direct-mapped cache' },
     ],
     benchmarkTable: {
-      caption: 'Native g++ -O3 -std=c++20 benchmark suite vs Opening Baseline',
-      columns: ['Position Phase', 'Depth', 'Nodes', 'Throughput / Delta'],
+      caption: 'Native g++ -O3 -std=c++20 benchmark suite (1 warmup + median of 7 runs; browser JS Worker benchmarked separately live)',
+      columns: ['Position Phase', 'Depth', 'PVS Nodes (AB)', 'Native Throughput'],
       rows: [
-        ['Opening Position', 'Depth 8', '41,151 (9.67 ms)', '4.26M/s (Baseline)'],
-        ['Midgame Tactical', 'Depth 9', '69,771 (17.59 ms)', '3.97M/s (-6.8% branch)'],
-        ['Endgame Position', 'Depth 12', '9,143 (1.76 ms)', '5.21M/s (+22.3% fast)'],
-        ['Aggregate Suite', 'D8–D12', '120,065 (29.0 ms)', '4.14M nodes/s'],
+        ['Opening Position', 'Depth 8', '41,151 (39,733)', '1.37M/s (29.95 ms)'],
+        ['Midgame Tactical', 'Depth 9', '69,771 (77,284)', '1.71M/s (40.83 ms)'],
+        ['Endgame Position', 'Depth 12', '9,143 (8,858)', '4.50M/s (2.03 ms)'],
+        ['Aggregate Suite', 'D8–D12', '120,065 (125,875)', '1.65M/s (72.81 ms)'],
       ],
     },
     statusLimitations: [
-      'Complete native C++20 engine, Python tournament verifier, and interactive 8x4 Web Worker arena.',
+      'Complete native C++20 engine, Python tournament + Perft verifier, and standalone GitHub Pages Web Worker arena.',
       'Endgames rely on depth-12 heuristic search rather than 4-to-6 piece compressed retrograde endgame tablebases.',
     ],
     caseStudyUrl: portfolioUrl('bitcheckers.html'),
     githubUrl: 'https://github.com/DhruvKithany/BitCheckers',
-    demoUrl: portfolioUrl('demos/bitcheckers/'),
-    placardMetric: '4.14M nodes/sec',
+    demoUrl: 'https://dhruvkithany.github.io/BitCheckers/',
+    placardMetric: '1.65M nodes/sec',
     prototype: 'bitcheckers',
   },
   {
