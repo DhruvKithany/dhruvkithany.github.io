@@ -8,6 +8,61 @@
   <link rel="canonical" href="https://dhruvkithany.github.io/nanoinfer.html">
   <link rel="preload" href="assets/fonts/hack/hack-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css?v=11.0">
+  <style>
+    .siris-hero {
+      padding: 44px 0 40px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .siris-back-link { margin-bottom: 20px; }
+    .siris-hero-content { max-width: 780px; }
+    .siris-hero-title {
+      margin: 10px 0 14px;
+      font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      word-spacing: 0.04em;
+    }
+    .siris-hero-subtitle {
+      font-size: var(--text-base);
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin: 0 0 20px;
+    }
+    .siris-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-hairline);
+    }
+    @media (max-width: 900px) { .siris-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .siris-stats { grid-template-columns: 1fr; } }
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-left: 14px;
+      border-left: 2px solid var(--border-hairline-strong);
+      min-width: 0;
+    }
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .stat-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+  </style>
   <script>
     (function () {
       try {
@@ -76,23 +131,23 @@
         <div class="siris-stats" style="margin-top: var(--space-8);">
           <div class="stat-card">
             <span class="stat-value">62.09</span>
-            <span class="stat-label">Decode Tok / Sec</span>
-            <span class="stat-sub">5.23x speedup vs scalar FP32</span>
+            <span class="stat-label">Decode tok/s (INT8 + KV-INT8)</span>
+            <span class="stat-sub">5.23x vs 11.88 scalar FP32 · 24+24 greedy</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">77.36</span>
-            <span class="stat-label">Prefill Tok / Sec</span>
-            <span class="stat-sub">AVX2 + OpenMP INT8 GEMM</span>
+            <span class="stat-label">Prefill tok/s (INT8 GEMM)</span>
+            <span class="stat-sub">No KV-INT8 (75.10 with KV-INT8) · 24 tok</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">5.26e-04</span>
-            <span class="stat-label">Max Logit Diff vs HF</span>
-            <span class="stat-sub">3 / 3 greedy 20-tok exact match</span>
+            <span class="stat-value">5.80e-04</span>
+            <span class="stat-label">Max FP32 logit diff vs HF</span>
+            <span class="stat-sub">Prose; 5.42e-04 hist, 5.26e-04 Python · 3/3 FP32 exact</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">19.6 KB</span>
-            <span class="stat-label">KV-Cache / Token</span>
-            <span class="stat-sub">INT8 KV vs 73,728 B/tok FP32</span>
+            <span class="stat-label">KV-INT8 cache / token</span>
+            <span class="stat-sub">19,584 B vs 73,728 B/tok FP32 (−55.4 MB at 1024)</span>
           </div>
         </div>
       </div>
@@ -109,7 +164,7 @@
         </aside>
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <p style="font-size: var(--text-md); color: var(--text-primary); line-height: 1.7;">Modern LLM runtimes abstract away the memory hierarchy and numerical tolerances that actually govern CPU decode speed. <strong>NanoInfer</strong> implements GPT-2 124M from scratch in pure C++20 with zero external tensor or tokenizer libraries.</p>
-          <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">Weights and the 50,257-token byte-level BPE vocabulary (50,000 merges) export directly from HuggingFace into flat binary blobs (<code>gpt2_fp32.bin</code>, 474.70 MB), verified bit-for-bit on token IDs and within <code>5.80e-04</code> max logit diff across prose, historical, and Python prompts.</p>
+          <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">Weights and the 50,257-token byte-level BPE vocabulary (50,000 merges) export directly from HuggingFace into flat binary blobs (<code>gpt2_fp32.bin</code>, 474.70 MB). <strong>FP32</strong> inference (not INT8) is verified bit-for-bit on token IDs and exact on 3/3 greedy 20-token rollouts, with max absolute logit diff <code>5.80e-04</code> (prose), <code>5.42e-04</code> (historical), and <code>5.26e-04</code> (Python <code>fibonacci(n)</code>).</p>
         </div>
       </div>
     </section>
@@ -170,6 +225,7 @@ Prompt ──► GPT2Tokenizer::encode() ──► prefill() [Batched Prompt Pas
                 <tr><td><strong>AVX2 + OpenMP INT8 + KV-INT8</strong></td><td>75.10</td><td class='highlight'>62.09</td><td class='highlight'>5.23x</td><td class='highlight'>626.7 MB</td></tr>
               </tbody>
             </table>
+            <p style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">Note: <code>--bench</code> sets <code>prepare_int8 = true</code> for all rows (allocating INT8 weight buffers even on FP32 configs, hence 679.4–679.6 MB Peak RSS vs ~561.8 MB on FP32-only trace runs). AVX2 FMA (<code>--opt 1</code>) is reference-only (no recorded trace in the inspector).</p>
           </div>
           <div class="bench-table-wrap">
             <table class="bench-table">
@@ -197,8 +253,8 @@ Prompt ──► GPT2Tokenizer::encode() ──► prefill() [Batched Prompt Pas
         </aside>
         <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
           <figure class="case-study-figure">
-            <img src="assets/images/nanoinfer_preview.png" alt="NanoInfer Dark Signal recorded GPT-2 logit and entropy trace inspector" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
-            <figcaption class="case-study-figure-caption">NanoInfer Dark Signal recorded-trace inspector (11 pre-recorded GPT-2 124M runs from <code>nanoinfer.exe --json-trace</code>, dual-axis entropy &amp; Top-1 chart, and reconciled CPU benchmarks).</figcaption>
+            <img src="assets/images/nanoinfer_preview.png" alt="NanoInfer recorded GPT-2 124M token stream with entropy heat underlines and probability spectrum" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
+            <figcaption class="case-study-figure-caption">NanoInfer recorded-trace signal instrument: serif token stream with per-token entropy heat underlines, amber active sampled token, horizontal probability spectrum, and dual-axis entropy chart (11 recorded runs from <code>nanoinfer.exe --json-trace</code>).</figcaption>
           </figure>
         </div>
       </div>

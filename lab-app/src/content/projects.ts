@@ -246,19 +246,19 @@ export const PROJECTS: Project[] = [
     id: 'lobsim',
     name: 'LobSim: Rust Limit Order Book',
     eyebrow: 'PROJECT 05 — RUST LOB · IN DEV',
-    metaLine: 'Jul 2026 – Present · In development · Live 98.4 KB WASM Worker demo (repo WIP)',
-    lede: '10.63M msgs/s native (+4.4% vs 10.18M BTreeMap ref), p50 100ns / p99 200ns tail, 0 heap allocs, 98.4 KB WASM.',
+    metaLine: 'Jul 2026 – Present · In development · Live 114 KB WASM Worker demo',
+    lede: '6.90M msgs/s native (Dec 20; +16.1% vs 5.94M BTreeMap ref), p50 100ns / p99 200ns tail, 0 heap allocs, 114 KB WASM.',
     paragraph:
-      'Zero-allocation Rust limit order book matching engine (#![forbid(unsafe_code)], 56 B/node arena + u64 bitmap + intrusive FIFO) compiled identically to native x86_64 and a 98.4 KB WebAssembly Worker.',
+      'Zero-allocation Rust limit order book matching engine (#![forbid(unsafe_code)], 56 B/node arena + u64 bitmap + intrusive FIFO) compiled identically to native x86_64 and a 114 KB WebAssembly Worker.',
     questionContext:
       'Guarantee deterministic integer-money order matching with nanosecond tail predictability and zero heap allocations across native simulation binaries and browser Web Workers.',
     figure: {
       src: './figures/lobsim_preview.png',
-      caption: 'FIG. 1 — Live 98.4 KB WebAssembly limit order book terminal running in browser Web Worker',
+      caption: 'FIG. 1 — Live 114 KB WebAssembly limit order book terminal running in browser Web Worker',
       alt: 'LobSim WebAssembly order book interface',
     },
     asciiDiagram:
-      'Browser Terminal (React + TS) -> Web Worker -> lobsim_wasm.wasm (98.4 KB, C-ABI)\ncrates/lob: 56 B/node slab arena + u64 bitmap + intrusive FIFO  (#![forbid(unsafe_code)])',
+      'Browser Terminal (React + TS) -> Web Worker -> lobsim_wasm.wasm (114 KB, C-ABI)\ncrates/lob: 56 B/node slab arena + u64 bitmap + intrusive FIFO  (#![forbid(unsafe_code)])',
     methodRows: [
       {
         label: 'Arena & Bitmap',
@@ -266,7 +266,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'Differential Oracle',
-        value: 'Every order invariant verified against clean BTreeMap ReferenceBook (10.18M msgs/s).',
+        value: 'Every order invariant verified against clean BTreeMap ReferenceBook (5.94M msgs/s Dec 20).',
       },
       {
         label: 'Backtest Suites',
@@ -274,34 +274,36 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'WASM Binary',
-        value: 'Clean wasm32-unknown-unknown target at 98.4 KB delivering 310,540 steps/s in Node.',
+        value: 'Clean wasm32-unknown-unknown target (117,500 B / 114 KB) executing live in browser Web Worker.',
       },
     ],
     stats: [
-      { value: '10.6M/s', label: 'Native message rate', context: '10,625,329 msgs/s (0 allocs)' },
+      { value: '6.90M/s', label: 'Native message rate', context: '6,896,001 msgs/s (Dec 20, 0 allocs)' },
       { value: '100 ns', label: 'Median p50 match', context: 'p99 = 200 ns · p99.9 = 300 ns' },
-      { value: '310.5K/s', label: 'WASM steps / sec', context: '98.4 KB wasm32 Worker binary' },
+      { value: '114 KB', label: 'WASM binary size', context: '117,500 B wasm32 Worker module' },
       { value: '+2497.34', label: 'AS-MM sample PnL', context: 'Sharpe 1.624 · CI [0.66, 3.52]' },
     ],
     benchmarkTable: {
-      caption: 'i9-12900H rustc 1.100.1 --release benchmarks vs BTreeMap Reference & TWAP baseline',
+      caption: 'Native x86_64 --release benchmarks (Dec 20 run vs BTreeMap ref; Dec 1 M2 baseline retained)',
       columns: ['Target / Strategy', 'Rate / PnL', 'Baseline', 'Tail / 95% CI'],
       rows: [
-        ['Arena + Bitmap', '10,625,329/s', '10,177,953 (BTree)', 'p50 100ns · p99 200ns'],
-        ['WASM Web Worker', '310,540 steps/s', 'Native C-ABI parity', '98.4 KB binary'],
+        ['Arena + Bitmap (Dec 20)', '6,896,001/s', '5,942,142 (BTree)', 'p50 100ns · p99 200ns · max 9.6us'],
+        ['Earlier M2 Run (Dec 1)', '10,625,329/s', '10,177,953 (BTree)', 'p50 100ns · p99 200ns · max 6.0us'],
+        ['WASM Web Worker', 'Live 95K-op bench', 'Native C-ABI parity', '114 KB (117,500 B)'],
         ['Avellaneda-Stoikov', '+2497.34 PnL', '-155.01 (TWAP base)', 'Sharpe 1.624 [0.66,3.52]'],
         ['OFI Momentum', '-1167.36 PnL', '-155.01 (TWAP base)', 'Sharpe -1.381 [-3.4,-0.01]'],
       ],
     },
     statusLimitations: [
       'In active development; synthetic microstructure simulator only (no brokerage integration or live orders).',
-      'Browser terminal currently simulates single bounded book with JSON Worker frames; full LOBSTER L3 CSV replay runs via crates/flow and CLI.',
+      'Browser terminal executes the 114 KB WASM module inside a Web Worker; run the ENG 95K-op bench inside the terminal for client-specific throughput.',
     ],
     caseStudyUrl: portfolioUrl('lobsim.html'),
     githubUrl: 'https://github.com/DhruvKithany/LobSim',
     demoUrl: 'https://dhruvkithany.github.io/LobSim/',
+    demoLabel: 'Open live WASM terminal',
     inDevelopment: true,
-    placardMetric: '10.6M msgs/s · p99 200ns',
+    placardMetric: '6.90M msgs/s · p99 200ns',
     prototype: 'lobsim',
   },
   {
@@ -309,15 +311,15 @@ export const PROJECTS: Project[] = [
     name: 'NanoInfer: C++20 GPT-2 124M',
     eyebrow: 'PROJECT 06 — GPT-2 124M RUNTIME',
     metaLine: '2026 · Complete · GitHub + recorded trace inspector',
-    lede: '62.09 tok/s decode, 5.23x vs scalar FP32, 19.6 KB/tok KV-INT8, 50,257 BPE.',
+    lede: '62.09 tok/s INT8+KV-INT8 decode (5.23x vs 11.88 scalar FP32), 77.36 INT8 GEMM prefill, 19.6 KB/tok KV-INT8, 50,257 BPE.',
     paragraph:
       'Zero-dependency C++20 GPT-2 small (124M) inference engine with exported byte-level BPE tokenizer, contiguous [12][12][1024][64] KV-cache, AVX2 FMA + OpenMP kernels, and INT8 weight/KV quantization.',
     questionContext:
       'Remove Python and ML framework abstractions to measure exact Transformer cache layouts, AVX2 SIMD dot-product scaling, and per-tensor INT8 perplexity degradation on CPU.',
     figure: {
       src: './figures/nanoinfer_preview.png',
-      caption: 'FIG. 1 — Dark Signal recorded-trace inspector (11 pre-recorded GPT-2 124M runs & reconciled CPU benchmarks)',
-      alt: 'NanoInfer Dark Signal recorded GPT-2 logit and entropy trace inspector',
+      caption: 'FIG. 1 — Recorded-trace signal instrument: serif token stream with entropy heat underlines, probability spectrum, and reconciled CPU benchmarks',
+      alt: 'NanoInfer recorded GPT-2 124M token heat stream and probability spectrum',
     },
     asciiDiagram:
       'HuggingFace GPT-2 (124M) -> gpt2_fp32.bin (474.7 MB) + 50,257 BPE -> prefill()\n  -> Contiguous KVCache [12][12][1024][64] -> decode_step() AVX2/INT8 -> trace.json',
@@ -331,8 +333,8 @@ export const PROJECTS: Project[] = [
         value: 'Hand-rolled AVX2 FMA kernels + OpenMP accelerate decode from 11.88 to 62.09 tok/s.',
       },
       {
-        label: 'Exact Parity',
-        value: 'Max logit drift <= 5.80e-04 vs HuggingFace FP32; 3/3 greedy 20-token exact match.',
+        label: 'Exact Parity (FP32)',
+        value: 'FP32 max logit diff vs HF: 5.80e-04 prose, 5.42e-04 hist, 5.26e-04 Python; 3/3 FP32 exact.',
       },
       {
         label: 'PPL Honesty',
@@ -340,19 +342,19 @@ export const PROJECTS: Project[] = [
       },
     ],
     stats: [
-      { value: '62.09 tok/s', label: 'INT8 + KV-INT8 decode', context: '5.23x vs 11.88 Scalar FP32' },
-      { value: '77.36 tok/s', label: 'INT8 GEMM prefill', context: '3.53x vs 21.92 Scalar FP32' },
-      { value: '19.6 KB/t', label: 'KV-INT8 cache size', context: 'Down from 73,728 B/tok FP32' },
-      { value: '<= 5.8e-4', label: 'HF max logit diff', context: '3/3 greedy 20-tok exact match' },
+      { value: '62.09 tok/s', label: 'INT8 + KV-INT8 decode', context: '5.23x vs 11.88 Scalar FP32 (24+24 greedy)' },
+      { value: '77.36 tok/s', label: 'INT8 GEMM prefill', context: 'No KV-INT8 (75.10 w/ KV-INT8) · 24 tok' },
+      { value: '19.6 KB/t', label: 'KV-INT8 cache size', context: '19,584 B vs 73,728 B/tok FP32' },
+      { value: '5.80e-4', label: 'FP32 HF max logit diff', context: 'Prose; 5.42e-4 hist, 5.26e-4 py · 3/3 FP32' },
     ],
     benchmarkTable: {
-      caption: 'Core i9-12900H (24 prefill + 24 decode) vs Scalar FP32 Baseline',
-      columns: ['Configuration', 'Prefill tok/s', 'Decode tok/s', 'vs Scalar / RSS'],
+      caption: 'Core i9-12900H (24 prefill + 24 greedy decode) vs Scalar FP32 Baseline · --bench RSS includes INT8 buffers',
+      columns: ['Configuration', 'Prefill tok/s', 'Decode tok/s', 'vs Scalar / Peak RSS'],
       rows: [
-        ['Scalar FP32 (--opt 0)', '21.92', '11.88', '1.00x Base · 679.4 MB'],
-        ['AVX2 FMA FP32', '40.20', '25.89', '2.18x · 679.4 MB'],
-        ['AVX2 + OpenMP FP32', '31.73', '33.48', '2.82x · 679.5 MB'],
-        ['AVX2 + INT8 GEMM', '77.36', '60.02', '5.05x · 232.0 MB wts'],
+        ['Scalar FP32 (--opt 0)', '21.92', '11.88', '1.00x Base · 679.4 MB RSS'],
+        ['AVX2 FMA FP32 (ref only)', '40.20', '25.89', '2.18x · 679.4 MB RSS'],
+        ['AVX2 + OpenMP FP32', '31.73', '33.48', '2.82x · 679.5 MB RSS'],
+        ['AVX2 + INT8 GEMM', '77.36', '60.02', '5.05x · 679.6 MB RSS'],
         ['INT8 + KV-INT8', '75.10', '62.09', '5.23x · 626.7 MB RSS'],
       ],
     },
@@ -363,6 +365,7 @@ export const PROJECTS: Project[] = [
     caseStudyUrl: portfolioUrl('nanoinfer.html'),
     githubUrl: 'https://github.com/DhruvKithany/NanoInfer',
     demoUrl: 'https://dhruvkithany.github.io/NanoInfer/',
+    demoLabel: 'Open recorded trace inspector',
     placardMetric: 'GPT-2 124M · 62.09 tok/s',
     prototype: 'nanoinfer',
   },
@@ -424,6 +427,7 @@ export const PROJECTS: Project[] = [
     caseStudyUrl: portfolioUrl('bitcheckers.html'),
     githubUrl: 'https://github.com/DhruvKithany/BitCheckers',
     demoUrl: 'https://dhruvkithany.github.io/BitCheckers/',
+    demoLabel: 'Open live bitboard arena',
     placardMetric: '1.65M nodes/sec',
     prototype: 'bitcheckers',
   },
@@ -431,7 +435,7 @@ export const PROJECTS: Project[] = [
     id: 'defensive-predictor',
     name: 'Pre-Snap Defensive Predictor',
     eyebrow: 'PROJECT 08 — YOLOV8N · IN DEV',
-    metaLine: '2026 · In development · GitHub + case study',
+    metaLine: '2026 · In development · Case study (private repository)',
     lede: '16,124 plays, 80.90% man/zone vs 69.75% base, 8.525 yd homography error honesty.',
     paragraph:
       'End-to-end computer vision (YOLOv8n + FieldKeypointNet homography) and LightGBM pre-snap coverage pipeline on 16,124 Big Data Bowl plays quantifying spatial signal vs real broadcast vision error.',
@@ -484,7 +488,6 @@ export const PROJECTS: Project[] = [
       'HTTP 403 blocks on external broadcast helmet datasets left crowded line detection on Set A at 2/38 plays, with 8.525 yd mean FieldKeypointNet homography error.',
     ],
     caseStudyUrl: portfolioUrl('defensivepredictor.html'),
-    githubUrl: 'https://github.com/DhruvKithany/NFLDefensivePredictor',
     inDevelopment: true,
     placardMetric: '80.90% man/zone',
     prototype: 'defensive-predictor',

@@ -240,10 +240,10 @@
             <a href="nanoinfer.html" class="editorial-project-row" aria-label="NanoInfer: C++20 GPT-2 124M Inference Engine case study">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">NanoInfer: C++20 GPT-2 124M Inference Engine</h3>
-                <p class="editorial-project-outcome">Zero-dependency C++20 GPT-2 runtime with a 50,257-token BPE tokenizer, contiguous KV-cache, and AVX2 FMA + INT8 GEMM achieving 62.09 tok/s decode (5.23x speedup vs scalar) and 5.26e-04 max logit diff against HuggingFace.</p>
+                <p class="editorial-project-outcome">Zero-dependency C++20 GPT-2 runtime with a 50,257-token BPE tokenizer, contiguous KV-cache, and AVX2 FMA + INT8 GEMM: 62.09 tok/s INT8 + KV-INT8 decode (5.23x vs 11.88 scalar FP32), 77.36 tok/s INT8 GEMM prefill (no KV-INT8), and 5.80e-04 max FP32 logit diff vs HuggingFace (prose; 5.42e-04 historical, 5.26e-04 Python).</p>
               </div>
               <div class="editorial-project-media">
-                <img src="assets/images/nanoinfer_preview.png" alt="NanoInfer GPT-2 logit and entropy visualizer" class="editorial-project-thumb" width="480" height="300" loading="lazy">
+                <img src="assets/images/nanoinfer_preview.png" alt="NanoInfer recorded GPT-2 124M token heat stream and probability spectrum" class="editorial-project-thumb" width="480" height="300" loading="lazy">
               </div>
             </a>
 
