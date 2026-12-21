@@ -72,24 +72,24 @@
 
         <div class="siris-stats" style="margin-top: var(--space-8);">
           <div class="stat-card">
-            <span class="stat-value">4.14M</span>
-            <span class="stat-label">Aggregate Nodes / Sec</span>
-            <span class="stat-sub">120,065 nodes in 29.0 ms</span>
+            <span class="stat-value">1.65M</span>
+            <span class="stat-label">Native Aggregate NPS</span>
+            <span class="stat-sub">120,065 nodes in 72.81 ms (g++ -O3)</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">5.21M</span>
-            <span class="stat-label">Endgame Nodes / Sec</span>
-            <span class="stat-sub">Depth 12 in 1.756 ms</span>
+            <span class="stat-value">4.50M</span>
+            <span class="stat-label">Native Endgame NPS</span>
+            <span class="stat-sub">Depth 12 in 2.032 ms</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">40,227</span>
-            <span class="stat-label">Beta Cutoffs</span>
-            <span class="stat-sub">PVS + Killer/History ordering</span>
+            <span class="stat-value">32,150</span>
+            <span class="stat-label">Search Beta Cutoffs</span>
+            <span class="stat-sub">PVS vs 125,875 AB nodes (-4.6%)</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">15,745</span>
-            <span class="stat-label">Zobrist TT Hits</span>
-            <span class="stat-sub">1M-entry direct-mapped cache</span>
+            <span class="stat-label">Depth-Sufficient TT Hits</span>
+            <span class="stat-sub">1M-entry Zobrist cache (28,135 ord hits)</span>
           </div>
         </div>
       </div>
@@ -137,8 +137,8 @@
               <p class="point-desc">After searching the principal variation with a full <code>(alpha, beta)</code> window, sibling moves are probed with <code>(-alpha-1, -alpha)</code> and re-searched only on fail-high, paired with capture-only Quiescence Search to prevent tactical horizon blunders.</p>
             </div>
             <div class="point-card">
-              <span class="point-title">Live 8x4 Bitboard Inspector</span>
-              <p class="point-desc">The browser arena exposes the underlying <code>uint32_t</code> masks (`Black`, `Red`, `Kings`) in real time alongside Iterative Deepening depth/PV rows, node throughput, TT hits, and eval history.</p>
+              <span class="point-title">Live 8x4 Bitboard &amp; Benchmark Lab</span>
+              <p class="point-desc">The browser arena exposes the underlying <code>uint32_t</code> masks (`Black`, `Red`, `Kings`) in real time alongside Iterative Deepening PVs, 1M-entry TT occupancy/hit stats, a live browser PVS-vs-Alpha-Beta benchmark runner, and Perft D1–D7 verification.</p>
             </div>
           </div>
         </div>
@@ -151,18 +151,18 @@
           <div class="sticky-rail">
             <span class="section-index">03 // RESULTS</span>
             <h2 class="section-title">Measured Benchmarks</h2>
-            <p class="rail-desc">Measured on native C++20 binary compiled with g++ -O3 -std=c++20 -static.</p>
+            <p class="rail-desc">Measured on native C++20 binary (g++ -O3 -std=c++20 -static, 1 warmup + median of 7 runs). Browser JS Worker speed is benchmarked separately inside the live demo.</p>
           </div>
         </aside>
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-5);">
           <div class="bench-table-wrap">
             <table class="bench-table">
-              <thead><tr><th>Phase / Benchmark</th><th>Search Depth</th><th>Nodes Searched</th><th>Elapsed Time</th><th>Throughput</th></tr></thead>
+              <thead><tr><th>Phase / Benchmark</th><th>Search Depth</th><th>PVS Nodes (AB)</th><th>Median Time</th><th>Native Throughput</th></tr></thead>
               <tbody>
-                <tr><td><strong>Opening Position</strong></td><td>Depth 8</td><td>41,151</td><td>9.670 ms</td><td class='highlight'>4.26M nodes/s</td></tr>
-                <tr><td><strong>Midgame Tactical</strong></td><td>Depth 9</td><td>69,771</td><td>17.588 ms</td><td>3.97M nodes/s</td></tr>
-                <tr><td><strong>Endgame</strong></td><td>Depth 12</td><td>9,143</td><td>1.756 ms</td><td class='highlight'>5.21M nodes/s</td></tr>
-                <tr><td><strong><strong>Aggregate Suite</strong></strong></td><td>D8–D12</td><td>120,065</td><td>29.0 ms</td><td class='highlight'>4.14M nodes/s</td></tr>
+                <tr><td><strong>Opening Position</strong></td><td>Depth 8</td><td>41,151 (39,733)</td><td>29.949 ms</td><td class='highlight'>1.37M nodes/s</td></tr>
+                <tr><td><strong>Midgame Tactical</strong></td><td>Depth 9</td><td>69,771 (77,284)</td><td>40.830 ms</td><td>1.71M nodes/s</td></tr>
+                <tr><td><strong>Endgame</strong></td><td>Depth 12</td><td>9,143 (8,858)</td><td>2.032 ms</td><td class='highlight'>4.50M nodes/s</td></tr>
+                <tr><td><strong><strong>Aggregate Suite</strong></strong></td><td>D8–D12</td><td>120,065 (125,875)</td><td>72.810 ms</td><td class='highlight'>1.65M nodes/s</td></tr>
               </tbody>
             </table>
           </div>
@@ -206,7 +206,7 @@
             </div>
             <div class="point-card">
               <span class="point-title">Endgame Tablebases</span>
-              <p class="point-desc">With 5.21M nodes/sec already achieved at depth 12, integrating 4-to-6 piece compressed endgame databases would yield mathematically exact endgame play.</p>
+              <p class="point-desc">With 4.50M native nodes/sec achieved at depth 12 (and Perft D1–D7 verified), integrating 4-to-6 piece compressed endgame databases would yield mathematically exact endgame play.</p>
             </div>
           </div>
           <div class="project-links" style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline);">
