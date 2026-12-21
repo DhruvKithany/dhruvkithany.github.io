@@ -91,6 +91,8 @@ export default defineConfig({
   plugins: [react(), parentPortfolioPlugin()],
   base: process.env.VITE_BASE_PATH || '/lab/',
   build: {
+    outDir: '../lab',
+    emptyOutDir: true,
     rollupOptions: {
       output: {
         manualChunks: {

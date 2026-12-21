@@ -40,6 +40,9 @@ scratch/
 node_modules/
 package.json
 package-lock.json
+!lab-app/package.json
+!lab-app/package-lock.json
+lab-app/tsconfig.tsbuildinfo
 
 # Python bytecode & caches
 __pycache__/
