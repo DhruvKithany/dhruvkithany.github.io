@@ -75,7 +75,7 @@
             A high-performance stack-based virtual machine in pure ANSI C99 delivering ~525 MIPS with complete 45-opcode JVM-style ISA coverage, 56-byte activation call frames, bounds-checked heap memory, 12 classes of <code>setjmp/longjmp</code> runtime fault traps, and an interactive time-travel execution inspector.
           </p>
           <div class="project-links" style="margin-top:var(--space-3);">
-            <a href="https://dhruvkithany.github.io/StackScope/?program=factorial&step=1" target="_blank" rel="noopener noreferrer" class="btn-primary">
+            <a href="https://dhruvkithany.github.io/StackScope/?program=factorial&step=0" target="_blank" rel="noopener noreferrer" class="btn-primary">
               <span>Launch Live Systems Visualizer</span> <span aria-hidden="true"></span>
             </a>
             <a href="https://github.com/DhruvKithany/StackScope" target="_blank" rel="noopener noreferrer" class="btn-secondary">
@@ -399,11 +399,11 @@ typedef struct {
 
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">
-            To accompany the ANSI C99 runtime, I developed an interactive web-based execution visualizer hosted on GitHub Pages. The visualizer parses pre-compiled execution telemetry traces and provides sub-5ms stepping across up to 10,000 cycles without external frameworks.
+            To accompany the ANSI C99 runtime, I developed an interactive web-based C0 bytecode compiler, live JavaScript VM, and time-travel debugger hosted on GitHub Pages. It compiles and executes C0 bytecode in-browser with editable inputs, breakpoints, watch expressions, step-over/into/out, deterministic symbolic heap IDs, a trace JSON importer with schema validation, and a live browser JS MIPS benchmark (measured separately from the native C99 ~525 MIPS i7-12700H results).
           </p>
 
           <div style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline); display:flex; align-items:center; gap:var(--space-4); flex-wrap:wrap;">
-            <a href="https://dhruvkithany.github.io/StackScope/?program=factorial&step=1" target="_blank" rel="noopener noreferrer" class="btn-primary">
+            <a href="https://dhruvkithany.github.io/StackScope/?program=factorial&step=0" target="_blank" rel="noopener noreferrer" class="btn-primary">
               <span>Open Live Systems Visualizer</span>
               <span aria-hidden="true"></span>
             </a>
