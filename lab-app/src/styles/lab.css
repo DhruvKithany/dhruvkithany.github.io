@@ -447,11 +447,6 @@ a:focus-visible,
   white-space: nowrap;
 }
 
-.plate-sub-seek {
-  color: var(--accent-ui);
-  font-weight: 500;
-}
-
 @media (max-width: 1320px) {
   .plate-sub-year {
     display: none;

@@ -204,8 +204,7 @@ export function App() {
                   <span className="plate-name">The Lab — Dhruv Kithany</span>
                   <span className="plate-sub">
                     <span className="plate-sub-majors">CS · Stats · Math · </span>UW–Madison
-                    <span className="plate-sub-year"> Dec ’27</span> ·{' '}
-                    <span className="plate-sub-seek">Seeking Summer 2027 SWE/ML</span>
+                    <span className="plate-sub-year"> Dec ’27</span>
                   </span>
                 </button>
 
