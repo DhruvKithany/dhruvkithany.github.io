@@ -8,6 +8,103 @@
   <link rel="canonical" href="https://dhruvkithany.github.io/bitcheckers.html">
   <link rel="preload" href="assets/fonts/hack/hack-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css?v=11.0">
+  <style>
+    .siris-hero {
+      padding: 44px 0 40px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .siris-back-link { margin-bottom: 20px; }
+    .siris-hero-content { max-width: 780px; }
+    .siris-hero-title {
+      margin: 10px 0 14px;
+      font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+    .siris-hero-subtitle {
+      font-size: var(--text-base);
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin: 0 0 20px;
+    }
+    .siris-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-hairline);
+    }
+    @media (max-width: 900px) { .siris-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .siris-stats { grid-template-columns: 1fr; } }
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-left: 14px;
+      border-left: 2px solid var(--border-hairline-strong);
+      min-width: 0;
+    }
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .stat-label { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); }
+    .stat-sub { font-size: 0.76rem; color: var(--text-muted); line-height: 1.45; }
+    .siris-points-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 720px) { .siris-points-grid { grid-template-columns: 1fr; } }
+    .point-card {
+      padding: 14px 16px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .point-title { font-size: 0.88rem; font-weight: 600; color: var(--text-primary); }
+    .point-desc { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.55; }
+    .caveat-callout {
+      padding: 12px 14px;
+      border-left: 3px solid var(--border-hairline-strong);
+      background: var(--bg-surface);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+    .editorial-layout { min-width: 0; }
+    .rail-left, .content-right { min-width: 0; }
+    .bench-table th, .bench-table td {
+      padding: 8px 11px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      text-align: right;
+      border-bottom: 1px solid var(--border-hairline);
+      font-variant-numeric: tabular-nums;
+    }
+    .bench-table th:first-child, .bench-table td:first-child { text-align: left; }
+    .bench-table th { font-weight: 600; color: var(--text-primary); font-size: 0.76rem; }
+    .case-study-figure {
+      margin: 0;
+      max-width: 520px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 0;
+    }
+    .case-study-figure img { width: 100%; height: auto; display: block; border: 0; }
+    .case-study-figure-caption {
+      color: var(--text-secondary);
+      padding: 10px 12px;
+      border-top: 1px solid var(--border-hairline);
+      line-height: 1.45;
+    }
+  </style>
   <script>
     (function () {
       try {
@@ -77,22 +174,22 @@
           <div class="stat-card">
             <span class="stat-value">1.65M</span>
             <span class="stat-label">Native Aggregate NPS</span>
-            <span class="stat-sub">120,065 nodes in 72.81 ms (g++ -O3)</span>
+            <span class="stat-sub">Reported g++ -O3 (not browser-reproducible)</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">4.50M</span>
             <span class="stat-label">Native Endgame NPS</span>
-            <span class="stat-sub">Depth 12 in 2.032 ms</span>
+            <span class="stat-sub">Depth 12 in 2.032 ms (native C++20)</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">32,150</span>
-            <span class="stat-label">Search Beta Cutoffs</span>
-            <span class="stat-sub">PVS vs 125,875 AB nodes (-4.6%)</span>
+            <span class="stat-value">−4.6%</span>
+            <span class="stat-label">PVS vs Alpha-Beta Nodes</span>
+            <span class="stat-sub">120,065 vs 125,875 (exact JS/C++ parity)</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">15,745</span>
-            <span class="stat-label">Depth-Sufficient TT Hits</span>
-            <span class="stat-sub">1M-entry Zobrist cache (28,135 ord hits)</span>
+            <span class="stat-value">7 / 7</span>
+            <span class="stat-label">Perft Verified (D1–D7)</span>
+            <span class="stat-sub">Handcrafted eval · zero ML weights</span>
           </div>
         </div>
       </div>
@@ -140,8 +237,8 @@
               <p class="point-desc">After searching the principal variation with a full <code>(alpha, beta)</code> window, sibling moves are probed with <code>(-alpha-1, -alpha)</code> and re-searched only on fail-high, paired with capture-only Quiescence Search to prevent tactical horizon blunders.</p>
             </div>
             <div class="point-card">
-              <span class="point-title">Live 8x4 Bitboard &amp; Benchmark Lab</span>
-              <p class="point-desc">The browser arena exposes the underlying <code>uint32_t</code> masks (`Black`, `Red`, `Kings`) in real time alongside Iterative Deepening PVs, 1M-entry TT occupancy/hit stats, a live browser PVS-vs-Alpha-Beta benchmark runner, and Perft D1–D7 verification.</p>
+              <span class="point-title">Live 8×4 Bitboard &amp; Benchmark Lab</span>
+              <p class="point-desc">The browser arena exposes the underlying <code>uint32_t</code> masks (<code>Black</code>, <code>Red</code>, <code>Kings</code>) in real time alongside Iterative Deepening PVs, 1M-entry TT occupancy/hit stats, a live browser PVS-vs-Alpha-Beta benchmark runner, and Perft D1–D7 verification.</p>
             </div>
           </div>
         </div>
@@ -157,15 +254,18 @@
             <p class="rail-desc">Measured on native C++20 binary (g++ -O3 -std=c++20 -static, 1 warmup + median of 7 runs). Browser JS Worker speed is benchmarked separately inside the live demo.</p>
           </div>
         </aside>
-        <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-5);">
+        <div class="content-right" style="max-width: 100%; display:flex; flex-direction:column; gap:var(--space-5);">
+          <div class="caveat-callout">
+            <strong>Reported native vs browser caveat:</strong> The throughput figures below come from the local C++20 binary (<code>./bitcheckers.exe --bench</code>, 1 warmup + median of 7 runs, Windows desktop CPU) and are not directly reproducible in the browser. Both C++ and JS Web Worker engines share the identical SplitMix64 Zobrist table and <code>key16</code> ordering key, matching node counts identically (41,151 / 69,771 / 9,143). PVS reduces nodes on midgame (−9.7%) but triggers extra re-searches on opening (+3.6%) and endgame (+3.2%).
+          </div>
           <div class="bench-table-wrap">
             <table class="bench-table">
-              <thead><tr><th>Phase / Benchmark</th><th>Search Depth</th><th>PVS Nodes (AB)</th><th>Median Time</th><th>Native Throughput</th></tr></thead>
+              <thead><tr><th>Case</th><th>PVS (AB) Nodes</th><th>Median ms</th><th>Native NPS</th><th>TT Probes</th><th>Ord / Depth</th><th>TT / β Cuts</th><th>TT Occ</th></tr></thead>
               <tbody>
-                <tr><td><strong>Opening Position</strong></td><td>Depth 8</td><td>41,151 (39,733)</td><td>29.949 ms</td><td class='highlight'>1.37M nodes/s</td></tr>
-                <tr><td><strong>Midgame Tactical</strong></td><td>Depth 9</td><td>69,771 (77,284)</td><td>40.830 ms</td><td>1.71M nodes/s</td></tr>
-                <tr><td><strong>Endgame</strong></td><td>Depth 12</td><td>9,143 (8,858)</td><td>2.032 ms</td><td class='highlight'>4.50M nodes/s</td></tr>
-                <tr><td><strong><strong>Aggregate Suite</strong></strong></td><td>D8–D12</td><td>120,065 (125,875)</td><td>72.810 ms</td><td class='highlight'>1.65M nodes/s</td></tr>
+                <tr><td><strong>Opening (D8)</strong></td><td>41,151 (39,733)</td><td>29.949</td><td class='highlight'>1.37M/s</td><td>16,558</td><td>7,727 / 4,817</td><td>904 / 9,907</td><td>8,791</td></tr>
+                <tr><td><strong>Midgame (D9)</strong></td><td>69,771 (77,284)</td><td>40.830</td><td>1.71M/s</td><td>35,649</td><td>16,199 / 8,786</td><td>5,688 / 19,529</td><td>19,239</td></tr>
+                <tr><td><strong>Endgame (D12)</strong></td><td>9,143 (8,858)</td><td>2.032</td><td class='highlight'>4.50M/s</td><td>5,997</td><td>4,209 / 2,142</td><td>1,561 / 2,714</td><td>1,788</td></tr>
+                <tr><td><strong>Aggregate</strong></td><td>120,065 (125,875)</td><td>72.810</td><td class='highlight'>1.65M/s</td><td>58,204</td><td>28,135 / 15,745</td><td>8,153 / 32,150</td><td>—</td></tr>
               </tbody>
             </table>
           </div>
@@ -185,8 +285,8 @@
         </aside>
         <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
           <figure class="case-study-figure">
-            <img src="assets/images/bitcheckers_preview.png" alt="BitCheckers 8x8 browser arena mid-game" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
-            <figcaption class="case-study-figure-caption">BitCheckers 32-square bitboard browser arena mid-game showing live moves, Iterative Deepening PVs, telemetry, and 8x4 bitboard masks.</figcaption>
+            <img src="assets/images/bitcheckers_preview.png" alt="BitCheckers walnut, slate, bone, and vermilion 8x8 English Draughts board" loading="lazy">
+            <figcaption class="case-study-figure-caption">BitCheckers walnut, slate, bone, and vermilion board mid-opening (last move 11–15 highlighted with capture threat on 18).</figcaption>
           </figure>
         </div>
       </div>
@@ -202,7 +302,7 @@
           </div>
         </aside>
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
-          <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="siris-points-grid">
             <div class="point-card">
               <span class="point-title">Why Bitboards Excel Here</span>
               <p class="point-desc">Packing position state into 12 bytes of bitmasks keeps nodes tiny in L1 cache and eliminates board-array scanning loops during capture generation.</p>

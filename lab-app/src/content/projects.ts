@@ -381,8 +381,8 @@ export const PROJECTS: Project[] = [
       'Pack 8x8 tournament draughts state into 12 bytes of register-width uint32_t bitmasks so legal directional moves and multi-jump captures execute without board array loops.',
     figure: {
       src: './figures/bitcheckers_preview.png',
-      caption: 'FIG. 1 — Oxblood-and-cream 8x8 English Draughts board (standalone GitHub Pages arena)',
-      alt: 'BitCheckers oxblood and cream 8x8 checkers board',
+      caption: 'FIG. 1 — Walnut, slate, bone, and vermilion 8x8 English Draughts board (standalone GitHub Pages arena)',
+      alt: 'BitCheckers walnut, slate, bone, and vermilion 8x8 checkers board',
     },
     asciiDiagram:
       'struct BoardState { uint32_t bp, rp, kings; uint64_t hash; }; // 32 playable dark sq\n// Eval: deterministic handcrafted (no ML) · Shared SplitMix64 Zobrist + key16 in C++ & JS',
