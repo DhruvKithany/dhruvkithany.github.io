@@ -30,8 +30,8 @@ export function ZoomControls({ sceneBarClass = '' }: { sceneBarClass?: string })
         type="button"
         className="zoom-text-btn"
         onClick={resetView}
-        aria-label="Reset camera to lab overview"
-        title="Return to overview"
+        aria-label="Reset camera to overview (keeps open panel)"
+        title="Reset camera only"
       >
         Reset
       </button>

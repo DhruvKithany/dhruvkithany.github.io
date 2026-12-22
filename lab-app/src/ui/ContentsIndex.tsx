@@ -223,15 +223,15 @@ export function ContentsIndex() {
   ];
 
   return (
-    <aside className="contents-shell" id="lab-nav" aria-label="Lab Index">
+    <aside className="contents-shell" id="lab-nav" aria-label="Contents">
       <div className="contents-panel">
         <div className="contents-header">
-          <div className="contents-header-title">INDEX — SECTIONS</div>
+          <div className="contents-header-title">CONTENTS — SECTIONS</div>
           <button
             type="button"
             className="contents-close-btn"
             onClick={toggleContents}
-            aria-label="Collapse index"
+            aria-label="Collapse contents"
             aria-expanded="true"
           >
             ×
@@ -331,7 +331,7 @@ export function ContentsIndex() {
               type="button"
               className="contents-scroll-hint"
               onClick={() => listRef.current?.scrollBy({ top: 180, behavior: 'smooth' })}
-              aria-label="Scroll index list down"
+              aria-label="Scroll contents list down"
             >
               More below ↓
             </button>
@@ -350,9 +350,9 @@ export function ContentsIndex() {
             type="button"
             className="contents-footer-btn"
             onClick={() => startTour('full')}
-            title="Walk all 11 lab sections"
+            title="Walk all 11 sections"
           >
-            Full tour (11)
+            Full walkthrough (11)
           </button>
         </div>
       </div>

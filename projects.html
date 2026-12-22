@@ -230,7 +230,7 @@
             <a href="lobsim.html" class="editorial-project-row" aria-label="LobSim: Rust Limit Order Book & WASM Backtester (In Development) case study">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">LobSim: Rust Limit Order Book &amp; WASM Backtester (In Development)</h3>
-                <p class="editorial-project-outcome">Zero-allocation Rust matching engine (arena + u64 bitmap + intrusive FIFO) and event-driven backtester compiled to a 98.4 KB WASM Web Worker, measured at 10.6M msgs/s native (p50 = 100 ns, p99 = 200 ns) and 310,540 steps/s in WASM.</p>
+                <p class="editorial-project-outcome">Zero-allocation Rust matching engine (arena + u64 bitmap + intrusive FIFO) and event-driven backtester compiled to a 119.6 KB WASM Web Worker, measured at 6.90M msgs/s native (Dec 20; p50 = 100 ns, p99 = 200 ns, 1.16x vs BTreeMap oracle).</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/lobsim_preview.png" alt="LobSim live WebAssembly limit order book terminal" class="editorial-project-thumb" width="480" height="300" loading="lazy">
@@ -250,7 +250,7 @@
             <a href="bitcheckers.html" class="editorial-project-row" aria-label="BitCheckers: 32-Square Bitboard PVS Engine case study">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">BitCheckers: 32-Square Bitboard PVS Engine</h3>
-                <p class="editorial-project-outcome">C++20 English Draughts engine packing all 32 playable squares into uint32_t bitmasks with Iterative Deepening PVS, capture Quiescence Search, and a 1M-entry Zobrist TT at 1.65M nodes/sec native aggregate (4.50M endgame) and live browser benchmarks + Perft verification.</p>
+                <p class="editorial-project-outcome">C++20 English Draughts engine packing all 32 playable squares into uint32_t bitmasks with Iterative Deepening PVS, exact JS/C++ node parity (120,065 nodes, Perft D1–D7), handcrafted eval (no ML), and 1.65M/s reported native NPS (4.50M/s endgame; live browser benchmarked separately).</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/bitcheckers_preview.png" alt="BitCheckers 32-square bitboard engine arena mid-game" class="editorial-project-thumb" width="480" height="300" loading="lazy">

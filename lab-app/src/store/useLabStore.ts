@@ -379,7 +379,7 @@ export const useLabStore = create<LabState>((set, get) => ({
   endTour: () => {
     set({ activeViewpoint: null });
     get().selectObject('front-desk');
-    set({ tourActive: false, announcementText: 'Ended recruiter tour — Contact' });
+    set({ tourActive: false, announcementText: 'Ended walkthrough — Contact' });
   },
 
   closePanel: () => {

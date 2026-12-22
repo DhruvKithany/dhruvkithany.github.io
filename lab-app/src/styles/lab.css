@@ -132,7 +132,7 @@ a:focus-visible,
 
 .status-toast {
   position: fixed;
-  top: 56px;
+  top: 52px;
   left: 20px;
   transform: none;
   z-index: 35;
@@ -355,7 +355,7 @@ a:focus-visible,
 }
 
 /* ==========================================================================
-   SINGLE TOP RULER BAR — Mirrors bottom preset ruler in font, surface & ticks
+   SINGLE TOP RULER BAR — Exact match to bottom preset ruler (44px, square, mono)
    ========================================================================== */
 .top-plate {
   position: fixed;
@@ -363,16 +363,16 @@ a:focus-visible,
   left: 20px;
   right: 20px;
   z-index: 26;
-  height: 48px;
-  padding: 0 18px;
-  background: linear-gradient(to top, rgba(7, 7, 9, 0.72), rgba(7, 7, 9, 0.94));
-  border: 0;
-  border-bottom: 1px solid var(--hairline);
+  height: 44px;
+  padding: 0 14px;
+  background: rgba(7, 7, 9, 0.9);
+  border: 1px solid var(--hairline);
+  border-top: 0;
   border-radius: 0;
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  gap: 24px;
+  gap: 20px;
 }
 
 @media (min-width: 1451px) {
@@ -428,21 +428,21 @@ a:focus-visible,
 
 .plate-name {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 11px;
   line-height: 1.05;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--fg-primary);
 }
 
 .plate-sub {
   font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 1.1;
+  font-size: 9.5px;
+  line-height: 1.05;
   font-weight: 400;
   color: #8c867c;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -517,7 +517,7 @@ a:focus-visible,
 
 .plate-item.is-active {
   color: var(--fg-primary);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .plate-item.is-active::before {
@@ -548,33 +548,36 @@ a:focus-visible,
 }
 
 /* ==========================================================================
-   BOTTOM-LEFT VIEW CLUSTER — Dark contrast rail, strictly ONE amber shift square
+   BOTTOM-LEFT VIEW CLUSTER — Matches top/bottom ruler bar style
    ========================================================================== */
 .view-cluster {
   position: fixed;
   left: 20px;
-  bottom: 50px;
+  bottom: 52px;
   z-index: 24;
+  height: 30px;
   display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  padding: 5px 12px;
-  background: var(--surface-cluster);
-  border: 1px solid var(--hairline-soft);
-  border-radius: var(--radius-ui);
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  background: rgba(7, 7, 9, 0.9);
+  border: 1px solid var(--hairline);
+  border-radius: 0;
 }
 
 .lamp-toggle {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 2px 2px;
+  height: 100%;
+  padding: 0 12px;
   background: transparent;
   border: 0;
   font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.04em;
-  color: var(--fg-muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c4bdb1;
   cursor: pointer;
   transition: color 120ms ease;
 }
@@ -586,13 +589,13 @@ a:focus-visible,
 
 .lamp-text-only.is-on {
   color: var(--fg-primary);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .pilot-lamp {
   width: 6px;
   height: 6px;
-  border-radius: 1px;
+  border-radius: 0;
   border: 1px solid var(--hairline);
   background: transparent;
   flex-shrink: 0;
@@ -604,20 +607,21 @@ a:focus-visible,
 }
 
 /* ==========================================================================
-   BOTTOM-RIGHT ZOOM CLUSTER — Dark contrast rail aligned with View cluster
+   BOTTOM-RIGHT ZOOM CLUSTER — Matches top/bottom ruler bar style
    ========================================================================== */
 .zoom-cluster {
   position: fixed;
   right: 20px;
-  bottom: 50px;
+  bottom: 52px;
   z-index: 22;
+  height: 30px;
   display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 10px;
-  background: var(--surface-cluster);
-  border: 1px solid var(--hairline-soft);
-  border-radius: var(--radius-ui);
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  background: rgba(7, 7, 9, 0.9);
+  border: 1px solid var(--hairline);
+  border-radius: 0;
 }
 
 .zoom-cluster.panel-open {
@@ -630,20 +634,39 @@ a:focus-visible,
 
 .zoom-text-btn,
 .zoom-step-btn {
-  padding: 2px 4px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 11px;
   background: transparent;
   border: 0;
   font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.04em;
-  color: var(--fg-body);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c4bdb1;
   cursor: pointer;
   transition: color 120ms ease;
 }
 
+.zoom-text-btn + .zoom-text-btn::after,
+.zoom-text-btn + .zoom-step-btn::after,
+.zoom-step-btn + .zoom-step-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 5px;
+  background: var(--hairline);
+}
+
 .zoom-step-btn {
-  font-size: 14px;
-  min-width: 18px;
+  font-size: 13px;
+  min-width: 30px;
+  padding: 0;
   text-align: center;
 }
 
@@ -653,7 +676,7 @@ a:focus-visible,
 }
 
 /* ==========================================================================
-   PRESET RULER — Evenly spaced across full width, >= 72% dark backing
+   PRESET RULER — Equal 11-column grid matching top bar (44px, square, mono)
    ========================================================================== */
 .preset-ruler {
   position: fixed;
@@ -661,16 +684,18 @@ a:focus-visible,
   right: 20px;
   bottom: 0;
   z-index: 22;
-  height: 42px;
-  display: flex;
+  height: 44px;
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
   align-items: stretch;
-  justify-content: space-between;
   gap: 0;
   padding: 0;
   overflow-x: auto;
   scrollbar-width: none;
-  border-top: 1px solid var(--hairline);
-  background: linear-gradient(to bottom, rgba(7, 7, 9, 0.72), rgba(7, 7, 9, 0.94));
+  border: 1px solid var(--hairline);
+  border-bottom: 0;
+  border-radius: 0;
+  background: rgba(7, 7, 9, 0.9);
 }
 
 .preset-ruler::-webkit-scrollbar {
@@ -685,39 +710,39 @@ a:focus-visible,
   right: 656px;
 }
 
-@media (max-width: 1580px) and (min-width: 1401px) {
-  .preset-ruler.panel-open {
-    gap: 0;
-    padding: 0;
-  }
+@media (max-width: 1580px) and (min-width: 901px) {
   .preset-ruler.panel-open .ruler-seg {
-    padding: 0 4px;
-    gap: 4px;
+    padding: 0 2px;
   }
   .preset-ruler.panel-open .ruler-lbl {
-    font-size: 10px;
-    letter-spacing: 0.04em;
+    font-size: 9px;
+    letter-spacing: 0.01em;
   }
-  .preset-ruler.panel-wide {
-    display: none;
+  .preset-ruler.panel-wide .ruler-seg {
+    padding: 0 2px;
+  }
+  .preset-ruler.panel-wide .ruler-lbl {
+    font-size: 8.5px;
+    letter-spacing: 0;
   }
 }
 
-@media (max-width: 1400px) and (min-width: 901px) {
+@media (max-width: 1200px) and (min-width: 901px) {
   .preset-ruler.panel-open,
   .preset-ruler.panel-wide {
-    display: none;
+    right: 20px;
+    z-index: 21;
   }
 }
 
 .ruler-seg {
   position: relative;
-  flex: 1 1 auto;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 0 8px;
+  padding: 0 4px;
   background: transparent;
   border: 0;
   cursor: pointer;
@@ -758,7 +783,7 @@ a:focus-visible,
 .ruler-seg[aria-pressed='true'] .ruler-lbl,
 .ruler-seg[aria-pressed='true'] .ruler-num {
   color: var(--fg-primary);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .ruler-seg[aria-pressed='true']::before {
@@ -779,7 +804,7 @@ a:focus-visible,
 .idle-hint {
   position: fixed;
   right: 20px;
-  top: 56px;
+  top: 52px;
   z-index: 16;
   padding: 4px 10px;
   background: var(--surface-cluster);
@@ -947,14 +972,14 @@ a:focus-visible,
    ========================================================================== */
 .contents-shell {
   position: fixed;
-  top: 56px;
+  top: 52px;
   left: 20px;
   z-index: 25;
 }
 
 .contents-panel {
   width: 292px;
-  max-height: calc(100vh - 172px);
+  max-height: calc(100vh - 144px);
   display: flex;
   flex-direction: column;
   background: var(--surface-panel);
@@ -1258,8 +1283,8 @@ a:focus-visible,
 
 @media (max-width: 1450px) {
   .detail-panel {
-    top: 56px;
-    max-height: calc(100vh - 76px);
+    top: 52px;
+    max-height: calc(100vh - 72px);
   }
 }
 
@@ -2448,11 +2473,12 @@ a:focus-visible,
     left: 8px;
     right: 8px;
     height: 40px;
+    display: flex;
     gap: 0;
-    padding: 0;
+    padding: 0 4px;
     overflow-x: auto;
     flex-wrap: nowrap;
-    justify-content: space-between;
+    justify-content: flex-start;
   }
 
   .ruler-seg + .ruler-seg::after {
@@ -2460,10 +2486,11 @@ a:focus-visible,
   }
 
   .ruler-seg {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
+    min-width: max-content;
     min-height: 0;
     height: 100%;
-    padding: 0 6px;
+    padding: 0 10px;
     gap: 4px;
     white-space: nowrap;
     overflow: visible;

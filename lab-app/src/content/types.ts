@@ -121,6 +121,7 @@ export interface Project {
   caseStudyUrl: string;
   githubUrl?: string;
   demoUrl?: string;
+  demoLabel?: string;
   inDevelopment?: boolean;
   placardMetric: string;
   prototype: string;

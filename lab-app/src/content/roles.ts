@@ -32,7 +32,7 @@ export const ROLES: Role[] = [
   },
   {
     id: 'idia-lab',
-    org: 'IDiA Lab',
+    org: 'IDiA Lab for Precision Medicine',
     orgShort: 'IDIA LAB',
     title: 'Undergraduate ML Researcher',
     location: 'Madison, WI',
@@ -115,7 +115,7 @@ export const ROLES: Role[] = [
     id: 'federated-hermes-intern',
     org: 'Federated Hermes',
     orgShort: 'HERMES · INTERN',
-    title: 'Software Developer Intern',
+    title: 'Software Developer Intern, Enterprise Architecture',
     location: 'Pittsburgh, PA',
     dates: 'May 2026 – Aug 2026',
     lede: 'Deployed SIRIS production RAG across ~4,000 staff (6 specialists, 165+ eval cases, 20/20 compliance, 0 standing privileges).',

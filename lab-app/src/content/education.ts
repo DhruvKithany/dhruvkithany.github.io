@@ -131,12 +131,12 @@ export const EDUCATION = {
     caseStudyUrl: portfolioUrl('eagle.html'),
   },
   certifications: [
-    { title: 'GCP Social & Behavioral Research', issuer: 'CITI Program', date: 'Sep 2026' },
+    { title: 'GCP – Social and Behavioral Research Best Practices for Clinical Research', issuer: 'CITI Program', date: 'Sep 2026' },
     { title: 'AI Literacy', issuer: 'IBM', date: 'Feb 2026' },
     { title: 'Digital Transformation with Google Cloud', issuer: 'Google', date: 'Feb 2026' },
     { title: 'Cybersecurity Fundamentals', issuer: 'IBM', date: 'Feb 2026' },
     { title: 'Enterprise Design Thinking Practitioner', issuer: 'IBM', date: 'Feb 2026' },
-    { title: 'UW Internet/Records-Based Research', issuer: 'CITI Program', date: 'Jan 2026' },
-    { title: 'UW Human Subjects Protections', issuer: 'CITI Program', date: 'Jan 2026' },
+    { title: 'UW Internet/Records-Based Research Certificate', issuer: 'CITI Program', date: 'Jan 2026' },
+    { title: 'UW Human Subjects Protections Research Certificate', issuer: 'CITI Program', date: 'Jan 2026' },
   ] as CertificationItem[],
 };

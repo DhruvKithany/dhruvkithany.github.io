@@ -276,12 +276,12 @@ def build_home():
           <div class="compact-exp-list">
             <div class="compact-exp-item">
               <div class="compact-exp-header">
-                <div class="compact-exp-org-head"><span class="neural-anchor" data-node-id="edu-uw" data-layer="2" data-section="associative" data-date="Aug 2025 – May 2028"></span>University of Wisconsin–Madison</div>
-                <div class="compact-exp-dates">Aug 2025 – May 2028</div>
+                <div class="compact-exp-org-head"><span class="neural-anchor" data-node-id="edu-uw" data-layer="2" data-section="associative" data-date="Aug 2025 – Dec 2027"></span>University of Wisconsin–Madison</div>
+                <div class="compact-exp-dates">Aug 2025 – Dec 2027</div>
               </div>
-              <div class="compact-exp-role-sub">B.S. Computer Science, B.S. Statistics, Madison, WI</div>
-              <p class="compact-exp-line" style="margin-top: 0.35rem;"><strong>Minors/Certificates:</strong> Mathematics, Data Science</p>
-              <p class="compact-exp-line" style="margin-top: 0.25rem;"><strong>Relevant Coursework:</strong> Data Structures &amp; Algorithms, Intro to Artificial Intelligence, Data Management for Data Science, Data Science Modeling I &amp; II, Theory of Probability, Discrete Mathematics, Multivariable Calculus &amp; Linear Algebra, R for Statistics I &amp; II, Computer Architecture &amp; Computer Engineering, CMU 15-122, CMU 15-112.</p>
+              <div class="compact-exp-role-sub">Triple major: B.S. Computer Science, B.S. Statistics, B.S. Mathematics (Programming &amp; Computing concentration), Madison, WI</div>
+              <p class="compact-exp-line" style="margin-top: 0.35rem;"><strong>Certificate:</strong> Data Science</p>
+              <p class="compact-exp-line" style="margin-top: 0.25rem;"><strong>Relevant Coursework:</strong> Data Structures &amp; Algorithms, Intro to Artificial Intelligence, Data Management for Data Science, Data Science Modeling I &amp; II, Theory of Probability, Discrete Mathematics, Multivariable Calculus &amp; Linear Algebra, R for Statistics I (STAT 303), Computer Engineering (CS/ECE 252), CMU 15-122, CMU 15-112.</p>
             </div>
 
             <div class="compact-exp-item">
@@ -1008,7 +1008,7 @@ def build_projects_page():
             <a href="lobsim.html" class="editorial-project-row" aria-label="LobSim: Rust Limit Order Book & WASM Backtester (In Development) case study">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">LobSim: Rust Limit Order Book &amp; WASM Backtester (In Development)</h3>
-                <p class="editorial-project-outcome">Zero-allocation Rust matching engine (arena + u64 bitmap + intrusive FIFO) and event-driven backtester compiled to a 98.4 KB WASM Web Worker, measured at 10.6M msgs/s native (p50 = 100 ns, p99 = 200 ns) and 310,540 steps/s in WASM.</p>
+                <p class="editorial-project-outcome">Zero-allocation Rust matching engine (arena + u64 bitmap + intrusive FIFO) and event-driven backtester compiled to a 119.6 KB WASM Web Worker, measured at 6.90M msgs/s native (Dec 20; p50 = 100 ns, p99 = 200 ns, 1.16x vs BTreeMap oracle).</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/lobsim_preview.png" alt="LobSim live WebAssembly limit order book terminal" class="editorial-project-thumb" width="480" height="300" loading="lazy">

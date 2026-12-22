@@ -190,7 +190,7 @@ export const SKILLS = {
       },
       proofs: {
         'Docker (CHTC)': { label: 'IDiA CHTC Training', objectKey: 'research-bench', subId: 'idia-lab' },
-        WebAssembly: { label: 'LobSim 98.4 KB WASM', objectKey: 'projects-table', subId: 'lobsim' },
+        WebAssembly: { label: 'LobSim 119.6 KB WASM', objectKey: 'projects-table', subId: 'lobsim' },
         'Copilot Studio': { label: 'SIRIS Router', objectKey: 'projects-table', subId: 'siris' },
         Quarto: { label: 'WISCURDS 11 Memos', objectKey: 'research-bench', subId: 'wiscurds' },
       },

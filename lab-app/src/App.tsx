@@ -204,7 +204,6 @@ export function App() {
                   <span className="plate-name">The Lab — Dhruv Kithany</span>
                   <span className="plate-sub">
                     <span className="plate-sub-majors">CS · Stats · Math · </span>UW–Madison
-                    <span className="plate-sub-year"> Dec ’27</span>
                   </span>
                 </button>
 
@@ -216,7 +215,7 @@ export function App() {
                     aria-pressed={contentsOpen}
                     onClick={toggleContents}
                   >
-                    Lab Index
+                    Contents
                   </button>
                   <button
                     type="button"
@@ -231,15 +230,15 @@ export function App() {
                     className={`plate-item plate-tour-btn ${tourActive ? 'is-active' : ''}`}
                     aria-pressed={tourActive}
                     onClick={() => (tourActive ? endTour() : startTour('recruiter'))}
-                    title={tourActive ? 'Exit recruiter tour' : '5-stop recruiter tour (Experience, Research, Projects, Skills, Contact)'}
+                    title={tourActive ? 'Exit walkthrough' : '5-stop walkthrough (Experience, Research, Projects, Skills, Contact)'}
                   >
                     {tourActive
-                      ? `Tour ${String(tourStep).padStart(2, '0')}/${String(activeTourOrder.length).padStart(2, '0')}`
-                      : 'Recruiter Tour'}
+                      ? `Walkthrough ${String(tourStep).padStart(2, '0')}/${String(activeTourOrder.length).padStart(2, '0')}`
+                      : 'Walkthrough'}
                   </button>
                 </nav>
 
-                <div className="plate-group plate-links-group" aria-label="Recruiter quick links">
+                <div className="plate-group plate-links-group" aria-label="Quick links">
                   <button
                     type="button"
                     className="plate-item plate-item-primary"
@@ -327,7 +326,7 @@ export function App() {
 
           {!hintDismissed && !seated && !panelOpen && !contentsOpen && !activeViewpoint && (
             <div className="idle-hint" aria-hidden="true">
-              Drag to orbit · Click any object or start Recruiter Tour
+              Drag to orbit · Click any object or start Walkthrough
             </div>
           )}
 
@@ -401,7 +400,7 @@ export function App() {
               outputColorSpace: THREE.SRGBColorSpace,
             }}
             camera={{ position: [5.45, 4.3, 5.75], fov: 42, near: 0.1, far: 100 }}
-            aria-label="The Lab — interactive 3D research workspace. Drag to rotate, scroll to zoom, or use Lab Index to explore."
+            aria-label="The Lab — interactive 3D research workspace. Drag to rotate, scroll to zoom, or use Contents to explore."
           >
             <LabScene />
           </Canvas>

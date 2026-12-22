@@ -684,6 +684,21 @@ export function DetailPanel() {
           <div className="proj-meta-line">{proj.metaLine}</div>
           <div className="panel-outcome-lead">{proj.lede}</div>
           {proj.inDevelopment && <div className="dev-badge">In development</div>}
+          <LedgerActions
+            rows={[
+              ...(proj.demoUrl
+                ? [{ label: proj.demoLabel || 'Open live visualizer', href: proj.demoUrl, external: true, primary: true }]
+                : []),
+              ...(proj.githubUrl
+                ? [{ label: 'Source on GitHub', href: proj.githubUrl, external: true }]
+                : []),
+              {
+                label: 'Read full case study',
+                href: proj.caseStudyUrl,
+                external: true,
+              },
+            ]}
+          />
           <SectionHead title="01 Question / Context" />
           <p className="panel-p">{proj.questionContext}</p>
 
@@ -748,23 +763,6 @@ export function DetailPanel() {
               </p>
             ))}
           </div>
-
-          <SectionHead title="06 Links" />
-          <LedgerActions
-            rows={[
-              {
-                label: 'Read full case study',
-                href: proj.caseStudyUrl,
-                external: true,
-              },
-              ...(proj.githubUrl
-                ? [{ label: 'Source on GitHub', href: proj.githubUrl, external: true }]
-                : []),
-              ...(proj.demoUrl
-                ? [{ label: 'Open live visualizer', href: proj.demoUrl, external: true }]
-                : []),
-            ]}
-          />
         </>
       );
       break;
@@ -1060,8 +1058,8 @@ export function DetailPanel() {
       {tourActive && (
         <div className="tour-banner" role="note">
           {tourMode === 'recruiter'
-            ? 'Recruiter Tour · 5 stops: Experience → Research → Projects → Skills → Contact'
-            : 'Full Tour · 11 sections: About → Education'}
+            ? 'Walkthrough · 5 stops: Experience → Research → Projects → Skills → Contact'
+            : 'Full Walkthrough · 11 sections: About → Education'}
         </div>
       )}
 

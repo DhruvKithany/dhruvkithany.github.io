@@ -246,19 +246,19 @@ export const PROJECTS: Project[] = [
     id: 'lobsim',
     name: 'LobSim: Rust Limit Order Book',
     eyebrow: 'PROJECT 05 — RUST LOB · IN DEV',
-    metaLine: 'Jul 2026 – Present · In development · Live 114 KB WASM Worker demo',
-    lede: '6.90M msgs/s native (Dec 20; +16.1% vs 5.94M BTreeMap ref), p50 100ns / p99 200ns tail, 0 heap allocs, 114 KB WASM.',
+    metaLine: 'Jul 2026 – Present · In development · Live 119.6 KB WASM Worker demo',
+    lede: '6.90M msgs/s native (Dec 20; +16.1% vs 5.94M BTreeMap ref), p50 100ns / p99 200ns tail, 0 heap allocs, 119.6 KB WASM.',
     paragraph:
-      'Zero-allocation Rust limit order book matching engine (#![forbid(unsafe_code)], 56 B/node arena + u64 bitmap + intrusive FIFO) compiled identically to native x86_64 and a 114 KB WebAssembly Worker.',
+      'Zero-allocation Rust limit order book matching engine (#![forbid(unsafe_code)], 56 B/node arena + u64 bitmap + intrusive FIFO) compiled identically to native x86_64 and a 119.6 KB WebAssembly Worker.',
     questionContext:
       'Guarantee deterministic integer-money order matching with nanosecond tail predictability and zero heap allocations across native simulation binaries and browser Web Workers.',
     figure: {
       src: './figures/lobsim_preview.png',
-      caption: 'FIG. 1 — Live 114 KB WebAssembly limit order book terminal running in browser Web Worker',
+      caption: 'FIG. 1 — Live 119.6 KB WebAssembly limit order book terminal (mirrored ladder, heatmap, blotter)',
       alt: 'LobSim WebAssembly order book interface',
     },
     asciiDiagram:
-      'Browser Terminal (React + TS) -> Web Worker -> lobsim_wasm.wasm (114 KB, C-ABI)\ncrates/lob: 56 B/node slab arena + u64 bitmap + intrusive FIFO  (#![forbid(unsafe_code)])',
+      'Browser Terminal (React + TS) -> Web Worker -> lobsim_wasm.wasm (119.6 KB, C-ABI)\ncrates/lob: 56 B/node slab arena + u64 bitmap + intrusive FIFO  (#![forbid(unsafe_code)])',
     methodRows: [
       {
         label: 'Arena & Bitmap',
@@ -270,18 +270,18 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'Backtest Suites',
-        value: 'Avellaneda-Stoikov (+2497.34 PnL, Sharpe 1.624) vs OFI/TWAP w/ Stationary Bootstrap CI.',
+        value: 'Avellaneda-Stoikov (+411.68 PnL, Sharpe 2.949) vs OFI/TWAP w/ Stationary Bootstrap CI.',
       },
       {
         label: 'WASM Binary',
-        value: 'Clean wasm32-unknown-unknown target (117,500 B / 114 KB) executing live in browser Web Worker.',
+        value: 'Clean wasm32-unknown-unknown target (122,514 B / 119.6 KB) executing live in browser Web Worker.',
       },
     ],
     stats: [
       { value: '6.90M/s', label: 'Native message rate', context: '6,896,001 msgs/s (Dec 20, 0 allocs)' },
       { value: '100 ns', label: 'Median p50 match', context: 'p99 = 200 ns · p99.9 = 300 ns' },
-      { value: '114 KB', label: 'WASM binary size', context: '117,500 B wasm32 Worker module' },
-      { value: '+2497.34', label: 'AS-MM sample PnL', context: 'Sharpe 1.624 · CI [0.66, 3.52]' },
+      { value: '119.6 KB', label: 'WASM binary size', context: '122,514 B wasm32 Worker module' },
+      { value: '+411.68', label: 'AS-MM sample PnL', context: 'Sharpe 2.949 · CI [0.91, 5.32]' },
     ],
     benchmarkTable: {
       caption: 'Native x86_64 --release benchmarks (Dec 20 run vs BTreeMap ref; Dec 1 M2 baseline retained)',
@@ -289,14 +289,14 @@ export const PROJECTS: Project[] = [
       rows: [
         ['Arena + Bitmap (Dec 20)', '6,896,001/s', '5,942,142 (BTree)', 'p50 100ns · p99 200ns · max 9.6us'],
         ['Earlier M2 Run (Dec 1)', '10,625,329/s', '10,177,953 (BTree)', 'p50 100ns · p99 200ns · max 6.0us'],
-        ['WASM Web Worker', 'Live 95K-op bench', 'Native C-ABI parity', '114 KB (117,500 B)'],
-        ['Avellaneda-Stoikov', '+2497.34 PnL', '-155.01 (TWAP base)', 'Sharpe 1.624 [0.66,3.52]'],
-        ['OFI Momentum', '-1167.36 PnL', '-155.01 (TWAP base)', 'Sharpe -1.381 [-3.4,-0.01]'],
+        ['WASM Web Worker', 'Live 3×500K bench', 'Native C-ABI parity', '119.6 KB (122,514 B)'],
+        ['Avellaneda-Stoikov', '+411.68 PnL', '-197.01 (TWAP base)', 'Sharpe 2.949 [0.91, 5.32]'],
+        ['OFI Momentum', '-1,125.87 PnL', '-197.01 (TWAP base)', 'Sharpe -1.414 [-3.86, -0.39]'],
       ],
     },
     statusLimitations: [
       'In active development; synthetic microstructure simulator only (no brokerage integration or live orders).',
-      'Browser terminal executes the 114 KB WASM module inside a Web Worker; run the ENG 95K-op bench inside the terminal for client-specific throughput.',
+      'Browser terminal executes the 119.6 KB WASM module inside a Web Worker; run the ENG 3×500K bench inside the terminal for client-specific throughput.',
     ],
     caseStudyUrl: portfolioUrl('lobsim.html'),
     githubUrl: 'https://github.com/DhruvKithany/LobSim',
@@ -373,31 +373,31 @@ export const PROJECTS: Project[] = [
     id: 'bitcheckers',
     name: 'BitCheckers: Bitboard PVS Engine',
     eyebrow: 'PROJECT 07 — C++20 BITBOARD PVS',
-    metaLine: '2026 · Complete · GitHub + live GitHub Pages arena',
-    lede: '1.65M nodes/sec native aggregate, 4.50M endgame, 1M-entry Zobrist TT, Perft D1–D7.',
+    metaLine: '2026 · Complete · GitHub + standalone GitHub Pages arena (no ML)',
+    lede: '1.65M/s reported native C++20 aggregate (not browser-reproducible) · exact JS/C++ node parity · Perft D1–D7.',
     paragraph:
-      'Chinook-style C++20 English Draughts engine packing all 32 playable squares into uint32_t bitmasks, driven by Iterative Deepening Principal Variation Search, quiescence, and a 1M-entry Zobrist TT.',
+      'Chinook-style C++20 English Draughts engine packing all 32 playable squares into uint32_t bitmasks, driven by Iterative Deepening PVS, capture quiescence, handcrafted evaluation (no ML), and a 1M-entry Zobrist TT.',
     questionContext:
       'Pack 8x8 tournament draughts state into 12 bytes of register-width uint32_t bitmasks so legal directional moves and multi-jump captures execute without board array loops.',
     figure: {
       src: './figures/bitcheckers_preview.png',
-      caption: 'FIG. 1 — Live 8x4 browser bitboard arena inspecting Black/Red/King masks & Iterative PVs',
-      alt: 'BitCheckers 8x8 bitboard search arena',
+      caption: 'FIG. 1 — Oxblood-and-cream 8x8 English Draughts board (standalone GitHub Pages arena)',
+      alt: 'BitCheckers oxblood and cream 8x8 checkers board',
     },
     asciiDiagram:
-      'struct BoardState { uint32_t bp, rp, kings; uint64_t hash; }; // 32 playable dark sq\n// Search: Iterative Deepening -> PVS zero-window (-alpha-1, -alpha) -> Capture Quiescence',
+      'struct BoardState { uint32_t bp, rp, kings; uint64_t hash; }; // 32 playable dark sq\n// Eval: deterministic handcrafted (no ML) · Shared SplitMix64 Zobrist + key16 in C++ & JS',
     methodRows: [
       {
         label: '32-Sq Bitmasks',
         value: 'All piece/king sets packed into three uint32_t words fitting L1 instruction & data cache.',
       },
       {
-        label: 'Zero-Window PVS',
-        value: 'Searches PV full-window then probes siblings at (-alpha-1, -alpha) with capture quiescence.',
+        label: 'PVS vs Alpha-Beta',
+        value: 'Midgame −9.7% nodes, opening +3.6%, endgame +3.2% (−4.6% net: 120,065 vs 125,875 nodes).',
       },
       {
         label: 'Zobrist 1M TT',
-        value: 'Direct-mapped 1M-entry cache achieves 15,745 depth hits (28,135 order hits) and 32,150 beta cutoffs.',
+        value: 'Direct-mapped 2²⁰-slot cache persisted in-game; exact JS/C++ node parity via SplitMix64 + key16.',
       },
       {
         label: 'Move Ordering',
@@ -405,23 +405,23 @@ export const PROJECTS: Project[] = [
       },
     ],
     stats: [
-      { value: '1.65M/s', label: 'Native aggregate NPS', context: '120,065 nodes in 72.81 ms (g++ -O3)' },
-      { value: '4.50M/s', label: 'Native endgame NPS', context: 'Depth 12 in 2.032 ms' },
-      { value: '32,150', label: 'Search beta cutoffs', context: 'PVS 120,065 vs AB 125,875 nodes' },
-      { value: '15,745', label: 'Zobrist TT hits', context: '1M-entry direct-mapped cache' },
+      { value: '1.65M/s', label: 'Reported native NPS', context: 'g++ -O3 desktop (not browser-reproducible)' },
+      { value: '4.50M/s', label: 'Native endgame NPS', context: 'Depth 12 in 2.032 ms (native C++20)' },
+      { value: '−4.6%', label: 'PVS vs AB net nodes', context: '120,065 vs 125,875 (exact JS/C++ parity)' },
+      { value: '7 / 7', label: 'Perft D1–D7 verified', context: 'Handcrafted eval · zero ML weights' },
     ],
     benchmarkTable: {
-      caption: 'Native g++ -O3 -std=c++20 benchmark suite (1 warmup + median of 7 runs; browser JS Worker benchmarked separately live)',
-      columns: ['Position Phase', 'Depth', 'PVS Nodes (AB)', 'Native Throughput'],
+      caption: 'Reported native g++ -O3 suite (1 warmup + median of 7 runs; run live browser JS benchmark in the arena)',
+      columns: ['Case', 'PVS (AB) Nodes', 'TT Cuts / β Cuts', 'Native NPS'],
       rows: [
-        ['Opening Position', 'Depth 8', '41,151 (39,733)', '1.37M/s (29.95 ms)'],
-        ['Midgame Tactical', 'Depth 9', '69,771 (77,284)', '1.71M/s (40.83 ms)'],
-        ['Endgame Position', 'Depth 12', '9,143 (8,858)', '4.50M/s (2.03 ms)'],
-        ['Aggregate Suite', 'D8–D12', '120,065 (125,875)', '1.65M/s (72.81 ms)'],
+        ['Opening (D8)', '41,151 (39,733)', '904 / 9,907', '1.37M/s (29.95 ms)'],
+        ['Midgame (D9)', '69,771 (77,284)', '5,688 / 19,529', '1.71M/s (40.83 ms)'],
+        ['Endgame (D12)', '9,143 (8,858)', '1,561 / 2,714', '4.50M/s (2.03 ms)'],
+        ['Aggregate', '120,065 (125,875)', '8,153 / 32,150', '1.65M/s (72.81 ms)'],
       ],
     },
     statusLimitations: [
-      'Complete native C++20 engine, Python tournament + Perft verifier, and standalone GitHub Pages Web Worker arena.',
+      'Caveat: 1.65M/s aggregate (4.50M/s endgame) are reported local C++20 binary results, not browser-reproducible; JS Web Worker throughput varies by browser/hardware and is benchmarked live in the arena.',
       'Endgames rely on depth-12 heuristic search rather than 4-to-6 piece compressed retrograde endgame tablebases.',
     ],
     caseStudyUrl: portfolioUrl('bitcheckers.html'),
