@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StackScope Case Study  -  High-Performance C0 Bytecode VM & Interactive Systems Visualizer</title>
-  <meta name="description" content="Technical deep-dive into StackScope: an ANSI C99 stack-based bytecode virtual machine delivering ~525 MIPS with 45-opcode ISA, 56-byte activation records, and setjmp/longjmp fault envelopes.">
+  <meta name="description" content="Technical deep-dive into StackScope: a portable C11 stack-based bytecode virtual machine (525-557 MIPS native offline, 55 defined opcodes, 56-byte frames, setjmp/longjmp traps) paired with a live in-browser JS C0 compiler and debugger.">
   <link rel="canonical" href="https://dhruvkithany.github.io/stackscope/">
 
   <meta property="og:title" content="StackScope Case Study  -  Dhruv Kithany">
-  <meta property="og:description" content="Pure ANSI C99 bytecode virtual machine delivering ~525 MIPS, 3.58x optimization speedup, 96.4% line coverage, and zero unhandled segmentation faults.">
+  <meta property="og:description" content="Portable C11 C0 bytecode VM (525-557 MIPS native offline, 3.58x -O0 to -O2 speedup, 96.4% c0vm.c core / 73.6% whole-project coverage, 48/48 tests) and live JS bytecode debugger.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://dhruvkithany.github.io/stackscope/">
 
@@ -66,13 +66,13 @@
 
         <div class="siris-hero-content">
           <div class="siris-meta-pill">
-            <span class="mono-label">SYSTEMS ARCHITECTURE // ANSI C99 // BYTECODE RUNTIME</span>
+            <span class="mono-label">SYSTEMS ARCHITECTURE // C11 (-std=c11) // BYTECODE RUNTIME</span>
           </div>
           <h1 class="siris-hero-title">
-            StackScope: High-Performance C0 Bytecode VM &amp; Systems Visualizer
+            StackScope: C0 Bytecode VM &amp; Live In-Browser Debugger
           </h1>
           <p class="siris-hero-subtitle">
-            A high-performance stack-based virtual machine in pure ANSI C99 delivering ~525 MIPS with complete 45-opcode JVM-style ISA coverage, 56-byte activation call frames, bounds-checked heap memory, 12 classes of <code>setjmp/longjmp</code> runtime fault traps, and an interactive time-travel execution inspector.
+            A stack-based virtual machine written in portable C11 (<code>-std=c11</code>) implementing all 55 opcodes in <code>include/c0vm.h</code> (53 active + 2 no-op tag stubs), 56-byte activation frames, bounds-checked heap arrays, and 12 trap classes via <code>setjmp/longjmp</code>. Offline native throughput reaches 525.3-556.8 MIPS (<code>-O2</code> switch, i7-12700H). The standalone browser app runs a separate live JavaScript C0 compiler and bytecode interpreter (not WebAssembly).
           </p>
           <div class="project-links" style="margin-top:var(--space-3);">
             <a href="https://dhruvkithany.github.io/StackScope/?program=factorial&step=0" target="_blank" rel="noopener noreferrer" class="btn-primary">
@@ -87,14 +87,14 @@
         <!-- 4 Key Quantified Metrics -->
         <div class="siris-stats" style="margin-top: var(--space-8);">
           <div class="stat-card">
-            <span class="stat-value">~525.3</span>
-            <span class="stat-label">MIPS Instruction Rate</span>
-            <span class="stat-sub">15,000,011 ops in 28.55ms</span>
+            <span class="stat-value">525.3</span>
+            <span class="stat-label">Native C11 MIPS (Offline)</span>
+            <span class="stat-sub">Run A: 15M ops in 28.55 ms (-O2 switch); JS VM runs separately</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">3.58x</span>
-            <span class="stat-label">Optimization Speedup</span>
-            <span class="stat-sub">+72.1% faster (-O0 to -O2)</span>
+            <span class="stat-label">-O0 to -O2 Speedup</span>
+            <span class="stat-sub">72.1% less time (+258% throughput, Run B)</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">56 B</span>
@@ -103,8 +103,8 @@
           </div>
           <div class="stat-card">
             <span class="stat-value">96.4%</span>
-            <span class="stat-label">Runtime Line Coverage</span>
-            <span class="stat-sub">48 / 48 test suites passing</span>
+            <span class="stat-label">src/c0vm.c Core Coverage</span>
+            <span class="stat-sub">73.6% whole project &middot; 48 / 48 tests passing</span>
           </div>
         </div>
       </div>
@@ -126,7 +126,7 @@
             The C0 language - a strongly-typed, memory-safe C derivative developed at Carnegie Mellon University - bridges the expressive power of systems programming with the safety guarantees of runtime bounds validation and automatic garbage collection.
           </p>
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">
-            The objective of <strong>StackScope</strong> was to construct a production-grade execution runtime from first principles in ANSI C99: a bytecode loader, an efficient fetch-decode-execute dispatch engine, structured activation call records, manual memory management with bounds checking on dynamic allocations, and deterministic trap recovery - all while maintaining an executable footprint under 100 KB and achieving over 500 million instructions per second.
+            The objective of <strong>StackScope</strong> was to construct a clean execution runtime from first principles in portable C11 (<code>-std=c11</code>): a bytecode loader, dual-mode fetch-decode-execute dispatch (<code>switch</code> default, optional <code>-DUSE_COMPUTED_GOTO</code>), structured activation records, bounds-checked dynamic heap allocations, and deterministic trap recovery in a 96.3 KB (<code>-O2</code> switch) binary.
           </p>
         </div>
       </div>
@@ -202,7 +202,7 @@ typedef struct {
 
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">
-            Evaluated on an Intel Core i7-12700H (2.30 GHz) running 64-bit Windows 11 with MinGW GCC, median of 15 runs per test:
+            Offline native C11 benchmarks recorded on an Intel Core i7-12700H (2.30 GHz), Windows 11, MinGW GCC (<code>-std=c11</code>), median of 15 runs per workload. Note: small workloads (&le;10,000 ops) finish at the ~5 ms Windows process-startup floor; only the 1M-iteration ALU loop reflects steady-state interpreter throughput.
           </p>
 
           <div class="bench-table-wrap">
@@ -219,8 +219,8 @@ typedef struct {
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Arithmetic Loop (1M iters)</strong></td>
-                  <td>ALU / Branching / Locals</td>
+                  <td><strong>Run A &middot; Arithmetic Loop (1M iters)</strong></td>
+                  <td>ALU / Branching / Locals (-O2 switch)</td>
                   <td>15,000,011</td>
                   <td>28.55 ms</td>
                   <td class="highlight">525.3 MIPS</td>
@@ -264,7 +264,7 @@ typedef struct {
 
           <h3 class="point-title" style="margin-top:var(--space-2);">Optimization Speedup: Baseline (-O0) vs. Optimized (-O2)</h3>
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.6;">
-            On compute-intensive arithmetic loops, compiler optimizations in the dispatch loop reduced execution duration from <strong>103.74 ms</strong> down to <strong>28.96 ms</strong>, representing a <strong>3.58x speedup (+72.1% faster)</strong>.
+            On compute-intensive arithmetic loops, compiler optimizations in the dispatch loop reduced execution duration from <strong>103.74 ms</strong> down to <strong>28.96 ms</strong>, representing a <strong>3.58x speedup</strong> (<strong>72.1% runtime reduction</strong>, <strong>+258% throughput</strong>, 144.6 &rarr; 518.0 MIPS, Run B).
           </p>
         </div>
       </div>
@@ -305,7 +305,7 @@ typedef struct {
                   <td>35.40 ms</td>
                   <td class="highlight">556.8 MIPS</td>
                   <td>423.7 MIPS</td>
-                  <td class="highlight">Switch +31.4% faster</td>
+                  <td class="highlight">Switch +31.4% throughput</td>
                 </tr>
                 <tr>
                   <td><strong>Collatz Table (1..20)</strong></td>
@@ -313,7 +313,7 @@ typedef struct {
                   <td>4.80 ms</td>
                   <td>1.11 MIPS</td>
                   <td class="highlight">1.16 MIPS</td>
-                  <td>Computed-Goto +4.6% faster</td>
+                  <td>Startup bounded</td>
                 </tr>
                 <tr>
                   <td><strong>Prime Sieve (&le; 50)</strong></td>
@@ -321,7 +321,7 @@ typedef struct {
                   <td>4.77 ms</td>
                   <td>652.4 KIPS</td>
                   <td class="highlight">675.7 KIPS</td>
-                  <td>Computed-Goto +3.6% faster</td>
+                  <td>Startup bounded</td>
                 </tr>
                 <tr>
                   <td><strong>Recursive Factorial (12!)</strong></td>
@@ -329,14 +329,14 @@ typedef struct {
                   <td>5.09 ms</td>
                   <td>218.1 KIPS</td>
                   <td class="highlight">222.8 KIPS</td>
-                  <td>Computed-Goto +2.2% faster</td>
+                  <td>Startup bounded</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <blockquote style="border-left: 2px solid var(--accent); padding-left: var(--space-4); font-size: var(--text-sm); color: var(--text-primary); line-height: 1.6;">
-            <strong>Architectural Insight:</strong> On x86-64 with deep branch prediction pipelines (BHT/BTB), a dense switch jump table localized in the L1 instruction cache outperforms threaded dispatch on tight loops with low instruction diversity. On irregular, branch-heavy workloads with higher instruction diversity (Collatz, primes), computed-goto's dedicated indirect jump site per opcode reduces BTB pollution and provides a 2 - 5% speedup.
+            <strong>Architectural Insight (Run C):</strong> On x86-64, the compact L1-resident <code>switch</code> jump table outperformed GCC computed-goto on the tight 1M-iteration ALU loop (<strong>556.8 MIPS</strong> vs <strong>423.7 MIPS</strong>; +31.4% throughput, 23.9% less runtime). Wall times for the smaller workloads sit at the ~4.8-5.8 ms Windows process-startup floor.
           </blockquote>
         </div>
       </div>
@@ -359,10 +359,11 @@ typedef struct {
           </p>
 
           <div class="tech-code-box">
-<pre>#define c0_abort(msg) do { \
-    c0vm_last_error = (msg); \
-    longjmp(c0vm_abort_env, 1); \
-} while(0)</pre>
+<pre>#define c0_abort(fmt, ...)                                                 \
+    do {                                                                   \
+        fprintf(stderr, "\nC0 VM runtime error: " fmt "\n", ##__VA_ARGS__);\
+        longjmp(c0vm_error_buf, 1);                                        \
+    } while (0)</pre>
           </div>
 
           <div class="point-card">
@@ -370,11 +371,11 @@ typedef struct {
             <p class="point-desc">
               1. Division by zero (<code>IDIV</code>, <code>IREM</code>)<br>
               2. Two's-complement arithmetic overflow (<code>INT_MIN / -1</code>)<br>
-              3. Array index out of bounds ($i < 0$ or $i \ge \text{count}$)<br>
-              4. Array allocation with negative length ($n < 0$)<br>
+              3. Array index out of bounds ($i<code>n &lt; 0</code> or $i \ge \text{count}$)<br>
+              4. Array allocation with negative length ($n<code>n &lt; 0</code>)<br>
               5. Null pointer dereferences on structs and arrays<br>
               6. Call stack overflow on unbounded recursion<br>
-              7. Shift count out of bounds ($k < 0$ or $k \ge 32$)<br>
+              7. Shift count out of bounds ($k<code>n &lt; 0</code> or $k \ge 32$)<br>
               8. Invalid opcode in bytecode stream<br>
               9. Truncated bytecode buffer read<br>
               10. Native function dispatch index out of bounds<br>
@@ -399,7 +400,7 @@ typedef struct {
 
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">
-            To accompany the ANSI C99 runtime, I developed an interactive web-based C0 bytecode compiler, live JavaScript VM, and time-travel debugger hosted on GitHub Pages. It compiles and executes C0 bytecode in-browser with editable inputs, breakpoints, watch expressions, step-over/into/out, deterministic symbolic heap IDs, a trace JSON importer with schema validation, and a live browser JS MIPS benchmark (measured separately from the native C99 ~525 MIPS i7-12700H results).
+            To accompany the C11 runtime, I developed an interactive web-based C0 bytecode compiler, live JavaScript VM, and time-travel debugger hosted on GitHub Pages (from the standalone <code>StackScope</code> repo). It compiles and executes C0 bytecode in-browser with editable inputs, breakpoints, watch expressions, step-over/into/out, deterministic symbolic heap IDs, a trace JSON importer with schema validation, and a live browser JS MIPS benchmark (separate from the offline native C11 525.3-556.8 MIPS i7-12700H results).
           </p>
 
           <div style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline); display:flex; align-items:center; gap:var(--space-4); flex-wrap:wrap;">
