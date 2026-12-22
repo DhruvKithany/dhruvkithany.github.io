@@ -1034,9 +1034,12 @@ export function DetailPanel() {
       break;
   }
 
+  const activeProjectDataAttr = activeObject === 'projects-table' ? (activeProjectId || PROJECTS[0].id) : undefined;
+
   return (
     <aside
       className={`detail-panel ${isWide ? 'wide' : ''} ${tourActive ? 'tour-active' : ''}`}
+      data-project={activeProjectDataAttr}
       role="dialog"
       aria-label={heading}
     >
