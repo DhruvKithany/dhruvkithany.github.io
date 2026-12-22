@@ -198,8 +198,8 @@ typedef struct {
       <p class="section-desc">Interactive C0 bytecode execution debugger (disassembly, operand stack, call frames, and heap state): <a href="https://dhruvkithany.github.io/StackScope/?program=factorial&amp;step=0" target="_blank" rel="noopener noreferrer">Open StackScope</a></p>
 
       <figure class="case-study-figure" style="margin-top: 1.5rem; width: 100%; max-width: 1120px;">
-        <img src="assets/images/stackscope_visualizer.png" alt="StackScope C0 ISA Time-Travel Bytecode Visualizer showing disassembly, operand stack, and call frames" style="width: 100%; height: auto; border: 1px solid var(--border-hairline); display: block;" loading="lazy">
-        <figcaption class="case-study-figure-caption">StackScope Execution Visualizer: disassembly, operand stack, call frames, and heap inspection.</figcaption>
+        <img src="assets/images/stackscope_visualizer.png" alt="StackScope C0 subset bytecode compiler and trace debugger showing synced source, disassembly, call frames, and operand stack" style="width: 100%; height: auto; border: 1px solid var(--border-hairline); display: block;" loading="lazy">
+        <figcaption class="case-study-figure-caption">StackScope trace debugger: source-synced PC highlighting, disassembly, nested call frames, operand stack, watch expressions, and trace metrics.</figcaption>
       </figure>
     </section>
 
@@ -407,13 +407,13 @@ typedef struct {
           <div class="sticky-rail">
             <span class="section-index">06 // TOOLING</span>
             <h2 class="section-title">Systems Visualizer</h2>
-            <p class="rail-desc">Zero-dependency client-side time-travel debugger with O(1) step latency.</p>
+            <p class="rail-desc">Zero-dependency client-side trace debugger with O(1) step latency.</p>
           </div>
         </aside>
 
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">
-            To accompany the C11 runtime, I developed an interactive web-based C0 bytecode compiler, live JavaScript VM, and time-travel debugger hosted on GitHub Pages (from the standalone <code>StackScope</code> repo). It compiles and executes C0 bytecode in-browser with editable inputs, breakpoints, watch expressions, step-over/into/out, deterministic symbolic heap IDs, a trace JSON importer with schema validation, and a live browser JS MIPS benchmark (separate from the offline native C11 525.3-556.8 MIPS i7-12700H results).
+            To accompany the C11 runtime, I developed an interactive web-based C0 subset bytecode compiler, live JavaScript VM, and trace debugger hosted on GitHub Pages (from the standalone <code>StackScope</code> repo). It compiles and executes C0 bytecode in-browser with source-synced PC highlighting, editable inputs, breakpoints, watch expressions, step-over/into/out, deterministic symbolic heap IDs, a trace JSON importer with schema validation, and a median-first live browser JS benchmark (separate from the offline native C11 525.3-556.8 MIPS i7-12700H results).
           </p>
 
           <div style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline); display:flex; align-items:center; gap:var(--space-4); flex-wrap:wrap;">
