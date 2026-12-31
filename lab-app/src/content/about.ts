@@ -90,10 +90,10 @@ export const SKILLS = {
       id: 'languages',
       name: 'Languages',
       rackLabel: 'LANGUAGES · 9',
-      items: ['Python', 'C (C99)', 'C++20', 'Rust', 'Java', 'JavaScript/TypeScript', 'SQL', 'R', 'Ruby'],
+      items: ['Python', 'C (C99/C11)', 'C++20', 'Rust', 'Java', 'JavaScript/TypeScript', 'SQL', 'R', 'Ruby'],
       tiers: {
         Python: 'Core',
-        'C (C99)': 'Core',
+        'C (C99/C11)': 'Core',
         'C++20': 'Core',
         Rust: 'Core',
         'JavaScript/TypeScript': 'Core',
@@ -104,7 +104,7 @@ export const SKILLS = {
       },
       proofs: {
         Python: { label: 'AEPO / WISCURDS', objectKey: 'research-bench', subId: 'aepo-lab' },
-        'C (C99)': { label: 'StackScope VM', objectKey: 'projects-table', subId: 'stackscope' },
+        'C (C99/C11)': { label: 'StackScope VM', objectKey: 'projects-table', subId: 'stackscope' },
         'C++20': { label: 'NanoInfer / BitCheckers', objectKey: 'projects-table', subId: 'nanoinfer' },
         Rust: { label: 'LobSim LOB', objectKey: 'projects-table', subId: 'lobsim' },
         'JavaScript/TypeScript': { label: 'WISCURDS EFA', objectKey: 'research-bench', subId: 'wiscurds' },

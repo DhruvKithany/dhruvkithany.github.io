@@ -147,7 +147,7 @@
           <div class="stat-card">
             <span class="stat-value">19.6 KB</span>
             <span class="stat-label">KV-INT8 cache / token</span>
-            <span class="stat-sub">19,584 B vs 73,728 B/tok FP32 (−55.4 MB at 1024)</span>
+            <span class="stat-sub">19,584 B vs 73,728 B/tok FP32 (−52.9 MiB / 55.4 MB at 1024)</span>
           </div>
         </div>
       </div>
@@ -164,7 +164,7 @@
         </aside>
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <p style="font-size: var(--text-md); color: var(--text-primary); line-height: 1.7;">Modern LLM runtimes abstract away the memory hierarchy and numerical tolerances that actually govern CPU decode speed. <strong>NanoInfer</strong> implements GPT-2 124M from scratch in pure C++20 with zero external tensor or tokenizer libraries.</p>
-          <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">Weights and the 50,257-token byte-level BPE vocabulary (50,000 merges) export directly from HuggingFace into flat binary blobs (<code>gpt2_fp32.bin</code>, 474.70 MB). <strong>FP32</strong> inference (not INT8) is verified bit-for-bit on token IDs and exact on 3/3 greedy 20-token rollouts, with max absolute logit diff <code>5.80e-04</code> (prose), <code>5.42e-04</code> (historical), and <code>5.26e-04</code> (Python <code>fibonacci(n)</code>).</p>
+          <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">Weights and the 50,257-token byte-level BPE vocabulary (50,000 merges) export directly from HuggingFace into flat binary blobs (<code>gpt2_fp32.bin</code>, 474.70 MB). Tokenizer IDs match HuggingFace 100% exactly (bit-for-bit on token IDs), and <strong>FP32</strong> inference (not INT8) matches 3/3 greedy 20-token rollouts with max absolute logit diff <code>5.80e-04</code> (prose), <code>5.42e-04</code> (historical), and <code>5.26e-04</code> (Python <code>fibonacci(n)</code>).</p>
         </div>
       </div>
     </section>
@@ -182,10 +182,10 @@
           <div class="tech-code-box">
 <pre>HuggingFace GPT-2 (124M) ──► export_gpt2.py ──► gpt2_fp32.bin (474.70 MB)
                                               └── gpt2_tokenizer.bin (50,257 BPE)
-Prompt ──► GPT2Tokenizer::encode() ──► prefill() [Batched Prompt Pass]
+Prompt ──► GPT2Tokenizer::encode() ──► prefill() [Sequential KV-Fill, Last-Token Logits]
                                                │
                                                ▼  Contiguous KVCache [12][12][1024][64]
-                                       decode_step() [Zero-Alloc Loop]
+                                       decode_step() [Zero-Alloc Core Loop]
                                                │  AVX2 FMA / INT8 GEMM + OpenMP
                                                ▼
                              sample_logits() (Temp/Top-K/Top-P/Min-P) ──► trace.json</pre>
@@ -232,7 +232,7 @@ Prompt ──► GPT2Tokenizer::encode() ──► prefill() [Batched Prompt Pas
               <thead><tr><th>Precision Mode</th><th>Model Footprint</th><th>KV-Cache / Token</th><th>WikiText-2 Sample PPL (N=15)</th></tr></thead>
               <tbody>
                 <tr><td><strong>FP32 Baseline</strong></td><td>474.70 MB</td><td>73,728 B</td><td>106.482</td></tr>
-                <tr><td><strong>INT8 Per-Channel Weights</strong></td><td>232.02 MB</td><td>73,728 B</td><td>156.781 (+50.299)</td></tr>
+                <tr><td><strong>INT8 Per-Channel Weights (per-tensor act)</strong></td><td>232.02 MB</td><td>73,728 B</td><td>156.781 (+50.299)</td></tr>
                 <tr><td><strong>INT8 Weights + KV-INT8</strong></td><td>232.02 MB</td><td>19,584 B</td><td>147.019 (+40.538)</td></tr>
               </tbody>
             </table>
@@ -254,7 +254,7 @@ Prompt ──► GPT2Tokenizer::encode() ──► prefill() [Batched Prompt Pas
         <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
           <figure class="case-study-figure">
             <img src="assets/images/nanoinfer_preview.png" alt="NanoInfer recorded GPT-2 124M token stream with entropy heat underlines and probability spectrum" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
-            <figcaption class="case-study-figure-caption">NanoInfer recorded-trace signal instrument: serif token stream with per-token entropy heat underlines, amber active sampled token, horizontal probability spectrum, and dual-axis entropy chart (11 recorded runs from <code>nanoinfer.exe --json-trace</code>).</figcaption>
+            <figcaption class="case-study-figure-caption">NanoInfer recorded-trace signal instrument: serif token stream with per-token entropy heat underlines, amber active sampled token, horizontal probability spectrum, and two stacked entropy/signal charts sharing the X axis (cropped above curves; 10 v2 + 1 legacy v1 = 11 recorded runs from <code>build/nanoinfer.exe --json-trace</code>).</figcaption>
           </figure>
         </div>
       </div>

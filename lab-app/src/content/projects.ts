@@ -42,13 +42,13 @@ export const PROJECTS: Project[] = [
       { value: '20/20', label: 'Compliance verification', context: 'Permission-boundary audit pass' },
     ],
     benchmarkTable: {
-      caption: '165+ cases across 5 CSV suites vs manual & platform baselines (4,000+ staff rollout)',
+      caption: '165+ cases across 5 CSV suites vs manual & platform baselines (~4,000 employees rollout)',
       columns: ['Suite / Scope', 'Sample', 'Baseline', 'Measured Result'],
       rows: [
         ['Master ARB (Suite 1)', '100 cases', 'Manual SME lookup', '6/6 domains verified'],
         ['Compliance PoC (Suite 2)', '20 cases', 'Ad-hoc review', '20/20 (100% pass)'],
         ['Access, Refusal & Grounding (Suites 3–5)', '45+ cases', 'Shared-service RAG', '0 permission leaks (165+ total)'],
-        ['Prod Deployment Scope', '4,000+ staff', 'Preview canvas (dups)', '0 prod duplicates across 6 libraries'],
+        ['Prod Deployment Scope', '~4,000 employees', 'Preview canvas (dups)', '0 prod duplicates across 6 libraries'],
       ],
     },
     statusLimitations: [
@@ -62,24 +62,24 @@ export const PROJECTS: Project[] = [
   {
     id: 'stackscope',
     name: 'StackScope: C0 VM & Visualizer',
-    eyebrow: 'PROJECT 02 — C99 BYTECODE VM',
+    eyebrow: 'PROJECT 02 — C11 BYTECODE VM',
     metaLine: '2026 · Complete · GitHub + live visualizer',
-    lede: '~525.3 MIPS, 45 opcodes, 96.4% coverage, 48/48 tests.',
+    lede: '525.3 MIPS native (-O2 switch), 55 opcodes, 91.6% core coverage, 48/48 tests.',
     paragraph:
-      'Stack-based C0 bytecode virtual machine in ANSI C99 implementing 45 opcodes, 56-byte activation call frames, bounds-checked heap arrays, and setjmp/longjmp traps paired with a time-travel visualizer.',
+      'Stack-based C0 bytecode virtual machine in C11 (-std=c11) implementing 55 opcodes (53 active + 2 no-op tag stubs), 56-byte activation call frames, bounds-checked heap arrays, and setjmp/longjmp traps paired with a time-travel visualizer.',
     questionContext:
-      'Execute CMU C0 bytecode natively in pure ANSI C99 (< 100 KB binary) above 500 MIPS with deterministic bounds-checked fault trapping and a step-reversible browser execution inspector.',
+      'Execute CMU C0 bytecode natively in portable C11 (-std=c11, < 100 KB binary) above 500 MIPS with deterministic bounds-checked fault trapping and a step-reversible browser execution inspector.',
     figure: {
       src: './figures/stackscope_visualizer.png',
-      caption: 'FIG. 1 — Light instrument C0 bytecode VM debugger showing disassembly, operand stack, and call stack',
+      caption: 'FIG. 1 — Light instrument C0 bytecode VM debugger showing source-synced PC, disassembly, call stack, operand stack, and trace metrics',
       alt: 'StackScope C0 VM visualizer',
     },
     asciiDiagram:
-      'typedef struct { c0_type type; union { int32_t i; void *p; } val; } c0_value; /* 16 B */\ntypedef struct frame_s { uint8_t *P; size_t pc; c0_value *V,*S; size_t sp,num_vars,code_len; } frame; /* 56 B */\n#define c0_abort(msg) do { c0vm_last_error=(msg); longjmp(c0vm_abort_env,1); } while(0)',
+      'typedef struct c0_value { c0_val_kind kind; union { int32_t i; void *p; } payload; } c0_value; /* 16 B */\nstruct frame { uint16_t fn_id; uint8_t *P; uint16_t pc; c0_value *V; uint16_t num_vars; c0_value *S; int32_t sp, s_size; }; /* 56 B */\n#define c0_abort(...) do { fprintf(stderr, ...); longjmp(c0vm_error_buf, 1); } while (0)',
     methodRows: [
       {
         label: 'ISA & Frames',
-        value: '45 JVM-style opcodes; 56 B call frames (1,000 nested frames occupy ~56 KB).',
+        value: '55 opcodes (53 active + 2 no-op tag stubs); 56 B call frames (38 B payload + 18 B padding).',
       },
       {
         label: 'Dispatch Engine',
@@ -91,20 +91,21 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'Verification',
-        value: '96.4% VM runtime line coverage across 48/48 automated compiler/VM suites.',
+        value: '91.6% src/c0vm.c core line coverage (488/533; 72.6% whole project) across 48/48 tests.',
       },
     ],
     stats: [
-      { value: '~525.3 MIPS', label: 'Interpreter throughput', context: '15M ops in 28.55 ms (-O2)' },
-      { value: '45', label: 'Bytecode opcodes', context: 'Calls, locals, bounds-checked heap' },
-      { value: '96.4%', label: 'Line coverage', context: '48/48 automated suites passing' },
-      { value: '3.58x', label: 'O0 -> O2 speedup', context: '-72.1% runtime (-O2 vs -O0)' },
+      { value: '525.3 MIPS', label: 'Interpreter throughput', context: '15M ops in 28.55 ms (-O2, Run A)' },
+      { value: '55', label: 'Bytecode opcodes', context: '53 active + 2 no-op tag stubs' },
+      { value: '91.6%', label: 'Core line coverage', context: '72.6% whole project · 48/48 tests' },
+      { value: '3.58x', label: 'O0 -> O2 speedup', context: '144.6 -> 518.0 MIPS (-72.1% time, Run B)' },
     ],
     benchmarkTable: {
-      caption: 'MinGW GCC i7-12700H median of 15 runs (Baseline = Switch / -O0)',
+      caption: 'MinGW GCC i7-12700H median of 15 runs (Run A -O2 baseline & Run B -O0 vs -O2 separate)',
       columns: ['Workload', 'Cycles', 'Baseline', 'Measured'],
       rows: [
-        ['1M ALU Loop', '15,000,011', '146.7 MIPS (-O0)', '525.3 MIPS (-O2)'],
+        ['1M ALU Loop (Run A)', '15,000,011', '— (-O2 switch)', '525.3 MIPS (28.55 ms)'],
+        ['1M ALU Loop (Run B)', '15,000,011', '144.6 MIPS (-O0, 103.74 ms)', '518.0 MIPS (-O2, 28.96 ms, 3.58x)'],
         ['Switch vs Goto Loop', '15,000,011', '423.7 MIPS (Goto)', '556.8 MIPS (Switch)'],
         ['Collatz (1..20)', '5,578', '1.11 MIPS (Switch)', '1.16 MIPS (Goto)'],
         ['Prime Sieve <=50', '3,223', '652.4 KIPS (Switch)', '675.7 KIPS (Goto)'],
@@ -112,13 +113,13 @@ export const PROJECTS: Project[] = [
       ],
     },
     statusLimitations: [
-      'Complete ANSI C99 VM & live in-browser JS C0 compiler/bytecode interpreter (not WebAssembly) published online.',
-      'Browser mode executes .bc0 bytecode in JavaScript with deterministic symbolic heap IDs (heap#N) and live browser MIPS benchmark; native C99 ~525 MIPS benchmarks run separately on i7-12700H via MinGW GCC.',
+      'Complete C11 (-std=c11) VM & live in-browser JS C0 compiler/bytecode interpreter (not WebAssembly) published online.',
+      'Browser mode executes .bc0 bytecode in JavaScript with deterministic symbolic heap IDs (heap#N) and live browser MIPS benchmark; native C11 525.3–556.8 MIPS benchmarks run separately on i7-12700H via MinGW GCC.',
     ],
     caseStudyUrl: portfolioUrl('stackscope.html'),
     githubUrl: 'https://github.com/DhruvKithany/StackScope',
     demoUrl: 'https://dhruvkithany.github.io/StackScope/?program=factorial&step=0',
-    placardMetric: '~525 MIPS · 45 opcodes',
+    placardMetric: '525.3 MIPS · 55 opcodes',
     prototype: 'stackscope',
   },
   {
@@ -126,9 +127,9 @@ export const PROJECTS: Project[] = [
     name: 'MindMesh: EEG Emotion Decoding',
     eyebrow: 'PROJECT 03 — EEG GEOMETRIC ML',
     metaLine: '2026 · Complete · GitHub',
-    lede: '27 emotions, 88 subjects, 11,000+ trials, 30.83% Top-1 (8.3x chance), 79.83% Top-5.',
+    lede: '27 emotions, 88 subjects, 11,235 EEG segments (2,331 recordings), 30.83% Top-1 (8.3x chance), 79.83% Top-5.',
     paragraph:
-      'End-to-end scalp EEG signal processing, manifold geometry, and subject-disjoint decoding pipeline across 88 subjects, 14 channels @ 128 Hz, and 27 fine-grained emotion categories.',
+      'End-to-end scalp EEG signal processing, manifold geometry, and subject-disjoint decoding pipeline across 88 subjects, 14 channels @ 256 Hz, and 27 fine-grained emotion categories.',
     questionContext:
       'Determine whether multi-channel human EEG manifolds preserve continuous 27-category affective topology across completely unseen subjects without trial-level subject leakage.',
     figure: {
@@ -141,7 +142,7 @@ export const PROJECTS: Project[] = [
     methodRows: [
       {
         label: 'Feature Vector',
-        value: '462 dims (14 electrodes x 33 features: Welch PSD, entropy, Hjorth, AF4-AF3 asymmetry).',
+        value: '462 pre-extracted dims (14 × 33): raw band powers (bpd..bpg + rba), entropies (sh/re/le/te), Hjorth (ha/hm/hc), AR(1–4), derivatives & stats.',
       },
       {
         label: 'Leakage Control',
@@ -160,13 +161,13 @@ export const PROJECTS: Project[] = [
       { value: '30.83%', label: 'Top-1 accuracy (27-cls)', context: '8.3x vs 3.70% random baseline' },
       { value: '79.83%', label: 'Top-5 accuracy (27-cls)', context: 'vs 18.52% random chance' },
       { value: 'p = 0.0077', label: 'RSA neural match', context: 'r = 0.1420 vs circumplex' },
-      { value: 'd ~ 13.4', label: 'Intrinsic dimension', context: '14 channels hold 95% var' },
+      { value: 'd ~ 13.4', label: 'Intrinsic dimension', context: '14 PCs hold 95% var (outlier-sensitive)' },
     ],
     benchmarkTable: {
       caption: 'Unseen-subject decoding vs 3.70% / 18.52% random baseline (14 holdout subjects)',
       columns: ['Model', 'Top-1 Acc', 'Top-5 Acc', 'Chance Base', 'Macro F1'],
       rows: [
-        ['Random Forest (150t)', '30.83%', '79.83%', '3.70% (8.3x)', '0.3028'],
+        ['Random Forest (100t)', '30.83%', '79.83%', '3.70% (8.3x)', '0.3028'],
         ['Deep MLP Net', '27.92%', '80.28%', '3.70% (7.5x)', '0.2740'],
         ['Extra Trees', '26.04%', '74.36%', '3.70% (7.0x)', '0.2520'],
         ['Logistic Reg (L2)', '12.25%', '47.98%', '3.70% (3.3x)', '0.1043'],
@@ -187,9 +188,9 @@ export const PROJECTS: Project[] = [
     name: 'Lumina: Vision Coaching HUD',
     eyebrow: 'PROJECT 04 — REAL-TIME VISION HUD',
     metaLine: '2025 · Complete · GitHub (desktop + HUD)',
-    lede: '468 facial + 33 skeletal landmarks, 30 FPS (<15 ms capture), 16 ms PyQt6 HUD, >2.5 s VAD Groq probes.',
+    lede: '468 facial + 33 skeletal landmarks, 15 FPS config (640×480), 100 ms HUD poll / 16 ms anim, 4.0 s VAD Groq probes.',
     paragraph:
-      'Real-time affective computing layer turning standard laptop webcams into a transparent frameless PyQt6 presenter HUD with gaze tracking, wrist fidget entropy, and sub-500ms Groq stall probes.',
+      'Real-time affective computing layer turning standard laptop webcams into a transparent frameless PyQt6 presenter HUD with gaze tracking, wrist fidget entropy, and streaming Groq stall probes.',
     questionContext:
       'Eliminate presenter eye-contact breaks, wrist fidgeting, and cognitive stalls using standard webcams without intrusive body sensors or delayed post-hoc video analytics.',
     figure: {
@@ -198,19 +199,19 @@ export const PROJECTS: Project[] = [
       alt: 'Lumina 3D facial landmark mesh and telemetry HUD',
     },
     asciiDiagram:
-      'Webcam Capture -> MediaPipe (468 Face + 33 Pose) -> TelemetryState.snapshot() -> 16ms PyQt6 HUD\nAudio Mic -> WebRTC VAD (20ms) -> >2.5s Silence -> Groq Llama (<500ms) -> HUD Prompt Card',
+      'Webcam Capture (15 FPS) -> MediaPipe (468 Face + 33 Pose) -> TelemetryState.snapshot() -> 100 ms HUD poll\nAudio Mic -> WebRTC VAD (30 ms) -> 4.0 s Silence -> Groq Llama (target <500 ms) -> HUD Prompt Card',
     methodRows: [
       {
         label: 'Lock-Free State',
-        value: 'HUD acts as immutable consumer polling TelemetryState.snapshot() every 16ms.',
+        value: 'HUD polls TelemetryState.snapshot() at 100 ms (config.yaml) with 16 ms QTimer widget anims.',
       },
       {
         label: 'CV Telemetry',
-        value: '468 3D FaceMesh PnP gaze + iris ratio alongside 30-frame Pose wrist variance.',
+        value: '468 3D FaceMesh PnP gaze + iris ratio alongside 30-frame Pose wrist variance (~2.0 s @ 15 FPS).',
       },
       {
         label: 'VAD Stall Engine',
-        value: '20ms WebRTC VAD frames trigger <500ms Groq Llama follow-up cues after >2.5s pause.',
+        value: '30 ms WebRTC VAD frames (16 kHz, 960 B) trigger Groq Llama cues after 4.0 s silence (unbenchmarked target).',
       },
       {
         label: 'Mission Control',
@@ -219,18 +220,18 @@ export const PROJECTS: Project[] = [
     ],
     stats: [
       { value: '468 + 33', label: 'Tracking landmarks', context: 'FaceMesh gaze + skeletal pose' },
-      { value: '16 ms', label: 'PyQt6 HUD tick', context: '60 Hz frameless RGBA overlay' },
-      { value: '> 2.5 s', label: 'VAD stall trigger', context: '20 ms WebRTC audio frames' },
-      { value: '< 500 ms', label: 'Groq probe latency', context: 'Live slide-aware prompt cues' },
+      { value: '100 ms', label: 'HUD poll / 16 ms anim', context: 'config.yaml poll + QTimer widgets' },
+      { value: '4.0 s', label: 'VAD stall trigger', context: '30 ms WebRTC audio frames' },
+      { value: '< 500 ms', label: 'Groq streaming target', context: 'Unbenchmarked live prompt cues' },
     ],
     benchmarkTable: {
       caption: 'Decoupled pipeline budgets vs post-hoc presentation review baseline',
       columns: ['Stage', 'Budget / Rate', 'Baseline', 'Implementation'],
       rows: [
-        ['PyQt6 Overlay Tick', '16 ms (60 Hz)', 'Static slide notes', 'QTimer + snapshot()'],
-        ['MediaPipe Capture', '30 FPS (<15 ms)', 'External wearables', '468 face + 33 pose'],
-        ['Audio VAD Probe', '20 ms -> >2.5 s', 'Post-talk recording', 'WebRTC VAD buffer'],
-        ['Groq Follow-up', '< 500 ms stream', 'Manual Q&A prep', 'pdfplumber context'],
+        ['PyQt6 Overlay', '100 ms poll / 16 ms anim', 'Static slide notes', 'QTimer + snapshot()'],
+        ['MediaPipe Capture', '15 FPS (640×480)', 'External wearables', '468 face + 33 pose'],
+        ['Audio VAD Probe', '30 ms -> 4.0 s', 'Post-talk recording', 'WebRTC VAD buffer'],
+        ['Groq Follow-up', '< 500 ms target', 'Manual Q&A prep', 'pdfplumber (unbenchmarked)'],
       ],
     },
     statusLimitations: [
@@ -239,14 +240,14 @@ export const PROJECTS: Project[] = [
     ],
     caseStudyUrl: portfolioUrl('lumina.html'),
     githubUrl: 'https://github.com/DhruvKithany/Lumina-Presenter',
-    placardMetric: '468 landmarks · 30 FPS',
+    placardMetric: '468 landmarks · 15 FPS',
     prototype: 'lumina',
   },
   {
     id: 'lobsim',
     name: 'LobSim: Rust Limit Order Book',
     eyebrow: 'PROJECT 05 — RUST LOB · IN DEV',
-    metaLine: 'Jul 2026 – Present · In development · Live 119.6 KB WASM Worker demo',
+    metaLine: 'Dec 2026 – Present · In development · Live 119.6 KB WASM Worker demo',
     lede: '6.90M msgs/s native (Dec 20; +16.1% vs 5.94M BTreeMap ref), p50 100ns / p99 200ns tail, 0 heap allocs, 119.6 KB WASM.',
     paragraph:
       'Zero-allocation Rust limit order book matching engine (#![forbid(unsafe_code)], 56 B/node arena + u64 bitmap + intrusive FIFO) compiled identically to native x86_64 and a 119.6 KB WebAssembly Worker.',
@@ -262,7 +263,7 @@ export const PROJECTS: Project[] = [
     methodRows: [
       {
         label: 'Arena & Bitmap',
-        value: 'Preallocated 56 B/node slab + hierarchical u64 tick bitmap; 0 matching heap allocs.',
+        value: 'Preallocated 56 B/node slab + flat multi-word u64 occupancy bitmap; 0 matching heap allocs.',
       },
       {
         label: 'Differential Oracle',
@@ -289,7 +290,7 @@ export const PROJECTS: Project[] = [
       rows: [
         ['Arena + Bitmap (Dec 20)', '6,896,001/s', '5,942,142 (BTree)', 'p50 100ns · p99 200ns · max 9.6us'],
         ['Earlier M2 Run (Dec 1)', '10,625,329/s', '10,177,953 (BTree)', 'p50 100ns · p99 200ns · max 6.0us'],
-        ['WASM Web Worker', 'Live 3×500K bench', 'Native C-ABI parity', '119.6 KB (122,514 B)'],
+        ['WASM Web Worker', 'Live 3×500K bench', 'Shared Rust OrderBook core', '119.6 KB (122,514 B)'],
         ['Avellaneda-Stoikov', '+411.68 PnL', '-197.01 (TWAP base)', 'Sharpe 2.949 [0.91, 5.32]'],
         ['OFI Momentum', '-1,125.87 PnL', '-197.01 (TWAP base)', 'Sharpe -1.414 [-3.86, -0.39]'],
       ],
@@ -318,7 +319,7 @@ export const PROJECTS: Project[] = [
       'Remove Python and ML framework abstractions to measure exact Transformer cache layouts, AVX2 SIMD dot-product scaling, and per-tensor INT8 perplexity degradation on CPU.',
     figure: {
       src: './figures/nanoinfer_preview.png',
-      caption: 'FIG. 1 — Recorded-trace signal instrument: serif token stream with entropy heat underlines, probability spectrum, and reconciled CPU benchmarks',
+      caption: 'FIG. 1 — Recorded-trace signal instrument: serif token stream with entropy heat underlines and probability spectrum (cropped above entropy curves)',
       alt: 'NanoInfer recorded GPT-2 124M token heat stream and probability spectrum',
     },
     asciiDiagram:
@@ -330,7 +331,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'AVX2 + OpenMP',
-        value: 'Hand-rolled AVX2 FMA kernels + OpenMP accelerate decode from 11.88 to 62.09 tok/s.',
+        value: 'AVX2 FMA + OpenMP FP32 (33.48 tok/s) plus integer AVX2 INT8 GEMM + KV-INT8 reach 62.09 tok/s.',
       },
       {
         label: 'Exact Parity (FP32)',
@@ -338,7 +339,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'PPL Honesty',
-        value: 'WikiText-2 sample PPL rises 106.482 -> 156.781 (per-channel) / 147.019 (KV-INT8).',
+        value: 'WikiText-2 sample PPL rises 106.482 -> 156.781 (per-channel wts, per-tensor act) / 147.019 (KV-INT8).',
       },
     ],
     stats: [
@@ -385,11 +386,11 @@ export const PROJECTS: Project[] = [
       alt: 'BitCheckers walnut, slate, bone, and vermilion 8x8 checkers board',
     },
     asciiDiagram:
-      'struct BoardState { uint32_t bp, rp, kings; uint64_t hash; }; // 32 playable dark sq\n// Eval: deterministic handcrafted (no ML) · Shared SplitMix64 Zobrist + key16 in C++ & JS',
+      'struct Board { uint32_t bp, rp, kings; int side; uint64_t hash; }; // 24 B (32 playable dark sq)\n// Eval: deterministic handcrafted (no ML) · Shared SplitMix64 Zobrist + key16 in C++ & JS',
     methodRows: [
       {
         label: '32-Sq Bitmasks',
-        value: 'All piece/king sets packed into three uint32_t words fitting L1 instruction & data cache.',
+        value: 'All piece/king sets packed into three uint32_t words fitting comfortably in L1 data cache.',
       },
       {
         label: 'PVS vs Alpha-Beta',
@@ -401,7 +402,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'Move Ordering',
-        value: 'TT best move -> recursive tournament multi-jumps -> killer moves -> history heuristic.',
+        value: 'TT best move -> recursive tournament multi-jumps -> promotions (+2M) -> killers -> history.',
       },
     ],
     stats: [
@@ -428,7 +429,7 @@ export const PROJECTS: Project[] = [
     githubUrl: 'https://github.com/DhruvKithany/BitCheckers',
     demoUrl: 'https://dhruvkithany.github.io/BitCheckers/',
     demoLabel: 'Open live bitboard arena',
-    placardMetric: '1.65M nodes/sec',
+    placardMetric: '1.65M/s native',
     prototype: 'bitcheckers',
   },
   {
@@ -436,14 +437,14 @@ export const PROJECTS: Project[] = [
     name: 'Pre-Snap Defensive Predictor',
     eyebrow: 'PROJECT 08 — YOLOV8N · IN DEV',
     metaLine: '2026 · In development · Case study (private repository)',
-    lede: '16,124 plays, 80.90% man/zone vs 69.75% base, 8.525 yd homography error honesty.',
+    lede: '15,959 modeled (16,124 raw), 80.05% man/zone vs 69.75% base, 8.525 yd homography error honesty.',
     paragraph:
-      'End-to-end computer vision (YOLOv8n + FieldKeypointNet homography) and LightGBM pre-snap coverage pipeline on 16,124 Big Data Bowl plays quantifying spatial signal vs real broadcast vision error.',
+      'End-to-end computer vision (YOLOv8n + FieldKeypointNet homography) and LightGBM pre-snap coverage pipeline on 15,959 modeled Big Data Bowl plays (16,124 raw; 165 kneels dropped) quantifying spatial signal vs real broadcast vision error.',
     questionContext:
       'Isolate pre-snap spatial formation value from game-situation priors across strict gameId-disjoint splits, and honestly measure accuracy collapse when substituting true tracking with broadcast vision.',
     figure: {
       src: './figures/defensive_predictor.png',
-      caption: 'FIG. 1 — Pre-snap predictor UI showing projected field geometry, coverage odds & EPA',
+      caption: 'FIG. 1 — Pre-snap predictor UI (Detection overlay & sliders; top crop, omits odds/EPA)',
       alt: 'Pre-snap defensive coverage predictor interface',
     },
     asciiDiagram:
@@ -451,24 +452,24 @@ export const PROJECTS: Project[] = [
     methodRows: [
       {
         label: 'Game-Level Splits',
-        value: 'Strict gameId 70/15/15 across 136 games (16,124 plays); train-only EB shrinkage (m=30).',
+        value: 'Strict gameId 70/15/15 across 136 games (15,959 modeled, 165 kneels dropped); EB shrinkage (m=30).',
       },
       {
         label: 'Noise/Dropout Aug',
-        value: 'Gaussian jitter + far dropout cuts noisy LogLoss 4.8561 -> 0.7075 at 80.90% clean acc.',
+        value: 'Gaussian jitter + far/LOS dropout cuts Run Front noisy LL 9.2983 -> 0.8765 at 80.05% clean Man/Zone.',
       },
       {
         label: 'Detection Setup',
-        value: 'YOLOv8n Set A achieves 0.9624 mAP@0.5 (0.6902 mAP@0.5:0.95) on unoccluded frames.',
+        value: 'YOLOv8n Set A achieves 0.9624 mAP@0.5 (0.6902 mAP@0.5:0.95) on synthetic rendered frames.',
       },
       {
         label: 'Vision Gap Honesty',
-        value: 'Direct Phase-3 broadcast coords drop Man/Zone 71.43% -> 47.62% on 21 test dropbacks.',
+        value: 'Direct Phase-3 broadcast coords drop Man/Zone 71.43% -> 47.62% on 21 test dropbacks (pre-41bbfca P2).',
       },
     ],
     stats: [
-      { value: '80.90%', label: 'Man / zone accuracy', context: 'Up from 73.79% P1 · 69.75% base' },
-      { value: '51.69%', label: '7-class coverage', context: 'Up from 39.18% P1 · 32.92% base' },
+      { value: '80.05%', label: 'Man / zone accuracy', context: 'Up from 73.86% P1 · 69.75% base' },
+      { value: '50.78%', label: '7-class coverage', context: 'Up from 38.53% P1 · 32.92% base' },
       { value: '0.9624', label: 'YOLOv8n mAP@0.5', context: '0.6902 mAP@0.5:0.95 on Set A' },
       { value: '8.525 yd', label: 'Mean homography err', context: '19.471 yd p90 · P3 drop to 47.6%' },
     ],
@@ -476,20 +477,20 @@ export const PROJECTS: Project[] = [
       caption: 'Held-out 15% test games (N=2,532 all plays / 1,534 dropbacks) vs Majority Baseline',
       columns: ['Target Task', 'P1 Sit', 'P2 Spatial', 'Baseline / LogLoss'],
       rows: [
-        ['Man / Zone (3-cls)', '73.79%', '80.90%', '69.75% · LL 0.4708'],
-        ['Coverage (7-cls)', '39.18%', '51.69%', '32.92% · LL 1.2525'],
-        ['Blitz (5+ rush)', '72.49%', '77.77%', '72.69% · LL 0.4630'],
-        ['Def Shell (3-cls)', '—', '72.10%', '53.91% · LL 0.6059'],
-        ['Run vs Pass', '77.05%', '—', '60.58% · LL 0.4809'],
+        ['Man / Zone (3-cls)', '73.86%', '80.05%', '69.75% · LL 0.4817'],
+        ['Coverage (7-cls)', '38.53%', '50.78%', '32.92% · LL 1.2619'],
+        ['Blitz (5+ rush)', '72.69%', '76.99%', '72.69% · LL 0.4764'],
+        ['Def Shell (3-cls)', '—', '70.93%', '53.91% · LL 0.6028'],
+        ['Run vs Pass', '76.74%', '—', '60.58% · LL 0.4770'],
       ],
     },
     statusLimitations: [
-      'In active development: true tracking tabular models hit 80.90% Man/Zone; live broadcast camera remains the bottleneck.',
+      'In active development: true tracking tabular models hit 80.05% Man/Zone; live broadcast camera remains the bottleneck.',
       'HTTP 403 blocks on external broadcast helmet datasets left crowded line detection on Set A at 2/38 plays, with 8.525 yd mean FieldKeypointNet homography error.',
     ],
     caseStudyUrl: portfolioUrl('defensivepredictor.html'),
     inDevelopment: true,
-    placardMetric: '80.90% man/zone',
+    placardMetric: '80.05% man/zone',
     prototype: 'defensive-predictor',
   },
 ];

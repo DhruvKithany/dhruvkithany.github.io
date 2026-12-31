@@ -8,13 +8,13 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
     heading: 'Computer Science',
     paragraphs: [
       'B.S. Computer Science at UW–Madison focused on bytecode VMs, SIMD transformer inference, parallel search engines, and identity-scoped RAG pipelines.',
-      'Key systems: StackScope (ANSI C99 VM), NanoInfer (C++20 AVX2 GPT-2 124M engine), LobSim (Rust matching engine), and SIRIS.',
+      'Key systems: StackScope (C11 VM), NanoInfer (C++20 AVX2 GPT-2 124M engine), LobSim (Rust matching engine), and SIRIS.',
     ],
     stats: [
-      { value: '~525 MIPS', label: 'StackScope C0 VM', context: '45 opcodes, ANSI C99 runtime' },
-      { value: '62.1 tok/s', label: 'NanoInfer GPT-2 124M', context: '5.23x vs scalar, INT8 AVX2 FMA' },
-      { value: '6.90M/s', label: 'LobSim limit order book', context: 'Rust native msgs/sec, 114 KB WASM' },
-      { value: '1.65M/s', label: 'BitCheckers PVS engine', context: '32-bit bitboards, 1M-entry TT' },
+      { value: '525.3 MIPS', label: 'StackScope C0 VM', context: '55 opcodes, C11 (-std=c11) runtime' },
+      { value: '62.09 tok/s', label: 'NanoInfer GPT-2 124M', context: '5.23x vs scalar, INT8 + KV-INT8 AVX2/OMP' },
+      { value: '6.90M/s', label: 'LobSim limit order book', context: 'Rust native msgs/sec, 119.6 KB WASM' },
+      { value: '1.65M/s', label: 'BitCheckers PVS engine', context: 'Reported native C++20 · 1M TT' },
     ],
     courseLedger: [
       {

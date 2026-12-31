@@ -86,24 +86,24 @@
         <!-- 4 Key Quantified Metrics -->
         <div class="siris-stats" style="margin-top: var(--space-8);">
           <div class="stat-card">
-            <span class="stat-value">Real-time</span>
-            <span class="stat-label">Transparent HUD Rendering</span>
-            <span class="stat-sub">16ms QTimer smooth tick</span>
+            <span class="stat-value">100 ms</span>
+            <span class="stat-label">HUD Poll / 16 ms Anim</span>
+            <span class="stat-sub">config.yaml poll + QTimer widgets</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">468 + 33</span>
             <span class="stat-label">Landmark Tracking Points</span>
-            <span class="stat-sub">3D face mesh + skeletal joints</span>
+            <span class="stat-sub">3D face mesh + skeletal joints (15 FPS)</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">&gt;2.5s</span>
+            <span class="stat-value">4.0 s</span>
             <span class="stat-label">VAD Silence Stall Trigger</span>
-            <span class="stat-sub">Automated cognitive pause detection</span>
+            <span class="stat-sub">30 ms WebRTC VAD audio frames</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">&lt;500ms</span>
-            <span class="stat-label">Groq AI Probe Latency</span>
-            <span class="stat-sub">Real-time coaching prompt synthesis</span>
+            <span class="stat-value">&lt;500 ms</span>
+            <span class="stat-label">Groq Streaming Target</span>
+            <span class="stat-sub">Unbenchmarked live prompt synthesis</span>
           </div>
         </div>
       </div>
@@ -167,7 +167,7 @@
             <div class="point-card">
               <span class="point-title">Single Source of Truth (`state.py`)</span>
               <p class="point-desc">
-                The HUD overlay UI operates strictly as an immutable consumer. It reads from <code>TelemetryState.snapshot()</code> via a 16ms <code>QTimer</code> tick and never writes back to the vision or audio pipelines, eliminating race conditions.
+                The HUD overlay UI operates strictly as an immutable consumer. It polls <code>TelemetryState.snapshot()</code> every 100 ms (<code>hud.update_interval_ms</code> in <code>config.yaml</code>) while animating <code>StabilityGauge</code>/<code>GazeTracker</code> on a 16 ms <code>QTimer</code>, eliminating race conditions.
               </p>
             </div>
             <div class="point-card">
@@ -237,7 +237,7 @@
           <div class="point-card">
             <span class="point-title">Temporal Variance Fidget Detection (`fidget_detector.py`)</span>
             <p class="point-desc">
-              Computes 3D coordinates for left wrist (index 15) and right wrist (index 16) from MediaPipe Pose. Coordinates are pushed into a 30-frame circular buffer (~1.0s at 30 FPS) with a 5-frame moving average smoothing buffer. Positional variance is calculated across the sliding window:
+              Computes 3D coordinates for left wrist (index 15) and right wrist (index 16) from MediaPipe Pose. Coordinates are pushed into a 30-frame circular buffer (~2.0s at the 15 FPS 640&times;480 config) with a 5-frame moving average smoothing buffer. Positional variance is calculated across the sliding window:
             </p>
           </div>
 
@@ -271,14 +271,14 @@ is_fidgeting = (var_left > threshold) or (var_right > threshold)</pre>
 
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">
-            The audio subsystem buffers live microphone frames into WebRTC Voice Activity Detection (VAD). When verbal activity transitions into sustained silence exceeding the calibrated stall threshold (&gt;2.5s), Lumina activates its real-time probe engine:
+            The audio subsystem buffers live microphone frames into WebRTC Voice Activity Detection (VAD). When verbal activity transitions into sustained silence exceeding the calibrated stall threshold (4.0 s in <code>config.yaml</code>), Lumina activates its real-time probe engine:
           </p>
 
           <div class="tech-code-box">
-<pre>- WebRTC VAD: Classifies 20ms audio frames into speech vs. silence.
-- Stall Detection: Accumulates contiguous non-speech frames; triggers stall event at 2.5s.
+<pre>- WebRTC VAD: Classifies 30ms audio frames (16 kHz, 960 B) into speech vs. silence.
+- Stall Detection: Accumulates contiguous non-speech frames; triggers stall event at 4.0s.
 - Groq Llama Streaming: Asynchronously transmits presentation script context and recent speech to Groq.
-- Sub-500ms Latency: Synthesizes live audience-style follow-up questions or transition cues.
+- Streaming Target (&lt;500ms, unbenchmarked): Synthesizes live audience-style follow-up questions or transition cues.
 - Real-Time Script Tracking: Uses pdfplumber to parse slide notes and highlight progress.</pre>
           </div>
         </div>

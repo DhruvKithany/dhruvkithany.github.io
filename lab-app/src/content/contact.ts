@@ -50,13 +50,13 @@ Federated Hermes — Shadow Software Developer (May 2023 – Aug 2025)
 
 PROJECTS
 • SIRIS: Multi-Agent RAG Assistant (6 specialist agents, 20/20 compliance, 165+ eval cases)
-• StackScope: C0 Bytecode VM & Visualizer (~525.3 MIPS, 45 opcodes, 96.4% coverage, 48/48 tests)
-• MindMesh: EEG Emotion Decoding (27 emotions, 88 subjects, 11,000+ trials, 30.83% Top-1)
-• Lumina: Vision Coaching HUD (468 facial + 33 skeletal landmarks, 30 FPS, <16ms)
-• LobSim: Rust Limit Order Book (6.90M msgs/s native Dec 20, p50 100ns / p99 200ns, 114 KB WASM)
+• StackScope: C0 Bytecode VM & Visualizer (525.3 MIPS, 55 opcodes, 91.6% core coverage, 48/48 tests)
+• MindMesh: EEG Emotion Decoding (27 emotions, 88 subjects, 11,235 segments, 30.83% Top-1)
+• Lumina: Vision Coaching HUD (468 facial + 33 skeletal landmarks, 15 FPS config, 100 ms HUD poll / 16 ms anim)
+• LobSim: Rust Limit Order Book (6.90M msgs/s native Dec 20, p50 100ns / p99 200ns, 119.6 KB WASM)
 • NanoInfer: C++20 GPT-2 124M (62.09 tok/s decode, 5.23x vs scalar)
 • BitCheckers: Bitboard PVS Engine (1.65M nodes/sec native, 4.50M endgame, Perft D1–D7)
-• Pre-Snap Defensive Predictor (16,124 plays, 80.90% man/zone, 0.9624 mAP@0.5)`,
+• Pre-Snap Defensive Predictor (15,959 modeled plays, 80.05% man/zone, 0.9624 mAP@0.5)`,
   },
   connectome: {
     eyebrow: 'CONNECTOME — EASTER EGG',

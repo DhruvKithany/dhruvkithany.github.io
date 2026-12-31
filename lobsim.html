@@ -4,10 +4,125 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LobSim (In Development), Dhruv Kithany</title>
-  <meta name="description" content="Zero-allocation Rust limit order book matching engine, event-driven backtester, and 98.4 KB WebAssembly Web Worker terminal.">
+  <meta name="description" content="Zero-allocation Rust limit order book matching engine, event-driven backtester, and 119.6 KB WebAssembly Web Worker terminal.">
   <link rel="canonical" href="https://dhruvkithany.github.io/lobsim.html">
   <link rel="preload" href="assets/fonts/hack/hack-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css?v=11.0">
+  <style>
+    .siris-hero {
+      padding: 88px 0 40px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .siris-back-link { margin-bottom: 20px; }
+    .siris-hero-content { max-width: 780px; }
+    .siris-hero-title {
+      margin: 10px 0 14px;
+      font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      word-spacing: 0.04em;
+    }
+    .siris-hero-subtitle {
+      font-size: var(--text-base);
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin: 0 0 20px;
+    }
+    .siris-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-hairline);
+    }
+    @media (max-width: 900px) { .siris-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .siris-stats { grid-template-columns: 1fr; } }
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-left: 14px;
+      border-left: 2px solid var(--border-hairline-strong);
+      min-width: 0;
+    }
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .stat-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .tech-code-box {
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border-hairline);
+      padding: 14px 16px;
+      background: var(--bg-surface);
+    }
+    .tech-code-box pre {
+      white-space: pre !important;
+      word-break: normal !important;
+      overflow-x: visible;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      margin: 0;
+    }
+    .siris-points-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 720px) {
+      .siris-points-grid { grid-template-columns: 1fr !important; }
+      .bench-table { min-width: 560px; }
+    }
+    .point-card {
+      padding-left: 14px;
+      border-left: 2px solid var(--border-hairline);
+    }
+    .point-title {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+    .point-desc {
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+    .bench-table th, .bench-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 0.82rem;
+      vertical-align: top;
+    }
+    .bench-table .highlight {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .case-study-figure {
+      background: var(--bg-surface);
+      border-radius: 0;
+    }
+    .case-study-figure-caption {
+      color: var(--text-secondary);
+    }
+  </style>
   <script>
     (function () {
       try {
@@ -66,7 +181,7 @@
             <span class="mono-label">SYSTEMS & MARKET MICROSTRUCTURE // RUST // WEBASSEMBLY // IN DEVELOPMENT</span>
           </div>
           <h1 class="siris-hero-title">LobSim: Rust Limit Order Book &amp; WASM Backtester (In Development)</h1>
-          <p class="siris-hero-subtitle">Zero-allocation Rust matching engine (<code>#![forbid(unsafe_code)]</code>, slab arena + <code>u64</code> hierarchical bitmap + intrusive FIFO) and event-driven backtester compiled to a 98.4 KB WebAssembly Web Worker. Simulation only: no brokerages, no real orders.</p>
+          <p class="siris-hero-subtitle">Zero-allocation Rust matching engine (<code>#![forbid(unsafe_code)]</code>, slab arena + flat multi-word <code>u64</code> occupancy bitmap + intrusive FIFO) and event-driven backtester compiled to a 119.6 KB WebAssembly Web Worker. Simulation only: no brokerages, no real orders.</p>
           <div class="project-links" style="margin-top:var(--space-3);">
             <a href="https://dhruvkithany.github.io/LobSim/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Launch Live WASM Terminal</span></a>
             <a href="https://github.com/DhruvKithany/LobSim" target="_blank" rel="noopener noreferrer" class="btn-secondary"><span>GitHub Repository</span></a>
@@ -75,9 +190,9 @@
 
         <div class="siris-stats" style="margin-top: var(--space-8);">
           <div class="stat-card">
-            <span class="stat-value">10.6M</span>
+            <span class="stat-value">6.90M</span>
             <span class="stat-label">Native Msgs / Sec</span>
-            <span class="stat-sub">10,625,329 msgs/s (0 heap allocs)</span>
+            <span class="stat-sub">6,896,001 msgs/s (Dec 20, 0 allocs)</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">100 ns</span>
@@ -85,14 +200,14 @@
             <span class="stat-sub">p99 = 200 ns, p99.9 = 300 ns</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">310.5K</span>
-            <span class="stat-label">WASM Steps / Sec</span>
-            <span class="stat-sub">98.4 KB wasm32 binary (Node v24)</span>
+            <span class="stat-value">119.6 KB</span>
+            <span class="stat-label">WASM Binary Size</span>
+            <span class="stat-sub">122,514 B wasm32 Web Worker module</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">+2497.34</span>
+            <span class="stat-value">+411.68</span>
             <span class="stat-label">AS-MM Sample PnL</span>
-            <span class="stat-sub">Sharpe 1.624 (95% CI [0.658, 3.521])</span>
+            <span class="stat-sub">Sharpe 2.949 (95% CI [0.908, 5.318])</span>
           </div>
         </div>
       </div>
@@ -109,7 +224,7 @@
         </aside>
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <p style="font-size: var(--text-md); color: var(--text-primary); line-height: 1.7;">Event-driven market-microstructure simulators often conflate matching correctness with UI state or allocate per order on the heap, introducing tail-latency jitter and non-deterministic replay. <strong>LobSim</strong> separates the matching core into pure, dependency-free Rust crates compiled identically to native x86_64 and <code>wasm32-unknown-unknown</code>.</p>
-          <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">Every order sits in a contiguous preallocated slab arena (56 B/node) indexed by an integer-money tick grid and a hierarchical <code>u64</code> occupancy bitmap, guaranteeing zero dynamic allocations on the hot matching path and bit-exact determinism across native CLI and browser Web Worker execution.</p>
+          <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">Every order sits in a contiguous preallocated slab arena (56 B/node) indexed by an integer-money tick grid and a flat multi-word <code>u64</code> occupancy bitmap, guaranteeing zero dynamic allocations on the hot matching path and bit-exact determinism across native CLI and browser Web Worker execution.</p>
         </div>
       </div>
     </section>
@@ -120,21 +235,21 @@
           <div class="sticky-rail">
             <span class="section-index">02 // ARCHITECTURE</span>
             <h2 class="section-title">System Design &amp; Layout</h2>
-            <p class="rail-desc">Zero-copy slab arena, hierarchical u64 price bitmaps, and C-ABI WASM bridge.</p>
+            <p class="rail-desc">Zero-copy slab arena, flat multi-word u64 price bitmaps, and C-ABI WASM bridge.</p>
           </div>
         </aside>
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <div class="tech-code-box">
 <pre>+-------------------------------------------------------------------+
 |  Browser Terminal (React + TS) <──postMessage──> Web Worker       |
-|                                                  └── lobsim.wasm  |
+|                                              └── lobsim_wasm.wasm |
 +-------------------------------------------------------------------+
                                   ▲  C-ABI wasm32-unknown-unknown
 +-------------------------------------------------------------------+
 |  crates/lob       Arena + u64-bitmap + intrusive FIFO OrderBook   |
 |                   #![forbid(unsafe_code)], integer-money ABI       |
 |  crates/flow      Seeded Poisson/Lognormal/Pareto + LOBSTER CSV   |
-|  crates/backtest  SIM/REPLAY engine, AS-MM, OFI, TWAP, Bootstrap  |
+|  crates/backtest  SIM engine, latency queue, AS-MM, OFI, TWAP     |
 +-------------------------------------------------------------------+</pre>
           </div>
           <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr; margin-top: var(--space-2);">
@@ -144,7 +259,7 @@
             </div>
             <div class="point-card">
               <span class="point-title">Differential Oracle Verification</span>
-              <p class="point-desc">Every matching invariant is cross-checked against a clean <code>BTreeMap</code> <code>ReferenceBook</code> oracle (10,177,953 msgs/s) to verify price-time priority, partial fills, and book conservation.</p>
+              <p class="point-desc">Every matching invariant is cross-checked against a clean <code>BTreeMap</code> <code>ReferenceBook</code> oracle (5,942,142 msgs/s Dec 20) to verify price-time priority, partial fills, and book conservation.</p>
             </div>
           </div>
         </div>
@@ -165,19 +280,20 @@
             <table class="bench-table">
               <thead><tr><th>Target</th><th>Throughput</th><th>p50</th><th>p99</th><th>p99.9</th><th>Notes</th></tr></thead>
               <tbody>
-                <tr><td><strong>Native <code>OrderBook</code> (Arena + Bitmap)</strong></td><td class='highlight'>10,625,329 msgs/s</td><td>100 ns</td><td>200 ns</td><td>300 ns</td><td>56 B/node, 0 heap allocs</td></tr>
-                <tr><td><strong>Native <code>ReferenceBook</code> (BTreeMap)</strong></td><td>10,177,953 msgs/s</td><td>—</td><td>—</td><td>—</td><td>Differential oracle</td></tr>
-                <tr><td><strong>WASM <code>lobsim_wasm.wasm</code> (Node v24.19)</strong></td><td class='highlight'>310,540 steps/s</td><td>—</td><td>—</td><td>—</td><td>98.4 KB binary</td></tr>
+                <tr><td><strong>Native <code>OrderBook</code> (Dec 20, Arena + Bitmap)</strong></td><td class='highlight'>6,896,001 msgs/s</td><td>100 ns</td><td>200 ns</td><td>300 ns</td><td>max 9.6 µs, 56 B/node, 0 heap allocs</td></tr>
+                <tr><td><strong>Native <code>ReferenceBook</code> (Dec 20, BTreeMap)</strong></td><td>5,942,142 msgs/s</td><td>—</td><td>—</td><td>—</td><td>Differential oracle (1.16x slower)</td></tr>
+                <tr><td><strong>Earlier M2 Run (Dec 1, <code>OrderBook</code>)</strong></td><td>10,625,329 msgs/s</td><td>100 ns</td><td>200 ns</td><td>300 ns</td><td>max 6.0 µs baseline run</td></tr>
+                <tr><td><strong>WASM <code>lobsim_wasm.wasm</code> (Web Worker)</strong></td><td class='highlight'>Live 3×500K bench</td><td>—</td><td>—</td><td>—</td><td>119.6 KB (122,514 B) binary</td></tr>
               </tbody>
             </table>
           </div>
           <div class="bench-table-wrap">
             <table class="bench-table">
-              <thead><tr><th>Sample Strategy (seed = 42, N = 4,000)</th><th>Net PnL</th><th>Sharpe</th><th>95% Stationary Bootstrap CI</th></tr></thead>
+              <thead><tr><th>Sample Strategy (seed = 42, N = 4,000, 15 ms queue)</th><th>Net PnL</th><th>Sharpe</th><th>95% Stationary Bootstrap CI</th></tr></thead>
               <tbody>
-                <tr><td><strong><code>avellaneda_stoikov_mm</code></strong></td><td class='highlight'>+2497.34</td><td>1.624</td><td>[0.658, 3.521]</td></tr>
-                <tr><td><strong><code>ofi_momentum</code></strong></td><td>-1167.36</td><td>-1.381</td><td>[-3.448, -0.005]</td></tr>
-                <tr><td><strong><code>twap_execution</code></strong></td><td>-155.01</td><td>-0.078</td><td>[-1.748, 1.815]</td></tr>
+                <tr><td><strong><code>avellaneda_stoikov_mm</code></strong></td><td class='highlight'>+411.68</td><td>2.949</td><td>[0.908, 5.318]</td></tr>
+                <tr><td><strong><code>ofi_momentum</code></strong></td><td>-1,125.87</td><td>-1.414</td><td>[-3.861, -0.390]</td></tr>
+                <tr><td><strong><code>twap_execution</code></strong></td><td>-197.01</td><td>-0.133</td><td>[-2.032, 2.426]</td></tr>
               </tbody>
             </table>
           </div>
@@ -197,7 +313,7 @@
         </aside>
         <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
           <figure class="case-study-figure">
-            <img src="assets/images/lobsim_preview.png" alt="LobSim live WebAssembly limit order book terminal" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
+            <img src="assets/images/lobsim_preview.png" alt="LobSim live WebAssembly limit order book terminal" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="eager">
             <figcaption class="case-study-figure-caption">LobSim browser terminal running live WASM order book simulation in a Web Worker (In Development).</figcaption>
           </figure>
         </div>
@@ -217,7 +333,7 @@
           <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr;">
             <div class="point-card">
               <span class="point-title">Single-Instrument &amp; Synthetic Flow</span>
-              <p class="point-desc">Default browser mode drives seeded Poisson/Lognormal/Pareto flow against one bounded-tick <code>OrderBook</code> instance; full LOBSTER L3 CSV replay runs in <code>crates/flow</code> and <code>crates/cli</code>.</p>
+              <p class="point-desc">Default browser mode drives seeded Poisson/Lognormal/Pareto flow against one bounded-tick <code>OrderBook</code> instance; LOBSTER L3 CSV parsing is implemented in <code>crates/flow</code> (<code>crates/cli</code> replay reads binary <code>LOB1</code> logs).</p>
             </div>
             <div class="point-card">
               <span class="point-title">Planned Next Steps</span>

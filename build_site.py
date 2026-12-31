@@ -173,9 +173,9 @@ def build_home():
 
             <a href="stackscope.html" class="editorial-project-row" aria-label="StackScope: C0 Bytecode Virtual Machine & Visualizer case study">
               <div class="editorial-project-main">
-                <span class="neural-anchor" data-node-id="proj-stackscope" data-layer="3" data-section="compute" data-date="2024"></span>
+                <span class="neural-anchor" data-node-id="proj-stackscope" data-layer="3" data-section="compute" data-date="2026"></span>
                 <h3 class="editorial-project-title">StackScope: C0 Bytecode Virtual Machine &amp; Visualizer</h3>
-                <p class="editorial-project-outcome">ANSI C99 virtual machine executing C0 bytecode across 45 opcodes with 96% core coverage and interactive step-debugging.</p>
+                <p class="editorial-project-outcome">Portable C11 virtual machine executing C0 bytecode across 55 opcodes (53 active + 2 stubs) with 91.6% core coverage and interactive step-debugging.</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/stackscope_visualizer.png" alt="StackScope C0 bytecode VM debugger showing disassembly, operand stack, and call stack" class="editorial-project-thumb" width="480" height="300" loading="eager">
@@ -184,9 +184,9 @@ def build_home():
 
             <a href="mindmesh.html" class="editorial-project-row" aria-label="MindMesh: EEG Emotion Decoding Pipeline case study">
               <div class="editorial-project-main">
-                <span class="neural-anchor" data-node-id="proj-mindmesh" data-layer="2" data-section="compute" data-date="2024"></span>
+                <span class="neural-anchor" data-node-id="proj-mindmesh" data-layer="2" data-section="compute" data-date="2026"></span>
                 <h3 class="editorial-project-title">MindMesh: EEG Emotion Decoding Pipeline</h3>
-                <p class="editorial-project-outcome">End-to-end machine learning pipeline decoding 27 fine-grained emotions from EEG signals across 88 subjects and 11,000+ trials at 30.83% Top-1 (8x chance).</p>
+                <p class="editorial-project-outcome">End-to-end machine learning pipeline decoding 27 fine-grained emotions from EEG signals across 88 subjects and 11,235 EEG segments (2,331 recordings) at 30.83% Top-1 (8.3x chance).</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/mindmesh_manifold.webp" alt="MindMesh high-dimensional EEG manifold geometry visualization" class="editorial-project-thumb" width="480" height="300" loading="eager">
@@ -333,7 +333,7 @@ def build_home():
               
               <div class="skills-plain-group">
                 <span class="skills-group-label">Languages:</span>
-                <span class="skills-group-items">Python, Java, C/C++, SQL, NoSQL, JavaScript/TypeScript, R, Ruby, HTML/CSS</span>
+                <span class="skills-group-items">Python, C (C99/C11), C++20, Rust, Java, JavaScript/TypeScript, SQL, R, Ruby</span>
               </div>
 
               <div class="skills-plain-group">
@@ -975,9 +975,9 @@ def build_projects_page():
 
             <a href="stackscope.html" class="editorial-project-row" aria-label="StackScope: C0 Bytecode Virtual Machine & Visualizer case study">
               <div class="editorial-project-main">
-                <span class="neural-anchor" data-node-id="proj-stackscope" data-layer="3" data-section="compute" data-date="2024"></span>
+                <span class="neural-anchor" data-node-id="proj-stackscope" data-layer="3" data-section="compute" data-date="2026"></span>
                 <h3 class="editorial-project-title">StackScope: C0 Bytecode Virtual Machine &amp; Visualizer</h3>
-                <p class="editorial-project-outcome">ANSI C99 virtual machine executing C0 bytecode across 45 opcodes with 96% core coverage and interactive step-debugging.</p>
+                <p class="editorial-project-outcome">Portable C11 virtual machine executing C0 bytecode across 55 opcodes (53 active + 2 stubs) with 91.6% core coverage and interactive step-debugging.</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/stackscope_visualizer.png" alt="StackScope C0 bytecode VM debugger showing disassembly, operand stack, and call stack" class="editorial-project-thumb" width="480" height="300" loading="eager">
@@ -986,9 +986,9 @@ def build_projects_page():
 
             <a href="mindmesh.html" class="editorial-project-row" aria-label="MindMesh: EEG Emotion Decoding Pipeline case study">
               <div class="editorial-project-main">
-                <span class="neural-anchor" data-node-id="proj-mindmesh" data-layer="2" data-section="compute" data-date="2024"></span>
+                <span class="neural-anchor" data-node-id="proj-mindmesh" data-layer="2" data-section="compute" data-date="2026"></span>
                 <h3 class="editorial-project-title">MindMesh: EEG Emotion Decoding Pipeline</h3>
-                <p class="editorial-project-outcome">End-to-end machine learning pipeline decoding 27 fine-grained emotions from EEG signals across 88 subjects and 11,000+ trials at 30.83% Top-1 (8x chance).</p>
+                <p class="editorial-project-outcome">End-to-end machine learning pipeline decoding 27 fine-grained emotions from EEG signals across 88 subjects and 11,235 EEG segments (2,331 recordings) at 30.83% Top-1 (8.3x chance).</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/mindmesh_manifold.webp" alt="MindMesh high-dimensional EEG manifold geometry visualization" class="editorial-project-thumb" width="480" height="300" loading="eager">
@@ -997,9 +997,9 @@ def build_projects_page():
 
             <a href="lumina.html" class="editorial-project-row" aria-label="Lumina: Real-Time Presentation Coaching HUD case study">
               <div class="editorial-project-main">
-                <span class="neural-anchor" data-node-id="proj-lumina" data-layer="4" data-section="compute" data-date="2024"></span>
+                <span class="neural-anchor" data-node-id="proj-lumina" data-layer="4" data-section="compute" data-date="2025"></span>
                 <h3 class="editorial-project-title">Lumina: Real-Time Presentation Coaching HUD</h3>
-                <p class="editorial-project-outcome">Real-time computer vision pipeline tracking 468 3D facial landmarks and 33 skeletal points at 30 FPS (&lt;16ms HUD tick) for presenter feedback.</p>
+                <p class="editorial-project-outcome">Real-time computer vision pipeline tracking 468 3D facial landmarks and 33 skeletal points at 15 FPS (640&times;480 config; 100 ms HUD poll / 16 ms QTimer anim) with 4.0 s VAD stall detection.</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/lumina_preview.webp" alt="Lumina facial landmark mesh and presenter coaching HUD interface" class="editorial-project-thumb" width="480" height="300" loading="eager">
@@ -1029,7 +1029,7 @@ def build_projects_page():
             <a href="bitcheckers.html" class="editorial-project-row" aria-label="BitCheckers: 32-Square Bitboard PVS Engine case study">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">BitCheckers: 32-Square Bitboard PVS Engine</h3>
-                <p class="editorial-project-outcome">C++20 English Draughts engine packing all 32 playable squares into uint32_t bitmasks with Iterative Deepening PVS, capture Quiescence Search, and a 1M-entry Zobrist TT at 4.14M nodes/sec aggregate (5.21M nodes/sec endgame).</p>
+                <p class="editorial-project-outcome">C++20 English Draughts engine packing all 32 playable squares into uint32_t bitmasks with Iterative Deepening PVS, exact JS/C++ node parity (120,065 nodes, Perft D1–D7), handcrafted eval (no ML), and 1.65M/s reported native NPS (4.50M/s endgame; live browser benchmarked separately).</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/bitcheckers_preview.png" alt="BitCheckers 32-square bitboard engine arena mid-game" class="editorial-project-thumb" width="480" height="300" loading="lazy">
@@ -1039,7 +1039,7 @@ def build_projects_page():
             <a href="defensivepredictor.html" class="editorial-project-row" aria-label="Football Pre-Snap Defensive Predictor (In Development) case study">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">Football Pre-Snap Defensive Predictor (In Development)</h3>
-                <p class="editorial-project-outcome">End-to-end YOLOv8n + homography + LightGBM pipeline on 16,124 Big Data Bowl plays (370,852 tracking rows), reaching 80.90% dropback man/zone accuracy, 77.05% run/pass accuracy, and 0.9624 mAP@0.5 player detection.</p>
+                <p class="editorial-project-outcome">End-to-end YOLOv8n + homography + LightGBM pipeline on 15,959 modeled Big Data Bowl plays (16,124 raw, 165 kneels dropped; 370,852 tracking rows), reaching 80.05% dropback man/zone accuracy, 76.74% run/pass accuracy, and 0.9624 mAP@0.5 player detection.</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/defensive_predictor.png" alt="Football Pre-Snap Defensive Predictor application" class="editorial-project-thumb" width="480" height="300" loading="lazy">

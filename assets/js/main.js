@@ -576,10 +576,10 @@
     let isIntersecting = false;
 
     const bandConfigs = {
-      alpha: { label: 'Alpha (8–12 Hz)', freqMultiplier: 1.0, ampMultiplier: 1.0, neutral: 78, valence: 64, arousal: 38, faa: '+0.42' },
+      alpha: { label: 'Alpha (8–13 Hz)', freqMultiplier: 1.0, ampMultiplier: 1.0, neutral: 78, valence: 64, arousal: 38, faa: '+0.42' },
       beta:  { label: 'Beta (13–30 Hz)', freqMultiplier: 2.2, ampMultiplier: 0.7, neutral: 45, valence: 82, arousal: 85, faa: '+0.68' },
-      theta: { label: 'Theta (4–7 Hz)',  freqMultiplier: 0.5, ampMultiplier: 1.4, neutral: 88, valence: 32, arousal: 22, faa: '-0.15' },
-      gamma: { label: 'Gamma (31–45 Hz)',freqMultiplier: 3.5, ampMultiplier: 0.5, neutral: 35, valence: 75, arousal: 92, faa: '+0.54' }
+      theta: { label: 'Theta (4–8 Hz)',  freqMultiplier: 0.5, ampMultiplier: 1.4, neutral: 88, valence: 32, arousal: 22, faa: '-0.15' },
+      gamma: { label: 'Gamma (30–45 Hz)',freqMultiplier: 3.5, ampMultiplier: 0.5, neutral: 35, valence: 75, arousal: 92, faa: '+0.54' }
     };
 
     const bandBtns = mindmeshRoot.querySelectorAll('.eeg-band-btn');
@@ -1124,9 +1124,9 @@
     const SKILLS_DATA = {
       'c-cpp': {
         domain: 'LANGUAGES, CORE SYSTEMS & RUNTIMES',
-        title: 'C / C++ (ANSI C99 & C++)',
-        desc: 'Authored a 45-opcode ANSI C99 bytecode virtual machine (StackScope) with direct-threaded dispatch delivering ~525 MIPS with disassembler and step debugger. Built real-time video processing pipelines in Lumina smart glasses in C++.',
-        chips: ['StackScope VM', 'ANSI C99 Runtime', 'Lumina Vision', '~525 MIPS'],
+        title: 'C / C++ (C99/C11 & C++20)',
+        desc: 'Authored a 55-opcode C11 bytecode virtual machine (StackScope; 53 active + 2 stubs) running at 525.3–556.8 MIPS native (-O2 switch) with disassembler and step debugger, plus C++20 GPT-2 inference (NanoInfer) and bitboard search (BitCheckers).',
+        chips: ['StackScope VM', 'C11 Runtime', 'NanoInfer', '525.3 MIPS'],
         linkText: 'Inspect StackScope Case Study',
         linkHref: 'stackscope.html'
       },
@@ -1261,8 +1261,8 @@
       'dsp-fft': {
         domain: 'FRAMEWORKS & ML, DIGITAL SIGNAL PROCESSING',
         title: 'DSP & Time-Frequency Analysis (FFT / Filtering)',
-        desc: 'Implemented discrete Fourier transforms, continuous spectrogram waterfalls, and 4-30 Hz bandpass FIR/IIR filtering in MindMesh EEG processor; designed polyphase resampling and raised-cosine ramps for speech acoustics in AEPO Lab.',
-        chips: ['MindMesh EEG', 'FFT Spectrograms', 'Bandpass Filters', 'Polyphase Resampling'],
+        desc: 'Analyzed EEG spectral band powers (1–45 Hz), hemispheric asymmetry, and a 462-D pre-extracted feature pipeline in MindMesh; designed polyphase resampling and raised-cosine ramps for speech acoustics in AEPO Lab.',
+        chips: ['MindMesh EEG', 'Band Powers', 'FAA Asymmetry', 'Polyphase Resampling'],
         linkText: 'Read MindMesh Architecture',
         linkHref: 'mindmesh.html'
       },

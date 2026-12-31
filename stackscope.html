@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://dhruvkithany.github.io/stackscope.html">
 
   <meta property="og:title" content="StackScope Case Study  -  Dhruv Kithany">
-  <meta property="og:description" content="Portable C11 C0 bytecode VM (525-557 MIPS native offline, 3.58x -O0 to -O2 speedup, 96.4% c0vm.c core / 73.6% whole-project coverage, 48/48 tests) and live JS bytecode debugger.">
+  <meta property="og:description" content="Portable C11 C0 bytecode VM (525-557 MIPS native offline, 3.58x -O0 to -O2 speedup, 91.6% c0vm.c core / 72.6% whole-project coverage, 48/48 tests) and live JS bytecode debugger.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://dhruvkithany.github.io/stackscope.html">
 
@@ -101,9 +101,9 @@
             <span class="stat-sub">1,000 frames consume ~56 KB</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">96.4%</span>
+            <span class="stat-value">91.6%</span>
             <span class="stat-label">src/c0vm.c Core Coverage</span>
-            <span class="stat-sub">73.6% whole project &middot; 48 / 48 tests passing</span>
+            <span class="stat-sub">72.6% whole project &middot; 48 / 48 tests passing</span>
           </div>
         </div>
       </div>
@@ -138,7 +138,7 @@
           <div class="sticky-rail">
             <span class="section-index">02 // APPROACH</span>
             <h2 class="section-title">Approach: Memory Layout &amp; Architecture</h2>
-            <p class="rail-desc">Zero padding bloat and explicit bounds validation on all dynamic allocations.</p>
+            <p class="rail-desc">Compact 16 B values and 56 B frames with explicit bounds validation on dynamic arrays.</p>
           </div>
         </aside>
 
@@ -148,39 +148,40 @@
           </p>
 
           <div class="tech-code-box">
-<pre>/* 1. Value Container: 16 bytes */
-typedef struct {
-    c0_type type;       /* 4 bytes (enum: C0_INT or C0_PTR) */
-    /* 4 bytes implicit alignment padding */
+<pre>/* 1. Value Container: 16 bytes (include/c0vm.h) */
+typedef enum { C0_INTEGER, C0_POINTER } c0_val_kind;   /* 4 B */
+struct c0_value {
+    c0_val_kind kind;          /* offset  0, size 4 B (+ 4 B padding) */
     union {
-        int32_t i;      /* 4 bytes signed integer */
-        void   *p;      /* 8 bytes 64-bit generic pointer */
-    } val;              /* 8 bytes */
-} c0_value;             /* Total: 16 bytes */
+        int32_t  i;            /* 4 B (C0_INTEGER) */
+        void    *p;            /* 8 B (C0_POINTER) */
+    } payload;                 /* offset  8, size 8 B */
+};                             /* Total: 16 B */
 
-/* 2. Activation Record: 56 bytes per call frame */
-typedef struct frame_s {
-    const uint8_t *P;   /* 8 bytes: Bytecode array pointer */
-    size_t         pc;  /* 8 bytes: 16-bit Program counter */
-    c0_value      *V;   /* 8 bytes: Local variables array */
-    c0_value      *S;   /* 8 bytes: Operand evaluation stack */
-    size_t         sp;  /* 8 bytes: Stack pointer index */
-    size_t num_vars;    /* 8 bytes: Allocated local variable slots */
-    size_t code_len;    /* 8 bytes: Bytecode length boundary */
-} frame;                /* Total: 56 bytes */
+/* 2. Activation Record: 56 bytes per call frame (include/c0vm.h) */
+struct frame {
+    uint16_t  fn_id;           /* offset  0, size 2 B (+ 6 B padding) */
+    uint8_t  *P;               /* offset  8, size 8 B */
+    uint16_t  pc;              /* offset 16, size 2 B (+ 6 B padding) */
+    c0_value *V;               /* offset 24, size 8 B */
+    uint16_t  num_vars;        /* offset 32, size 2 B (+ 6 B padding) */
+    c0_value *S;               /* offset 40, size 8 B */
+    int32_t   sp;              /* offset 48, size 4 B */
+    int32_t   s_size;          /* offset 52, size 4 B */
+};                             /* Total: 56 B (38 B payload + 18 B padding) */
 
-/* 3. Dynamic Array Header: 16 bytes */
+/* 3. Dynamic Array Header: 16 bytes (include/c0vm.h) */
 typedef struct {
-    int   count;        /* 4 bytes: Number of elements */
-    int   elt_size;     /* 4 bytes: Size in bytes per element */
-    void *data;         /* 8 bytes: Pointer to heap payload */
-} c0_array;             /* Total: 16 bytes */</pre>
+    int32_t  count;            /* offset 0, size 4 B */
+    int32_t  elt_size;         /* offset 4, size 4 B */
+    void    *data;             /* offset 8, size 8 B */
+} c0_array;                    /* Total: 16 B (0 B padding) */</pre>
           </div>
 
           <div class="point-card">
             <span class="point-title">Memory Safety Invariants</span>
             <p class="point-desc">
-              <strong>1. Stack-Allocation Overhead:</strong> An execution call stack depth of 1,000 recursive invocations consumes only ~56 KB of activation record metadata.<br>
+              <strong>1. Stack-Allocation Overhead:</strong> An execution call stack depth of 1,000 recursive invocations consumes 56 KB of <code>frame</code> structs alone (excluding per-frame heap-allocated <code>V</code> and <code>S</code> buffers).<br>
               <strong>2. Dynamic Heap Safety:</strong> Arrays store metadata explicitly (<code>c0_array</code>). Every index access checks <code>0 &le; i &lt; count</code>. Out-of-bounds accesses trigger an immediate graceful trap via <code>setjmp/longjmp</code>, guaranteeing 0 unhandled segmentation faults.
             </p>
           </div>
@@ -390,7 +391,7 @@ typedef struct {
               6. Call stack overflow on unbounded recursion<br>
               7. Shift count out of bounds (<code>k &lt; 0</code> or <code>k &ge; 32</code>)<br>
               8. Invalid opcode in bytecode stream<br>
-              9. Truncated bytecode buffer read<br>
+              9. Invalid bytecode/pool indices (<code>ILDC</code>, <code>ALDC</code>, <code>INVOKESTATIC</code>, empty fn, <code>_c0_main</code> args)<br>
               10. Native function dispatch index out of bounds<br>
               11. Operand stack underflow on binary operations<br>
               12. Memory allocation failure on heap exhaustion
@@ -407,7 +408,7 @@ typedef struct {
           <div class="sticky-rail">
             <span class="section-index">06 // TOOLING</span>
             <h2 class="section-title">Systems Visualizer</h2>
-            <p class="rail-desc">Zero-dependency client-side trace debugger with O(1) step latency.</p>
+            <p class="rail-desc">Zero-dependency client-side trace debugger with instant snapshot stepping.</p>
           </div>
         </aside>
 

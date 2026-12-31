@@ -118,17 +118,6 @@
       } catch (e) {}
     })();
   </script>
-  <script>
-    (function () {
-      try {
-        var t = localStorage.getItem('theme');
-        if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-          t = 'light';
-        }
-        if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
-      } catch (e) {}
-    })();
-  </script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -201,12 +190,12 @@
           <div class="sticky-rail">
             <span class="section-index">01 // CONTEXT</span>
             <h2 class="section-title">Context &amp; Design Target</h2>
-            <p class="rail-desc">Mapping 8x8 English Draughts onto 32-bit register arithmetic for branchless move generation.</p>
+            <p class="rail-desc">Mapping 8x8 English Draughts onto compact 12-byte bitmask state and fast bit-scan move generation.</p>
           </div>
         </aside>
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
-          <p style="font-size: var(--text-md); color: var(--text-primary); line-height: 1.7;">Because English Draughts uses only the 32 dark squares of an 8x8 board, the entire board state fits inside three <code>uint32_t</code> words: black men/kings, red men/kings, and a king mask. <strong>BitCheckers</strong> exploits this compact representation so directional shifts and capture masks execute in single CPU instructions.</p>
-          <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">Both the native C++20 search binary and the interactive Web Worker arena enforce strict tournament rules: mandatory captures, recursive multi-jump chain resolution, and immediate back-rank king promotion, verified by <code>tests/test_checkers.py</code>.</p>
+          <p style="font-size: var(--text-md); color: var(--text-primary); line-height: 1.7;">Because English Draughts uses only the 32 dark squares of an 8x8 board, the entire board state fits inside three <code>uint32_t</code> words: black men/kings, red men/kings, and a king mask. <strong>BitCheckers</strong> exploits this compact representation so piece occupancy, capture checks, and mask updates run via 32-bit bitwise ops and constexpr step tables.</p>
+          <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">Both the native C++20 search binary and the interactive Web Worker arena enforce strict tournament rules: mandatory captures, recursive multi-jump chain resolution, and immediate back-rank king promotion. <code>tests/test_checkers.py</code> verifies the native C++20 binary (9/9 tests, Perft D1–D6), while JS parity uses shared SplitMix64/<code>key16</code> hashing and the arena's Bench tab (Perft D1–D7).</p>
         </div>
       </div>
     </section>
@@ -222,14 +211,15 @@
         </aside>
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <div class="tech-code-box">
-<pre>struct BoardState {
+<pre>struct Board {
     uint32_t bp;     // Black pieces on 32 playable dark squares (bits 0..31)
     uint32_t rp;     // Red pieces on 32 playable dark squares
     uint32_t kings;  // Crowned king bitmask (bp | rp subset)
-    uint64_t hash;   // Incremental 64-bit Zobrist key
+    int      side;   // Side to move (0 = black, 1 = red)
+    uint64_t hash;   // Incremental 64-bit Zobrist key (sizeof = 24 B)
 };
 // Search: Iterative Deepening -> PVS (zero-window) -> Capture Quiescence
-// Move Ordering: TT Best Move -> Multi-Jump Captures -> Killer -> History</pre>
+// Move Ordering: TT Best Move -> Multi-Jump Captures -> Promotions (+2M) -> Killer -> History</pre>
           </div>
           <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr; margin-top: var(--space-2);">
             <div class="point-card">
@@ -256,7 +246,7 @@
         </aside>
         <div class="content-right" style="max-width: 100%; display:flex; flex-direction:column; gap:var(--space-5);">
           <div class="caveat-callout">
-            <strong>Reported native vs browser caveat:</strong> The throughput figures below come from the local C++20 binary (<code>./bitcheckers.exe --bench</code>, 1 warmup + median of 7 runs, Windows desktop CPU) and are not directly reproducible in the browser. Both C++ and JS Web Worker engines share the identical SplitMix64 Zobrist table and <code>key16</code> ordering key, matching node counts identically (41,151 / 69,771 / 9,143). PVS reduces nodes on midgame (−9.7%) but triggers extra re-searches on opening (+3.6%) and endgame (+3.2%).
+            <strong>Reported native vs browser caveat:</strong> The throughput figures below come from the local C++20 binary (<code>./bitcheckers.exe --bench</code>, 1 warmup + median of 7 runs, Intel Core i9-12900H, Windows 11, GCC 13.2.0; hybrid P/E-core scheduling can vary runs across ~1.64M–9.73M/s) and are not directly reproducible in the browser. Both C++ and JS Web Worker engines share the identical SplitMix64 Zobrist table and <code>key16</code> ordering key, matching node counts identically (41,151 / 69,771 / 9,143). PVS reduces nodes on midgame (−9.7%) but triggers extra re-searches on opening (+3.6%) and endgame (+3.2%).
           </div>
           <div class="bench-table-wrap">
             <table class="bench-table">
@@ -286,7 +276,7 @@
         <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
           <figure class="case-study-figure">
             <img src="assets/images/bitcheckers_preview.png" alt="BitCheckers walnut, slate, bone, and vermilion 8x8 English Draughts board" loading="lazy">
-            <figcaption class="case-study-figure-caption">BitCheckers walnut, slate, bone, and vermilion board mid-opening (last move 11–15 highlighted with capture threat on 18).</figcaption>
+            <figcaption class="case-study-figure-caption">BitCheckers walnut, slate, bone, and vermilion board mid-opening (last move 11–15 highlighted; Black on 18 highlighted for mandatory capture 18&times;11).</figcaption>
           </figure>
         </div>
       </div>

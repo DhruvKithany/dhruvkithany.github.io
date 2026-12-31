@@ -103,7 +103,7 @@
           <div class="stat-card">
             <span class="stat-value">d &approx; 13.4</span>
             <span class="stat-label">Two-NN Intrinsic Dimension</span>
-            <span class="stat-sub">14 channels capture 95% variance</span>
+            <span class="stat-sub">14 PCs capture 95% variance (outlier-sensitive)</span>
           </div>
         </div>
       </div>
@@ -128,7 +128,7 @@
             <strong>Central Hypothesis:</strong> Does the low-dimensional geometric manifold embedded in multichannel scalp EEG reflect the continuous topological structure of emotional experience, and can fine-grained affective states be reliably decoded across completely unseen human subjects?
           </blockquote>
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">
-            Using the newly released EEGEmotions-27 dataset (88 participants, 14 channels at 128 Hz recorded during video emotion-induction trials), this project implements an end-to-end pipeline covering signal processing, manifold learning, Representational Similarity Analysis (RSA), subject-independent decoding benchmarks, and class-conditional generative synthesis.
+            Using the EEGEmotions-27 dataset (88 participants, 14 channels at 256 Hz across 2,331 recordings / 11,235 extracted segments), this project implements an end-to-end pipeline covering manifold learning, Representational Similarity Analysis (RSA), subject-independent decoding benchmarks, and class-conditional generative synthesis.
           </p>
         </div>
       </div>
@@ -147,32 +147,32 @@
 
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">
-            From each of the 14 international 10-20 electrode positions (AF3, F7, F3, FC5, T7, P7, O1, O2, P8, T8, FC6, F4, F8, AF4), we compute 33 hand-crafted neurobiological features (33 &times; 14 = 462 ambient dimensions):
+            Loaded from the dataset's pre-extracted CSV across 14 international 10-20 electrodes (AF3, F7, F3, FC5, T7, P7, O1, O2, P8, T8, FC6, F4, F8, AF4) with 33 features per channel (33 &times; 14 = 462 ambient dimensions):
           </p>
 
           <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr; margin-top:var(--space-2);">
             <div class="point-card">
-              <span class="point-title">Spectral Power (Welch PSD)</span>
+              <span class="point-title">Spectral Band Powers</span>
               <p class="point-desc">
-                Log-power across Delta (1 - 4 Hz), Theta (4 - 8 Hz), Alpha (8 - 13 Hz), Beta (13 - 30 Hz), Gamma (30 - 45 Hz), total power, relative band powers, and Beta/Alpha activation ratio.
+                Raw band powers across Delta (1–4 Hz), Theta (4–8 Hz), Alpha (8–13 Hz), Beta (13–30 Hz), Gamma (30–45 Hz), plus Beta/Alpha ratio (<code>bpd..bpg, rba</code>; relative/total power are not in the 462-D CSV).
               </p>
             </div>
             <div class="point-card">
               <span class="point-title">Information-Theoretic Entropies</span>
               <p class="point-desc">
-                Shannon Entropy, generalized Rényi Entropy (&alpha;=2), and non-extensive Tsallis Entropy (q=2) capturing neural signal complexity and microstate distribution.
+                Shannon (<code>sh</code>), Rényi (<code>re</code>), log-energy (<code>le</code>), and Tsallis (<code>te</code>) entropy columns capturing neural signal complexity (hyperparameters unspecified in upstream CSV docs).
               </p>
             </div>
             <div class="point-card">
               <span class="point-title">Non-linear Dynamics &amp; Hjorth</span>
               <p class="point-desc">
-                Hjorth Activity (variance), Hjorth Mobility (mean frequency), and Hjorth Complexity (spectral bandwidth), alongside zero-crossing rate and higher-order moments.
+                Hjorth Activity (<code>ha</code>), Mobility (<code>hm</code>), and Complexity (<code>hc</code>), plus AR(1–4), 1st/2nd derivatives, energy/complexity metrics, skewness, kurtosis, and descriptive stats (no ZCR).
               </p>
             </div>
             <div class="point-card">
-              <span class="point-title">Hemispheric Prefrontal Asymmetry</span>
+              <span class="point-title">Post-Hoc Prefrontal Asymmetry</span>
               <p class="point-desc">
-                Differential asymmetry across paired prefrontal electrodes: Frontal Alpha Asymmetry <code>FAA = ln(&alpha;<sub>AF4</sub>) &minus; ln(&alpha;<sub>AF3</sub>)</code>.
+                Computed only in Script 01 for plotting (not part of the 462-D feature vector): Frontal Alpha Asymmetry <code>FAA = ln(&alpha;<sub>AF4</sub>) &minus; ln(&alpha;<sub>AF3</sub>)</code>.
               </p>
             </div>
           </div>
@@ -197,19 +197,19 @@
           </p>
 
           <div class="tech-code-box">
-<pre>FAA = ln(Alpha_AF4) - ln(Alpha_AF3)
+<pre>FAA = ln(bpa_14) - ln(bpa_1)   // AF4 minus AF3 raw alpha band power
 
-Positive FAA: Relative right alpha power is higher -> Left prefrontal cortex is more active
-              -> Approach motivation / Positive valence (Joy, Excitement, Craving)
-Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is more active
-              -> Avoidance / Withdrawal motivation (Sadness, Fear, Disgust)</pre>
+Observed on EEGEmotions-27 (11,235 segments, un-baselined):
+  ALL 27 emotions exhibit strictly positive mean FAA (+0.0756 to +0.2753).
+  Lowest:  Calmness (+0.0756), Anxiety (+0.0818), Nostalgia (+0.0890)
+  Highest: Awkwardness (+0.2753), Empathic Pain (+0.2304), Aesthetic Apprec. (+0.2247)</pre>
           </div>
 
           <div class="figure-card" style="margin-top:var(--space-2);">
             <img src="assets/img/mindmesh/01_frontal_alpha_asymmetry.png" alt="Frontal Alpha Asymmetry ranking across 27 emotions">
             <div class="figure-caption">
               <strong>Figure 1: Frontal Alpha Asymmetry Across 27 Emotional States</strong>
-              Ranking computed across 88 participants at prefrontal sites (AF4 - AF3). Positive values correspond to approach-oriented states (Joy, Sexual Desire, Craving); negative values correspond to avoidance-oriented states (Sadness, Horror, Fear, Disgust).
+              Computed across 88 participants (11,235 segments) at AF4 &minus; AF3. Notably, un-baselined mean FAA is positive for all 27 emotions (+0.0756 Calmness to +0.2753 Awkwardness, with Horror/Disgust/Fear above Joy), likely reflecting a resting AF4&ndash;AF3 headset/impedance offset rather than approach vs. avoidance sign reversal.
             </div>
           </div>
         </div>
@@ -238,7 +238,7 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
           <div class="point-card">
             <span class="point-title">2. Two-NN Intrinsic Dimensionality: d &approx; 13.4</span>
             <p class="point-desc">
-              Applying the Two-NN algorithm (Facco et al., <em>Sci. Rep.</em> 2017) revealed that the true intrinsic dimensionality of the EEG affective manifold is <code>d &approx; 13.4</code>. Roughly 97% of the ambient 462 features represent redundant covariance. Principal component analysis confirmed that 14 orthogonal components capture 95% of total variance, directly reflecting the 14 physical electrode channels.
+              Applying the Two-NN algorithm (Facco et al., <em>Sci. Rep.</em> 2017) revealed that the true intrinsic dimensionality of the EEG affective manifold is <code>d &approx; 13.4</code> (97.1% below the 462 ambient features). PCA confirmed 14 orthogonal components capture 95% of total variance, though unclipped <code>RobustScaler</code> outliers (up to <code>33,683.89</code>) heavily drive variance so matching the 14 physical electrode count is likely coincidental.
             </p>
           </div>
 
@@ -246,8 +246,8 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
             <div class="figure-card">
               <img src="assets/img/mindmesh/02_manifold_diffusion_quadrants.png" alt="2D Diffusion Manifold of Affective Quadrants">
               <div class="figure-caption">
-                <strong>Figure 2A: Diffusion Laplacian Eigenmaps</strong>
-                Non-linear 2D manifold embedding showing clear topological separation of High Valence / High Arousal (HVHA) from Low Valence / Low Arousal (LVLA).
+                <strong>Figure 2A: Spectral Embedding (Laplacian Eigenmaps)</strong>
+                2D k-NN spectral embedding (<code>n_neighbors=25</code>) of 1,620 subsampled segments colored by 4 valence&ndash;arousal quadrants, showing substantial overlap across quadrants rather than crisp cluster separation.
               </div>
             </div>
             <div class="figure-card">
@@ -269,7 +269,7 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
          ================================================================ -->
     <section id="demo" class="case-study-section">
       <h2 class="section-title">Demo: Interactive EEG Spectrogram &amp; Frequency Bands</h2>
-      <p class="section-desc">Live simulation of frontal theta/alpha/beta power spectral densities across 88 subjects:</p>
+      <p class="section-desc">Synthetic sine-wave illustration of EEG frequency bands (band limits aligned to <code>eeg_affect/config.py</code>):</p>
 
 <div class="flagship-demo-card" data-demo="mindmesh">
 <div class="demo-card-header">
@@ -278,14 +278,14 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
 </div>
 <div class="demo-telemetry-row">
 <div>FAA Index: <strong class="eeg-val-faa">+0.42</strong></div>
-<div>Active Band: <strong class="eeg-val-band" style="color:var(--accent-cyan);">Alpha (8–12 Hz)</strong></div>
+<div>Active Band: <strong class="eeg-val-band" style="color:var(--accent-cyan);">Alpha (8–13 Hz)</strong></div>
 </div>
 <canvas class="demo-canvas mindmesh-eeg-canvas" height="170" style="width:100%; height:170px; background:var(--bg-canvas); border:1px solid var(--border-hairline); display:block;" width="640"></canvas>
 <div aria-label="EEG Band Filters" class="demo-toolbar" role="group">
-<button aria-pressed="true" class="demo-btn eeg-band-btn active" data-band="alpha" data-noop-ok="Default active band filter at initial load" type="button">Alpha (8–12 Hz)</button>
+<button aria-pressed="true" class="demo-btn eeg-band-btn active" data-band="alpha" data-noop-ok="Default active band filter at initial load" type="button">Alpha (8–13 Hz)</button>
 <button aria-pressed="false" class="demo-btn eeg-band-btn" data-band="beta" type="button">Beta (13–30 Hz)</button>
-<button aria-pressed="false" class="demo-btn eeg-band-btn" data-band="theta" type="button">Theta (4–7 Hz)</button>
-<button aria-pressed="false" class="demo-btn eeg-band-btn" data-band="gamma" type="button">Gamma (31–45 Hz)</button>
+<button aria-pressed="false" class="demo-btn eeg-band-btn" data-band="theta" type="button">Theta (4–8 Hz)</button>
+<button aria-pressed="false" class="demo-btn eeg-band-btn" data-band="gamma" type="button">Gamma (30–45 Hz)</button>
 </div>
 <div aria-live="polite" class="scene-bars-row" role="region">
 <div class="scene-bar-item"><span class="bar-name">Neutral</span><div class="bar-track"><div class="bar-fill eeg-bar-neutral" style="width:78%"></div></div><span class="bar-val eeg-num-neutral">78%</span></div>
@@ -298,8 +298,8 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
 </div>
 
       <figure class="case-study-figure" style="margin-top: 2rem;">
-        <img src="assets/images/mindmesh_manifold.webp" alt="High-dimensional EEG emotion manifold visualization with UMAP projection" width="1280" height="720" loading="lazy">
-        <figcaption class="case-study-figure-caption">EEG Emotion Manifold: 27 fine-grained emotion clusters projected across 88 subjects.</figcaption>
+        <img src="assets/images/mindmesh_manifold.webp" alt="2D Spectral Embedding (Laplacian Eigenmap) of 1,620 EEG segments colored by 4 valence-arousal quadrants" width="1280" height="720" loading="lazy">
+        <figcaption class="case-study-figure-caption">Diffusion / Laplacian Eigenmap (<code>SpectralEmbedding</code>) of 1,620 subsampled EEG segments colored by 4 valence&ndash;arousal quadrants.</figcaption>
       </figure>
     </section>
 
@@ -318,7 +318,7 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
             All models were evaluated under strict subject-independent splitting (<code>GroupShuffleSplit</code>: 74 training subjects, 14 unseen holdout subjects), ensuring that no individual's time-series segments appear in both training and testing.
           </p>
 
-          <h3 class="point-title">Task A: 27 Fine-Grained Emotions (Chance Baseline = 3.70%)</h3>
+          <h3 class="point-title">Task B: 27 Fine-Grained Emotions (Chance Baseline = 3.70%)</h3>
           <div class="bench-table-wrap">
             <table class="bench-table">
               <thead>
@@ -334,13 +334,13 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Random Forest (150 trees)</strong></td>
+                  <td><strong>Random Forest (100 trees)</strong></td>
                   <td class="highlight">30.83%</td>
                   <td class="highlight">65.13%</td>
                   <td class="highlight">79.83%</td>
                   <td class="highlight">0.3028</td>
                   <td class="highlight">0.2817</td>
-                  <td>8.80s</td>
+                  <td>12.37s</td>
                 </tr>
                 <tr>
                   <td><strong>Deep MLP Neural Network</strong></td>
@@ -349,7 +349,7 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
                   <td>80.28%</td>
                   <td>0.2740</td>
                   <td>0.2513</td>
-                  <td>54.47s</td>
+                  <td>65.45s</td>
                 </tr>
                 <tr>
                   <td><strong>Extra Trees Classifier</strong></td>
@@ -358,7 +358,7 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
                   <td>74.36%</td>
                   <td>0.2520</td>
                   <td>0.2320</td>
-                  <td>1.05s</td>
+                  <td>1.76s</td>
                 </tr>
                 <tr>
                   <td><strong>Logistic Regression (L2)</strong></td>
@@ -367,7 +367,7 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
                   <td>47.98%</td>
                   <td>0.1043</td>
                   <td>0.0889</td>
-                  <td>17.48s</td>
+                  <td>22.13s</td>
                 </tr>
                 <tr>
                   <td><strong>Ridge Classifier</strong></td>
@@ -376,7 +376,7 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
                   <td>41.71%</td>
                   <td>0.0844</td>
                   <td>0.0706</td>
-                  <td>0.16s</td>
+                  <td>0.38s</td>
                 </tr>
                 <tr>
                   <td><strong>Random Chance Baseline</strong></td>
@@ -391,7 +391,7 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
             </table>
           </div>
 
-          <h3 class="point-title" style="margin-top:var(--space-2);">Task B: 4-Class Valence-Arousal Quadrants (Chance Baseline = 25.0%)</h3>
+          <h3 class="point-title" style="margin-top:var(--space-2);">Task A: 4-Class Valence-Arousal Quadrants (Chance Baseline = 25.0%)</h3>
           <div class="bench-table-wrap">
             <table class="bench-table">
               <thead>
@@ -411,7 +411,7 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
                   <td class="highlight">44.86%</td>
                   <td class="highlight">0.4340</td>
                   <td class="highlight">98.12%</td>
-                  <td>5.97s</td>
+                  <td>9.13s</td>
                 </tr>
                 <tr>
                   <td><strong>Extra Trees</strong></td>
@@ -419,7 +419,7 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
                   <td>42.58%</td>
                   <td>0.4094</td>
                   <td>95.67%</td>
-                  <td>0.61s</td>
+                  <td>0.86s</td>
                 </tr>
                 <tr>
                   <td><strong>Deep MLP Neural Net</strong></td>
@@ -427,7 +427,7 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
                   <td>42.98%</td>
                   <td>0.4315</td>
                   <td>96.70%</td>
-                  <td>20.45s</td>
+                  <td>24.14s</td>
                 </tr>
                 <tr>
                   <td><strong>Logistic Regression</strong></td>
@@ -435,7 +435,7 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
                   <td>33.54%</td>
                   <td>0.3144</td>
                   <td>91.34%</td>
-                  <td>6.31s</td>
+                  <td>9.35s</td>
                 </tr>
               </tbody>
             </table>
@@ -445,7 +445,7 @@ Negative FAA: Relative left alpha power is higher -> Right prefrontal cortex is 
             <img src="assets/img/mindmesh/03_confusion_matrix_cowen27.png" alt="Confusion Matrix across 27 Cowen Emotion Classes">
             <div class="figure-caption">
               <strong>Figure 3: Out-of-Sample Confusion Matrix (27 Emotions)</strong>
-              Evaluated across 14 unseen holdout human subjects. Note strong diagonal density and clustering along semantic emotion families (e.g., amusement/joy, awe/interest, fear/horror).
+              Evaluated across 14 unseen holdout subjects. Strongest diagonals appear on Amusement, Aesthetic Appreciation, Sadness, Entrancement, Interest, Nostalgia, and Sexual Desire (~0.45&ndash;0.63), alongside cross-confusions such as Romance&harr;Sexual Desire, Adoration&rarr;Sadness, and Interest&rarr;Amusement.
             </div>
           </div>
         </div>
@@ -474,7 +474,7 @@ p(X | y = c) = N(&mu;<sub>c</sub>, &Sigma;&#770;<sub>c</sub>*)</pre>
           </div>
 
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">
-            This optimal linear shrinkage provides positive-definite covariance matrices that allow generating synthetic EEG trials without mode collapse, verified via Fréchet Distance (FD = 116.88 for Sadness, FD = 401.60 for Anger).
+            This optimal linear shrinkage provides positive-definite covariance matrices that allow generating synthetic EEG segments without mode collapse, verified via Fréchet Distance (train-LW vs test-LW: Sadness FD = 116.88, Anger FD = 401.60, Calmness FD = 1,263.00, Joy FD = 2,405.31).
           </p>
 
           <div style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline); display:flex; align-items:center; gap:var(--space-4); flex-wrap:wrap;">
@@ -494,7 +494,7 @@ p(X | y = c) = N(&mu;<sub>c</sub>, &Sigma;&#770;<sub>c</sub>*)</pre>
       <div class="container editorial-layout">
         <aside class="rail-left">
           <div class="sticky-rail">
-            <span class="section-index">06 // RETROSPECTIVE</span>
+            <span class="section-index">07 // RETROSPECTIVE</span>
             <h2 class="section-title">What I would change</h2>
             <p class="rail-desc">Reflections on sensor density and self-supervised representations.</p>
           </div>
