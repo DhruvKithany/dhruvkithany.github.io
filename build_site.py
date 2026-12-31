@@ -503,7 +503,7 @@ def build_home():
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dhruv Kithany | Systems &amp; Machine Learning Engineering</title>
-  <meta name="description" content="Dhruv Kithany is an Undergraduate Researcher at UW–Madison building multi-agent systems, neural signal processing pipelines, and machine learning architectures.">
+  <meta name="description" content="Dhruv Kithany is a triple-major undergraduate studying Computer Science, Statistics, and Mathematics at UW–Madison (Expected Dec 2027).">
   <link rel="canonical" href="https://dhruvkithany.github.io/">
   <meta name="google-site-verification" content="XK1Ypde_E5ZogSsab9QMcDoPSKI1UI7Negfcgg0lu3Y">
 
@@ -519,6 +519,7 @@ def build_home():
       "https://github.com/dhruvkithany"
     ],
     "jobTitle": "Undergraduate Researcher & Machine Learning Engineer",
+    "description": "Dhruv Kithany is a triple-major undergraduate studying Computer Science, Statistics, and Mathematics at UW–Madison (Expected Dec 2027).",
     "worksFor": {{
       "@type": "Organization",
       "name": "University of Wisconsin-Madison",
@@ -543,12 +544,12 @@ def build_home():
   <!-- Open Graph / Twitter -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Dhruv Kithany | Systems &amp; Machine Learning Engineering">
-  <meta property="og:description" content="Dhruv Kithany is an Undergraduate Researcher at UW–Madison building multi-agent systems, neural signal processing pipelines, and machine learning architectures.">
+  <meta property="og:description" content="Dhruv Kithany is a triple-major undergraduate studying Computer Science, Statistics, and Mathematics at UW–Madison (Expected Dec 2027).">
   <meta property="og:url" content="https://dhruvkithany.github.io/">
   <meta property="og:image" content="https://dhruvkithany.github.io/assets/images/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Dhruv Kithany | Systems &amp; Machine Learning Engineering">
-  <meta name="twitter:description" content="Dhruv Kithany is an Undergraduate Researcher at UW–Madison building multi-agent systems, neural signal processing pipelines, and machine learning architectures.">
+  <meta name="twitter:description" content="Dhruv Kithany is a triple-major undergraduate studying Computer Science, Statistics, and Mathematics at UW–Madison (Expected Dec 2027).">
   <meta name="twitter:image" content="https://dhruvkithany.github.io/assets/images/og-image.png">
 
   <!-- Typography & Assets -->
@@ -647,7 +648,7 @@ def build_home():
           
           <h1 class="hero-headline" id="hero-headline">I build multi-agent systems and ML pipelines.</h1>
 
-          <p class="hero-bio" id="hero-summary">Undergraduate researcher at UW–Madison building multi-agent systems, neural signal processing pipelines, and low-level runtime engines.</p>
+          <p class="hero-bio" id="hero-summary">Dhruv Kithany is a triple-major undergraduate studying Computer Science, Statistics, and Mathematics at UW–Madison (Expected Dec 2027), building multi-agent systems, neural signal processing pipelines, and low-level runtime engines.</p>
 
           <div class="hero-cta-group" id="hero-cta-group">
             <a href="siris.html" class="hero-btn hero-btn-primary" id="hero-siris-btn">Read the SIRIS case study</a>
@@ -724,6 +725,7 @@ def build_experience_page():
       "https://github.com/dhruvkithany"
     ],
     "jobTitle": "Undergraduate Researcher & Machine Learning Engineer",
+    "description": "Dhruv Kithany is a triple-major undergraduate studying Computer Science, Statistics, and Mathematics at UW–Madison (Expected Dec 2027).",
     "worksFor": {{
       "@type": "Organization",
       "name": "University of Wisconsin-Madison",
