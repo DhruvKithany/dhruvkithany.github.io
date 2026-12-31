@@ -72,7 +72,7 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
     eyebrow: 'STATISTICS',
     heading: 'Statistics',
     paragraphs: [
-      'B.S. Statistics and Data Science Certificate covering statistical modeling, experimental design, stochastic processes, and R computation.',
+      'B.S. Statistics covering statistical modeling, experimental design, stochastic processes, and R computation.',
       'Applied at WISCURDS across SurveyResponder pipelines and LLM behavioral benchmarks with an exploratory factor analysis engine.',
     ],
     stats: [

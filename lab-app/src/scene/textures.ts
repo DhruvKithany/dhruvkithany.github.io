@@ -1817,8 +1817,8 @@ export function makeResumeFallbackScreenTexture(): THREE.CanvasTexture {
   ctx.fillStyle = '#47433b';
   ctx.font = '500 21px "Chivo Mono", monospace';
   ctx.fillText('University of Wisconsin-Madison', 140, 224);
-  ctx.fillText('B.S. CS, Statistics & Mathematics (Prog & Computing)', 140, 258);
-  ctx.fillText('Certificate: Data Science  ·  Expected Graduation: Dec 2027', 140, 292);
+  ctx.fillText('Triple B.S. in CS, Statistics & Mathematics (Prog & Computing)', 140, 258);
+  ctx.fillText('Expected Graduation: Dec 2027', 140, 292);
 
   ctx.strokeStyle = '#d8a24a';
   ctx.lineWidth = 3;

@@ -622,7 +622,7 @@ export function LabScene() {
     () => [
       makeFrameTexture(
         'UW–Madison',
-        ['B.S. Computer Science', 'B.S. Statistics', 'B.S. Mathematics', 'Prog & Computing', 'Cert: Data Science', 'Aug 2025 – Dec 2027'],
+        ['Triple B.S. Degree', 'Computer Science', 'Statistics', 'Mathematics (Prog & Comp)', 'Aug 2025 – Dec 2027'],
         '#d8a24a'
       ),
       makeFrameTexture(

@@ -101,14 +101,13 @@ export const COURSEWORK_LEDGER: CourseTermBlock[] = [
 export const EDUCATION = {
   eyebrow: 'EDUCATION — DEGREES & 7 CERTIFICATIONS',
   heading: 'Education',
-  inlineStat: '3 majors + DS certificate · UW–Madison, Dec 2027',
+  inlineStat: 'Triple B.S. in CS, Statistics & Mathematics · UW–Madison, Dec 2027',
   uwMadison: {
     institution: 'University of Wisconsin–Madison',
     location: 'Madison, WI',
     dates: 'Aug 2025 – Dec 2027',
     degrees:
-      'Triple major: B.S. Computer Science, B.S. Statistics, B.S. Mathematics (Programming & Computing)',
-    certificate: 'Certificate: Data Science',
+      'Triple B.S. in Computer Science, Statistics, and Mathematics (Programming & Computing)',
   },
   cmu: {
     institution: 'Carnegie Mellon University',

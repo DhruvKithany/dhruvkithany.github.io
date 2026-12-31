@@ -20,8 +20,8 @@ export interface SkillGroup {
 export const ABOUT = {
   eyebrow: 'ABOUT',
   heading: 'Systems engineering, statistics, and mathematics.',
-  inlineStat: '3 majors + DS certificate · UW–Madison, Dec 2027',
-  bio: 'I build systems software, statistical pipelines, and machine learning models across two research labs plus three research and engineering programs at UW–Madison and Federated Hermes (triple major: B.S. Computer Science, Statistics, Mathematics & Data Science Certificate, Dec 2027).',
+  inlineStat: 'Triple B.S. in CS, Statistics & Mathematics · UW–Madison, Dec 2027',
+  bio: 'I build systems software, statistical pipelines, and machine learning models across two research labs plus three research and engineering programs at UW–Madison and Federated Hermes (Triple B.S. in Computer Science, Statistics, and Mathematics, Dec 2027).',
   nowLine:
     'Work spans cochlear-implant speech masking at AEPO Lab and stroke MRI segmentation at IDiA Lab alongside WISCURDS, Farm 2 Facts, and Federated Hermes enterprise RAG; personal items remain separate along the back wall.',
   terminalIntro:

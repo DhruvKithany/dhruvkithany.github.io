@@ -3,7 +3,7 @@ import { SITE } from './site';
 export const CONTACT = {
   eyebrow: 'CONTACT',
   heading: 'Contact',
-  inlineStat: '3 majors + DS certificate · UW–Madison, Dec 2027',
+  inlineStat: 'Triple B.S. in CS, Statistics & Mathematics · UW–Madison, Dec 2027',
   body: 'Systems engineering, machine learning research, and enterprise AI roles at UW–Madison and in Pittsburgh. Direct email and profiles below.',
   email: 'kithany@wisc.edu',
   links: [
@@ -19,8 +19,7 @@ kithany@wisc.edu | github.com/DhruvKithany | linkedin.com/in/dhruvkithany
 
 EDUCATION
 University of Wisconsin–Madison — Madison, WI (Aug 2025 – Dec 2027)
-• Triple major: B.S. Computer Science, B.S. Statistics, B.S. Mathematics (Programming & Computing)
-• Certificate: Data Science
+• Triple B.S. in Computer Science, Statistics, and Mathematics (Programming & Computing)
 • Coursework: CS 200, 102, 300, 400, CS/ECE 252, CS 240, CS 540, CS 574, CS 577, CS 354, CS 435, CS 506, MATH 375, MATH 376, MATH 431, MATH 535, STAT 240, STAT 340, STAT 303, STAT 310, STAT 451, STAT 475, STAT 632, STAT 471, STAT 436, STAT 424, CMU 15-122, CMU 15-112
 
 Carnegie Mellon University — School of Computer Science Pre-College (May 2024 – Aug 2024)

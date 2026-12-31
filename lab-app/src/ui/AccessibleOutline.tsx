@@ -80,7 +80,7 @@ export function AccessibleOutline() {
       ))}
 
       <h2>Education</h2>
-      <p>{EDUCATION.uwMadison.institution}: {EDUCATION.uwMadison.degrees}; {EDUCATION.uwMadison.certificate} ({EDUCATION.uwMadison.dates}).</p>
+      <p>{EDUCATION.uwMadison.institution}: {EDUCATION.uwMadison.degrees} ({EDUCATION.uwMadison.dates}).</p>
       <p>{EDUCATION.cmu.institution}: {EDUCATION.cmu.program} — {EDUCATION.cmu.course}.</p>
       <p>{EDUCATION.eagleScout.title}: {EDUCATION.eagleScout.summary}</p>
       <ul>

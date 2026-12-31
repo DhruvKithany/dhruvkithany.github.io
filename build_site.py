@@ -279,8 +279,7 @@ def build_home():
                 <div class="compact-exp-org-head"><span class="neural-anchor" data-node-id="edu-uw" data-layer="2" data-section="associative" data-date="Aug 2025 – Dec 2027"></span>University of Wisconsin–Madison</div>
                 <div class="compact-exp-dates">Aug 2025 – Dec 2027</div>
               </div>
-              <div class="compact-exp-role-sub">Triple major: B.S. Computer Science, B.S. Statistics, B.S. Mathematics (Programming &amp; Computing concentration), Madison, WI</div>
-              <p class="compact-exp-line" style="margin-top: 0.35rem;"><strong>Certificate:</strong> Data Science</p>
+              <div class="compact-exp-role-sub">Triple B.S. in Computer Science, Statistics, and Mathematics (Programming &amp; Computing concentration), Madison, WI</div>
               <p class="compact-exp-line" style="margin-top: 0.25rem;"><strong>Relevant Coursework:</strong> Data Structures &amp; Algorithms, Intro to Artificial Intelligence, Data Management for Data Science, Data Science Modeling I &amp; II, Theory of Probability, Discrete Mathematics, Multivariable Calculus &amp; Linear Algebra, R for Statistics I (STAT 303), Computer Engineering (CS/ECE 252), CMU 15-122, CMU 15-112.</p>
             </div>
 

@@ -842,7 +842,6 @@ export function DetailPanel() {
               <span className="date-plain">{EDUCATION.uwMadison.dates}</span>
             </div>
             <p className="panel-p">{EDUCATION.uwMadison.degrees}</p>
-            <p className="panel-p">{EDUCATION.uwMadison.certificate}</p>
           </div>
 
           <SectionHead title="Coursework ledger by term" />
