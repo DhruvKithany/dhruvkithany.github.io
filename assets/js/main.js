@@ -1157,8 +1157,8 @@
       'typescript-js': {
         domain: 'LANGUAGES, WEB PLATFORMS & RUNTIMES',
         title: 'TypeScript & JavaScript (Modern ES6+)',
-        desc: 'Engineered the StackScope time-travel bytecode visualizer (zero external frameworks, sub-5ms stepping), responsive psychometric visualization engines at WISCURDS, and accessible, high-density DOM web platforms.',
-        chips: ['StackScope Web', 'DOM Performance', 'Sub-5ms Stepping'],
+        desc: 'Engineered the StackScope C0 bytecode trace debugger (zero external frameworks, instant snapshot stepping), responsive psychometric visualization engines at WISCURDS, and accessible, high-density DOM web platforms.',
+        chips: ['StackScope Web', 'DOM Performance', 'Snapshot Stepping'],
         linkText: 'Open Live StackScope Tool',
         linkHref: 'https://dhruvkithany.github.io/StackScope/'
       },

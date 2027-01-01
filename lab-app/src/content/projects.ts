@@ -64,22 +64,22 @@ export const PROJECTS: Project[] = [
     name: 'StackScope: C0 VM & Visualizer',
     eyebrow: 'PROJECT 02 — C11 BYTECODE VM',
     metaLine: '2026 · Complete · GitHub + live visualizer',
-    lede: '525.3 MIPS native (-O2 switch), 55 opcodes, 91.6% core coverage, 48/48 tests.',
+    lede: '525.3 MIPS native (-O2 switch), 55 opcodes, 90.5% core coverage (97.1% w/ bounds checks), 48/48 tests.',
     paragraph:
-      'Stack-based C0 bytecode virtual machine in C11 (-std=c11) implementing 55 opcodes (53 active + 2 no-op tag stubs), 56-byte activation call frames, bounds-checked heap arrays, and setjmp/longjmp traps paired with a time-travel visualizer.',
+      'Stack-based C0 bytecode virtual machine in portable C11 (-std=c11, -Wpedantic -Werror clean) implementing 55 opcodes (53 active + 2 no-op tag stubs), 56-byte activation call frames, bounds-checked PC/local/field/array access, wrapping uint32 arithmetic, and setjmp/longjmp unwind cleanup paired with a live JS trace debugger.',
     questionContext:
-      'Execute CMU C0 bytecode natively in portable C11 (-std=c11, < 100 KB binary) above 500 MIPS with deterministic bounds-checked fault trapping and a step-reversible browser execution inspector.',
+      'Execute CMU C0 bytecode natively in portable C11 (-std=c11, ~100.2 KiB binary) above 500 MIPS with deterministic bounds-checked fault trapping and a step-reversible browser execution inspector.',
     figure: {
       src: './figures/stackscope_visualizer.png',
       caption: 'FIG. 1 — Light instrument C0 bytecode VM debugger showing source-synced PC, disassembly, call stack, operand stack, and trace metrics',
       alt: 'StackScope C0 VM visualizer',
     },
     asciiDiagram:
-      'typedef struct c0_value { c0_val_kind kind; union { int32_t i; void *p; } payload; } c0_value; /* 16 B */\nstruct frame { uint16_t fn_id; uint8_t *P; uint16_t pc; c0_value *V; uint16_t num_vars; c0_value *S; int32_t sp, s_size; }; /* 56 B */\n#define c0_abort(...) do { fprintf(stderr, ...); longjmp(c0vm_error_buf, 1); } while (0)',
+      'typedef struct c0_value { c0_val_kind kind; union { int32_t i; void *p; } payload; } c0_value; /* 16 B */\nstruct frame { uint16_t fn_id; uint8_t *P; uint16_t pc, code_len; c0_value *V; uint16_t num_vars; c0_value *S; int32_t sp, s_size; }; /* 56 B */\n#define c0_abort(...) do { fprintf(stderr, ...); longjmp(c0vm_error_buf, 1); } while (0)',
     methodRows: [
       {
         label: 'ISA & Frames',
-        value: '55 opcodes (53 active + 2 no-op tag stubs); 56 B call frames (38 B payload + 18 B padding).',
+        value: '55 opcodes (53 active + 2 no-op tag stubs); 56 B call frames (40 B payload + 16 B padding, incl. code_len).',
       },
       {
         label: 'Dispatch Engine',
@@ -87,17 +87,17 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'Fault Traps',
-        value: '12 trap classes caught cleanly via setjmp/longjmp (0 unhandled segfaults).',
+        value: '12 trap classes caught cleanly via setjmp/longjmp with c0vm_cleanup() unwind freeing.',
       },
       {
         label: 'Verification',
-        value: '91.6% src/c0vm.c core line coverage (488/533; 72.6% whole project) across 48/48 tests.',
+        value: '90.5% c0vm.c / 72.8% total on 48/48 tests; 97.1% / 83.5% incl. trace & 17 bounds regressions (bc0_reader.c 100%).',
       },
     ],
     stats: [
       { value: '525.3 MIPS', label: 'Interpreter throughput', context: '15M ops in 28.55 ms (-O2, Run A)' },
       { value: '55', label: 'Bytecode opcodes', context: '53 active + 2 no-op tag stubs' },
-      { value: '91.6%', label: 'Core line coverage', context: '72.6% whole project · 48/48 tests' },
+      { value: '90.5%', label: 'Core line coverage', context: '72.8% total (48/48) · 97.1% w/ bounds checks' },
       { value: '3.58x', label: 'O0 -> O2 speedup', context: '144.6 -> 518.0 MIPS (-72.1% time, Run B)' },
     ],
     benchmarkTable: {

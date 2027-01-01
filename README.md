@@ -12,7 +12,7 @@ Built with semantic HTML5, pure CSS3 (custom properties, responsive grid, flexbo
 - **Experience (`experience.html`)**: Complete professional and academic engineering history across Federated Hermes, Waisman Center (AEPO Lab), IDiA Lab, Wisconsin Mesonet, WISCURDS Lab, and Alpha Vantage / Quantitative Finance.
 - **Flagship Case Studies**:
   - `siris.html`: Production Multi-Agent RAG Assistant (Federated Hermes) with interactive query router simulator.
-  - `stackscope.html`: ANSI C99 C0 Bytecode VM & Systems Visualizer.
+  - `stackscope.html`: Portable C11 C0 Bytecode VM & Live JS Trace Debugger.
   - `mindmesh.html`: High-Dimensional EEG Representation Learning & Manifold Geometry.
   - `lumina.html`: Real-Time Multimodal Presenter Intelligence HUD.
   - `eagle.html`: Wildlife Rehabilitation Infrastructure (Eagle Scout Service Project, Boy Scouts of America).

@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://dhruvkithany.github.io/stackscope/">
 
   <meta property="og:title" content="StackScope Case Study  -  Dhruv Kithany">
-  <meta property="og:description" content="Portable C11 C0 bytecode VM (525-557 MIPS native offline, 3.58x -O0 to -O2 speedup, 91.6% c0vm.c core / 72.6% whole-project coverage, 48/48 tests) and live JS bytecode debugger.">
+  <meta property="og:description" content="Portable C11 C0 bytecode VM (525-557 MIPS native offline, 3.58x -O0 to -O2 speedup, 90.5% c0vm.c core / 72.8% total on 48/48 tests; 97.1% / 83.5% incl. bounds regressions).">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://dhruvkithany.github.io/stackscope/">
 
@@ -102,9 +102,9 @@
             <span class="stat-sub">1,000 frames consume ~56 KB</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">91.6%</span>
+            <span class="stat-value">90.5%</span>
             <span class="stat-label">src/c0vm.c Core Coverage</span>
-            <span class="stat-sub">72.6% whole project &middot; 48 / 48 tests passing</span>
+            <span class="stat-sub">72.8% total (48/48 tests) &middot; 97.1% / 83.5% w/ bounds checks</span>
           </div>
         </div>
       </div>
@@ -126,7 +126,7 @@
             The C0 language - a strongly-typed, memory-safe C derivative developed at Carnegie Mellon University - bridges the expressive power of systems programming with the safety guarantees of runtime bounds validation and automatic garbage collection.
           </p>
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">
-            The objective of <strong>StackScope</strong> was to construct a clean execution runtime from first principles in portable C11 (<code>-std=c11</code>): a bytecode loader, dual-mode fetch-decode-execute dispatch (<code>switch</code> default, optional <code>-DUSE_COMPUTED_GOTO</code>), structured activation records, bounds-checked dynamic heap allocations, and deterministic trap recovery in a 96.3 KB (<code>-O2</code> switch) binary.
+            The objective of <strong>StackScope</strong> was to construct a clean execution runtime from first principles in portable C11 (<code>-std=c11</code>): a bytecode loader, dual-mode fetch-decode-execute dispatch (<code>switch</code> default, optional <code>-DUSE_COMPUTED_GOTO</code>), structured activation records, bounds-checked dynamic heap allocations, and deterministic trap recovery in a 100.2 KiB (<code>-O2</code> switch, <code>-Wpedantic -Werror</code> clean) binary.
           </p>
         </div>
       </div>
@@ -163,13 +163,14 @@ struct c0_value {
 struct frame {
     uint16_t  fn_id;           /* offset  0, size 2 B (+ 6 B padding) */
     uint8_t  *P;               /* offset  8, size 8 B */
-    uint16_t  pc;              /* offset 16, size 2 B (+ 6 B padding) */
+    uint16_t  pc;              /* offset 16, size 2 B */
+    uint16_t  code_len;        /* offset 18, size 2 B (+ 4 B padding) */
     c0_value *V;               /* offset 24, size 8 B */
     uint16_t  num_vars;        /* offset 32, size 2 B (+ 6 B padding) */
     c0_value *S;               /* offset 40, size 8 B */
     int32_t   sp;              /* offset 48, size 4 B */
     int32_t   s_size;          /* offset 52, size 4 B */
-};                             /* Total: 56 B (38 B payload + 18 B padding) */
+};                             /* Total: 56 B (40 B payload + 16 B padding) */
 
 /* 3. Dynamic Array Header: 16 bytes (include/c0vm.h) */
 typedef struct {
@@ -360,9 +361,11 @@ typedef struct {
           </p>
 
           <div class="tech-code-box">
-<pre>#define c0_abort(fmt, ...)                                                 \
+<pre>#define c0_abort(...)                                                      \
     do {                                                                   \
-        fprintf(stderr, "\nC0 VM runtime error: " fmt "\n", ##__VA_ARGS__);\
+        fprintf(stderr, "\nC0 VM runtime error: ");                        \
+        fprintf(stderr, __VA_ARGS__);                                      \
+        fputc('\n', stderr);                                               \
         longjmp(c0vm_error_buf, 1);                                        \
     } while (0)</pre>
           </div>
@@ -378,7 +381,7 @@ typedef struct {
               6. Call stack overflow on unbounded recursion<br>
               7. Shift count out of bounds (<code>k &lt; 0</code> or <code>k &ge; 32</code>)<br>
               8. Invalid opcode in bytecode stream<br>
-              9. Invalid bytecode/pool indices (<code>ILDC</code>, <code>ALDC</code>, <code>INVOKESTATIC</code>, empty fn, <code>_c0_main</code> args)<br>
+              9. Bytecode/pool/PC/local/field bounds checks (<code>fetch_u8</code>, <code>fetch_u16</code>, <code>VLOAD</code>, <code>VSTORE</code>, <code>GETFIELD</code>, <code>PUTFIELD</code>, <code>ILDC</code>, <code>ALDC</code>, <code>INVOKESTATIC</code>, empty fn, <code>_c0_main</code> args)<br>
               10. Native function dispatch index out of bounds<br>
               11. Operand stack underflow on binary operations<br>
               12. Memory allocation failure on heap exhaustion
