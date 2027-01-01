@@ -377,7 +377,7 @@ export const PROJECTS: Project[] = [
     metaLine: '2026 · Complete · GitHub + standalone GitHub Pages arena (no ML)',
     lede: '3.90M/s reported native C++20 aggregate (i9-12900H, 1.64M–9.73M/s variance) · PVS 119,277 vs AB 119,708 (−0.4%) · Perft D1–D7 exact parity.',
     paragraph:
-      'Chinook-style C++20 English Draughts engine (portable <bit>) packing all 32 playable squares into uint32_t bitmasks, driven by Iterative Deepening PVS, capture quiescence, handcrafted evaluation (no ML), quiet-only killer/history w/ gravity decay, and a 1M-entry Zobrist TT.',
+      'Portable C++20 English Draughts engine (<bit>) packing all 32 playable squares into uint32_t bitmasks, driven by Iterative Deepening PVS, capture quiescence, handcrafted evaluation (no ML), quiet-only killer/history w/ gravity decay, and a 1M-entry Zobrist TT.',
     questionContext:
       'Pack 8x8 tournament draughts state into 12 bytes of register-width uint32_t bitmasks so legal directional moves and multi-jump captures execute without board array loops.',
     figure: {
@@ -408,7 +408,7 @@ export const PROJECTS: Project[] = [
     stats: [
       { value: '3.90M/s', label: 'Reported native NPS', context: 'i9-12900H g++ -O3 (1.64M–9.73M/s var.)' },
       { value: '4.50M/s', label: 'Native endgame NPS', context: 'Depth 12 in 1.985 ms (native C++20)' },
-      { value: '−0.4%', label: 'PVS vs AB net nodes', context: '119,277 vs 119,708 (exact JS/C++ parity)' },
+      { value: '−0.4%', label: 'PVS vs AB net nodes', context: 'PVS 119,277 vs AB 119,708 (C++/JS delta 0)' },
       { value: '10 / 10', label: 'Tests & Perft D1–D7', context: 'Portable <bit> · C++/JS parity suite' },
     ],
     benchmarkTable: {

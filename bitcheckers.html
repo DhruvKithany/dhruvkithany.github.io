@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BitCheckers, Dhruv Kithany</title>
-  <meta name="description" content="Chinook-style C++20 32-square bitboard engine for English Draughts with Iterative Deepening PVS, Quiescence Search, and 1M-entry Zobrist TT.">
+  <meta name="description" content="Portable C++20 32-square bitboard engine for English Draughts with Iterative Deepening PVS, Quiescence Search, and 1M-entry Zobrist TT.">
   <link rel="canonical" href="https://dhruvkithany.github.io/bitcheckers.html">
   <link rel="preload" href="assets/fonts/hack/hack-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css?v=11.0">
@@ -152,7 +152,7 @@
             <span class="mono-label">GAME ENGINE & SEARCH // C++20 // 32-BIT BITBOARDS // PVS + ZOBRIST TT</span>
           </div>
           <h1 class="siris-hero-title">BitCheckers: 32-Square Bitboard PVS Engine</h1>
-          <p class="siris-hero-subtitle">Chinook-style C++20 bitboard engine and interactive browser arena for English Draughts, packing all 32 playable dark squares into <code>uint32_t</code> bitmasks with Iterative Deepening Negamax + Principal Variation Search and a 1M-entry Zobrist transposition table.</p>
+          <p class="siris-hero-subtitle">Portable C++20 bitboard engine and hand-written JavaScript Web Worker arena for English Draughts, packing all 32 playable dark squares into <code>uint32_t</code> bitmasks with Iterative Deepening Negamax + Principal Variation Search and a 1M-entry Zobrist transposition table.</p>
           <div class="project-links" style="margin-top:var(--space-3);">
             <a href="https://dhruvkithany.github.io/BitCheckers/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Launch Live Bitboard Arena</span></a>
             <a href="https://github.com/DhruvKithany/BitCheckers" target="_blank" rel="noopener noreferrer" class="btn-secondary"><span>GitHub Repository</span></a>
@@ -173,7 +173,7 @@
           <div class="stat-card">
             <span class="stat-value">−0.4%</span>
             <span class="stat-label">PVS vs Alpha-Beta Nodes</span>
-            <span class="stat-sub">119,277 vs 119,708 (exact JS/C++ parity)</span>
+            <span class="stat-sub">PVS 119,277 vs AB 119,708 (C++/JS delta 0)</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">10 / 10</span>
@@ -295,7 +295,7 @@
           <div class="siris-points-grid">
             <div class="point-card">
               <span class="point-title">Why Bitboards Excel Here</span>
-              <p class="point-desc">Packing position state into 12 bytes of bitmasks keeps nodes tiny in L1 cache and eliminates board-array scanning loops during capture generation.</p>
+              <p class="point-desc">Packing position state into 12 bytes of bitmasks (24 B <code>Board</code> struct) keeps nodes compact in L1 data cache and avoids board-array scanning loops during capture generation. <em>Reading the board:</em> last move uses a dashed arrow and square tint; mandatory captures show a bone inset border.</p>
             </div>
             <div class="point-card">
               <span class="point-title">Endgame Tablebases</span>
