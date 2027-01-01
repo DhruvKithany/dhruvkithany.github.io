@@ -90,10 +90,10 @@ export const SKILLS = {
       id: 'languages',
       name: 'Languages',
       rackLabel: 'LANGUAGES · 9',
-      items: ['Python', 'C (C99/C11)', 'C++20', 'Rust', 'Java', 'JavaScript/TypeScript', 'SQL', 'R', 'Ruby'],
+      items: ['Python', 'C (C11)', 'C++20', 'Rust', 'Java', 'JavaScript/TypeScript', 'SQL', 'R', 'Ruby'],
       tiers: {
         Python: 'Core',
-        'C (C99/C11)': 'Core',
+        'C (C11)': 'Core',
         'C++20': 'Core',
         Rust: 'Core',
         'JavaScript/TypeScript': 'Core',
@@ -104,7 +104,7 @@ export const SKILLS = {
       },
       proofs: {
         Python: { label: 'AEPO / WISCURDS', objectKey: 'research-bench', subId: 'aepo-lab' },
-        'C (C99/C11)': { label: 'StackScope VM', objectKey: 'projects-table', subId: 'stackscope' },
+        'C (C11)': { label: 'StackScope VM', objectKey: 'projects-table', subId: 'stackscope' },
         'C++20': { label: 'NanoInfer / BitCheckers', objectKey: 'projects-table', subId: 'nanoinfer' },
         Rust: { label: 'LobSim LOB', objectKey: 'projects-table', subId: 'lobsim' },
         'JavaScript/TypeScript': { label: 'WISCURDS EFA', objectKey: 'research-bench', subId: 'wiscurds' },
@@ -190,7 +190,7 @@ export const SKILLS = {
       },
       proofs: {
         'Docker (CHTC)': { label: 'IDiA CHTC Training', objectKey: 'research-bench', subId: 'idia-lab' },
-        WebAssembly: { label: 'LobSim 119.6 KB WASM', objectKey: 'projects-table', subId: 'lobsim' },
+        WebAssembly: { label: 'LobSim 119.6 KiB WASM', objectKey: 'projects-table', subId: 'lobsim' },
         'Copilot Studio': { label: 'SIRIS Router', objectKey: 'projects-table', subId: 'siris' },
         Quarto: { label: 'WISCURDS 11 Memos', objectKey: 'research-bench', subId: 'wiscurds' },
       },

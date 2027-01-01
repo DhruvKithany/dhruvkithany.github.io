@@ -125,7 +125,7 @@
             Classical psychology debated whether emotions fit into discrete categorical boxes (such as Ekman's 6 basic emotions) or continuous 2D axes (Russell's Valence-Arousal circumplex). Seminal work by Cowen &amp; Keltner (<em>PNAS</em>, 2017) demonstrated that emotional experience forms a continuous, high-dimensional space spanning 27 distinct categories.
           </p>
           <blockquote style="border-left: 2px solid var(--accent); padding-left: var(--space-4); font-size: var(--text-base); color: var(--text-primary); line-height: 1.6;">
-            <strong>Central Hypothesis:</strong> Does the low-dimensional geometric manifold embedded in multichannel scalp EEG reflect the continuous topological structure of emotional experience, and can fine-grained affective states be reliably decoded across completely unseen human subjects?
+            <strong>Central Hypothesis:</strong> Does the low-dimensional geometric manifold embedded in multichannel scalp EEG reflect the continuous geometric structure of emotional experience, and can fine-grained affective states be reliably decoded across completely unseen human subjects?
           </blockquote>
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">
             Using the EEGEmotions-27 dataset (88 participants, 14 channels at 256 Hz across 2,331 recordings / 11,235 extracted segments), this project implements an end-to-end pipeline covering manifold learning, Representational Similarity Analysis (RSA), subject-independent decoding benchmarks, and class-conditional generative synthesis.
@@ -266,41 +266,15 @@ Observed on EEGEmotions-27 (11,235 segments, NO resting-state baseline):
     <!-- Section 5: Subject-Independent Benchmarks -->
     
     <!-- ================================================================
-         SECTION: DEMO & SPECTROGRAM VISUALIZER
+         SECTION: SPECTRAL EMBEDDING FIGURE
          ================================================================ -->
-    <section id="demo" class="case-study-section">
-      <h2 class="section-title">Demo: Interactive EEG Spectrogram &amp; Frequency Bands</h2>
-      <p class="section-desc">Synthetic sine-wave illustration of EEG frequency bands (band limits aligned to <code>eeg_affect/config.py</code>):</p>
+    <section id="embedding" class="case-study-section">
+      <h2 class="section-title">Manifold Embedding (Spectral / Laplacian Eigenmap)</h2>
+      <p class="section-desc">Non-linear 2D embedding (<code>SpectralEmbedding</code>, <code>n_neighbors=25</code>) of 1,620 subsampled segments (60 per emotion) on &plusmn;10 IQR clipped features, colored by the four valence-arousal quadrants using a fixed colorblind-safe palette. Broad overlap across quadrants is visible.</p>
 
-<div class="flagship-demo-card" data-demo="mindmesh">
-<div class="demo-card-header">
-<span class="demo-badge">Simulated demo</span>
-<span class="demo-title">10-20 EEG Multichannel Oscilloscope</span>
-</div>
-<div class="demo-telemetry-row">
-<div>FAA Index: <strong class="eeg-val-faa">+0.42</strong></div>
-<div>Active Band: <strong class="eeg-val-band" style="color:var(--accent-cyan);">Alpha (8–13 Hz)</strong></div>
-</div>
-<canvas class="demo-canvas mindmesh-eeg-canvas" height="170" style="width:100%; height:170px; background:var(--bg-canvas); border:1px solid var(--border-hairline); display:block;" width="640"></canvas>
-<div aria-label="EEG Band Filters" class="demo-toolbar" role="group">
-<button aria-pressed="true" class="demo-btn eeg-band-btn active" data-band="alpha" data-noop-ok="Default active band filter at initial load" type="button">Alpha (8–13 Hz)</button>
-<button aria-pressed="false" class="demo-btn eeg-band-btn" data-band="beta" type="button">Beta (13–30 Hz)</button>
-<button aria-pressed="false" class="demo-btn eeg-band-btn" data-band="theta" type="button">Theta (4–8 Hz)</button>
-<button aria-pressed="false" class="demo-btn eeg-band-btn" data-band="gamma" type="button">Gamma (30–45 Hz)</button>
-</div>
-<div aria-live="polite" class="scene-bars-row" role="region">
-<div class="scene-bar-item"><span class="bar-name">Neutral</span><div class="bar-track"><div class="bar-fill eeg-bar-neutral" style="width:78%"></div></div><span class="bar-val eeg-num-neutral">78%</span></div>
-<div class="scene-bar-item"><span class="bar-name">Valence</span><div class="bar-track"><div class="bar-fill eeg-bar-valence" style="width:64%"></div></div><span class="bar-val eeg-num-valence">64%</span></div>
-<div class="scene-bar-item"><span class="bar-name">Arousal</span><div class="bar-track"><div class="bar-fill eeg-bar-arousal" style="width:38%"></div></div><span class="bar-val eeg-num-arousal">38%</span></div>
-</div>
-<div class="demo-telemetry-row">
-<div>Channels: <strong style="color:var(--accent-emerald);">AF3, AF4, T7, O1 (10-20 System)</strong></div>
-</div>
-</div>
-
-      <figure class="case-study-figure" style="margin-top: 2rem;">
-        <img src="assets/images/mindmesh_manifold.webp" alt="2D Spectral Embedding (Laplacian Eigenmap) of 1,620 EEG segments colored by 4 valence-arousal quadrants" width="1280" height="720" loading="lazy">
-        <figcaption class="case-study-figure-caption">Diffusion / Laplacian Eigenmap (<code>SpectralEmbedding</code>) of 1,620 subsampled EEG segments colored by 4 valence&ndash;arousal quadrants.</figcaption>
+      <figure class="case-study-figure" style="margin-top: 1.5rem;">
+        <img src="assets/images/mindmesh_manifold.webp" alt="Spectral embedding of 1,620 EEG segments colored by valence-arousal quadrant, showing broad overlap" width="1280" height="720" loading="lazy">
+        <figcaption class="case-study-figure-caption">Spectral / Laplacian Eigenmap (<code>SpectralEmbedding</code>) of 1,620 subsampled EEG segments colored by 4 valence-arousal quadrants (HVHA, HVLA, LVHA, LVLA).</figcaption>
       </figure>
     </section>
 

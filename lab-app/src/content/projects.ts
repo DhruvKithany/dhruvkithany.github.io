@@ -83,7 +83,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'Dispatch Engine',
-        value: 'Evaluated switch vs computed-goto; switch wins tight 1M ALU loops +31.4% on BHT.',
+        value: 'Evaluated switch vs computed-goto on 1M ALU loop; switch led +31.4% (556.8 vs 423.7 MIPS).',
       },
       {
         label: 'Fault Traps',
@@ -188,9 +188,9 @@ export const PROJECTS: Project[] = [
     name: 'Lumina: Vision Coaching HUD',
     eyebrow: 'PROJECT 04 — REAL-TIME VISION HUD',
     metaLine: '2025 · Complete · GitHub (desktop + HUD)',
-    lede: '468 facial + 33 skeletal landmarks, 15 FPS config (640×480), 100 ms HUD poll / 16 ms anim, 4.0 s VAD Groq probes.',
+    lede: '468 facial + 33 skeletal landmarks, 15 FPS config (640×480), 100 ms HUD poll / 16 ms anim, 4.0 s VAD stall.',
     paragraph:
-      'Real-time affective computing layer turning standard laptop webcams into a transparent frameless PyQt6 presenter HUD with gaze tracking, wrist fidget entropy, and Groq Llama stall probes.',
+      'Real-time affective computing layer turning standard laptop webcams into a transparent frameless PyQt6 presenter HUD with gaze tracking, wrist fidget entropy, and optional non-streaming Groq question answering (not yet benchmarked).',
     questionContext:
       'Eliminate presenter eye-contact breaks, wrist fidgeting, and cognitive stalls using standard webcams without intrusive body sensors or delayed post-hoc video analytics.',
     figure: {
@@ -247,19 +247,19 @@ export const PROJECTS: Project[] = [
     id: 'lobsim',
     name: 'LobSim: Rust Limit Order Book',
     eyebrow: 'PROJECT 05 — RUST LOB · IN DEV',
-    metaLine: 'Dec 2026 – Present · In development · Live 119.6 KB WASM Worker demo',
-    lede: '6.90M msgs/s native (Dec 20; +16.1% vs 5.94M BTreeMap ref), p50 100ns / p99 200ns tail, 0 heap allocs, 119.6 KB WASM.',
+    metaLine: 'Dec 2026 – Present · In development · Live 119.6 KiB WASM Worker demo',
+    lede: '6.90M msgs/s native (Dec 20; +16.1% vs 5.94M BTreeMap ref), p50 100ns / p99 200ns tail, 0 heap allocs, 119.6 KiB WASM.',
     paragraph:
-      'Zero-allocation Rust limit order book matching engine (#![forbid(unsafe_code)], 56 B/node arena + u64 bitmap + intrusive FIFO) compiled identically to native x86_64 and a 119.6 KB WebAssembly Worker.',
+      'Zero-allocation Rust limit order book matching engine (#![forbid(unsafe_code)], 56 B/node arena + u64 bitmap + intrusive FIFO) compiled identically to native x86_64 and a 119.6 KiB (122,514 B) WebAssembly Worker.',
     questionContext:
       'Guarantee deterministic integer-money order matching with nanosecond tail predictability and zero heap allocations across native simulation binaries and browser Web Workers.',
     figure: {
       src: './figures/lobsim_preview.png',
-      caption: 'FIG. 1 — Live 119.6 KB WebAssembly limit order book terminal (mirrored ladder, heatmap, blotter)',
+      caption: 'FIG. 1 — Live 119.6 KiB WebAssembly limit order book terminal (mirrored ladder, heatmap, blotter)',
       alt: 'LobSim WebAssembly order book interface',
     },
     asciiDiagram:
-      'Browser Terminal (React + TS) -> Web Worker -> lobsim_wasm.wasm (119.6 KB, C-ABI)\ncrates/lob: 56 B/node slab arena + u64 bitmap + intrusive FIFO  (#![forbid(unsafe_code)])',
+      'Browser Terminal (React + TS) -> Web Worker -> lobsim_wasm.wasm (119.6 KiB, C-ABI)\ncrates/lob: 56 B/node slab arena + u64 bitmap + intrusive FIFO  (#![forbid(unsafe_code)])',
     methodRows: [
       {
         label: 'Arena & Bitmap',
@@ -275,13 +275,13 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'WASM Binary',
-        value: 'Clean wasm32-unknown-unknown target (122,514 B / 119.6 KB) executing live in browser Web Worker.',
+        value: 'Clean wasm32-unknown-unknown target (122,514 B / 119.6 KiB) executing live in browser Web Worker.',
       },
     ],
     stats: [
       { value: '6.90M/s', label: 'Native message rate', context: '6,896,001 msgs/s (Dec 20, 0 allocs)' },
       { value: '100 ns', label: 'Median p50 match', context: 'p99 = 200 ns · p99.9 = 300 ns' },
-      { value: '119.6 KB', label: 'WASM binary size', context: '122,514 B wasm32 Worker module' },
+      { value: '119.6 KiB', label: 'WASM binary size', context: '122,514 B wasm32 Worker module' },
       { value: '+411.68', label: 'AS-MM sample PnL', context: 'Sharpe 2.949 · CI [0.91, 5.32]' },
     ],
     benchmarkTable: {
@@ -290,14 +290,14 @@ export const PROJECTS: Project[] = [
       rows: [
         ['Arena + Bitmap (Dec 20)', '6,896,001/s', '5,942,142 (BTree)', 'p50 100ns · p99 200ns · max 9.6us'],
         ['Earlier M2 Run (Dec 1)', '10,625,329/s', '10,177,953 (BTree)', 'p50 100ns · p99 200ns · max 6.0us'],
-        ['WASM Web Worker', 'Live 3×500K bench', 'Shared Rust OrderBook core', '119.6 KB (122,514 B)'],
+        ['WASM Web Worker', 'Live 3×500K bench', 'Shared Rust OrderBook core', '119.6 KiB (122,514 B)'],
         ['Avellaneda-Stoikov', '+411.68 PnL', '-240.01 (TWAP base)', 'Sharpe 2.949 [0.91, 5.32]'],
         ['OFI Momentum', '-1,125.87 PnL', '-240.01 (TWAP base)', 'Sharpe -1.414 [-3.86, -0.39]'],
       ],
     },
     statusLimitations: [
       'In active development; synthetic microstructure simulator only (no brokerage integration or live orders).',
-      'Browser terminal executes the 119.6 KB WASM module inside a Web Worker; run the ENG 3×500K bench inside the terminal for client-specific throughput.',
+      'Browser terminal executes the 119.6 KiB WASM module inside a Web Worker; run the ENG 3×500K bench inside the terminal for client-specific throughput.',
     ],
     caseStudyUrl: portfolioUrl('lobsim.html'),
     githubUrl: 'https://github.com/DhruvKithany/LobSim',
@@ -375,7 +375,7 @@ export const PROJECTS: Project[] = [
     name: 'BitCheckers: Bitboard PVS Engine',
     eyebrow: 'PROJECT 07 — C++20 BITBOARD PVS',
     metaLine: '2026 · Complete · GitHub + standalone GitHub Pages arena (no ML)',
-    lede: '3.90M/s reported native C++20 aggregate (i9-12900H, 1.64M–9.73M/s variance) · exact JS/C++ node parity · 10/10 tests.',
+    lede: '3.90M/s reported native C++20 aggregate (i9-12900H, 1.64M–9.73M/s variance) · PVS 119,277 vs AB 119,708 (−0.4%) · Perft D1–D7 exact parity.',
     paragraph:
       'Chinook-style C++20 English Draughts engine (portable <bit>) packing all 32 playable squares into uint32_t bitmasks, driven by Iterative Deepening PVS, capture quiescence, handcrafted evaluation (no ML), quiet-only killer/history w/ gravity decay, and a 1M-entry Zobrist TT.',
     questionContext:
@@ -398,7 +398,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'Zobrist 1M TT',
-        value: 'Direct-mapped 2²⁰-slot cache persisted in-game; exact JS/C++ node parity via SplitMix64 + key16.',
+        value: 'Direct-mapped 2²⁰-slot cache persisted in-game; SplitMix64 + key16 gives exact perft/movegen parity (C++ & JS).',
       },
       {
         label: 'Move Ordering',

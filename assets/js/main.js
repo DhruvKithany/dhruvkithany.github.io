@@ -1124,7 +1124,7 @@
     const SKILLS_DATA = {
       'c-cpp': {
         domain: 'LANGUAGES, CORE SYSTEMS & RUNTIMES',
-        title: 'C / C++ (C99/C11 & C++20)',
+        title: 'C / C++ (C11 & C++20)',
         desc: 'Authored a 55-opcode C11 bytecode virtual machine (StackScope; 53 active + 2 stubs) running at 525.3–556.8 MIPS native (-O2 switch) with disassembler and step debugger, plus C++20 GPT-2 inference (NanoInfer) and bitboard search (BitCheckers).',
         chips: ['StackScope VM', 'C11 Runtime', 'NanoInfer', '525.3 MIPS'],
         linkText: 'Inspect StackScope Case Study',

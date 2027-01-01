@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lumina Case Study  -  Real-Time Affective Computer Vision & HUD Presenter Coaching</title>
-  <meta name="description" content="Technical deep-dive into Lumina: an affective computing layer and transparent PyQt6 HUD presenter coaching system powered by MediaPipe CV and Groq LLM streaming.">
+  <meta name="description" content="Technical deep-dive into Lumina: an affective computing layer and transparent PyQt6 HUD presenter coaching system powered by MediaPipe CV and optional non-streaming Groq question answering.">
   <link rel="canonical" href="https://dhruvkithany.github.io/lumina/">
 
   <meta property="og:title" content="Lumina Case Study  -  Dhruv Kithany">
@@ -72,7 +72,7 @@
             Lumina: Real-Time Affective Computer Vision &amp; HUD Presenter Coaching
           </h1>
           <p class="siris-hero-subtitle">
-            An affective computing layer turning standard laptop webcams into real-time presentation coaching systems. Co-architected the frontend and HUD rendering pipeline: a transparent, always-on-top PyQt6 overlay, 468-point 3D facial mesh gaze tracking, 33-point skeletal kinesic variance detection, and WebRTC VAD cognitive stall probes via Groq LLM streaming.
+            An affective computing layer turning standard laptop webcams into real-time presentation coaching systems. Co-architected the frontend and HUD rendering pipeline: a transparent, always-on-top PyQt6 overlay, 468-point 3D facial mesh gaze tracking, 33-point skeletal kinesic variance detection, and WebRTC VAD silence detection with optional non-streaming Groq question answering (not yet benchmarked).
           </p>
           <div class="project-links" style="margin-top:var(--space-3);">
             <a href="https://github.com/DhruvKithany/Lumina-Presenter" target="_blank" rel="noopener noreferrer" class="btn-primary">
@@ -87,24 +87,24 @@
         <!-- 4 Key Quantified Metrics -->
         <div class="siris-stats" style="margin-top: var(--space-8);">
           <div class="stat-card">
-            <span class="stat-value">Real-time</span>
-            <span class="stat-label">Transparent HUD Rendering</span>
-            <span class="stat-sub">16ms QTimer smooth tick</span>
+            <span class="stat-value">100 ms</span>
+            <span class="stat-label">HUD Poll / 0.45 ms Tick</span>
+            <span class="stat-sub">p50 w/ 640&times;480 frame; 16 ms anim QTimer</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">468 + 33</span>
             <span class="stat-label">Landmark Tracking Points</span>
-            <span class="stat-sub">3D face mesh + skeletal joints</span>
+            <span class="stat-sub">15 FPS cfg / 29.74 FPS meas. (p50 32.10 ms)</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">&gt;2.5s</span>
+            <span class="stat-value">4.0 s</span>
             <span class="stat-label">VAD Silence Stall Trigger</span>
-            <span class="stat-sub">Automated cognitive pause detection</span>
+            <span class="stat-sub">30 ms WebRTC VAD audio frames</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">&lt;500ms</span>
-            <span class="stat-label">Groq AI Probe Latency</span>
-            <span class="stat-sub">Real-time coaching prompt synthesis</span>
+            <span class="stat-value">Optional</span>
+            <span class="stat-label">Groq Q&amp;A (Non-Streaming)</span>
+            <span class="stat-sub">Skipped in bench; unbenchmarked</span>
           </div>
         </div>
       </div>
@@ -238,7 +238,7 @@
           <div class="point-card">
             <span class="point-title">Temporal Variance Fidget Detection (`fidget_detector.py`)</span>
             <p class="point-desc">
-              Computes 3D coordinates for left wrist (index 15) and right wrist (index 16) from MediaPipe Pose. Coordinates are pushed into a 30-frame circular buffer ($\sim 1.0\text{s}$ at 30 FPS) with a 5-frame moving average smoothing buffer. Positional variance is calculated across the sliding window:
+              Computes 3D coordinates for left wrist (index 15) and right wrist (index 16) from MediaPipe Pose. Coordinates are pushed into a 30-frame circular buffer (~2.0 s at the 15 FPS 640&times;480 config) with a 5-frame moving average smoothing buffer. Positional variance is calculated across the sliding window:
             </p>
           </div>
 
@@ -266,20 +266,22 @@ is_fidgeting = (var_left > threshold) or (var_right > threshold)</pre>
           <div class="sticky-rail">
             <span class="section-index">05 // SPEECH & AI</span>
             <h2 class="section-title">Cognitive Stall AI</h2>
-            <p class="rail-desc">Detecting presentation silence and streaming real-time coaching questions.</p>
+            <p class="rail-desc">Detecting presentation silence and optional non-streaming follow-up prompts (unbenchmarked).</p>
           </div>
         </aside>
 
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">
-            The audio subsystem buffers live microphone frames into WebRTC Voice Activity Detection (VAD). When verbal activity transitions into sustained silence exceeding the calibrated stall threshold ($>2.5\text{s}$), Lumina activates its real-time probe engine:
+            The audio subsystem buffers live microphone frames into WebRTC Voice Activity Detection (VAD). When verbal activity transitions into sustained silence exceeding the calibrated stall threshold (4.0 s in <code>config.yaml</code>), Lumina activates its optional probe engine:
           </p>
 
           <div class="tech-code-box">
-<pre>- WebRTC VAD: Classifies 20ms audio frames into speech vs. silence.
-- Stall Detection: Accumulates contiguous non-speech frames; triggers stall event at 2.5s.
-- Groq Llama Streaming: Asynchronously transmits presentation script context and recent speech to Groq.
-- Sub-500ms Latency: Synthesizes live audience-style follow-up questions or transition cues.
+<pre>- WebRTC VAD: Classifies 30ms audio frames (16 kHz, 960 B) into speech vs. silence.
+- Stall Detection: Accumulates contiguous non-speech frames; triggers stall event at 4.0s.
+- Groq Llama Probes: Calls llama-3.1-8b-instant (currently non-streaming in qa_listener.py).
+- Capture Benchmark: p50 32.10 ms / p95 47.94 ms (29.74 FPS, Win 11 / Py 3.12).
+- HUD Refresh Benchmark: p50 0.01 ms telemetry / 0.45 ms w/ 640x480 frame.
+- Groq TTFT: skipped (groq not installed &amp; GROQ_API_KEY unset; unbenchmarked).
 - Real-Time Script Tracking: Uses pdfplumber to parse slide notes and highlight progress.</pre>
           </div>
         </div>

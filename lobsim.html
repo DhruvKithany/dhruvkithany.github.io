@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LobSim (In Development), Dhruv Kithany</title>
-  <meta name="description" content="Zero-allocation Rust limit order book matching engine, event-driven backtester, and 119.6 KB WebAssembly Web Worker terminal.">
+  <meta name="description" content="Zero-allocation Rust limit order book matching engine, event-driven backtester, and 119.6 KiB WebAssembly Web Worker terminal.">
   <link rel="canonical" href="https://dhruvkithany.github.io/lobsim.html">
   <link rel="preload" href="assets/fonts/hack/hack-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css?v=11.0">
@@ -181,7 +181,7 @@
             <span class="mono-label">SYSTEMS & MARKET MICROSTRUCTURE // RUST // WEBASSEMBLY // IN DEVELOPMENT</span>
           </div>
           <h1 class="siris-hero-title">LobSim: Rust Limit Order Book &amp; WASM Backtester (In Development)</h1>
-          <p class="siris-hero-subtitle">Zero-allocation Rust matching engine (<code>#![forbid(unsafe_code)]</code>, slab arena + flat multi-word <code>u64</code> occupancy bitmap + intrusive FIFO) and event-driven backtester compiled to a 119.6 KB WebAssembly Web Worker. Simulation only: no brokerages, no real orders.</p>
+          <p class="siris-hero-subtitle">Zero-allocation Rust matching engine (<code>#![forbid(unsafe_code)]</code>, slab arena + flat multi-word <code>u64</code> occupancy bitmap + intrusive FIFO) and event-driven backtester compiled to a 119.6 KiB (122,514 B) WebAssembly Web Worker. Simulation only: no brokerages, no real orders.</p>
           <div class="project-links" style="margin-top:var(--space-3);">
             <a href="https://dhruvkithany.github.io/LobSim/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Launch Live WASM Terminal</span></a>
             <a href="https://github.com/DhruvKithany/LobSim" target="_blank" rel="noopener noreferrer" class="btn-secondary"><span>GitHub Repository</span></a>
@@ -200,7 +200,7 @@
             <span class="stat-sub">p99 = 200 ns, p99.9 = 300 ns</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">119.6 KB</span>
+            <span class="stat-value">119.6 KiB</span>
             <span class="stat-label">WASM Binary Size</span>
             <span class="stat-sub">122,514 B wasm32 Web Worker module</span>
           </div>
@@ -283,7 +283,7 @@
                 <tr><td><strong>Native <code>OrderBook</code> (Dec 20, Arena + Bitmap)</strong></td><td class='highlight'>6,896,001 msgs/s</td><td>100 ns</td><td>200 ns</td><td>300 ns</td><td>max 9.6 µs, 56 B/node, 0 heap allocs</td></tr>
                 <tr><td><strong>Native <code>ReferenceBook</code> (Dec 20, BTreeMap)</strong></td><td>5,942,142 msgs/s</td><td>—</td><td>—</td><td>—</td><td>Differential oracle (1.16x slower)</td></tr>
                 <tr><td><strong>Earlier M2 Run (Dec 1, <code>OrderBook</code>)</strong></td><td>10,625,329 msgs/s</td><td>100 ns</td><td>200 ns</td><td>300 ns</td><td>max 6.0 µs baseline run</td></tr>
-                <tr><td><strong>WASM <code>lobsim_wasm.wasm</code> (Web Worker)</strong></td><td class='highlight'>Live 3×500K bench</td><td>—</td><td>—</td><td>—</td><td>119.6 KB (122,514 B) binary</td></tr>
+                <tr><td><strong>WASM <code>lobsim_wasm.wasm</code> (Web Worker)</strong></td><td class='highlight'>Live 3×500K bench</td><td>—</td><td>—</td><td>—</td><td>119.6 KiB (122,514 B) binary</td></tr>
               </tbody>
             </table>
           </div>

@@ -230,7 +230,7 @@
             <a href="lobsim.html" class="editorial-project-row" aria-label="LobSim: Rust Limit Order Book & WASM Backtester (In Development) case study">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">LobSim: Rust Limit Order Book &amp; WASM Backtester (In Development)</h3>
-                <p class="editorial-project-outcome">Zero-allocation Rust matching engine (arena + u64 bitmap + intrusive FIFO) and event-driven backtester compiled to a 119.6 KB WASM Web Worker, measured at 6.90M msgs/s native (Dec 20; p50 = 100 ns, p99 = 200 ns, 1.16x vs BTreeMap oracle).</p>
+                <p class="editorial-project-outcome">Zero-allocation Rust matching engine (arena + flat multi-word u64 bitmap + intrusive FIFO) and event-driven backtester compiled to a 119.6 KiB (122,514 B) WASM Web Worker, measured at 6.90M msgs/s native (Dec 20; p50 = 100 ns, p99 = 200 ns, 1.16x vs BTreeMap oracle).</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/lobsim_preview.png" alt="LobSim live WebAssembly limit order book terminal" class="editorial-project-thumb" width="480" height="300" loading="lazy">
@@ -240,7 +240,7 @@
             <a href="nanoinfer.html" class="editorial-project-row" aria-label="NanoInfer: C++20 GPT-2 124M Inference Engine case study">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">NanoInfer: C++20 GPT-2 124M Inference Engine</h3>
-                <p class="editorial-project-outcome">Zero-dependency C++20 GPT-2 runtime with a 50,257-token BPE tokenizer, contiguous KV-cache, 32-element Q8_0 block quant, and vectorized KV-INT8 reads: 57.30 tok/s decode (4.52x vs 12.69 scalar FP32, 205.1 MB RSS), 106.64 tok/s Q8_0 prefill, 109.279 Q8_0 WikiText-2 sample PPL (+2.80 vs FP32), and 5.65e-04 max FP32 logit diff vs HuggingFace.</p>
+                <p class="editorial-project-outcome">Zero-dependency C++20 GPT-2 runtime with 50,257-token BPE tokenizer, contiguous KV-cache, and 32-element Q8_0 block quant: FP32 12.69 tok/s (PPL 106.482), Q8_0 52.64 tok/s (PPL 109.279, 222.6 MiB RSS), Q8_0 + KV-INT8 57.30 tok/s (PPL 111.985, 205.1 MiB RSS), N=15 WikiText-2 sample; 5.65e-04 max FP32 logit diff vs HuggingFace (trace demo).</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/nanoinfer_preview.png" alt="NanoInfer recorded GPT-2 124M token heat stream and probability spectrum" class="editorial-project-thumb" width="480" height="300" loading="lazy">
@@ -250,7 +250,7 @@
             <a href="bitcheckers.html" class="editorial-project-row" aria-label="BitCheckers: 32-Square Bitboard PVS Engine case study">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">BitCheckers: 32-Square Bitboard PVS Engine</h3>
-                <p class="editorial-project-outcome">C++20 English Draughts engine (portable &lt;bit&gt;) packing all 32 playable squares into uint32_t bitmasks with Iterative Deepening PVS, exact JS/C++ node parity (119,277 vs 119,708, 10/10 tests, Perft D1–D7), handcrafted eval (no ML), and 3.90M/s reported native NPS (4.50M/s endgame; 1.64M–9.73M/s hybrid-core variance).</p>
+                <p class="editorial-project-outcome">C++20 English Draughts engine (portable &lt;bit&gt;) packing 32 playable squares into uint32_t bitmasks with Iterative Deepening PVS: PVS 119,277 vs alpha-beta 119,708 nodes (−0.4% net), Perft D1–D7 exact parity (C++ and JS, 10/10 tests), handcrafted eval (no ML), and 3.90M/s native NPS (4.50M/s endgame; 1.64M–9.73M/s hybrid-core variance).</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/bitcheckers_preview.png" alt="BitCheckers walnut, slate, bone, and vermilion 8x8 checkers board" class="editorial-project-thumb" width="480" height="300" loading="lazy">

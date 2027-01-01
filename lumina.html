@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lumina Case Study  -  Real-Time Affective Computer Vision & HUD Presenter Coaching</title>
-  <meta name="description" content="Technical deep-dive into Lumina: an affective computing layer and transparent PyQt6 HUD presenter coaching system powered by MediaPipe CV and Groq LLM streaming.">
+  <meta name="description" content="Technical deep-dive into Lumina: an affective computing layer and transparent PyQt6 HUD presenter coaching system powered by MediaPipe CV and optional non-streaming Groq question answering.">
   <link rel="canonical" href="https://dhruvkithany.github.io/lumina.html">
 
   <meta property="og:title" content="Lumina Case Study  -  Dhruv Kithany">
@@ -71,7 +71,7 @@
             Lumina: Real-Time Affective Computer Vision &amp; HUD Presenter Coaching
           </h1>
           <p class="siris-hero-subtitle">
-            An affective computing layer turning standard laptop webcams into real-time presentation coaching systems. Co-architected the frontend and HUD rendering pipeline: a transparent, always-on-top PyQt6 overlay, 468-point 3D facial mesh gaze tracking, 33-point skeletal kinesic variance detection, and WebRTC VAD cognitive stall probes via Groq LLM streaming.
+            An affective computing layer turning standard laptop webcams into real-time presentation coaching systems. Co-architected the frontend and HUD rendering pipeline: a transparent, always-on-top PyQt6 overlay, 468-point 3D facial mesh gaze tracking, 33-point skeletal kinesic variance detection, and WebRTC VAD silence detection with optional non-streaming Groq question answering (not yet benchmarked).
           </p>
           <div class="project-links" style="margin-top:var(--space-3);">
             <a href="https://github.com/DhruvKithany/Lumina-Presenter" target="_blank" rel="noopener noreferrer" class="btn-primary">
@@ -265,7 +265,7 @@ is_fidgeting = (var_left > threshold) or (var_right > threshold)</pre>
           <div class="sticky-rail">
             <span class="section-index">05 // SPEECH & AI</span>
             <h2 class="section-title">Cognitive Stall AI</h2>
-            <p class="rail-desc">Detecting presentation silence and streaming real-time coaching questions.</p>
+            <p class="rail-desc">Detecting presentation silence and optional non-streaming follow-up prompts (unbenchmarked).</p>
           </div>
         </aside>
 

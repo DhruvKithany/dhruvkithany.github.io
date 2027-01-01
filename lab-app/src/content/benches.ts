@@ -13,7 +13,7 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
     stats: [
       { value: '525.3 MIPS', label: 'StackScope C0 VM', context: '55 opcodes, C11 (-std=c11) runtime' },
       { value: '57.30 tok/s', label: 'NanoInfer GPT-2 124M', context: '4.52x vs scalar, Q8_0 + KV-INT8 AVX2/OMP' },
-      { value: '6.90M/s', label: 'LobSim limit order book', context: 'Rust native msgs/sec, 119.6 KB WASM' },
+      { value: '6.90M/s', label: 'LobSim limit order book', context: 'Rust native msgs/sec, 119.6 KiB WASM' },
       { value: '3.90M/s', label: 'BitCheckers PVS engine', context: 'Reported native C++20 <bit> · 1M TT' },
     ],
     courseLedger: [

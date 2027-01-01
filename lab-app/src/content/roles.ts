@@ -118,7 +118,7 @@ export const ROLES: Role[] = [
     title: 'Software Developer Intern, Enterprise Architecture',
     location: 'Pittsburgh, PA',
     dates: 'May 2026 – Aug 2026',
-    lede: 'Deployed SIRIS production RAG across ~4,000 staff (6 specialists, 165+ eval cases, 20/20 compliance, 0 standing privileges).',
+    lede: 'Deployed SIRIS production RAG across ~4,000 employees (6 specialists, 165+ eval cases, 20/20 compliance, 0 standing privileges).',
     paragraphs: [
       'Built SIRIS, a production multi-agent RAG assistant (Copilot Studio, Azure OpenAI/GPT-5.5, Entra ID, SharePoint, Dataverse) routing queries to isolated specialist agents with zero net-new access permissions.',
       'Authored rubric evaluations across five suites for enterprise compliance governance, alongside the OneView Power BI report across ~4,000 employees.',
@@ -127,7 +127,7 @@ export const ROLES: Role[] = [
       { value: '165+', label: 'Rubric eval cases', context: 'Across 5 enterprise compliance suites' },
       { value: '6', label: 'Specialist agents', context: 'Isolated Microsoft Entra ID retrieval' },
       { value: '20/20', label: 'Compliance validation', context: 'Zero net-new permissions' },
-      { value: '2,500+', label: 'OneView artifacts', context: 'Governance report across ~4,000 staff' },
+      { value: '2,500+', label: 'OneView artifacts', context: 'Governance report across ~4,000 employees' },
     ],
     links: [
       {

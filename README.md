@@ -1,6 +1,6 @@
 # Dhruv Kithany Portfolio
 
-Personal portfolio for Dhruv Kithany, UW-Madison Computer Science, Statistics, and Mathematics. Two surfaces: a Classic site with project case studies, experience, and writing, and a 3D research lab that presents the same work as an explorable room.
+Personal portfolio for Dhruv Kithany, UW-Madison: three individual B.S. degrees in Computer Science, Statistics, and Mathematics (Programming and Computing), August 2025 to December 2027 (no certificates, no minors). Two surfaces: a Classic site with project case studies, experience, and writing, and a 3D research lab that presents the same work as an explorable room.
 
 Live site: https://dhruvkithany.github.io/
 3D Lab: https://dhruvkithany.github.io/lab/
@@ -12,7 +12,7 @@ Projects: https://dhruvkithany.github.io/projects.html
 
 - Classic site: home, experience, project case studies, and a reading journal, built with semantic HTML, CSS, and vanilla JavaScript.
 - 3D Lab: an explorable research lab built with React, TypeScript, Three.js, and React Three Fiber. Source lives in `lab-app/`, built output is committed to `lab/` for GitHub Pages.
-- Live demos: StackScope, LobSim, NanoInfer, and BitCheckers run in the browser. SIRIS, MindMesh, Lumina, and the Defensive Predictor are case studies.
+- Live demos: StackScope, LobSim, and BitCheckers run live in the browser; NanoInfer is a recorded Trace Demo. SIRIS, MindMesh, Lumina, and the Defensive Predictor are case studies.
 - Writing: literary and philosophical reflections, authored as Markdown in `content/writing/` and compiled to static pages.
 
 ## Projects
@@ -31,7 +31,8 @@ Projects: https://dhruvkithany.github.io/projects.html
 ## Repository Layout
 
 - `index.html`, `experience.html`, `projects.html`, `writing.html`: Classic site pages.
-- `siris.html`, `stackscope.html`, `mindmesh.html`, `lumina.html`, `lobsim.html`, `nanoinfer.html`, `bitcheckers.html`, `defensivepredictor.html`, `eagle.html`: project case studies. Matching folders such as `siris/` hold the clean-URL copy of the same page.
+- `siris.html`, `stackscope.html`, `mindmesh.html`, `lumina.html`, `lobsim.html`, `nanoinfer.html`, `bitcheckers.html`, `defensivepredictor.html`: the 8 project case studies. Matching folders such as `siris/` hold the clean-URL copy of the same page.
+- `eagle.html`: Eagle Scout leadership case study (not counted in the 8 projects).
 - `assets/`: Classic site CSS, JavaScript, fonts, and images.
 - `content/writing/`: Markdown source for the reading journal. Edit here, not in the generated pages.
 - `build_writing.py`, `build_site.py`, `shared_components.py`: Python build scripts for the Classic site.
