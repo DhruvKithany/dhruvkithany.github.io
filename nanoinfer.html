@@ -118,10 +118,10 @@
 
         <div class="siris-hero-content">
           <div class="siris-meta-pill">
-            <span class="mono-label">SYSTEMS & ML RUNTIME // C++20 // AVX2 FMA // INT8 QUANTIZATION</span>
+            <span class="mono-label">SYSTEMS & ML RUNTIME // C++20 // AVX2 FMA // Q8_0 QUANTIZATION</span>
           </div>
           <h1 class="siris-hero-title">NanoInfer: C++20 GPT-2 124M Inference Engine</h1>
-          <p class="siris-hero-subtitle">Zero-dependency C++20 runtime for GPT-2 small (124M) featuring a 50,257-token byte-level BPE tokenizer, contiguous <code>[layer][head][max_T][d_head]</code> KV-cache, AVX2 FMA + OpenMP kernels, and INT8 weight/KV quantization.</p>
+          <p class="siris-hero-subtitle">Zero-dependency C++20 runtime for GPT-2 small (124M) featuring a 50,257-token byte-level BPE tokenizer, contiguous <code>[layer][head][max_T][d_head]</code> KV-cache, AVX2 FMA + OpenMP kernels, 32-element block <code>Q8_0</code> quantization, and vectorized KV-INT8 attention reads.</p>
           <div class="project-links" style="margin-top:var(--space-3);">
             <a href="https://dhruvkithany.github.io/NanoInfer/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Launch Recorded Trace Inspector</span></a>
             <a href="https://github.com/DhruvKithany/NanoInfer" target="_blank" rel="noopener noreferrer" class="btn-secondary"><span>GitHub Repository</span></a>
@@ -130,24 +130,24 @@
 
         <div class="siris-stats" style="margin-top: var(--space-8);">
           <div class="stat-card">
-            <span class="stat-value">62.09</span>
-            <span class="stat-label">Decode tok/s (INT8 + KV-INT8)</span>
-            <span class="stat-sub">5.23x vs 11.88 scalar FP32 · 24+24 greedy</span>
+            <span class="stat-value">57.30</span>
+            <span class="stat-label">Decode tok/s (Q8_0 + KV-INT8)</span>
+            <span class="stat-sub">4.52x vs 12.69 scalar FP32 · 24p + 23d exact</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">77.36</span>
-            <span class="stat-label">Prefill tok/s (INT8 GEMM)</span>
-            <span class="stat-sub">No KV-INT8 (75.10 with KV-INT8) · 24 tok</span>
+            <span class="stat-value">106.64</span>
+            <span class="stat-label">Prefill tok/s (Q8_0 GEMM)</span>
+            <span class="stat-sub">No KV-INT8 (94.65 with KV-INT8) · 24 tok</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">5.80e-04</span>
+            <span class="stat-value">5.65e-04</span>
             <span class="stat-label">Max FP32 logit diff vs HF</span>
-            <span class="stat-sub">Prose; 5.42e-04 hist, 5.26e-04 Python · 3/3 FP32 exact</span>
+            <span class="stat-sub">Prose; 5.42e-04 hist, 5.34e-04 Python · 3/3 exact</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">19.6 KB</span>
-            <span class="stat-label">KV-INT8 cache / token</span>
-            <span class="stat-sub">19,584 B vs 73,728 B/tok FP32 (−52.9 MiB / 55.4 MB at 1024)</span>
+            <span class="stat-value">205.1 MB</span>
+            <span class="stat-label">Peak RSS (Q8_0 + KV-INT8)</span>
+            <span class="stat-sub">136.00 MB Q8_0 model · 19,584 B/tok KV-INT8</span>
           </div>
         </div>
       </div>
@@ -164,7 +164,7 @@
         </aside>
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <p style="font-size: var(--text-md); color: var(--text-primary); line-height: 1.7;">Modern LLM runtimes abstract away the memory hierarchy and numerical tolerances that actually govern CPU decode speed. <strong>NanoInfer</strong> implements GPT-2 124M from scratch in pure C++20 with zero external tensor or tokenizer libraries.</p>
-          <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">Weights and the 50,257-token byte-level BPE vocabulary (50,000 merges) export directly from HuggingFace into flat binary blobs (<code>gpt2_fp32.bin</code>, 474.70 MB). Tokenizer IDs match HuggingFace 100% exactly (bit-for-bit on token IDs), and <strong>FP32</strong> inference (not INT8) matches 3/3 greedy 20-token rollouts with max absolute logit diff <code>5.80e-04</code> (prose), <code>5.42e-04</code> (historical), and <code>5.26e-04</code> (Python <code>fibonacci(n)</code>).</p>
+          <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">Weights and the 50,257-token byte-level BPE vocabulary (50,000 merges) export directly from HuggingFace into flat binary blobs (<code>gpt2_fp32.bin</code>, 474.70 MB). Tokenizer IDs match HuggingFace 100% exactly (bit-for-bit on token IDs), <strong>FP32</strong> inference matches 3/3 greedy 20-token rollouts with max absolute logit diff <code>5.65e-04</code> (prose), <code>5.42e-04</code> (historical), and <code>5.34e-04</code> (Python <code>fibonacci(n)</code>), and <strong>Q8_0</strong> achieves 3/3 Top-1 agreement vs FP32 (<code>cos_sim = 0.999993–0.999995</code>).</p>
         </div>
       </div>
     </section>
@@ -186,18 +186,18 @@ Prompt ──► GPT2Tokenizer::encode() ──► prefill() [Sequential KV-Fill
                                                │
                                                ▼  Contiguous KVCache [12][12][1024][64]
                                        decode_step() [Zero-Alloc Core Loop]
-                                               │  AVX2 FMA / INT8 GEMM + OpenMP
+                                               │  AVX2 FMA / Q8_0 GEMM + OpenMP
                                                ▼
-                             sample_logits() (Temp/Top-K/Top-P/Min-P) ──► trace.json</pre>
+                         sample_logits_into() (Zero-Alloc) ──► trace.json</pre>
           </div>
           <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr; margin-top: var(--space-2);">
             <div class="point-card">
-              <span class="point-title">Contiguous KV-Cache &amp; KV-INT8</span>
-              <p class="point-desc">Allocating <code>[12][12][max_T][64]</code> contiguously keeps per-head attention sequential in L2/L3 cache. KV-INT8 quantizes keys/values on store and dequantizes on read, cutting cache memory from <code>73,728 B/tok</code> to <code>19,584 B/tok</code> (<code>626.7 MB</code> peak RSS).</p>
+              <span class="point-title">Contiguous KV-Cache &amp; Vectorized KV-INT8</span>
+              <p class="point-desc">Allocating <code>[12][12][max_T][64]</code> contiguously keeps per-head attention sequential in L2/L3 cache. KV-INT8 quantizes keys/values on store and uses AVX2 vectorized dequant on read, cutting cache memory from <code>73,728 B/tok</code> to <code>19,584 B/tok</code> (<code>205.1 MB</code> peak RSS with freed FP32 weights).</p>
             </div>
             <div class="point-card">
-              <span class="point-title">Unit-Tested Numerical Kernels</span>
-              <p class="point-desc"><code>tests/test_ops.cpp</code> validates LayerNorm, numerically stable Softmax, GELU, INT8 round-trip bounds, INT8 GEMM cosine similarity (&gt;0.998), and causal mask equivalence under Release, Debug, and ASan+UBSan CI.</p>
+              <span class="point-title">Unit-Tested Numerical Kernels &amp; CI</span>
+              <p class="point-desc"><code>tests/test_ops.cpp</code> validates LayerNorm, Softmax, GELU, Q8_0 block round-trip + outlier-channel resilience (<code>cos_sim &gt; 0.999</code>), vectorized KV-INT8 reads, zero-alloc sampling, and causal mask equivalence. CI runs Release/Debug/ASan+UBSan, <code>test_traces.py</code>, and <code>verify_hf.py</code>.</p>
             </div>
           </div>
         </div>
@@ -210,7 +210,7 @@ Prompt ──► GPT2Tokenizer::encode() ──► prefill() [Sequential KV-Fill
           <div class="sticky-rail">
             <span class="section-index">03 // RESULTS</span>
             <h2 class="section-title">Measured Benchmarks</h2>
-            <p class="rail-desc">Measured on Intel Core i9-12900H (14C/20T, 15.7 GB RAM), 24-token prefill + 24-token greedy decode.</p>
+            <p class="rail-desc">Measured on Intel Core i9-12900H (14C/20T, 15.7 GB RAM), 24-token sequential prefill + exact 23-step greedy decode.</p>
           </div>
         </aside>
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-5);">
@@ -218,22 +218,22 @@ Prompt ──► GPT2Tokenizer::encode() ──► prefill() [Sequential KV-Fill
             <table class="bench-table">
               <thead><tr><th>Configuration</th><th>Prefill (tok/s)</th><th>Decode (tok/s)</th><th>Speedup vs Scalar</th><th>Peak RSS</th></tr></thead>
               <tbody>
-                <tr><td><strong>Scalar FP32 (<code>--opt 0</code>)</strong></td><td>21.92</td><td>11.88</td><td>1.00x</td><td>679.4 MB</td></tr>
-                <tr><td><strong>AVX2 FMA FP32 (<code>--opt 1</code>)</strong></td><td>40.20</td><td>25.89</td><td>2.18x</td><td>679.4 MB</td></tr>
-                <tr><td><strong>AVX2 + OpenMP FP32 (<code>--opt 2</code>)</strong></td><td>31.73</td><td>33.48</td><td>2.82x</td><td>679.5 MB</td></tr>
-                <tr><td><strong>AVX2 + OpenMP INT8 GEMM (<code>--int8</code>)</strong></td><td class='highlight'>77.36</td><td>60.02</td><td>5.05x</td><td>679.6 MB</td></tr>
-                <tr><td><strong>AVX2 + OpenMP INT8 + KV-INT8</strong></td><td>75.10</td><td class='highlight'>62.09</td><td class='highlight'>5.23x</td><td class='highlight'>626.7 MB</td></tr>
+                <tr><td><strong>Scalar FP32 (<code>--opt 0</code>)</strong></td><td>17.63</td><td>12.69</td><td>1.00x</td><td>561.2 MB</td></tr>
+                <tr><td><strong>AVX2 FMA FP32 (<code>--opt 1</code>)</strong></td><td>52.12</td><td>29.88</td><td>2.35x</td><td>561.2 MB</td></tr>
+                <tr><td><strong>AVX2 + OpenMP FP32 (<code>--opt 2</code>)</strong></td><td>69.76</td><td>41.02</td><td>3.23x</td><td>561.4 MB</td></tr>
+                <tr><td><strong>AVX2 + OpenMP Q8_0 GEMM (<code>--int8</code>)</strong></td><td class='highlight'>106.64</td><td>52.64</td><td>4.15x</td><td>222.6 MB</td></tr>
+                <tr><td><strong>AVX2 + OpenMP Q8_0 + KV-INT8</strong></td><td>94.65</td><td class='highlight'>57.30</td><td class='highlight'>4.52x</td><td class='highlight'>205.1 MB</td></tr>
               </tbody>
             </table>
-            <p style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">Note: <code>--bench</code> sets <code>prepare_int8 = true</code> for all rows (allocating INT8 weight buffers even on FP32 configs, hence 679.4–679.6 MB Peak RSS vs ~561.8 MB on FP32-only trace runs). AVX2 FMA (<code>--opt 1</code>) is reference-only (no recorded trace in the inspector).</p>
+            <p style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">Note: <code>src/main.cpp:80</code> skips INT8 allocation on FP32 runs and immediately frees FP32 <code>w_fp32</code>/<code>wte</code> after Q8_0 quantization (<code>205.1 MB</code> RSS vs <code>561.2 MB</code> FP32). Token 0 is sampled before starting the decode clock so <code>decode_tok_s</code> matches exact <code>decode_step()</code> + zero-alloc <code>sample_logits_into()</code> iterations.</p>
           </div>
           <div class="bench-table-wrap">
             <table class="bench-table">
               <thead><tr><th>Precision Mode</th><th>Model Footprint</th><th>KV-Cache / Token</th><th>WikiText-2 Sample PPL (N=15)</th></tr></thead>
               <tbody>
                 <tr><td><strong>FP32 Baseline</strong></td><td>474.70 MB</td><td>73,728 B</td><td>106.482</td></tr>
-                <tr><td><strong>INT8 Per-Channel Weights (per-tensor act)</strong></td><td>232.02 MB</td><td>73,728 B</td><td>156.781 (+50.299)</td></tr>
-                <tr><td><strong>INT8 Weights + KV-INT8</strong></td><td>232.02 MB</td><td>19,584 B</td><td>147.019 (+40.538)</td></tr>
+                <tr><td><strong>Q8_0 Block Weights + Acts (32-elem)</strong></td><td>136.00 MB</td><td>73,728 B</td><td>109.279 (+2.797)</td></tr>
+                <tr><td><strong>Q8_0 + KV-INT8</strong></td><td>136.00 MB</td><td>19,584 B</td><td>111.985 (+5.504)</td></tr>
               </tbody>
             </table>
           </div>
@@ -254,7 +254,7 @@ Prompt ──► GPT2Tokenizer::encode() ──► prefill() [Sequential KV-Fill
         <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
           <figure class="case-study-figure">
             <img src="assets/images/nanoinfer_preview.png" alt="NanoInfer recorded GPT-2 124M token stream with entropy heat underlines and probability spectrum" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
-            <figcaption class="case-study-figure-caption">NanoInfer recorded-trace signal instrument: serif token stream with per-token entropy heat underlines, amber active sampled token, horizontal probability spectrum, and two stacked entropy/signal charts sharing the X axis (cropped above curves; 10 v2 + 1 legacy v1 = 11 recorded runs from <code>build/nanoinfer.exe --json-trace</code>).</figcaption>
+            <figcaption class="case-study-figure-caption">NanoInfer recorded-trace signal instrument: serif token stream with per-token entropy heat underlines, amber active sampled token, horizontal probability spectrum, and two stacked entropy/Top-1 signal charts sharing the X axis (10 v2 + 1 legacy v1 = 11 recorded runs from <code>build/nanoinfer.exe --json-trace</code>).</figcaption>
           </figure>
         </div>
       </div>
@@ -272,12 +272,12 @@ Prompt ──► GPT2Tokenizer::encode() ──► prefill() [Sequential KV-Fill
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr;">
             <div class="point-card">
-              <span class="point-title">Per-Tensor Activation Outliers</span>
-              <p class="point-desc">Symmetric per-tensor activation quantization (<code>absmax / 127</code>) increases WikiText-2 sample perplexity from 106.482 to 156.781 due to large activation outliers in GPT-2 MLP projections.</p>
+              <span class="point-title">Q8_0 Block Quantization Upgrade</span>
+              <p class="point-desc">Moving from per-tensor activation scaling (<code>PPL 156.781</code>, <code>0/3</code> Top-1) to 32-element block quantization (<code>Q8_0</code>) cut WikiText-2 sample delta to <code>+2.797</code> (<code>109.279</code>) and restored <code>3/3</code> Top-1 agreement vs FP32.</p>
             </div>
             <div class="point-card">
-              <span class="point-title">Group-Wise Quantization Path</span>
-              <p class="point-desc">Moving from per-tensor activation scaling to 32-element block quantization (such as <code>Q8_0</code>) isolates outlier channels and recovers perplexity while preserving AVX2 INT8 throughput.</p>
+              <span class="point-title">Remaining Scope &amp; Caveats</span>
+              <p class="point-desc"><code>prefill()</code> still executes sequentially over <code>decode_step()</code> rather than batched GEMM, checked-in traces in <code>visualizer/traces/</code> reflect the earlier per-tensor INT8 binary, and WikiText-2 PPL uses a small <code>N=15</code> sample.</p>
             </div>
           </div>
           <div class="project-links" style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline);">

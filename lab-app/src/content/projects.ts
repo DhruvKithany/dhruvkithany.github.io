@@ -291,8 +291,8 @@ export const PROJECTS: Project[] = [
         ['Arena + Bitmap (Dec 20)', '6,896,001/s', '5,942,142 (BTree)', 'p50 100ns · p99 200ns · max 9.6us'],
         ['Earlier M2 Run (Dec 1)', '10,625,329/s', '10,177,953 (BTree)', 'p50 100ns · p99 200ns · max 6.0us'],
         ['WASM Web Worker', 'Live 3×500K bench', 'Shared Rust OrderBook core', '119.6 KB (122,514 B)'],
-        ['Avellaneda-Stoikov', '+411.68 PnL', '-197.01 (TWAP base)', 'Sharpe 2.949 [0.91, 5.32]'],
-        ['OFI Momentum', '-1,125.87 PnL', '-197.01 (TWAP base)', 'Sharpe -1.414 [-3.86, -0.39]'],
+        ['Avellaneda-Stoikov', '+411.68 PnL', '-240.01 (TWAP base)', 'Sharpe 2.949 [0.91, 5.32]'],
+        ['OFI Momentum', '-1,125.87 PnL', '-240.01 (TWAP base)', 'Sharpe -1.414 [-3.86, -0.39]'],
       ],
     },
     statusLimitations: [
@@ -312,62 +312,62 @@ export const PROJECTS: Project[] = [
     name: 'NanoInfer: C++20 GPT-2 124M',
     eyebrow: 'PROJECT 06 — GPT-2 124M RUNTIME',
     metaLine: '2026 · Complete · GitHub + recorded trace inspector',
-    lede: '62.09 tok/s INT8+KV-INT8 decode (5.23x vs 11.88 scalar FP32), 77.36 INT8 GEMM prefill, 19.6 KB/tok KV-INT8, 50,257 BPE.',
+    lede: '57.30 tok/s Q8_0+KV-INT8 decode (4.52x vs 12.69 scalar FP32), 106.64 Q8_0 prefill, 205.1 MB RSS, 50,257 BPE.',
     paragraph:
-      'Zero-dependency C++20 GPT-2 small (124M) inference engine with exported byte-level BPE tokenizer, contiguous [12][12][1024][64] KV-cache, AVX2 FMA + OpenMP kernels, and INT8 weight/KV quantization.',
+      'Zero-dependency C++20 GPT-2 small (124M) inference engine with exported byte-level BPE tokenizer, contiguous [12][12][1024][64] KV-cache, AVX2 FMA + OpenMP kernels, 32-element Q8_0 block quantization, and vectorized KV-INT8 attention reads.',
     questionContext:
-      'Remove Python and ML framework abstractions to measure exact Transformer cache layouts, AVX2 SIMD dot-product scaling, and per-tensor INT8 perplexity degradation on CPU.',
+      'Remove Python and ML framework abstractions to measure exact Transformer cache layouts, AVX2 SIMD dot-product scaling, and Q8_0 block quantization perplexity recovery on CPU.',
     figure: {
       src: './figures/nanoinfer_preview.png',
-      caption: 'FIG. 1 — Recorded-trace signal instrument: serif token stream with entropy heat underlines and probability spectrum (cropped above entropy curves)',
-      alt: 'NanoInfer recorded GPT-2 124M token heat stream and probability spectrum',
+      caption: 'FIG. 1 — Recorded-trace signal instrument: serif token stream with entropy heat underlines, probability spectrum, and stacked Entropy/Top-1 signal charts',
+      alt: 'NanoInfer recorded GPT-2 124M token heat stream, probability spectrum, and stacked entropy charts',
     },
     asciiDiagram:
-      'HuggingFace GPT-2 (124M) -> gpt2_fp32.bin (474.7 MB) + 50,257 BPE -> prefill()\n  -> Contiguous KVCache [12][12][1024][64] -> decode_step() AVX2/INT8 -> trace.json',
+      'HuggingFace GPT-2 (124M) -> gpt2_fp32.bin (474.7 MB) + 50,257 BPE -> prefill() [seq]\n  -> Contiguous KVCache [12][12][1024][64] -> decode_step() AVX2/Q8_0 -> trace.json',
     methodRows: [
       {
         label: 'Contiguous KV',
-        value: 'KV-INT8 quantizes on store, shrinking cache from 73,728 B/tok down to 19,584 B/tok.',
+        value: 'Vectorized KV-INT8 quantizes on store, shrinking cache 73,728 -> 19,584 B/tok (205.1 MB peak RSS).',
       },
       {
-        label: 'AVX2 + OpenMP',
-        value: 'AVX2 FMA + OpenMP FP32 (33.48 tok/s) plus integer AVX2 INT8 GEMM + KV-INT8 reach 62.09 tok/s.',
+        label: 'AVX2 + Q8_0',
+        value: 'AVX2 FMA + OpenMP FP32 (41.02 tok/s) plus 32-elem Q8_0 GEMM + KV-INT8 reach 57.30 tok/s.',
       },
       {
-        label: 'Exact Parity (FP32)',
-        value: 'FP32 max logit diff vs HF: 5.80e-04 prose, 5.42e-04 hist, 5.26e-04 Python; 3/3 FP32 exact.',
+        label: 'Exact Parity',
+        value: 'FP32 max logit diff vs HF: 5.65e-04 prose, 5.42e-04 hist, 5.34e-04 Python; Q8_0 Top-1 3/3.',
       },
       {
-        label: 'PPL Honesty',
-        value: 'WikiText-2 sample PPL rises 106.482 -> 156.781 (per-channel wts, per-tensor act) / 147.019 (KV-INT8).',
+        label: 'PPL Recovery',
+        value: 'WikiText-2 sample PPL: 106.482 FP32 -> 109.279 Q8_0 (+2.797) / 111.985 Q8_0+KV-INT8 (+5.504).',
       },
     ],
     stats: [
-      { value: '62.09 tok/s', label: 'INT8 + KV-INT8 decode', context: '5.23x vs 11.88 Scalar FP32 (24+24 greedy)' },
-      { value: '77.36 tok/s', label: 'INT8 GEMM prefill', context: 'No KV-INT8 (75.10 w/ KV-INT8) · 24 tok' },
-      { value: '19.6 KB/t', label: 'KV-INT8 cache size', context: '19,584 B vs 73,728 B/tok FP32' },
-      { value: '5.80e-4', label: 'FP32 HF max logit diff', context: 'Prose; 5.42e-4 hist, 5.26e-4 py · 3/3 FP32' },
+      { value: '57.30 tok/s', label: 'Q8_0 + KV-INT8 decode', context: '4.52x vs 12.69 Scalar FP32 (24p+23d exact)' },
+      { value: '106.64 tok/s', label: 'Q8_0 GEMM prefill', context: 'No KV-INT8 (94.65 w/ KV-INT8) · 24 tok' },
+      { value: '205.1 MB', label: 'Peak RSS (Q8_0+KV)', context: '136.00 MB Q8_0 model · 19,584 B/tok KV' },
+      { value: '5.65e-4', label: 'FP32 HF max logit diff', context: 'Prose; 5.42e-4 hist, 5.34e-4 py · 3/3 exact' },
     ],
     benchmarkTable: {
-      caption: 'Core i9-12900H (24 prefill + 24 greedy decode) vs Scalar FP32 Baseline · --bench RSS includes INT8 buffers',
+      caption: 'Core i9-12900H (24 sequential prefill + exact 23-step greedy decode) vs Scalar FP32 Baseline',
       columns: ['Configuration', 'Prefill tok/s', 'Decode tok/s', 'vs Scalar / Peak RSS'],
       rows: [
-        ['Scalar FP32 (--opt 0)', '21.92', '11.88', '1.00x Base · 679.4 MB RSS'],
-        ['AVX2 FMA FP32 (ref only)', '40.20', '25.89', '2.18x · 679.4 MB RSS'],
-        ['AVX2 + OpenMP FP32', '31.73', '33.48', '2.82x · 679.5 MB RSS'],
-        ['AVX2 + INT8 GEMM', '77.36', '60.02', '5.05x · 679.6 MB RSS'],
-        ['INT8 + KV-INT8', '75.10', '62.09', '5.23x · 626.7 MB RSS'],
+        ['Scalar FP32 (--opt 0)', '17.63', '12.69', '1.00x Base · 561.2 MB RSS'],
+        ['AVX2 FMA FP32 (ref only)', '52.12', '29.88', '2.35x · 561.2 MB RSS'],
+        ['AVX2 + OpenMP FP32', '69.76', '41.02', '3.23x · 561.4 MB RSS'],
+        ['AVX2 + Q8_0 GEMM', '106.64', '52.64', '4.15x · 222.6 MB RSS'],
+        ['Q8_0 + KV-INT8', '94.65', '57.30', '4.52x · 205.1 MB RSS'],
       ],
     },
     statusLimitations: [
-      'Standalone C++20 runtime with ASan/UBSan tests plus offline recorded-trace inspector (11 pre-recorded runs from nanoinfer.exe --json-trace).',
-      'Symmetric per-tensor activation quantization suffers on GPT-2 MLP outliers (PPL 106.5 -> 156.8); 32-element block quantization (Q8_0) is planned to recover accuracy.',
+      'Standalone C++20 runtime with ASan/UBSan, trace consistency, and HF parity CI plus offline recorded-trace inspector (11 pre-recorded runs from nanoinfer.exe --json-trace).',
+      'Q8_0 32-element block quantization cut WikiText-2 sample PPL delta from +50.30 (per-tensor) down to +2.80 (106.48 -> 109.28); prefill() remains sequential rather than batched GEMM.',
     ],
     caseStudyUrl: portfolioUrl('nanoinfer.html'),
     githubUrl: 'https://github.com/DhruvKithany/NanoInfer',
     demoUrl: 'https://dhruvkithany.github.io/NanoInfer/',
     demoLabel: 'Open recorded trace inspector',
-    placardMetric: 'GPT-2 124M · 62.09 tok/s',
+    placardMetric: 'GPT-2 124M · 57.30 tok/s',
     prototype: 'nanoinfer',
   },
   {
@@ -437,18 +437,18 @@ export const PROJECTS: Project[] = [
     name: 'Pre-Snap Defensive Predictor',
     eyebrow: 'PROJECT 08 — YOLOV8N · IN DEV',
     metaLine: '2026 · In development · Case study (private repository)',
-    lede: '15,959 modeled (16,124 raw), 80.05% man/zone vs 69.75% base, 8.525 yd homography error honesty.',
+    lede: '15,959 modeled (16,124 raw), 80.05% man/zone vs 69.75% base, 2.877 yd homography err (post-41bbfca).',
     paragraph:
       'End-to-end computer vision (YOLOv8n + FieldKeypointNet homography) and LightGBM pre-snap coverage pipeline on 15,959 modeled Big Data Bowl plays (16,124 raw; 165 kneels dropped) quantifying spatial signal vs real broadcast vision error.',
     questionContext:
       'Isolate pre-snap spatial formation value from game-situation priors across strict gameId-disjoint splits, and honestly measure accuracy collapse when substituting true tracking with broadcast vision.',
     figure: {
       src: './figures/defensive_predictor.png',
-      caption: 'FIG. 1 — Pre-snap predictor UI (Detection overlay & sliders; top crop, omits odds/EPA)',
+      caption: 'FIG. 1 — FastAPI pre-snap UI composite: detection, coverage odds, ranked EPA & diagram',
       alt: 'Pre-snap defensive coverage predictor interface',
     },
     asciiDiagram:
-      'Broadcast Frame -> YOLOv8n (0.9624 mAP@0.5) + FieldKeypointNet (8.525 yds err)\n  -> Canonical (x,y) -> Phase 1 (Situation LGBM) -> Phase 2 (Spatial+Noise Aug) -> Coverage/EPA',
+      'Broadcast Frame -> YOLOv8n (0.9624 mAP@0.5) + Hough/KeypointNet (2.877 yds mean err)\n  -> Canonical (x,y) -> Phase 1 (Situation LGBM) -> Phase 2 (Spatial+Noise Aug) -> Coverage/EPA',
     methodRows: [
       {
         label: 'Game-Level Splits',
@@ -464,14 +464,14 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'Vision Gap Honesty',
-        value: 'Direct Phase-3 broadcast coords drop Man/Zone 71.43% -> 47.62% on 21 test dropbacks (pre-41bbfca P2).',
+        value: 'Post-41bbfca Phase-3 coords: Shell 68.2%->59.1%, Man/Zone 63.6%->59.1%, Blitz 63.6%->50.0% (22 dropbacks).',
       },
     ],
     stats: [
       { value: '80.05%', label: 'Man / zone accuracy', context: 'Up from 73.86% P1 · 69.75% base' },
       { value: '50.78%', label: '7-class coverage', context: 'Up from 38.53% P1 · 32.92% base' },
       { value: '0.9624', label: 'YOLOv8n mAP@0.5', context: '0.6902 mAP@0.5:0.95 on Set A' },
-      { value: '8.525 yd', label: 'Mean homography err', context: '19.471 yd p90 · P3 drop to 47.6%' },
+      { value: '2.877 yd', label: 'Mean homography err', context: '6.312 yd p90 · 12/37 exact 11v11' },
     ],
     benchmarkTable: {
       caption: 'Held-out 15% test games (N=2,532 all plays / 1,534 dropbacks) vs Majority Baseline',
@@ -486,7 +486,7 @@ export const PROJECTS: Project[] = [
     },
     statusLimitations: [
       'In active development: true tracking tabular models hit 80.05% Man/Zone; live broadcast camera remains the bottleneck.',
-      'HTTP 403 blocks on external broadcast helmet datasets left crowded line detection on Set A at 2/38 plays, with 8.525 yd mean FieldKeypointNet homography error.',
+      'HTTP 403 blocks on external broadcast helmet datasets keep real-footage fine-tuning blocked; Set A exact 11v11 is 12/37 (32.43%) with 2.877 yd mean / 6.312 yd p90 error (real broadcast practice shot: 11 off / 11 def).',
     ],
     caseStudyUrl: portfolioUrl('defensivepredictor.html'),
     inDevelopment: true,
