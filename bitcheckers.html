@@ -163,7 +163,7 @@
           <div class="stat-card">
             <span class="stat-value">3.90M</span>
             <span class="stat-label">Native Aggregate NPS</span>
-            <span class="stat-sub">i9-12900H, GCC 13.2.0 (1.64M–9.73M/s P/E swing)</span>
+            <span class="stat-sub">i9-12900H g++ -O3 (1.64M–9.73M/s variance)</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">4.50M</span>
@@ -177,8 +177,8 @@
           </div>
           <div class="stat-card">
             <span class="stat-value">10 / 10</span>
-            <span class="stat-label">Tests + Perft D1–D7</span>
-            <span class="stat-sub">Automated C++/JS parity · zero ML weights</span>
+            <span class="stat-label">Tests &amp; Perft D1–D7</span>
+            <span class="stat-sub">Portable &lt;bit&gt; · automated C++/JS parity</span>
           </div>
         </div>
       </div>
@@ -195,7 +195,7 @@
         </aside>
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <p style="font-size: var(--text-md); color: var(--text-primary); line-height: 1.7;">Because English Draughts uses only the 32 dark squares of an 8x8 board, the entire board state fits inside three <code>uint32_t</code> words: black men/kings, red men/kings, and a king mask. <strong>BitCheckers</strong> exploits this compact representation so piece occupancy, capture checks, and mask updates run via 32-bit bitwise ops and constexpr step tables.</p>
-          <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">Both the portable C++20 (<code>&lt;bit&gt;</code>) search binary and the interactive Web Worker arena enforce strict tournament rules: mandatory captures, recursive multi-jump chain resolution, and immediate back-rank king promotion. <code>tests/test_checkers.py</code> runs 10/10 automated checks covering native rules, Perft D1–D7, and exact Node/JS search parity across 13 counters via shared SplitMix64/<code>key16</code> hashing.</p>
+          <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">Both the native C++20 search binary (using portable <code>&lt;bit&gt;</code> intrinsics) and the interactive Web Worker arena enforce strict tournament rules: mandatory captures, recursive multi-jump chain resolution, and immediate back-rank king promotion. <code>tests/test_checkers.py</code> verifies both native C++20 and Node/JS parity (<code>10/10</code> tests, Perft D1–D7, 13 exact search counters).</p>
         </div>
       </div>
     </section>
@@ -219,7 +219,7 @@
     uint64_t hash;   // Incremental 64-bit Zobrist key (sizeof = 24 B)
 };
 // Search: Iterative Deepening -> PVS (zero-window) -> Capture Quiescence
-// Move Ordering: TT Best Move -> Multi-Jump Captures -> Promotions (+2M) -> Killer -> History</pre>
+// Move Ordering: TT Best Move -> Multi-Jump Captures -> Promotions (+2M) -> Quiet Killers -> Quiet History (cap 16,384)</pre>
           </div>
           <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr; margin-top: var(--space-2);">
             <div class="point-card">
@@ -246,7 +246,7 @@
         </aside>
         <div class="content-right" style="max-width: 100%; display:flex; flex-direction:column; gap:var(--space-5);">
           <div class="caveat-callout">
-            <strong>Reported native vs browser caveat:</strong> The throughput figures below come from the local C++20 binary (<code>./bitcheckers.exe --bench</code>, 1 warmup + median of 7 runs, Intel Core i9-12900H, Windows 11, GCC 13.2.0; hybrid P/E-core scheduling causes 1.64M–9.73M/s variance on unpinned 0.6–41 ms benchmarks) and are not directly reproducible in the browser. Both C++ and JS Web Worker engines share identical SplitMix64 Zobrist tables, <code>key16</code> ordering keys, and quiet-only killer/history ordering with gravity decay (<code>MAX_HISTORY = 16,384</code>), matching node counts identically (41,647 / 68,690 / 8,940). PVS saves nodes on midgame (−6.2%) while visiting more nodes on opening (+10.1%) and endgame (+3.2%) for −0.4% net.
+            <strong>Reported native vs browser caveat:</strong> The throughput figures below come from the local C++20 binary (<code>./bitcheckers.exe --bench</code>, post-<code>e0854ea</code> quiet-only killer/history w/ gravity decay, 1 warmup + median of 7 runs, Intel Core i9-12900H, Windows 11, GCC 13.2.0; unpinned hybrid P/E-core scheduling varies runs across ~1.64M–9.73M/s) and are not directly reproducible in the browser. Both C++ and JS Web Worker engines share the identical SplitMix64 Zobrist table and <code>key16</code> ordering key, matching node counts identically (41,647 / 68,690 / 8,940). Guarding quiet ordering narrowed PVS's net gain over Alpha-Beta to −0.4% (midgame −6.2%, opening +10.1%, endgame +3.2%).
           </div>
           <div class="bench-table-wrap">
             <table class="bench-table">
@@ -295,11 +295,11 @@
           <div class="siris-points-grid">
             <div class="point-card">
               <span class="point-title">Why Bitboards Excel Here</span>
-              <p class="point-desc">Packing position state into 12 bytes of bitmasks (24 B <code>Board</code> struct) keeps nodes compact in L1 data cache and eliminates board-array scanning loops during capture generation.</p>
+              <p class="point-desc">Packing position state into 12 bytes of bitmasks keeps nodes tiny in L1 cache and eliminates board-array scanning loops during capture generation.</p>
             </div>
             <div class="point-card">
               <span class="point-title">Endgame Tablebases</span>
-              <p class="point-desc">With 4.50M native nodes/sec measured at depth 12 (and Perft D1–D7 + 10/10 parity tests passing), integrating 4-to-6 piece compressed endgame databases would yield mathematically exact endgame play.</p>
+              <p class="point-desc">With 4.50M native nodes/sec achieved at depth 12 (and Perft D1–D7 verified), integrating 4-to-6 piece compressed endgame databases would yield mathematically exact endgame play.</p>
             </div>
           </div>
           <div class="project-links" style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline);">

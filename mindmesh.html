@@ -86,24 +86,24 @@
         <!-- 4 Key Quantified Metrics -->
         <div class="siris-stats" style="margin-top: var(--space-8);">
           <div class="stat-card">
-            <span class="stat-value">30.83%</span>
+            <span class="stat-value">31.58%</span>
             <span class="stat-label">27-Emotion Top-1 Accuracy</span>
-            <span class="stat-sub">8.3x vs 3.70% random baseline</span>
+            <span class="stat-sub">8.5x vs 3.70% random (5-fold CV)</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">79.83%</span>
+            <span class="stat-value">80.53%</span>
             <span class="stat-label">27-Emotion Top-5 Accuracy</span>
-            <span class="stat-sub">Strict holdout across unseen subjects</span>
+            <span class="stat-sub">MLP Top-5: 80.67% &plusmn; 2.61%</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">p = 0.0077</span>
-            <span class="stat-label">RSA Neural-Affective Match</span>
-            <span class="stat-sub">r = 0.1420 vs psychological circumplex</span>
+            <span class="stat-value">p = 0.243</span>
+            <span class="stat-label">Mantel RSA (10k perms)</span>
+            <span class="stat-sub">r = &minus;0.0930 vs empirical VA (NS)</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">d &approx; 13.4</span>
+            <span class="stat-value">d = 16.92</span>
             <span class="stat-label">Two-NN Intrinsic Dimension</span>
-            <span class="stat-sub">14 PCs capture 95% variance (outlier-sensitive)</span>
+            <span class="stat-sub">73 PCs capture 95% var (&plusmn;10 IQR clip)</span>
           </div>
         </div>
       </div>
@@ -199,17 +199,18 @@
           <div class="tech-code-box">
 <pre>FAA = ln(bpa_14) - ln(bpa_1)   // AF4 minus AF3 raw alpha band power
 
-Observed on EEGEmotions-27 (11,235 segments, un-baselined):
-  ALL 27 emotions exhibit strictly positive mean FAA (+0.0756 to +0.2753).
-  Lowest:  Calmness (+0.0756), Anxiety (+0.0818), Nostalgia (+0.0890)
-  Highest: Awkwardness (+0.2753), Empathic Pain (+0.2304), Aesthetic Apprec. (+0.2247)</pre>
+Observed on EEGEmotions-27 (11,235 segments, NO resting-state baseline):
+  Raw mean FAA is strictly positive for ALL 27 emotions (+0.0756 to +0.2753).
+  After per-subject mean-centering (proxy only):
+    Lowest: Calmness (-0.0906), Anxiety (-0.0803), Nostalgia (-0.0763)
+    Horror (+0.0330), Disgust (+0.0296), Fear (+0.0132) &gt; Joy (+0.0011)</pre>
           </div>
 
           <div class="figure-card" style="margin-top:var(--space-2);">
-            <img src="assets/img/mindmesh/01_frontal_alpha_asymmetry.png" alt="Frontal Alpha Asymmetry ranking across 27 emotions">
+            <img src="assets/img/mindmesh/01_frontal_alpha_asymmetry.png" alt="Frontal Alpha Asymmetry raw vs subject-centered across 27 emotions">
             <div class="figure-caption">
-              <strong>Figure 1: Frontal Alpha Asymmetry Across 27 Emotional States</strong>
-              Computed across 88 participants (11,235 segments) at AF4 &minus; AF3. Notably, un-baselined mean FAA is positive for all 27 emotions (+0.0756 Calmness to +0.2753 Awkwardness, with Horror/Disgust/Fear above Joy), likely reflecting a resting AF4&ndash;AF3 headset/impedance offset rather than approach vs. avoidance sign reversal.
+              <strong>Figure 1: Frontal Alpha Asymmetry (Raw vs. Subject-Centered)</strong>
+              Computed across 88 participants (11,235 segments) at AF4 &minus; AF3. Because EEGEmotions-27 contains no resting-state baseline recordings, raw mean FAA is positive for all 27 emotions (+0.0756 Calmness to +0.2753 Awkwardness), and even per-subject mean-centering leaves Horror/Disgust/Fear above Joy.
             </div>
           </div>
         </div>
@@ -229,16 +230,16 @@ Observed on EEGEmotions-27 (11,235 segments, un-baselined):
 
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <div class="point-card">
-            <span class="point-title">1. Representational Similarity Analysis (p = 0.0077)</span>
+            <span class="point-title">1. Non-Parametric Mantel RSA (Not Significant)</span>
             <p class="point-desc">
-              We computed the pairwise Euclidean distance matrix between emotion centroids in the 462-dimensional feature space and compared it against pairwise distances in normative Valence-Arousal psychological space. Distance correlation confirmed a statistically significant alignment (<code>r = 0.1420, p = 7.70 &times; 10<sup>&minus;3</sup></code>; Spearman <code>&rho; = 0.1431, p = 7.25 &times; 10<sup>&minus;3</sup></code>), demonstrating that brain wave geometries preserve the topological structure of affective experience.
+              Using a 10,000-permutation two-sided Mantel test on &plusmn;10 IQR clipped 27 &times; 27 centroid distances against empirical Cowen &amp; Keltner (2017) weighted mean Valence&ndash;Arousal ratings (2,185 videos), neural distances show <strong>no significant alignment</strong> (<code>r = &minus;0.0930, p = 0.2429</code>; Spearman <code>&rho; = &minus;0.0964, p = 0.1784</code>; z-scored VA <code>r = &minus;0.0554, p = 0.5356</code>).
             </p>
           </div>
 
           <div class="point-card">
-            <span class="point-title">2. Two-NN Intrinsic Dimensionality: d &approx; 13.4</span>
+            <span class="point-title">2. Two-NN Intrinsic Dimensionality: d = 16.92 (&plusmn;10 IQR Clipped)</span>
             <p class="point-desc">
-              Applying the Two-NN algorithm (Facco et al., <em>Sci. Rep.</em> 2017) revealed that the true intrinsic dimensionality of the EEG affective manifold is <code>d &approx; 13.4</code> (97.1% below the 462 ambient features). PCA confirmed 14 orthogonal components capture 95% of total variance, though unclipped <code>RobustScaler</code> outliers (up to <code>33,683.89</code>) heavily drive variance so matching the 14 physical electrode count is likely coincidental.
+              After clipping extreme post-<code>RobustScaler</code> spikes (max <code>33,683.89 &rarr; 10.00</code>), Two-NN intrinsic dimensionality shifts from <code>13.42</code> to <code>16.92</code>, and PCA variance dimensions shift from <code>5 / 9 / 14</code> PCs (80/90/95%) to <code>17 / 40 / 73</code> PCs.
             </p>
           </div>
 
@@ -315,7 +316,7 @@ Observed on EEGEmotions-27 (11,235 segments, un-baselined):
 
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">
-            All models were evaluated under strict subject-independent splitting (<code>GroupShuffleSplit</code>: 74 training subjects, 14 unseen holdout subjects), ensuring that no individual's time-series segments appear in both training and testing.
+            All models were evaluated under strict <strong>5-fold <code>GroupKFold</code> CV</strong> across all 88 participants (11,235 segments) with <code>RobustScaler</code> + <code>&plusmn;10 IQR</code> outlier clipping fit inside each training fold, ensuring zero participant overlap.
           </p>
 
           <h3 class="point-title">Task B: 27 Fine-Grained Emotions (Chance Baseline = 3.70%)</h3>
@@ -335,48 +336,48 @@ Observed on EEGEmotions-27 (11,235 segments, un-baselined):
               <tbody>
                 <tr>
                   <td><strong>Random Forest (100 trees)</strong></td>
-                  <td class="highlight">30.83%</td>
-                  <td class="highlight">65.13%</td>
-                  <td class="highlight">79.83%</td>
-                  <td class="highlight">0.3028</td>
-                  <td class="highlight">0.2817</td>
-                  <td>12.37s</td>
+                  <td class="highlight">31.58% &plusmn; 1.68%</td>
+                  <td class="highlight">65.84%</td>
+                  <td>80.53%</td>
+                  <td class="highlight">0.3095</td>
+                  <td class="highlight">0.2895</td>
+                  <td>5.58s</td>
                 </tr>
                 <tr>
                   <td><strong>Deep MLP Neural Network</strong></td>
-                  <td>27.92%</td>
-                  <td>61.99%</td>
-                  <td>80.28%</td>
-                  <td>0.2740</td>
-                  <td>0.2513</td>
-                  <td>65.45s</td>
+                  <td>27.02% &plusmn; 1.54%</td>
+                  <td>62.25%</td>
+                  <td class="highlight">80.67%</td>
+                  <td>0.2664</td>
+                  <td>0.2421</td>
+                  <td>32.86s</td>
                 </tr>
                 <tr>
                   <td><strong>Extra Trees Classifier</strong></td>
-                  <td>26.04%</td>
-                  <td>56.35%</td>
-                  <td>74.36%</td>
-                  <td>0.2520</td>
-                  <td>0.2320</td>
-                  <td>1.76s</td>
+                  <td>26.60% &plusmn; 0.95%</td>
+                  <td>59.02%</td>
+                  <td>74.35%</td>
+                  <td>0.2543</td>
+                  <td>0.2377</td>
+                  <td>0.62s</td>
                 </tr>
                 <tr>
                   <td><strong>Logistic Regression (L2)</strong></td>
-                  <td>12.25%</td>
-                  <td>30.14%</td>
-                  <td>47.98%</td>
-                  <td>0.1043</td>
-                  <td>0.0889</td>
-                  <td>22.13s</td>
+                  <td>21.23% &plusmn; 1.31%</td>
+                  <td>51.32%</td>
+                  <td>69.45%</td>
+                  <td>0.2080</td>
+                  <td>0.1820</td>
+                  <td>9.74s</td>
                 </tr>
                 <tr>
                   <td><strong>Ridge Classifier</strong></td>
-                  <td>10.48%</td>
-                  <td>28.03%</td>
-                  <td>41.71%</td>
-                  <td>0.0844</td>
-                  <td>0.0706</td>
-                  <td>0.38s</td>
+                  <td>11.42% &plusmn; 0.63%</td>
+                  <td>30.40%</td>
+                  <td>44.17%</td>
+                  <td>0.0943</td>
+                  <td>0.0801</td>
+                  <td>0.07s</td>
                 </tr>
                 <tr>
                   <td><strong>Random Chance Baseline</strong></td>
@@ -391,7 +392,7 @@ Observed on EEGEmotions-27 (11,235 segments, un-baselined):
             </table>
           </div>
 
-          <h3 class="point-title" style="margin-top:var(--space-2);">Task A: 4-Class Valence-Arousal Quadrants (Chance Baseline = 25.0%)</h3>
+          <h3 class="point-title" style="margin-top:var(--space-2);">Task A: 4-Class Valence-Arousal Quadrants (Chance = 25.0%; LVLA = 7.44%)</h3>
           <div class="bench-table-wrap">
             <table class="bench-table">
               <thead>
@@ -400,42 +401,50 @@ Observed on EEGEmotions-27 (11,235 segments, un-baselined):
                   <th>Test Acc</th>
                   <th>Balanced Acc</th>
                   <th>Macro F1</th>
-                  <th>Top-3 Acc</th>
+                  <th>LVLA Recall</th>
                   <th>Fit Time</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
+                  <td><strong>Deep MLP Neural Net</strong></td>
+                  <td>53.25% &plusmn; 1.22%</td>
+                  <td class="highlight">47.78%</td>
+                  <td class="highlight">0.4795</td>
+                  <td>0.292</td>
+                  <td>7.76s</td>
+                </tr>
+                <tr>
                   <td><strong>Random Forest</strong></td>
-                  <td class="highlight">56.64%</td>
-                  <td class="highlight">44.86%</td>
-                  <td class="highlight">0.4340</td>
-                  <td class="highlight">98.12%</td>
-                  <td>9.13s</td>
+                  <td class="highlight">57.31% &plusmn; 1.37%</td>
+                  <td>46.70%</td>
+                  <td>0.4650</td>
+                  <td>0.062</td>
+                  <td>3.38s</td>
                 </tr>
                 <tr>
                   <td><strong>Extra Trees</strong></td>
-                  <td>53.79%</td>
-                  <td>42.58%</td>
-                  <td>0.4094</td>
-                  <td>95.67%</td>
-                  <td>0.86s</td>
-                </tr>
-                <tr>
-                  <td><strong>Deep MLP Neural Net</strong></td>
-                  <td>50.20%</td>
-                  <td>42.98%</td>
-                  <td>0.4315</td>
-                  <td>96.70%</td>
-                  <td>24.14s</td>
+                  <td>55.42% &plusmn; 0.97%</td>
+                  <td>43.90%</td>
+                  <td>0.4237</td>
+                  <td>0.001</td>
+                  <td>0.47s</td>
                 </tr>
                 <tr>
                   <td><strong>Logistic Regression</strong></td>
-                  <td>42.11%</td>
-                  <td>33.54%</td>
-                  <td>0.3144</td>
-                  <td>91.34%</td>
-                  <td>9.35s</td>
+                  <td>42.95% &plusmn; 1.39%</td>
+                  <td>34.61%</td>
+                  <td>0.3338</td>
+                  <td>0.011</td>
+                  <td>1.91s</td>
+                </tr>
+                <tr>
+                  <td><strong>Ridge Classifier</strong></td>
+                  <td>43.89% &plusmn; 1.09%</td>
+                  <td>35.09%</td>
+                  <td>0.3335</td>
+                  <td>0.000</td>
+                  <td>0.05s</td>
                 </tr>
               </tbody>
             </table>
@@ -474,7 +483,7 @@ p(X | y = c) = N(&mu;<sub>c</sub>, &Sigma;&#770;<sub>c</sub>*)</pre>
           </div>
 
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">
-            This optimal linear shrinkage provides positive-definite covariance matrices that allow generating synthetic EEG segments without mode collapse, verified via Fréchet Distance (train-LW vs test-LW: Sadness FD = 116.88, Anger FD = 401.60, Calmness FD = 1,263.00, Joy FD = 2,405.31).
+            Across 5 <code>GroupKFold</code> folds, clipping scaled features at <code>&plusmn;10 IQR</code> stabilizes Ledoit-Wolf Fréchet Distances (train-LW vs test-LW) by up to 130&times;: Sadness FD = <strong>17.87 &plusmn; 1.11</strong> (unclipped 145.15), Joy FD = <strong>19.76 &plusmn; 1.99</strong> (unclipped 2,635.73), Anger FD = <strong>20.38 &plusmn; 0.38</strong> (unclipped 411.58), and Calmness FD = <strong>22.10 &plusmn; 2.22</strong> (unclipped 2,320.81).
           </p>
 
           <div style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline); display:flex; align-items:center; gap:var(--space-4); flex-wrap:wrap;">

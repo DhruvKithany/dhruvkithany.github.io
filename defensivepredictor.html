@@ -128,7 +128,7 @@ Phase 1 (Situation LightGBM) ──► Phase 2 (Spatial + Noise/Dropout Aug)
             </div>
             <div class="point-card">
               <span class="point-title">Honest Vision-to-Tabular Gap</span>
-              <p class="point-desc">Evaluating Phase 2 directly on vision-mapped coordinates (21 held-out dropbacks, pre-<code>41bbfca</code> P2 bundle) drops Man/Zone from <code>71.43%</code> (true tracking) to <code>47.62%</code>, isolating homography error (mean <code>8.525 yds</code>) and crowded-line misses as the primary bottleneck.</p>
+              <p class="point-desc">Evaluating Phase 2 directly on vision-mapped coordinates (22 held-out dropbacks, post-<code>41bbfca</code> P2 bundle) drops Shell <code>68.18% &rarr; 59.09%</code>, Man/Zone <code>63.64% &rarr; 59.09%</code>, and Blitz <code>63.64% &rarr; 50.00%</code>, isolating homography error (mean <code>2.877 yds</code>, p90 <code>6.312 yds</code>) and crowded-line misses as the primary bottleneck.</p>
             </div>
           </div>
         </div>
@@ -174,7 +174,7 @@ Phase 1 (Situation LightGBM) ──► Phase 2 (Spatial + Noise/Dropout Aug)
         <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
           <figure class="case-study-figure">
             <img src="assets/images/defensive_predictor.png" alt="Football Pre-Snap Defensive Predictor UI" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
-            <figcaption class="case-study-figure-caption">Football Pre-Snap Defensive Predictor FastAPI + HTML/CSS/JS UI (cropped Detection overlay &amp; sliders; omits coverage probabilities and expected EPA rankings; In Development).</figcaption>
+            <figcaption class="case-study-figure-caption">Football Pre-Snap Defensive Predictor FastAPI + HTML/CSS/JS UI composite showing aligned player detection, Run/Pass split, Defensive look coverage probabilities, Ranked plays expected EPA, Pre-play diagram, and empirical Set A error bands (In Development).</figcaption>
           </figure>
         </div>
       </div>
@@ -193,11 +193,11 @@ Phase 1 (Situation LightGBM) ──► Phase 2 (Spatial + Noise/Dropout Aug)
           <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr;">
             <div class="point-card">
               <span class="point-title">Real-Broadcast Fine-Tuning Blocked</span>
-              <p class="point-desc">Rendered Set A detection hits <code>0.9624</code> mAP@0.5, but real-footage helmet/impact datasets returned HTTP 403. Exact 11v11 detection hits 2/38 plays on Set A synthetic rendered frames, and the real broadcast practice frame recovers 8 offense / 9 defense players.</p>
+              <p class="point-desc">Rendered Set A detection hits <code>0.9624</code> mAP@0.5, but real-footage helmet/impact datasets returned HTTP 403. Exact 11v11 detection hits <code>12/37</code> plays (<code>32.43%</code>) on Set A synthetic rendered frames, and the single real broadcast practice frame recovers <code>11</code> offense / <code>11</code> defense players.</p>
             </div>
             <div class="point-card">
               <span class="point-title">Next Steps</span>
-              <p class="point-desc">Improve <code>FieldKeypointNet</code> yard-line homography accuracy (currently <code>8.525 yds</code> mean / <code>19.471 yds</code> p90 error) and calibrate multi-frame temporal tracking across pre-snap motion.</p>
+              <p class="point-desc">Reduce homography error further from <code>2.877 yds</code> mean / <code>6.312 yds</code> p90 (down from <code>8.525 / 19.471 yds</code> pre-<code>41bbfca</code>), quantify manual 4-point calibration error, and calibrate multi-frame temporal tracking across pre-snap motion.</p>
             </div>
           </div>
           <div class="project-links" style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline);">

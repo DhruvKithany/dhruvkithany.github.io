@@ -375,9 +375,9 @@ export const PROJECTS: Project[] = [
     name: 'BitCheckers: Bitboard PVS Engine',
     eyebrow: 'PROJECT 07 — C++20 BITBOARD PVS',
     metaLine: '2026 · Complete · GitHub + standalone GitHub Pages arena (no ML)',
-    lede: '3.90M/s reported native C++20 aggregate (i9-12900H, 1.64M–9.73M/s P/E swing) · exact JS/C++ parity · Perft D1–D7.',
+    lede: '3.90M/s reported native C++20 aggregate (i9-12900H, 1.64M–9.73M/s variance) · exact JS/C++ node parity · 10/10 tests.',
     paragraph:
-      'Chinook-style C++20 English Draughts engine packing all 32 playable squares into uint32_t bitmasks, driven by Iterative Deepening PVS, capture quiescence, handcrafted evaluation (no ML), and a 1M-entry Zobrist TT.',
+      'Chinook-style C++20 English Draughts engine (portable <bit>) packing all 32 playable squares into uint32_t bitmasks, driven by Iterative Deepening PVS, capture quiescence, handcrafted evaluation (no ML), quiet-only killer/history w/ gravity decay, and a 1M-entry Zobrist TT.',
     questionContext:
       'Pack 8x8 tournament draughts state into 12 bytes of register-width uint32_t bitmasks so legal directional moves and multi-jump captures execute without board array loops.',
     figure: {
@@ -398,21 +398,21 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'Zobrist 1M TT',
-        value: 'Direct-mapped 2²⁰-slot cache (24 MiB C++ / 19 MiB JS); exact JS/C++ parity via SplitMix64 + key16.',
+        value: 'Direct-mapped 2²⁰-slot cache persisted in-game; exact JS/C++ node parity via SplitMix64 + key16.',
       },
       {
         label: 'Move Ordering',
-        value: 'TT best move -> multi-jump captures -> promotions (+2M) -> quiet-only killers -> gravity history (cap 16,384).',
+        value: 'TT best move -> multi-jumps -> promotions (+2M) -> quiet killers -> quiet history (cap 16,384).',
       },
     ],
     stats: [
-      { value: '3.90M/s', label: 'Reported native NPS', context: 'i9-12900H, GCC 13.2.0 (1.64M–9.73M/s swing)' },
+      { value: '3.90M/s', label: 'Reported native NPS', context: 'i9-12900H g++ -O3 (1.64M–9.73M/s var.)' },
       { value: '4.50M/s', label: 'Native endgame NPS', context: 'Depth 12 in 1.985 ms (native C++20)' },
       { value: '−0.4%', label: 'PVS vs AB net nodes', context: '119,277 vs 119,708 (exact JS/C++ parity)' },
-      { value: '10 / 10', label: 'Tests + Perft D1–D7', context: 'Automated C++/JS parity · zero ML' },
+      { value: '10 / 10', label: 'Tests & Perft D1–D7', context: 'Portable <bit> · C++/JS parity suite' },
     ],
     benchmarkTable: {
-      caption: 'Reported native g++ -O3 suite (Intel Core i9-12900H, Win 11, GCC 13.2.0; 1 warmup + median of 7 runs; run live browser JS benchmark in the arena)',
+      caption: 'Reported native g++ -O3 suite (post-e0854ea, i9-12900H, 1 warmup + median of 7 runs)',
       columns: ['Case', 'PVS (AB) Nodes', 'TT Cuts / β Cuts', 'Native NPS'],
       rows: [
         ['Opening (D8)', '41,647 (37,826)', '951 / 10,011', '4.23M/s (9.85 ms)'],
@@ -422,7 +422,7 @@ export const PROJECTS: Project[] = [
       ],
     },
     statusLimitations: [
-      'Caveat: 3.90M/s aggregate (4.50M/s endgame) are reported local C++20 binary results (Intel Core i9-12900H, Windows 11, GCC 13.2.0; 1.64M–9.73M/s hybrid P/E-core variance on unpinned 0.6–41 ms runs), not browser-reproducible; JS Web Worker speed is benchmarked live in the arena.',
+      'Caveat: 3.90M/s aggregate (4.50M/s endgame) are reported local C++20 binary results on i9-12900H (1.64M–9.73M/s hybrid P/E-core variance), not browser-reproducible; JS Web Worker throughput is benchmarked live in the arena.',
       'Endgames rely on depth-12 heuristic search rather than 4-to-6 piece compressed retrograde endgame tablebases.',
     ],
     caseStudyUrl: portfolioUrl('bitcheckers.html'),

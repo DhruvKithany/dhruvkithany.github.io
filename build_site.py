@@ -175,7 +175,7 @@ def build_home():
               <div class="editorial-project-main">
                 <span class="neural-anchor" data-node-id="proj-stackscope" data-layer="3" data-section="compute" data-date="2026"></span>
                 <h3 class="editorial-project-title">StackScope: C0 Bytecode Virtual Machine &amp; Visualizer</h3>
-                <p class="editorial-project-outcome">Portable C11 virtual machine executing C0 bytecode across 55 opcodes (53 active + 2 stubs) with 91.6% core coverage and interactive step-debugging.</p>
+                <p class="editorial-project-outcome">Portable C11 virtual machine executing C0 bytecode across 55 opcodes (53 active + 2 stubs) with 90.5% core coverage on 48/48 tests (97.1% incl. bounds regressions) and interactive step-debugging.</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/stackscope_visualizer.png" alt="StackScope C0 bytecode VM debugger showing disassembly, operand stack, and call stack" class="editorial-project-thumb" width="480" height="300" loading="eager">
@@ -186,7 +186,7 @@ def build_home():
               <div class="editorial-project-main">
                 <span class="neural-anchor" data-node-id="proj-mindmesh" data-layer="2" data-section="compute" data-date="2026"></span>
                 <h3 class="editorial-project-title">MindMesh: EEG Emotion Decoding Pipeline</h3>
-                <p class="editorial-project-outcome">End-to-end machine learning pipeline decoding 27 fine-grained emotions from EEG signals across 88 subjects and 11,235 EEG segments (2,331 recordings) at 30.83% Top-1 (8.3x chance).</p>
+                <p class="editorial-project-outcome">End-to-end machine learning pipeline decoding 27 fine-grained emotions from EEG signals across 88 subjects and 11,235 EEG segments (2,331 recordings) at 31.58% Top-1 (8.5x chance, 5-fold GroupKFold).</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/mindmesh_manifold.webp" alt="MindMesh high-dimensional EEG manifold geometry visualization" class="editorial-project-thumb" width="480" height="300" loading="eager">
@@ -977,7 +977,7 @@ def build_projects_page():
               <div class="editorial-project-main">
                 <span class="neural-anchor" data-node-id="proj-stackscope" data-layer="3" data-section="compute" data-date="2026"></span>
                 <h3 class="editorial-project-title">StackScope: C0 Bytecode Virtual Machine &amp; Visualizer</h3>
-                <p class="editorial-project-outcome">Portable C11 virtual machine executing C0 bytecode across 55 opcodes (53 active + 2 stubs) with 91.6% core coverage and interactive step-debugging.</p>
+                <p class="editorial-project-outcome">Portable C11 virtual machine executing C0 bytecode across 55 opcodes (53 active + 2 stubs) with 90.5% core coverage on 48/48 tests (97.1% incl. bounds regressions) and interactive step-debugging.</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/stackscope_visualizer.png" alt="StackScope C0 bytecode VM debugger showing disassembly, operand stack, and call stack" class="editorial-project-thumb" width="480" height="300" loading="eager">
@@ -988,7 +988,7 @@ def build_projects_page():
               <div class="editorial-project-main">
                 <span class="neural-anchor" data-node-id="proj-mindmesh" data-layer="2" data-section="compute" data-date="2026"></span>
                 <h3 class="editorial-project-title">MindMesh: EEG Emotion Decoding Pipeline</h3>
-                <p class="editorial-project-outcome">End-to-end machine learning pipeline decoding 27 fine-grained emotions from EEG signals across 88 subjects and 11,235 EEG segments (2,331 recordings) at 30.83% Top-1 (8.3x chance).</p>
+                <p class="editorial-project-outcome">End-to-end machine learning pipeline decoding 27 fine-grained emotions from EEG signals across 88 subjects and 11,235 EEG segments (2,331 recordings) at 31.58% Top-1 (8.5x chance, 5-fold GroupKFold).</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/mindmesh_manifold.webp" alt="MindMesh high-dimensional EEG manifold geometry visualization" class="editorial-project-thumb" width="480" height="300" loading="eager">
@@ -1019,7 +1019,7 @@ def build_projects_page():
             <a href="nanoinfer.html" class="editorial-project-row" aria-label="NanoInfer: C++20 GPT-2 124M Inference Engine case study">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">NanoInfer: C++20 GPT-2 124M Inference Engine</h3>
-                <p class="editorial-project-outcome">Zero-dependency C++20 GPT-2 runtime with a 50,257-token BPE tokenizer, contiguous KV-cache, and AVX2 FMA + INT8 GEMM: 62.09 tok/s INT8 + KV-INT8 decode (5.23x vs 11.88 scalar FP32), 77.36 tok/s INT8 GEMM prefill (no KV-INT8), and 5.80e-04 max FP32 logit diff vs HuggingFace (prose; 5.42e-04 historical, 5.26e-04 Python).</p>
+                <p class="editorial-project-outcome">Zero-dependency C++20 GPT-2 runtime with a 50,257-token BPE tokenizer, contiguous KV-cache, 32-element Q8_0 block quant, and vectorized KV-INT8 reads: 57.30 tok/s decode (4.52x vs 12.69 scalar FP32, 205.1 MB RSS), 106.64 tok/s Q8_0 prefill, 109.279 Q8_0 WikiText-2 sample PPL (+2.80 vs FP32), and 5.65e-04 max FP32 logit diff vs HuggingFace.</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/nanoinfer_preview.png" alt="NanoInfer recorded GPT-2 124M token heat stream and probability spectrum" class="editorial-project-thumb" width="480" height="300" loading="lazy">
@@ -1029,7 +1029,7 @@ def build_projects_page():
             <a href="bitcheckers.html" class="editorial-project-row" aria-label="BitCheckers: 32-Square Bitboard PVS Engine case study">
               <div class="editorial-project-main">
                 <h3 class="editorial-project-title">BitCheckers: 32-Square Bitboard PVS Engine</h3>
-                <p class="editorial-project-outcome">C++20 English Draughts engine packing all 32 playable squares into uint32_t bitmasks with Iterative Deepening PVS, exact JS/C++ node parity (120,065 nodes, Perft D1–D7), handcrafted eval (no ML), and 1.65M/s reported native NPS (4.50M/s endgame; live browser benchmarked separately).</p>
+                <p class="editorial-project-outcome">C++20 English Draughts engine (portable &lt;bit&gt;) packing all 32 playable squares into uint32_t bitmasks with Iterative Deepening PVS, exact JS/C++ node parity (119,277 vs 119,708, 10/10 tests, Perft D1–D7), handcrafted eval (no ML), and 3.90M/s reported native NPS (4.50M/s endgame; 1.64M–9.73M/s hybrid-core variance).</p>
               </div>
               <div class="editorial-project-media">
                 <img src="assets/images/bitcheckers_preview.png" alt="BitCheckers 32-square bitboard engine arena mid-game" class="editorial-project-thumb" width="480" height="300" loading="lazy">
