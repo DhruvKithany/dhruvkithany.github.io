@@ -23,7 +23,6 @@ project_contributions.md
 # Resumes, Reports & LaTeX sources
 *.pdf
 !Dhruv_Kithany_Resume__Website.pdf
-!Dhruv_Kithany_Resume__Website_.pdf
 *.tex
 *.aux
 *.log
@@ -33,7 +32,8 @@ project_contributions.md
 *.fdb_latexmk
 *.synctex.gz
 
-# Test runners, QA suites & Reports
+# Local scratch QA scripts, reports & root Node artifacts
+# (only lab-app/ holds the committed Vite/React package manifests)
 reports/
 tests/
 scratch/
