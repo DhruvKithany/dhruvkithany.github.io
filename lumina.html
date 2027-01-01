@@ -101,9 +101,9 @@
             <span class="stat-sub">30 ms WebRTC VAD audio frames</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">&lt;500 ms</span>
-            <span class="stat-label">Groq Streaming Target</span>
-            <span class="stat-sub">Unbenchmarked live prompt synthesis</span>
+            <span class="stat-value">0.45 ms</span>
+            <span class="stat-label">HUD Tick (p50, 640×480)</span>
+            <span class="stat-sub">0.01 ms telemetry-only (offscreen, n=100)</span>
           </div>
         </div>
       </div>
@@ -277,8 +277,11 @@ is_fidgeting = (var_left > threshold) or (var_right > threshold)</pre>
           <div class="tech-code-box">
 <pre>- WebRTC VAD: Classifies 30ms audio frames (16 kHz, 960 B) into speech vs. silence.
 - Stall Detection: Accumulates contiguous non-speech frames; triggers stall event at 4.0s.
-- Groq Llama Streaming: Asynchronously transmits presentation script context and recent speech to Groq.
-- Streaming Target (&lt;500ms, unbenchmarked): Synthesizes live audience-style follow-up questions or transition cues.
+- Groq Llama Probes: Calls llama-3.1-8b-instant (currently non-streaming in qa_listener.py).
+- Latency Audit (scripts/benchmark.py, Win 11 / Py 3.12):
+  - Capture read (n=30, 640×480): p50 32.10 ms / p95 47.94 ms (29.74 FPS; driver-paced, &lt;15 ms: false).
+  - HUD refresh tick (n=100, offscreen): p50 0.01 ms telemetry / 0.45 ms with 640×480 frame.
+  - Groq TTFT: skipped (groq not installed &amp; GROQ_API_KEY unset; &lt;500 ms unbenchmarked).
 - Real-Time Script Tracking: Uses pdfplumber to parse slide notes and highlight progress.</pre>
           </div>
         </div>

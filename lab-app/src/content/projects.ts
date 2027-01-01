@@ -127,60 +127,60 @@ export const PROJECTS: Project[] = [
     name: 'MindMesh: EEG Emotion Decoding',
     eyebrow: 'PROJECT 03 — EEG GEOMETRIC ML',
     metaLine: '2026 · Complete · GitHub',
-    lede: '27 emotions, 88 subjects, 11,235 EEG segments (2,331 recordings), 30.83% Top-1 (8.3x chance), 79.83% Top-5.',
+    lede: '27 emotions, 88 subjects, 11,235 EEG segments (2,331 recordings), 31.58% Top-1 (8.5x chance), 80.53% Top-5 (5-fold GroupKFold).',
     paragraph:
-      'End-to-end scalp EEG signal processing, manifold geometry, and subject-disjoint decoding pipeline across 88 subjects, 14 channels @ 256 Hz, and 27 fine-grained emotion categories.',
+      'End-to-end scalp EEG signal analysis, manifold geometry, and 5-fold GroupKFold subject-disjoint decoding pipeline across 88 subjects, 14 channels @ 256 Hz, and 27 fine-grained emotion categories with ±10 IQR outlier clipping.',
     questionContext:
       'Determine whether multi-channel human EEG manifolds preserve continuous 27-category affective topology across completely unseen subjects without trial-level subject leakage.',
     figure: {
       src: './figures/mindmesh_manifold.webp',
-      caption: 'FIG. 1 — High-dimensional EEG affective manifold (Two-NN d ~ 13.4; RSA p = 0.0077)',
+      caption: 'FIG. 1 — Clipped EEG affective manifold (±10 IQR; Two-NN d ~ 16.9; Mantel RSA r = -0.093, p = 0.243 NS)',
       alt: 'MindMesh EEG emotion manifold projection',
     },
     asciiDiagram:
-      'FAA = ln(Alpha_AF4) - ln(Alpha_AF3)   // Prefrontal approach vs avoidance\nSigma_c* = (1 - rho)*Sigma_c + rho*nu*I   // Ledoit-Wolf shrinkage for p(X|y=c)',
+      'FAA = ln(Alpha_AF4) - ln(Alpha_AF3)   // No resting baseline in EEGEmotions-27\nSigma_c* = (1 - rho)*Sigma_c + rho*nu*I   // Ledoit-Wolf shrinkage for p(X|y=c)',
     methodRows: [
       {
         label: 'Feature Vector',
-        value: '462 pre-extracted dims (14 × 33): raw band powers (bpd..bpg + rba), entropies (sh/re/le/te), Hjorth (ha/hm/hc), AR(1–4), derivatives & stats.',
+        value: '462 pre-extracted dims (14 × 33): raw band powers (bpd..bpg + rba), entropies (sh/re/le/te), Hjorth (ha/hm/hc), AR(1–4), derivatives & stats; RobustScaler + ±10 IQR clip.',
       },
       {
         label: 'Leakage Control',
-        value: 'Strict subject-disjoint splits across 14 unseen holdout subjects (0 shared participants).',
+        value: '5-fold GroupKFold CV across all 88 participants (0 shared subjects per fold).',
       },
       {
         label: 'Geometric RSA',
-        value: 'Two-NN intrinsic dimension d ~ 13.4; RSA alignment r = 0.1420 (p = 0.0077).',
+        value: 'Two-NN d = 16.92 (73 PCs = 95%); 10k-perm Mantel RSA vs empirical Cowen & Keltner VA: r = -0.0930 (p = 0.2429, NS).',
       },
       {
         label: 'Generative Prior',
-        value: 'Ledoit-Wolf covariance shrinkage prevents N_c < P singularity (Sadness FD 116.88).',
+        value: 'Ledoit-Wolf shrinkage prevents N_c < P singularity (5-fold FD 17.87–22.10 clipped vs 145–2,636 unclipped).',
       },
     ],
     stats: [
-      { value: '30.83%', label: 'Top-1 accuracy (27-cls)', context: '8.3x vs 3.70% random baseline' },
-      { value: '79.83%', label: 'Top-5 accuracy (27-cls)', context: 'vs 18.52% random chance' },
-      { value: 'p = 0.0077', label: 'RSA neural match', context: 'r = 0.1420 vs circumplex' },
-      { value: 'd ~ 13.4', label: 'Intrinsic dimension', context: '14 PCs hold 95% var (outlier-sensitive)' },
+      { value: '31.58%', label: 'Top-1 accuracy (27-cls)', context: '8.5x vs 3.70% random (5-fold CV)' },
+      { value: '80.53%', label: 'Top-5 accuracy (27-cls)', context: 'MLP Top-5: 80.67% ± 2.61%' },
+      { value: 'p = 0.243', label: 'Mantel RSA (10k perms)', context: 'r = -0.0930 vs empirical VA (NS)' },
+      { value: 'd = 16.92', label: 'Intrinsic dimension', context: '73 PCs = 95% var (±10 IQR clip)' },
     ],
     benchmarkTable: {
-      caption: 'Unseen-subject decoding vs 3.70% / 18.52% random baseline (14 holdout subjects)',
+      caption: '5-fold GroupKFold unseen-subject decoding vs 3.70% / 18.52% random baseline (mean across 88 subjects)',
       columns: ['Model', 'Top-1 Acc', 'Top-5 Acc', 'Chance Base', 'Macro F1'],
       rows: [
-        ['Random Forest (100t)', '30.83%', '79.83%', '3.70% (8.3x)', '0.3028'],
-        ['Deep MLP Net', '27.92%', '80.28%', '3.70% (7.5x)', '0.2740'],
-        ['Extra Trees', '26.04%', '74.36%', '3.70% (7.0x)', '0.2520'],
-        ['Logistic Reg (L2)', '12.25%', '47.98%', '3.70% (3.3x)', '0.1043'],
+        ['Random Forest (100t)', '31.58%', '80.53%', '3.70% (8.5x)', '0.3095'],
+        ['Deep MLP Net', '27.02%', '80.67%', '3.70% (7.3x)', '0.2664'],
+        ['Extra Trees', '26.60%', '74.35%', '3.70% (7.2x)', '0.2543'],
+        ['Logistic Reg (L2)', '21.23%', '69.45%', '3.70% (5.7x)', '0.2080'],
         ['Random Chance', '3.70%', '18.52%', '1.00x (Baseline)', '0.0370'],
       ],
     },
     statusLimitations: [
-      'Complete benchmark pipeline across 88 EEGEmotions-27 participants (including 56.64% 4-quadrant test acc).',
-      'Constrained by low-density 14-channel consumer Emotiv montage vs 64-channel clinical caps and handcrafted features rather than self-supervised pretraining.',
+      'Complete 5-fold GroupKFold pipeline across 88 EEGEmotions-27 participants (4-quadrant RF 57.31% acc, MLP 0.4795 Macro F1; LVLA 7.44% share: Ridge 0.000, RF 0.062 recall).',
+      'No resting-state baseline exists (raw AF4−AF3 FAA positive for all 27/27 emotions; subj-centered Horror/Disgust/Fear > Joy); Mantel RSA vs empirical VA is not significant.',
     ],
     caseStudyUrl: portfolioUrl('mindmesh.html'),
     githubUrl: 'https://github.com/DhruvKithany/MindMesh',
-    placardMetric: '27 emotions · 30.83% Top-1',
+    placardMetric: '27 emotions · 31.58% Top-1',
     prototype: 'mindmesh',
   },
   {
@@ -190,7 +190,7 @@ export const PROJECTS: Project[] = [
     metaLine: '2025 · Complete · GitHub (desktop + HUD)',
     lede: '468 facial + 33 skeletal landmarks, 15 FPS config (640×480), 100 ms HUD poll / 16 ms anim, 4.0 s VAD Groq probes.',
     paragraph:
-      'Real-time affective computing layer turning standard laptop webcams into a transparent frameless PyQt6 presenter HUD with gaze tracking, wrist fidget entropy, and streaming Groq stall probes.',
+      'Real-time affective computing layer turning standard laptop webcams into a transparent frameless PyQt6 presenter HUD with gaze tracking, wrist fidget entropy, and Groq Llama stall probes.',
     questionContext:
       'Eliminate presenter eye-contact breaks, wrist fidgeting, and cognitive stalls using standard webcams without intrusive body sensors or delayed post-hoc video analytics.',
     figure: {
@@ -199,7 +199,7 @@ export const PROJECTS: Project[] = [
       alt: 'Lumina 3D facial landmark mesh and telemetry HUD',
     },
     asciiDiagram:
-      'Webcam Capture (15 FPS) -> MediaPipe (468 Face + 33 Pose) -> TelemetryState.snapshot() -> 100 ms HUD poll\nAudio Mic -> WebRTC VAD (30 ms) -> 4.0 s Silence -> Groq Llama (target <500 ms) -> HUD Prompt Card',
+      'Webcam Capture (15 FPS cfg / 29.74 FPS meas.) -> MediaPipe (468 Face + 33 Pose) -> TelemetryState.snapshot() -> 100 ms HUD poll (0.45 ms p50)\nAudio Mic -> WebRTC VAD (30 ms) -> 4.0 s Silence -> Groq Llama (non-streaming, unbenchmarked) -> HUD Prompt Card',
     methodRows: [
       {
         label: 'Lock-Free State',
@@ -211,7 +211,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'VAD Stall Engine',
-        value: '30 ms WebRTC VAD frames (16 kHz, 960 B) trigger Groq Llama cues after 4.0 s silence (unbenchmarked target).',
+        value: '30 ms WebRTC VAD frames (16 kHz, 960 B) trigger Groq Llama cues after 4.0 s silence (non-streaming in qa_listener.py; unbenchmarked).',
       },
       {
         label: 'Mission Control',
@@ -222,21 +222,21 @@ export const PROJECTS: Project[] = [
       { value: '468 + 33', label: 'Tracking landmarks', context: 'FaceMesh gaze + skeletal pose' },
       { value: '100 ms', label: 'HUD poll / 16 ms anim', context: 'config.yaml poll + QTimer widgets' },
       { value: '4.0 s', label: 'VAD stall trigger', context: '30 ms WebRTC audio frames' },
-      { value: '< 500 ms', label: 'Groq streaming target', context: 'Unbenchmarked live prompt cues' },
+      { value: '0.45 ms', label: 'HUD tick (p50)', context: '0.01 ms telemetry · 640×480 offscreen' },
     ],
     benchmarkTable: {
-      caption: 'Decoupled pipeline budgets vs post-hoc presentation review baseline',
-      columns: ['Stage', 'Budget / Rate', 'Baseline', 'Implementation'],
+      caption: 'scripts/benchmark.py baseline (benchmarks/latest.json · Win 11 / Py 3.12)',
+      columns: ['Stage', 'Measured / Config', 'Baseline', 'Notes'],
       rows: [
-        ['PyQt6 Overlay', '100 ms poll / 16 ms anim', 'Static slide notes', 'QTimer + snapshot()'],
-        ['MediaPipe Capture', '15 FPS (640×480)', 'External wearables', '468 face + 33 pose'],
-        ['Audio VAD Probe', '30 ms -> 4.0 s', 'Post-talk recording', 'WebRTC VAD buffer'],
-        ['Groq Follow-up', '< 500 ms target', 'Manual Q&A prep', 'pdfplumber (unbenchmarked)'],
+        ['PyQt6 HUD Tick', '0.01 ms / 0.45 ms p50', 'Static slide notes', 'Telemetry / +640×480 (n=100)'],
+        ['Camera Capture', '32.10 ms p50 (29.74 FPS)', '15 FPS cfg (640×480)', 'n=30, p95 47.94 ms (<15 ms: false)'],
+        ['Audio VAD Probe', '30 ms -> 4.0 s stall', 'Post-talk recording', '960 B @ 16 kHz mono 16-bit'],
+        ['Groq Follow-up', 'Skipped (unbenchmarked)', 'Manual Q&A prep', 'llama-3.1-8b-instant, non-streaming'],
       ],
     },
     statusLimitations: [
-      'Functional desktop application + interactive 468-pt browser telemetry HUD simulator.',
-      'CPU-bound Python MediaPipe/OpenCV threads heat laptops over long talks vs ONNX/WebGPU, and heuristic gaze thresholds require per-session calibration.',
+      'Functional desktop application + interactive 468-pt browser telemetry HUD simulator. Windows audio requires pre-built wheels (webrtcvad-wheels; pyaudio on Python 3.10–3.12).',
+      'CPU-bound Python MediaPipe/OpenCV threads heat laptops over long talks vs ONNX/WebGPU. Local webcam capture measured 32.10 ms p50 (29.74 FPS); Groq TTFT remains unbenchmarked.',
     ],
     caseStudyUrl: portfolioUrl('lumina.html'),
     githubUrl: 'https://github.com/DhruvKithany/Lumina-Presenter',
