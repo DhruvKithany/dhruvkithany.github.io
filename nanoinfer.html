@@ -123,7 +123,7 @@
           <h1 class="siris-hero-title">NanoInfer: C++20 GPT-2 124M Inference Engine</h1>
           <p class="siris-hero-subtitle">Zero-dependency C++20 runtime for GPT-2 small (124M) featuring a 50,257-token byte-level BPE tokenizer, contiguous <code>[layer][head][max_T][d_head]</code> KV-cache, AVX2 FMA + OpenMP kernels, 32-element block <code>Q8_0</code> quantization, and vectorized KV-INT8 attention reads.</p>
           <div class="project-links" style="margin-top:var(--space-3);">
-            <a href="https://dhruvkithany.github.io/NanoInfer/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Launch Recorded Trace Inspector</span></a>
+            <a href="https://dhruvkithany.github.io/NanoInfer/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Recorded trace inspector</span></a>
             <a href="https://github.com/DhruvKithany/NanoInfer" target="_blank" rel="noopener noreferrer" class="btn-secondary"><span>GitHub Repository</span></a>
           </div>
         </div>
@@ -145,9 +145,9 @@
             <span class="stat-sub">Prose; 5.42e-04 hist, 5.34e-04 Python · 3/3 exact</span>
           </div>
           <div class="stat-card">
-            <span class="stat-value">205.1 MB</span>
+            <span class="stat-value">205.1 MiB</span>
             <span class="stat-label">Peak RSS (Q8_0 + KV-INT8)</span>
-            <span class="stat-sub">136.00 MB Q8_0 model · 19,584 B/tok KV-INT8</span>
+            <span class="stat-sub">136.00 MiB Q8_0 model · 19,584 B/tok KV-INT8</span>
           </div>
         </div>
       </div>
@@ -218,22 +218,22 @@ Prompt ──► GPT2Tokenizer::encode() ──► prefill() [Sequential KV-Fill
             <table class="bench-table">
               <thead><tr><th>Configuration</th><th>Prefill (tok/s)</th><th>Decode (tok/s)</th><th>Speedup vs Scalar</th><th>Peak RSS</th></tr></thead>
               <tbody>
-                <tr><td><strong>Scalar FP32 (<code>--opt 0</code>)</strong></td><td>17.63</td><td>12.69</td><td>1.00x</td><td>561.2 MB</td></tr>
-                <tr><td><strong>AVX2 FMA FP32 (<code>--opt 1</code>)</strong></td><td>52.12</td><td>29.88</td><td>2.35x</td><td>561.2 MB</td></tr>
-                <tr><td><strong>AVX2 + OpenMP FP32 (<code>--opt 2</code>)</strong></td><td>69.76</td><td>41.02</td><td>3.23x</td><td>561.4 MB</td></tr>
-                <tr><td><strong>AVX2 + OpenMP Q8_0 GEMM (<code>--int8</code>)</strong></td><td class='highlight'>106.64</td><td>52.64</td><td>4.15x</td><td>222.6 MB</td></tr>
-                <tr><td><strong>AVX2 + OpenMP Q8_0 + KV-INT8</strong></td><td>94.65</td><td class='highlight'>57.30</td><td class='highlight'>4.52x</td><td class='highlight'>205.1 MB</td></tr>
+                <tr><td><strong>Scalar FP32 (<code>--opt 0</code>)</strong></td><td>17.63</td><td>12.69</td><td>1.00x</td><td>561.2 MiB</td></tr>
+                <tr><td><strong>AVX2 FMA FP32 (<code>--opt 1</code>)</strong></td><td>52.12</td><td>29.88</td><td>2.35x</td><td>561.2 MiB</td></tr>
+                <tr><td><strong>AVX2 + OpenMP FP32 (<code>--opt 2</code>)</strong></td><td>69.76</td><td>41.02</td><td>3.23x</td><td>561.4 MiB</td></tr>
+                <tr><td><strong>AVX2 + OpenMP Q8_0 GEMM (<code>--int8</code>)</strong></td><td class='highlight'>106.64</td><td>52.64</td><td>4.15x</td><td>222.6 MiB</td></tr>
+                <tr><td><strong>AVX2 + OpenMP Q8_0 + KV-INT8</strong></td><td>94.65</td><td class='highlight'>57.30</td><td class='highlight'>4.52x</td><td class='highlight'>205.1 MiB</td></tr>
               </tbody>
             </table>
-            <p style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">Note: <code>src/main.cpp:80</code> skips INT8 allocation on FP32 runs and immediately frees FP32 <code>w_fp32</code>/<code>wte</code> after Q8_0 quantization (<code>205.1 MB</code> RSS vs <code>561.2 MB</code> FP32). Token 0 is sampled before starting the decode clock so <code>decode_tok_s</code> matches exact <code>decode_step()</code> + zero-alloc <code>sample_logits_into()</code> iterations.</p>
+            <p style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">Note: <code>src/main.cpp:80</code> skips INT8 allocation on FP32 runs and immediately frees FP32 <code>w_fp32</code>/<code>wte</code> after Q8_0 quantization (<code>205.1 MiB</code> RSS vs <code>561.2 MiB</code> FP32). Token 0 is sampled before starting the decode clock so <code>decode_tok_s</code> matches exact <code>decode_step()</code> + zero-alloc <code>sample_logits_into()</code> iterations. Binary prints <code>bytes/(1024*1024)</code> labeled MB; table values are binary MiB. Single-run hybrid P/E-core scheduling variance applies.</p>
           </div>
           <div class="bench-table-wrap">
             <table class="bench-table">
               <thead><tr><th>Precision Mode</th><th>Model Footprint</th><th>KV-Cache / Token</th><th>WikiText-2 Sample PPL (N=15)</th></tr></thead>
               <tbody>
-                <tr><td><strong>FP32 Baseline</strong></td><td>474.70 MB</td><td>73,728 B</td><td>106.482</td></tr>
-                <tr><td><strong>Q8_0 Block Weights + Acts (32-elem)</strong></td><td>136.00 MB</td><td>73,728 B</td><td>109.279 (+2.797)</td></tr>
-                <tr><td><strong>Q8_0 + KV-INT8</strong></td><td>136.00 MB</td><td>19,584 B</td><td>111.985 (+5.504)</td></tr>
+                <tr><td><strong>FP32 Baseline</strong></td><td>474.70 MiB</td><td>73,728 B</td><td>106.482</td></tr>
+                <tr><td><strong>Q8_0 Block Weights + Acts (32-elem)</strong></td><td>136.00 MiB</td><td>73,728 B</td><td>109.279 (+2.797)</td></tr>
+                <tr><td><strong>Q8_0 + KV-INT8</strong></td><td>136.00 MiB</td><td>19,584 B</td><td>111.985 (+5.504)</td></tr>
               </tbody>
             </table>
           </div>
@@ -253,8 +253,8 @@ Prompt ──► GPT2Tokenizer::encode() ──► prefill() [Sequential KV-Fill
         </aside>
         <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
           <figure class="case-study-figure">
-            <img src="assets/images/nanoinfer_preview.png" alt="NanoInfer recorded GPT-2 124M token stream with entropy heat underlines and probability spectrum" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
-            <figcaption class="case-study-figure-caption">NanoInfer recorded-trace signal instrument: serif token stream with per-token entropy heat underlines, amber active sampled token, horizontal probability spectrum, and two stacked entropy/Top-1 signal charts sharing the X axis (10 v2 + 1 legacy v1 = 11 recorded runs from <code>build/nanoinfer.exe --json-trace</code>).</figcaption>
+            <img src="assets/images/nanoinfer_preview.png" alt="NanoInfer cream-paper recorded-trace inspector with serif token tape, red sampled mark, blue Top-1 mark, step ledger, and stacked strip charts" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
+            <figcaption class="case-study-figure-caption">NanoInfer recorded-trace inspector (cream paper, black ink, red sampled mark, blue Top-1 mark): typeset serif token tape with entropy underlines, step ledger with Top-5 probabilities and tail mass, and two stacked straight-line strip charts sharing the step axis (10 v2 + 1 legacy v1 = 11 recorded runs).</figcaption>
           </figure>
         </div>
       </div>
@@ -272,16 +272,16 @@ Prompt ──► GPT2Tokenizer::encode() ──► prefill() [Sequential KV-Fill
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr;">
             <div class="point-card">
-              <span class="point-title">Q8_0 Block Quantization Upgrade</span>
-              <p class="point-desc">Moving from per-tensor activation scaling (<code>PPL 156.781</code>, <code>0/3</code> Top-1) to 32-element block quantization (<code>Q8_0</code>) cut WikiText-2 sample delta to <code>+2.797</code> (<code>109.279</code>) and restored <code>3/3</code> Top-1 agreement vs FP32.</p>
+              <span class="point-title">Q8_0 Block Quantization Tradeoff</span>
+              <p class="point-desc">32-element block quantization (<code>Q8_0</code>) achieves <code>3/3</code> Top-1 agreement vs FP32 (<code>cos_sim = 0.999993–0.999995</code>), with WikiText-2 sample PPL (<code>N=15</code>) rising <code>106.482 → 109.279</code> (<code>+2.797</code>) for Q8_0 and <code>111.985</code> (<code>+5.504</code>) for Q8_0 + KV-INT8. Quantization costs a measured amount of quality.</p>
             </div>
             <div class="point-card">
               <span class="point-title">Remaining Scope &amp; Caveats</span>
-              <p class="point-desc"><code>prefill()</code> still executes sequentially over <code>decode_step()</code> rather than batched GEMM, checked-in traces in <code>visualizer/traces/</code> reflect the earlier per-tensor INT8 binary, and WikiText-2 PPL uses a small <code>N=15</code> sample.</p>
+              <p class="point-desc"><code>prefill()</code> executes sequentially over <code>decode_step()</code> rather than matrix-matrix prefill, checked-in INT8 traces in <code>visualizer/traces/</code> predate Q8_0 (labeled legacy INT8), and WikiText-2 PPL uses a small <code>N=15</code> sample.</p>
             </div>
           </div>
           <div class="project-links" style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline);">
-            <a href="https://dhruvkithany.github.io/NanoInfer/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Launch Recorded Trace Inspector</span></a>
+            <a href="https://dhruvkithany.github.io/NanoInfer/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Recorded trace inspector</span></a>
             <a href="https://github.com/DhruvKithany/NanoInfer" target="_blank" rel="noopener noreferrer" class="btn-secondary"><span>GitHub Repository</span></a>
             <a href="projects.html" class="btn-secondary">Back to All Projects</a>
           </div>

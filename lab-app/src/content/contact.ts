@@ -54,7 +54,7 @@ PROJECTS
 • MindMesh: EEG Emotion Decoding (27 emotions, 88 subjects, 11,235 segments, 31.58% Top-1, 5-fold GroupKFold)
 • Lumina: Vision Coaching HUD (468+33 landmarks, 15 FPS cfg / 29.74 FPS meas., 0.45 ms HUD tick p50, 4.0 s VAD)
 • LobSim: Rust Limit Order Book (6.90M msgs/s native Dec 20, p50 100ns / p99 200ns, 119.6 KiB WASM)
-• NanoInfer: C++20 GPT-2 124M (57.30 tok/s decode, 4.52x vs scalar, Q8_0 + KV-INT8, 205.1 MB RSS)
+• NanoInfer: C++20 GPT-2 124M (57.30 tok/s decode, 4.52x vs scalar, Q8_0 + KV-INT8, 205.1 MiB RSS)
 • BitCheckers: Bitboard PVS Engine (3.90M/s native, 4.50M/s endgame, 10/10 tests, Perft D1–D7)
 • Pre-Snap Defensive Predictor (15,959 modeled plays, 80.05% man/zone, 0.9624 mAP@0.5)`,
   },
