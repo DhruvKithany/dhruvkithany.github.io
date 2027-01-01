@@ -14,7 +14,7 @@ export const BENCHES: Record<'cs' | 'stats' | 'math', BenchContent> = {
       { value: '525.3 MIPS', label: 'StackScope C0 VM', context: '55 opcodes, C11 (-std=c11) runtime' },
       { value: '62.09 tok/s', label: 'NanoInfer GPT-2 124M', context: '5.23x vs scalar, INT8 + KV-INT8 AVX2/OMP' },
       { value: '6.90M/s', label: 'LobSim limit order book', context: 'Rust native msgs/sec, 119.6 KB WASM' },
-      { value: '1.65M/s', label: 'BitCheckers PVS engine', context: 'Reported native C++20 · 1M TT' },
+      { value: '3.90M/s', label: 'BitCheckers PVS engine', context: 'Reported native C++20 · i9-12900H, 1M TT' },
     ],
     courseLedger: [
       {
