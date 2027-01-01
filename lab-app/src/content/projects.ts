@@ -436,7 +436,7 @@ export const PROJECTS: Project[] = [
     id: 'defensive-predictor',
     name: 'Pre-Snap Defensive Predictor',
     eyebrow: 'PROJECT 08 — YOLOV8N · IN DEV',
-    metaLine: '2026 · In development · Case study (private repository)',
+    metaLine: '2026 · In development · GitHub + recorded engine visualizer',
     lede: '15,959 modeled (16,124 raw), 80.05% man/zone vs 69.75% base, 2.877 yd homography err (post-41bbfca).',
     paragraph:
       'End-to-end computer vision (YOLOv8n + FieldKeypointNet homography) and LightGBM pre-snap coverage pipeline on 15,959 modeled Big Data Bowl plays (16,124 raw; 165 kneels dropped) quantifying spatial signal vs real broadcast vision error.',
@@ -489,6 +489,9 @@ export const PROJECTS: Project[] = [
       'HTTP 403 blocks on external broadcast helmet datasets keep real-footage fine-tuning blocked; Set A exact 11v11 is 12/37 (32.43%) with 2.877 yd mean / 6.312 yd p90 error (real broadcast practice shot: 11 off / 11 def).',
     ],
     caseStudyUrl: portfolioUrl('defensivepredictor.html'),
+    githubUrl: 'https://github.com/DhruvKithany/NFLDefensivePredictor',
+    demoUrl: 'https://dhruvkithany.github.io/NFLDefensivePredictor/',
+    demoLabel: 'Recorded engine visualizer',
     inDevelopment: true,
     placardMetric: '80.05% man/zone',
     prototype: 'defensive-predictor',

@@ -12,7 +12,7 @@ Projects: https://dhruvkithany.github.io/projects.html
 
 - Classic site: home, experience, project case studies, and a reading journal, built with semantic HTML, CSS, and vanilla JavaScript.
 - 3D Lab: an explorable research lab built with React, TypeScript, Three.js, and React Three Fiber. Source lives in `lab-app/`, built output is committed to `lab/` for GitHub Pages.
-- Live demos: StackScope, LobSim, and BitCheckers run live in the browser; NanoInfer is a recorded Trace Demo. SIRIS, MindMesh, Lumina, and the Defensive Predictor are case studies.
+- Live demos: StackScope, LobSim, and BitCheckers run live in the browser; NanoInfer and Defensive Predictor are recorded visualizers (no live backend). SIRIS, MindMesh, and Lumina are case studies.
 - Writing: literary and philosophical reflections, authored as Markdown in `content/writing/` and compiled to static pages.
 
 ## Projects
