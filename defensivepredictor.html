@@ -55,7 +55,7 @@
             <span class="mono-label">COMPUTER VISION & TABULAR ML // YOLOV8N // LIGHTGBM // FASTAPI // IN DEVELOPMENT</span>
           </div>
           <h1 class="siris-hero-title">Football Pre-Snap Defensive Predictor (In Development)</h1>
-          <p class="siris-hero-subtitle">End-to-end computer vision (YOLOv8n + PyTorch <code>FieldKeypointNet</code> homography + EasyOCR) and gradient-boosted tabular pipeline (FastAPI + vanilla JS/Canvas UI) on 15,959 modeled Big Data Bowl 2025 plays (16,124 raw; 165 kneels dropped; 370,852 snap-frame tracking rows; tabular held-out (not broadcast) benchmarks), predicting defensive shell, 7-class coverage, run/pass, and observational expected EPA play rankings. <em>In development</em> indicates the broadcast vision engine remains active research; the static recorded visualizer is live on GitHub Pages (no live backend).</p>
+          <p class="siris-hero-subtitle">End-to-end computer vision (<code>gridiron_yolov8.pt</code> fallback + <code>hough-lines</code> on real FOX broadcast frames) and gradient-boosted tabular pipeline (FastAPI + vanilla JS/Canvas UI) on 15,959 modeled Big Data Bowl 2025 plays (16,124 raw; 165 kneels dropped; 370,852 snap-frame tracking rows; tabular held-out (not broadcast) benchmarks), predicting defensive shell, 7-class coverage, run/pass, and observational expected EPA play rankings. <em>In development</em> indicates the broadcast vision engine remains active research; the static recorded visualizer is live on GitHub Pages (no live backend).</p>
           <div class="project-links" style="margin-top:var(--space-3);">
             <a href="https://dhruvkithany.github.io/NFLDefensivePredictor/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Live Recorded Visualizer</span></a>
             <a href="https://github.com/DhruvKithany/NFLDefensivePredictor" target="_blank" rel="noopener noreferrer" class="btn-secondary"><span>GitHub Repository</span></a>
@@ -65,23 +65,23 @@
         <div class="siris-stats" style="margin-top: var(--space-8);">
           <div class="stat-card">
             <span class="stat-value">80.05%</span>
-            <span class="stat-label">Man / Zone Accuracy</span>
-            <span class="stat-sub">Up from 73.86% situation-only · tabular held-out (not broadcast)</span>
+            <span class="stat-label">Man / Zone Accuracy (Phase 2)</span>
+            <span class="stat-sub">73.86% P1; 69.75% base · tabular held-out (not broadcast)</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">76.74%</span>
-            <span class="stat-label">Run / Pass Accuracy</span>
-            <span class="stat-sub">0.4770 LogLoss (ECE 0.0081 vs 0.6706 base) · tabular held-out (not broadcast)</span>
+            <span class="stat-label">Run / Pass Accuracy (Phase 1)</span>
+            <span class="stat-sub">60.58% base; 0.4770 log loss; 0.0081 ECE · tabular held-out (not broadcast)</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">50.78%</span>
-            <span class="stat-label">7-Class Coverage</span>
-            <span class="stat-sub">Up from 38.53% (32.92% base) · tabular held-out (not broadcast)</span>
+            <span class="stat-label">7-Class Coverage (Phase 2)</span>
+            <span class="stat-sub">38.53% P1; 32.92% base · tabular held-out (not broadcast)</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">0.9624</span>
             <span class="stat-label">Player Det mAP@0.5</span>
-            <span class="stat-sub">Rendered synthetic Set A (0.6902 mAP@0.5:0.95)</span>
+            <span class="stat-sub">Rendered synthetic Set A detector only (0.6902 mAP@0.5:0.95)</span>
           </div>
         </div>
       </div>
@@ -97,7 +97,7 @@
           </div>
         </aside>
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
-          <p style="font-size: var(--text-md); color: var(--text-primary); line-height: 1.7;">Broadcast and tracking analytics often leak team identity or future-play context across random play splits. This project enforces strict <code>gameId</code>-level 70%/15%/15% train/validation/test splits across 136 games (15,959 modeled plays after dropping 165 kneels from 16,124 raw; 370,852 snap-frame tracking rows) with empirical Bayes team shrinkage (<code>m = 30.0</code>) fit strictly on training games.</p>
+          <p style="font-size: var(--text-md); color: var(--text-primary); line-height: 1.7;">Broadcast and tracking analytics often leak team identity or future-play context across random play splits. This project enforces strict 95 train games, 20 validation games, and 21 test games out of 136, split by <code>gameId</code> with seed 42 (15,959 modeled plays after dropping 165 kneels from 16,124 raw; 370,852 snap-frame tracking rows), with empirical Bayes team shrinkage (<code>m = 30.0</code>) fit strictly on training games.</p>
           <p style="font-size: var(--text-base); color: var(--text-secondary); line-height: 1.7;">By comparing situation-only baselines (Phase 1) against canonical pre-snap spatial geometry (Phase 2) and vision-extracted coordinates (Phase 3), the pipeline quantifies both the predictive gain of player alignment and the exact downstream cost of noisy camera detection.</p>
         </div>
       </div>
@@ -114,7 +114,9 @@
         </aside>
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-4);">
           <div class="tech-code-box">
-<pre>Broadcast Frame ──► YOLOv8n (offense/defense) + FieldKeypointNet Homography
+<pre>Phase 3 Vision Front End (two paths):
+  • Real FOX broadcast frames: gridiron_yolov8.pt fallback + hough-lines homography
+  • Synthetic Set A / optional modules: setA_detector.pt, FieldKeypointNet fallback, EasyOCR (optional)
                                  │
                                  ▼  (x, y) Canonical Field Coordinates
 Phase 1 (Situation LightGBM) ──► Phase 2 (Spatial + Noise/Dropout Aug)
@@ -122,10 +124,11 @@ Phase 1 (Situation LightGBM) ──► Phase 2 (Spatial + Noise/Dropout Aug)
                                  ▼
   Shell (3-cls) · Man/Zone (3-cls) · Coverage (7-cls) · Blitz · Run/Pass · EPA</pre>
           </div>
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.6;">The <strong>Phase 3 vision front end</strong> uses <code>gridiron_yolov8.pt</code> fallback with <code>hough-lines</code> homography on the real FOX broadcast frames shown below. <code>setA_detector.pt</code> is evaluated on rendered synthetic Set A frames only, PyTorch <code>FieldKeypointNet</code> serves as a learned homography fallback, and <code>EasyOCR</code> is optional for scoreboard text extraction.</p>
           <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr; margin-top: var(--space-2);">
             <div class="point-card">
               <span class="point-title">Noise &amp; Dropout Robustness</span>
-              <p class="point-desc">Training Phase 2 models with Gaussian coordinate noise (&sigma;=1.4 yd) plus far-field and LOS player dropout cuts Run Front noisy-test LogLoss from <code>9.2983</code> down to <code>0.8765</code> (Run Box <code>6.1498 &rarr; 0.7910</code>) while preserving <code>80.05%</code> clean Man/Zone accuracy.</p>
+              <p class="point-desc">Training Phase 2 models with Gaussian coordinate noise (&sigma;=1.4 yd) plus far-field and LOS player dropout cuts Run Front noisy-test LogLoss from <code>9.2983</code> down to <code>0.8765</code> (Run Box <code>6.1498 &rarr; 0.7910</code>) and trades 0.13 percentage points of clean Man/Zone accuracy (80.18% to 80.05%) for higher noisy-test accuracy (70.34% to 74.25%).</p>
             </div>
             <div class="point-card">
               <span class="point-title">Vision-Mapped Pilot Accuracy</span>
@@ -142,19 +145,19 @@ Phase 1 (Situation LightGBM) ──► Phase 2 (Spatial + Noise/Dropout Aug)
           <div class="sticky-rail">
             <span class="section-index">03 // RESULTS</span>
             <h2 class="section-title">Measured Benchmarks</h2>
-            <p class="rail-desc">Evaluated on tabular held-out (not broadcast) test games (15% of 136 games, N=2,532 all plays / N=1,534 dropbacks / N=998 runs).</p>
+            <p class="rail-desc">Evaluated on tabular held-out (not broadcast) test games (95 train games, 20 validation games, and 21 test games out of 136, split by gameId with seed 42; N=2,532 all plays / N=1,534 dropbacks / N=998 runs).</p>
           </div>
         </aside>
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-5);">
           <div class="bench-table-wrap">
             <table class="bench-table">
-              <thead><tr><th>Target Model</th><th>Situation Acc (P1)</th><th>Spatial + Aug Acc (P2)</th><th>Baseline Acc</th><th>Test LogLoss (P2)</th></tr></thead>
+              <thead><tr><th>Target</th><th>Phase 1 accuracy</th><th>Phase 2 accuracy</th><th>Majority base</th><th>Log loss</th></tr></thead>
               <tbody>
-                <tr><td><strong>Man / Zone (3-class, Dropbacks)</strong></td><td>73.86%</td><td class='highlight'>80.05%</td><td>69.75%</td><td>0.4817 (vs 0.7413 base)</td></tr>
-                <tr><td><strong>Coverage (7-class, Dropbacks)</strong></td><td>38.53%</td><td class='highlight'>50.78%</td><td>32.92%</td><td>1.2619 (vs 1.7326 base)</td></tr>
-                <tr><td><strong>Blitz (5+ rushers, Dropbacks)</strong></td><td>72.69%</td><td class='highlight'>76.99%</td><td>72.69%</td><td>0.4764 (vs 0.5864 base)</td></tr>
-                <tr><td><strong>Defensive Shell (3-class)</strong></td><td>—</td><td class='highlight'>70.93%</td><td>53.91%</td><td>0.6028 (vs 0.9100 base)</td></tr>
-                <tr><td><strong>Run vs Pass (All Plays)</strong></td><td class='highlight'>76.74%</td><td>—</td><td>60.58%</td><td>0.4770 (ECE 0.0081)</td></tr>
+                <tr><td><strong>Man / Zone (3-class, Dropbacks)</strong></td><td>73.86%</td><td class='highlight'>80.05%</td><td>69.75%</td><td>P2 0.4817; base 0.7413</td></tr>
+                <tr><td><strong>Coverage (7-class, Dropbacks)</strong></td><td>38.53%</td><td class='highlight'>50.78%</td><td>32.92%</td><td>P2 1.2619; base 1.7326</td></tr>
+                <tr><td><strong>Blitz (5+ rushers, Dropbacks)</strong></td><td>72.69%</td><td class='highlight'>76.99%</td><td>72.69%</td><td>P2 0.4764; base 0.5864</td></tr>
+                <tr><td><strong>Defensive Shell (3-class)</strong></td><td>Not modeled in Phase 1</td><td class='highlight'>70.93%</td><td>53.91%</td><td>P2 0.6028; base 0.9100</td></tr>
+                <tr><td><strong>Run vs Pass (All Plays)</strong></td><td class='highlight'>76.74%</td><td>Not modeled in Phase 2</td><td>60.58%</td><td>P1 0.4770; base 0.6706; ECE 0.0081</td></tr>
               </tbody>
             </table>
           </div>
@@ -174,8 +177,8 @@ Phase 1 (Situation LightGBM) ──► Phase 2 (Spatial + Noise/Dropout Aug)
         </aside>
         <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
           <figure class="case-study-figure">
-            <img src="assets/images/defensive_predictor.png" alt="PRE-SNAP // FILM ROOM recorded visualizer showing the real FOX TEN @ LV 3rd &amp; 6 pre-snap Frame hero (11v11), horizontal filmstrip with All/Real/Synthetic/Degraded filters, LEAN Cover-2 verdict (Unresolved: Single-High vs Cover-2), and Pass 92.0% / Run 8.0% split" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
-            <figcaption class="case-study-figure-caption">Recorded Film Room capture showing the real FOX <code>TEN @ LV</code> 3rd &amp; 6 pre-snap Frame hero (<code>11v11</code>, 22 detected), horizontal filmstrip (<code>All</code>/<code>Real</code>/<code>Synthetic</code>/<code>Degraded</code>), <code>LEAN</code> Cover-2 verdict (<code>Unresolved: Single-High vs Cover-2</code>), and <code>Pass 92.0% / Run 8.0%</code> split. Observational ranked-play expected EPA (Model C RMSE <code>1.3689</code> vs <code>1.3793</code> mean base, not causal), <code>Diagram</code>/<code>Split</code> views, and Set A error bands are in separate views/tabs not shown in this screenshot.</figcaption>
+            <img src="assets/images/defensive_predictor.png" alt="PRE-SNAP // FILM ROOM recorded visualizer showing the real FOX TEN @ LV 3rd &amp; 6 pre-snap Frame hero (11v11), horizontal filmstrip with All/Real/Synthetic/Degraded filters, LEAN Cover-2 49.7% verdict (Unresolved: Single-High vs Cover-2), and Pass 92.0% / Run 8.0% split" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
+            <figcaption class="case-study-figure-caption">Recorded Film Room capture showing the real FOX <code>TEN @ LV</code> 3rd &amp; 6 pre-snap Frame hero (<code>11v11</code>, 22 detected), horizontal filmstrip (<code>All</code>/<code>Real</code>/<code>Synthetic</code>/<code>Degraded</code>), <code>LEAN</code> <code>Cover-2 49.7%</code> verdict (<code>Unresolved: Single-High vs Cover-2</code>), and <code>Pass 92.0%</code> / <code>Run 8.0%</code> split. Observational ranked-play expected EPA (Model C RMSE <code>1.3689</code> vs <code>1.3793</code> mean base, not causal), <code>Diagram</code>/<code>Split</code> views, and Set A error bands are in separate views/tabs not shown in this screenshot.</figcaption>
           </figure>
 
           <div class="bench-table-wrap" style="margin-top: var(--space-2);">
@@ -227,7 +230,7 @@ Phase 1 (Situation LightGBM) ──► Phase 2 (Spatial + Noise/Dropout Aug)
 
   <footer class="site-footer" role="contentinfo">
     <div class="footer-inner">
-      <p class="footer-line">Dhruv Kithany, 2026 <span class="meta-sep" aria-hidden="true"></span> <a href="https://github.com/dhruvkithany/dhruvkithany.github.io" class="footer-link" target="_blank" rel="noopener noreferrer">Source</a></p>
+      <p class="footer-line">Dhruv Kithany, 2027 <span class="meta-sep" aria-hidden="true"></span> <a href="https://github.com/dhruvkithany/dhruvkithany.github.io" class="footer-link" target="_blank" rel="noopener noreferrer">Source</a></p>
     </div>
   </footer>
   <script src="assets/js/main.js"></script>

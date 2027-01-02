@@ -444,19 +444,19 @@ export const PROJECTS: Project[] = [
       'Isolate pre-snap spatial formation value from game-situation priors across strict gameId-disjoint splits, and honestly measure accuracy collapse when substituting true tracking with broadcast vision.',
     figure: {
       src: './figures/defensive_predictor.png',
-      caption: 'FIG. 1 — Recorded Film Room Frame hero: real FOX TEN @ LV 3rd & 6 (11v11), filmstrip (All/Real/Synthetic/Degraded), LEAN (Unresolved: Single-High vs Cover-2), Pass 92.0% / Run 8.0%',
-      alt: 'PRE-SNAP // FILM ROOM showing real FOX TEN @ LV 3rd & 6 pre-snap Frame hero, horizontal filmstrip (All/Real/Synthetic/Degraded), LEAN Cover-2 verdict (Unresolved: Single-High vs Cover-2), and Pass 92.0% / Run 8.0% split',
+      caption: 'FIG. 1 — Recorded Film Room Frame hero: real FOX TEN @ LV 3rd & 6 (11v11), filmstrip (All/Real/Synthetic/Degraded), LEAN Cover-2 49.7% (Unresolved: Single-High vs Cover-2), Pass 92.0% / Run 8.0%',
+      alt: 'PRE-SNAP // FILM ROOM showing real FOX TEN @ LV 3rd & 6 pre-snap Frame hero, horizontal filmstrip (All/Real/Synthetic/Degraded), LEAN Cover-2 49.7% verdict (Unresolved: Single-High vs Cover-2), and Pass 92.0% / Run 8.0% split',
     },
     asciiDiagram:
       'Broadcast Frame -> YOLOv8n (0.9624 mAP@0.5, rendered synthetic Set A) + Hough/KeypointNet (2.877 yds mean err)\n  -> Canonical (x,y) -> Phase 1 (Situation LGBM) -> Phase 2 (Spatial+Noise Aug) -> Coverage/EPA',
     methodRows: [
       {
         label: 'Game-Level Splits',
-        value: 'Strict gameId 70/15/15 across 136 games (15,959 modeled, 165 kneels dropped); EB shrinkage (m=30).',
+        value: '95 train games, 20 validation games, and 21 test games out of 136, split by gameId with seed 42 (15,959 modeled, 165 kneels dropped); EB shrinkage (m=30).',
       },
       {
         label: 'Noise/Dropout Aug',
-        value: 'Gaussian jitter + far/LOS dropout cuts Run Front noisy LL 9.2983 -> 0.8765 at 80.05% clean Man/Zone.',
+        value: 'Gaussian jitter + far/LOS dropout cuts Run Front noisy LL 9.2983 -> 0.8765; trades 0.13 pp clean Man/Zone (80.18% to 80.05%) for noisy-test gain (70.34% to 74.25%).',
       },
       {
         label: 'Detection Setup',

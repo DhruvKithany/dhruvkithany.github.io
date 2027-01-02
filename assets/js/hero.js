@@ -381,7 +381,16 @@
     return activations;
   }
 
-  let lastReplacedHash = '';
+  let lastReplacedHash = window.location.hash ? window.location.hash.slice(1) : '';
+  const initialHash = lastReplacedHash;
+  let allowHashSync = !initialHash;
+  if (initialHash) {
+    const unlockHashSync = function () { allowHashSync = true; };
+    window.addEventListener('wheel', unlockHashSync, { passive: true, once: true });
+    window.addEventListener('touchmove', unlockHashSync, { passive: true, once: true });
+    window.addEventListener('keydown', unlockHashSync, { passive: true, once: true });
+    window.addEventListener('mousedown', unlockHashSync, { passive: true, once: true });
+  }
 
   function updateActivations(scroll) {
     currentActivations = computeSectionActivations(scroll);
@@ -408,7 +417,7 @@
       }
     }
     const activeKey = getActiveSectionKey();
-    if (activeKey !== lastReplacedHash && window.history && window.history.replaceState) {
+    if (allowHashSync && activeKey !== lastReplacedHash && window.history && window.history.replaceState) {
       lastReplacedHash = activeKey;
       const targetUrl = activeKey === 'hero'
         ? (window.location.pathname + window.location.search)
