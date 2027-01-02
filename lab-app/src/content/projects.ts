@@ -439,13 +439,13 @@ export const PROJECTS: Project[] = [
     metaLine: '2026 · In development (broadcast engine) · Public GitHub + live recorded visualizer',
     lede: '15,959 modeled (16,124 raw), 80.05% man/zone vs 69.75% base (tabular held-out (not broadcast)), 2.877 yd homography err (post-41bbfca).',
     paragraph:
-      'End-to-end computer vision (YOLOv8n + FieldKeypointNet homography) and LightGBM pre-snap coverage pipeline on 15,959 modeled Big Data Bowl plays (16,124 raw; 165 kneels dropped; tabular held-out (not broadcast) metrics) quantifying spatial signal vs real broadcast vision error.',
+      'End-to-end computer vision (gridiron_yolov8.pt fallback + hough-lines homography on real FOX frames; setA_detector.pt / FieldKeypointNet synthetic) and LightGBM pre-snap coverage pipeline on 15,959 modeled Big Data Bowl plays (16,124 raw; 165 kneels dropped; tabular held-out (not broadcast) metrics) quantifying spatial signal vs real broadcast vision error.',
     questionContext:
       'Isolate pre-snap spatial formation value from game-situation priors across strict gameId-disjoint splits, and honestly measure accuracy collapse when substituting true tracking with broadcast vision.',
     figure: {
       src: './figures/defensive_predictor.png',
-      caption: 'FIG. 1 — Recorded Film Room Frame hero: real FOX TEN @ LV 3rd & 6 (11v11), filmstrip (All/Real/Synthetic/Degraded), LEAN Cover-2 49.7% (Unresolved: Single-High vs Cover-2), Pass 92.0% / Run 8.0%',
-      alt: 'PRE-SNAP // FILM ROOM showing real FOX TEN @ LV 3rd & 6 pre-snap Frame hero, horizontal filmstrip (All/Real/Synthetic/Degraded), LEAN Cover-2 49.7% verdict (Unresolved: Single-High vs Cover-2), and Pass 92.0% / Run 8.0% split',
+      caption: 'FIG. 1 — Recorded Film Room Frame hero: real FOX TEN @ LV 3rd & 6 (11v11), filmstrip (All/Real/Synthetic/Incomplete), LEAN Cover-2 49.7% (Unresolved: Single-High vs Cover-2), Pass 92.0% / Run 8.0%',
+      alt: 'PRE-SNAP // FILM ROOM showing real FOX TEN @ LV 3rd & 6 pre-snap Frame hero, horizontal filmstrip (All/Real/Synthetic/Incomplete), LEAN Cover-2 49.7% verdict (Unresolved: Single-High vs Cover-2), and Pass 92.0% / Run 8.0% split',
     },
     asciiDiagram:
       'Broadcast Frame -> YOLOv8n (0.9624 mAP@0.5, rendered synthetic Set A) + Hough/KeypointNet (2.877 yds mean err)\n  -> Canonical (x,y) -> Phase 1 (Situation LGBM) -> Phase 2 (Spatial+Noise Aug) -> Coverage/EPA',
