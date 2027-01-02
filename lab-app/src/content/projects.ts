@@ -436,7 +436,7 @@ export const PROJECTS: Project[] = [
     id: 'defensive-predictor',
     name: 'Pre-Snap Defensive Predictor',
     eyebrow: 'PROJECT 08 — YOLOV8N · IN DEV',
-    metaLine: '2026 · In development · GitHub + recorded engine visualizer',
+    metaLine: '2026 · In development (broadcast engine) · Public GitHub + live recorded visualizer',
     lede: '15,959 modeled (16,124 raw), 80.05% man/zone vs 69.75% base, 2.877 yd homography err (post-41bbfca).',
     paragraph:
       'End-to-end computer vision (YOLOv8n + FieldKeypointNet homography) and LightGBM pre-snap coverage pipeline on 15,959 modeled Big Data Bowl plays (16,124 raw; 165 kneels dropped) quantifying spatial signal vs real broadcast vision error.',
@@ -448,7 +448,7 @@ export const PROJECTS: Project[] = [
       alt: 'Pre-snap defensive coverage predictor interface',
     },
     asciiDiagram:
-      'Broadcast Frame -> YOLOv8n (0.9624 mAP@0.5) + Hough/KeypointNet (2.877 yds mean err)\n  -> Canonical (x,y) -> Phase 1 (Situation LGBM) -> Phase 2 (Spatial+Noise Aug) -> Coverage/EPA',
+      'Broadcast Frame -> YOLOv8n (0.9624 mAP@0.5, rendered synthetic Set A) + Hough/KeypointNet (2.877 yds mean err)\n  -> Canonical (x,y) -> Phase 1 (Situation LGBM) -> Phase 2 (Spatial+Noise Aug) -> Coverage/EPA',
     methodRows: [
       {
         label: 'Game-Level Splits',
@@ -460,17 +460,17 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'Detection Setup',
-        value: 'YOLOv8n Set A achieves 0.9624 mAP@0.5 (0.6902 mAP@0.5:0.95) on synthetic rendered frames.',
+        value: 'YOLOv8n achieves 0.9624 mAP@0.5 on rendered synthetic Set A frames (0.6902 mAP@0.5:0.95).',
       },
       {
-        label: 'Vision Gap Honesty',
-        value: 'Post-41bbfca Phase-3 coords: Shell 68.2%->59.1%, Man/Zone 63.6%->59.1%, Blitz 63.6%->50.0% (22 dropbacks).',
+        label: 'Vision Pilot',
+        value: 'Vision pilot 13/22 (59.09%, Wilson CI 39–77%) for Shell (68.18%->59.09%) and Man/Zone (63.64%->59.09%); Blitz 63.64%->50.00%.',
       },
     ],
     stats: [
       { value: '80.05%', label: 'Man / zone accuracy', context: 'Up from 73.86% P1 · 69.75% base' },
       { value: '50.78%', label: '7-class coverage', context: 'Up from 38.53% P1 · 32.92% base' },
-      { value: '0.9624', label: 'YOLOv8n mAP@0.5', context: '0.6902 mAP@0.5:0.95 on Set A' },
+      { value: '0.9624', label: 'YOLOv8n mAP@0.5', context: 'rendered synthetic Set A · 0.6902 mAP@0.5:0.95' },
       { value: '2.877 yd', label: 'Mean homography err', context: '6.312 yd p90 · 12/37 exact 11v11' },
     ],
     benchmarkTable: {
@@ -486,12 +486,13 @@ export const PROJECTS: Project[] = [
     },
     statusLimitations: [
       'In active development: true tracking tabular models hit 80.05% Man/Zone; live broadcast camera remains the bottleneck.',
-      'HTTP 403 blocks on external broadcast helmet datasets keep real-footage fine-tuning blocked; Set A exact 11v11 is 12/37 (32.43%) with 2.877 yd mean / 6.312 yd p90 error (real broadcast practice shot: 11 off / 11 def).',
+      'HTTP 403 blocks on external broadcast helmet datasets keep real-footage fine-tuning blocked; rendered synthetic Set A exact 11v11 is 12/37 (32.43%) with 2.877 yd mean / 6.312 yd p90 error. Coverage not evaluated downstream on vision-mapped plays.',
+      'Spot-checked on 3 real FOX NFL frames (TEN @ LV, Dec 27, 2026, Final LV 16, TEN 10): all 3 detect 11 vs 11 via fallback (verified outcomes: Cam Ward sacked -7 yds, Ashton Jeanty +12 yd rush & -2 yd wildcat; coverage/front: Not charted).',
     ],
     caseStudyUrl: portfolioUrl('defensivepredictor.html'),
     githubUrl: 'https://github.com/DhruvKithany/NFLDefensivePredictor',
     demoUrl: 'https://dhruvkithany.github.io/NFLDefensivePredictor/',
-    demoLabel: 'Recorded engine visualizer',
+    demoLabel: 'Live recorded visualizer',
     inDevelopment: true,
     placardMetric: '80.05% man/zone',
     prototype: 'defensive-predictor',

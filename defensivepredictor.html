@@ -55,9 +55,9 @@
             <span class="mono-label">COMPUTER VISION & TABULAR ML // YOLOV8N // LIGHTGBM // FASTAPI // IN DEVELOPMENT</span>
           </div>
           <h1 class="siris-hero-title">Football Pre-Snap Defensive Predictor (In Development)</h1>
-          <p class="siris-hero-subtitle">End-to-end computer vision (YOLOv8n + PyTorch <code>FieldKeypointNet</code> homography + EasyOCR) and gradient-boosted tabular pipeline (FastAPI + vanilla JS/Canvas UI) on 15,959 modeled Big Data Bowl 2025 plays (16,124 raw; 165 kneels dropped; 370,852 snap-frame tracking rows), predicting defensive shell, 7-class coverage, run/pass, and expected EPA play rankings.</p>
+          <p class="siris-hero-subtitle">End-to-end computer vision (YOLOv8n + PyTorch <code>FieldKeypointNet</code> homography + EasyOCR) and gradient-boosted tabular pipeline (FastAPI + vanilla JS/Canvas UI) on 15,959 modeled Big Data Bowl 2025 plays (16,124 raw; 165 kneels dropped; 370,852 snap-frame tracking rows), predicting defensive shell, 7-class coverage, run/pass, and observational expected EPA play rankings. <em>In development</em> indicates the broadcast vision engine remains active research; the static recorded visualizer is live on GitHub Pages (no live backend).</p>
           <div class="project-links" style="margin-top:var(--space-3);">
-            <a href="https://dhruvkithany.github.io/NFLDefensivePredictor/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Recorded Engine Visualizer</span></a>
+            <a href="https://dhruvkithany.github.io/NFLDefensivePredictor/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Live Recorded Visualizer</span></a>
             <a href="https://github.com/DhruvKithany/NFLDefensivePredictor" target="_blank" rel="noopener noreferrer" class="btn-secondary"><span>GitHub Repository</span></a>
           </div>
         </div>
@@ -81,7 +81,7 @@
           <div class="stat-card">
             <span class="stat-value">0.9624</span>
             <span class="stat-label">Player Det mAP@0.5</span>
-            <span class="stat-sub">YOLOv8n Set A (0.6902 mAP@0.5:0.95)</span>
+            <span class="stat-sub">Rendered synthetic Set A (0.6902 mAP@0.5:0.95)</span>
           </div>
         </div>
       </div>
@@ -125,11 +125,11 @@ Phase 1 (Situation LightGBM) ──► Phase 2 (Spatial + Noise/Dropout Aug)
           <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr; margin-top: var(--space-2);">
             <div class="point-card">
               <span class="point-title">Noise &amp; Dropout Robustness</span>
-              <p class="point-desc">Training Phase 2 models with Gaussian coordinate noise (&sigma;=1.4 yd) plus far-field and LOS player dropout cuts Run Front noisy-test LogLoss from <code>9.2983</code> down to <code>0.8765</code> while preserving <code>80.05%</code> clean Man/Zone accuracy.</p>
+              <p class="point-desc">Training Phase 2 models with Gaussian coordinate noise (&sigma;=1.4 yd) plus far-field and LOS player dropout cuts Run Front noisy-test LogLoss from <code>9.2983</code> down to <code>0.8765</code> (Run Box <code>6.1498 &rarr; 0.7910</code>) while preserving <code>80.05%</code> clean Man/Zone accuracy.</p>
             </div>
             <div class="point-card">
-              <span class="point-title">Honest Vision-to-Tabular Gap</span>
-              <p class="point-desc">Evaluating Phase 2 directly on vision-mapped coordinates (22 held-out dropbacks, post-<code>41bbfca</code> P2 bundle) drops Shell <code>68.18% &rarr; 59.09%</code>, Man/Zone <code>63.64% &rarr; 59.09%</code>, and Blitz <code>63.64% &rarr; 50.00%</code>, isolating homography error (mean <code>2.877 yds</code>, p90 <code>6.312 yds</code>) and crowded-line misses as the primary bottleneck.</p>
+              <span class="point-title">Vision-Mapped Pilot Accuracy</span>
+              <p class="point-desc"><strong>Vision pilot 13/22 (59.09%, Wilson CI 39–77%)</strong>: evaluating Phase 2 directly on vision-mapped coordinates (22 held-out dropbacks) yields Shell <code>68.18% &rarr; 59.09%</code>, Man/Zone <code>63.64% &rarr; 59.09%</code>, and Blitz <code>63.64% &rarr; 50.00%</code> (Coverage not yet evaluated downstream). Homography error (mean <code>2.877 yds</code>, p90 <code>6.312 yds</code>) and crowded-line misses remain the primary bottleneck.</p>
             </div>
           </div>
         </div>
@@ -168,15 +168,27 @@ Phase 1 (Situation LightGBM) ──► Phase 2 (Spatial + Noise/Dropout Aug)
         <aside class="rail-left">
           <div class="sticky-rail">
             <span class="section-index">04 // SYSTEM VIEW</span>
-            <h2 class="section-title">Live Interface Capture</h2>
-            <p class="rail-desc">Direct capture from the local application.</p>
+            <h2 class="section-title">Recorded Film-Room Visualizer</h2>
+            <p class="rail-desc">Composite capture from the recorded film-room visualizer (static GitHub Pages; local Docker/FastAPI for custom uploads).</p>
           </div>
         </aside>
         <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
           <figure class="case-study-figure">
-            <img src="assets/images/defensive_predictor.png" alt="Football Pre-Snap Defensive Predictor UI" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
-            <figcaption class="case-study-figure-caption">Football Pre-Snap Defensive Predictor FastAPI + HTML/CSS/JS UI composite showing aligned player detection, Run/Pass split, Defensive look coverage probabilities, Ranked plays expected EPA, Pre-play diagram, and empirical Set A error bands (In Development).</figcaption>
+            <img src="assets/images/defensive_predictor.png" alt="Football Pre-Snap Defensive Predictor recorded film-room visualizer composite" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
+            <figcaption class="case-study-figure-caption">Recorded Film-Room Visualizer composite showing aligned player detection, Run/Pass split, Defensive look coverage probabilities, observational Ranked plays expected EPA (Model C RMSE <code>1.3689</code> vs <code>1.3793</code> mean base, not causal treatment effects), Pre-play diagram, and empirical Set A error bands.</figcaption>
           </figure>
+
+          <div class="bench-table-wrap" style="margin-top: var(--space-2);">
+            <table class="bench-table">
+              <thead><tr><th>FOX Broadcast Frame (TEN @ LV, Dec 27, 2026)</th><th>Situation &amp; LOS</th><th>Actual Outcome</th><th>Coverage / Front</th><th>Detected</th></tr></thead>
+              <tbody>
+                <tr><td><code>ten_lv_3rd_and_6.jpg</code></td><td>Q2 8:58 &middot; TEN 0, LV 10 &middot; 3rd &amp; 6 at <strong>LV 46</strong></td><td>Cam Ward sacked by Adam Butler (-7 yds, 4th &amp; 13 at TEN 47)</td><td>Not charted</td><td>11 vs 11</td></tr>
+                <tr><td><code>ten_lv_3rd_and_1.jpg</code></td><td>Q1 12:46 &middot; TEN 0, LV 0 &middot; 3rd &amp; 1 at <strong>TEN 39</strong></td><td>Ashton Jeanty rush middle (+12 yds, 1st &amp; 10 at TEN 27)</td><td>Not charted</td><td>11 vs 11</td></tr>
+                <tr><td><code>ten_lv_1st_and_10.jpg</code></td><td>Q1 12:09 &middot; TEN 0, LV 0 &middot; 1st &amp; 10 at <strong>TEN 27</strong></td><td>Ashton Jeanty wildcat right end (-2 yds, 2nd &amp; 12 at TEN 29)</td><td>Not charted</td><td>11 vs 11</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.6;">Allegiant Stadium (Final: LV 16, TEN 10). All 3 frames run through <code>gridiron_yolov8.pt</code> fallback + <code>hough-lines</code> (unretouched outputs; some jersey-clustering swaps remain).</p>
         </div>
       </div>
     </section>
@@ -194,15 +206,15 @@ Phase 1 (Situation LightGBM) ──► Phase 2 (Spatial + Noise/Dropout Aug)
           <div class="siris-points-grid" style="grid-template-columns: 1fr 1fr;">
             <div class="point-card">
               <span class="point-title">Real-Broadcast Fine-Tuning Blocked</span>
-              <p class="point-desc">Rendered Set A detection hits <code>0.9624</code> mAP@0.5, but real-footage helmet/impact datasets returned HTTP 403. Exact 11v11 detection hits <code>12/37</code> plays (<code>32.43%</code>) on Set A synthetic rendered frames, and the single real broadcast practice frame recovers <code>11</code> offense / <code>11</code> defense players.</p>
+              <p class="point-desc">Detection hits <code>0.9624</code> mAP@0.5 on <strong>rendered synthetic Set A</strong> frames (not broadcast), while real-footage helmet/impact datasets returned HTTP 403. Exact 11v11 detection hits <code>12/37</code> plays (<code>32.43%</code>) on rendered synthetic Set A; on the 3 real FOX broadcast frames (TEN @ LV, Dec 27, 2026), fallback detects <code>11</code> vs <code>11</code> with some jersey-clustering swaps.</p>
             </div>
             <div class="point-card">
               <span class="point-title">Next Steps</span>
-              <p class="point-desc">Reduce homography error further from <code>2.877 yds</code> mean / <code>6.312 yds</code> p90 (down from <code>8.525 / 19.471 yds</code> pre-<code>41bbfca</code>), quantify manual 4-point calibration error, and calibrate multi-frame temporal tracking across pre-snap motion.</p>
+              <p class="point-desc">Reduce homography error below <code>2.877 yds</code> mean / <code>6.312 yds</code> p90, evaluate 7-class Coverage downstream on vision-mapped plays, quantify manual 4-point calibration error, and calibrate multi-frame temporal tracking across pre-snap motion.</p>
             </div>
           </div>
           <div class="project-links" style="padding-top: var(--space-4); border-top: 1px solid var(--border-hairline);">
-            <a href="https://dhruvkithany.github.io/NFLDefensivePredictor/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Recorded Engine Visualizer</span></a>
+            <a href="https://dhruvkithany.github.io/NFLDefensivePredictor/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Live Recorded Visualizer</span></a>
             <a href="https://github.com/DhruvKithany/NFLDefensivePredictor" target="_blank" rel="noopener noreferrer" class="btn-secondary"><span>GitHub Repository</span></a>
             <a href="projects.html" class="btn-secondary">Back to All Projects</a>
           </div>
