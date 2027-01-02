@@ -464,7 +464,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: 'Vision Pilot',
-        value: 'Vision pilot 13/22 (59.09%, Wilson CI 39–77%) for Shell (68.18%->59.09%) and Man/Zone (63.64%->59.09%); Blitz 63.64%->50.00%.',
+        value: 'Vision pilot 13/22 (59.09%, Wilson 95% CI 39–77%) for Shell (68.18%->59.09%) and Man/Zone (63.64%->59.09%); Blitz 63.64%->50.00%.',
       },
     ],
     stats: [
@@ -487,7 +487,7 @@ export const PROJECTS: Project[] = [
     statusLimitations: [
       'In active development: true tracking tabular models hit 80.05% Man/Zone; live broadcast camera remains the bottleneck.',
       'HTTP 403 blocks on external broadcast helmet datasets keep real-footage fine-tuning blocked; rendered synthetic Set A exact 11v11 is 12/37 (32.43%) with 2.877 yd mean / 6.312 yd p90 error. Coverage not evaluated downstream on vision-mapped plays.',
-      'Spot-checked on 3 real FOX NFL frames (TEN @ LV, Dec 27, 2026, Final LV 16, TEN 10): all 3 detect 11 vs 11 via fallback (verified outcomes: Cam Ward sacked -7 yds, Ashton Jeanty +12 yd rush & -2 yd wildcat; coverage/front: Not charted).',
+      'Spot-checked on 3 real FOX NFL frames (TEN @ LV, Dec 27, 2026, Final LV 16, TEN 10): all 3 detect 11 vs 11 via fallback (verified outcomes: Cam Ward sacked by Adam Butler -7 yds, Ashton Jeanty +12 yd rush & -2 yd wildcat; coverage/front: Not charted).',
     ],
     caseStudyUrl: portfolioUrl('defensivepredictor.html'),
     githubUrl: 'https://github.com/DhruvKithany/NFLDefensivePredictor',
