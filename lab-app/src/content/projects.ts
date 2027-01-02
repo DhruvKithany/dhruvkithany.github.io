@@ -437,15 +437,15 @@ export const PROJECTS: Project[] = [
     name: 'Pre-Snap Defensive Predictor',
     eyebrow: 'PROJECT 08 — YOLOV8N · IN DEV',
     metaLine: '2026 · In development (broadcast engine) · Public GitHub + live recorded visualizer',
-    lede: '15,959 modeled (16,124 raw), 80.05% man/zone vs 69.75% base, 2.877 yd homography err (post-41bbfca).',
+    lede: '15,959 modeled (16,124 raw), 80.05% man/zone vs 69.75% base (tabular held-out (not broadcast)), 2.877 yd homography err (post-41bbfca).',
     paragraph:
-      'End-to-end computer vision (YOLOv8n + FieldKeypointNet homography) and LightGBM pre-snap coverage pipeline on 15,959 modeled Big Data Bowl plays (16,124 raw; 165 kneels dropped) quantifying spatial signal vs real broadcast vision error.',
+      'End-to-end computer vision (YOLOv8n + FieldKeypointNet homography) and LightGBM pre-snap coverage pipeline on 15,959 modeled Big Data Bowl plays (16,124 raw; 165 kneels dropped; tabular held-out (not broadcast) metrics) quantifying spatial signal vs real broadcast vision error.',
     questionContext:
       'Isolate pre-snap spatial formation value from game-situation priors across strict gameId-disjoint splits, and honestly measure accuracy collapse when substituting true tracking with broadcast vision.',
     figure: {
       src: './figures/defensive_predictor.png',
-      caption: 'FIG. 1 — FastAPI pre-snap UI composite: detection, coverage odds, ranked EPA & diagram',
-      alt: 'Pre-snap defensive coverage predictor interface',
+      caption: 'FIG. 1 — Recorded Film Room Frame hero: real FOX TEN @ LV 3rd & 6 (11v11), filmstrip (All/Real/Synthetic/Degraded), LEAN (Unresolved: Single-High vs Cover-2), Run/Pass 92.0% / 8.0%',
+      alt: 'PRE-SNAP // FILM ROOM showing real FOX TEN @ LV 3rd & 6 pre-snap Frame hero, horizontal filmstrip (All/Real/Synthetic/Degraded), LEAN Cover-2 verdict (Unresolved: Single-High vs Cover-2), and Run/Pass split (92.0% / 8.0%)',
     },
     asciiDiagram:
       'Broadcast Frame -> YOLOv8n (0.9624 mAP@0.5, rendered synthetic Set A) + Hough/KeypointNet (2.877 yds mean err)\n  -> Canonical (x,y) -> Phase 1 (Situation LGBM) -> Phase 2 (Spatial+Noise Aug) -> Coverage/EPA',
@@ -468,13 +468,13 @@ export const PROJECTS: Project[] = [
       },
     ],
     stats: [
-      { value: '80.05%', label: 'Man / zone accuracy', context: 'Up from 73.86% P1 · 69.75% base' },
-      { value: '50.78%', label: '7-class coverage', context: 'Up from 38.53% P1 · 32.92% base' },
+      { value: '80.05%', label: 'Man / zone accuracy', context: 'Tabular held-out (not broadcast) · 73.86% P1 · 69.75% base' },
+      { value: '50.78%', label: '7-class coverage', context: 'Tabular held-out (not broadcast) · 38.53% P1 · 32.92% base' },
       { value: '0.9624', label: 'YOLOv8n mAP@0.5', context: 'rendered synthetic Set A · 0.6902 mAP@0.5:0.95' },
       { value: '2.877 yd', label: 'Mean homography err', context: '6.312 yd p90 · 12/37 exact 11v11' },
     ],
     benchmarkTable: {
-      caption: 'Held-out 15% test games (N=2,532 all plays / 1,534 dropbacks) vs Majority Baseline',
+      caption: 'Tabular held-out (not broadcast) 15% test games (N=2,532 all plays / 1,534 dropbacks) vs Majority Baseline',
       columns: ['Target Task', 'P1 Sit', 'P2 Spatial', 'Baseline / LogLoss'],
       rows: [
         ['Man / Zone (3-cls)', '73.86%', '80.05%', '69.75% · LL 0.4817'],

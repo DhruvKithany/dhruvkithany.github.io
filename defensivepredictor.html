@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Football Pre-Snap Defensive Predictor (In Development), Dhruv Kithany</title>
-  <meta name="description" content="End-to-end computer vision and LightGBM pipeline on 15,959 modeled Big Data Bowl 2025 plays (16,124 raw) predicting defensive shell, coverage, run/pass, and expected EPA.">
+  <meta name="description" content="End-to-end computer vision and LightGBM pipeline on 15,959 modeled Big Data Bowl 2025 plays (16,124 raw; tabular held-out (not broadcast)) predicting defensive shell, coverage, run/pass, and expected EPA.">
   <link rel="canonical" href="https://dhruvkithany.github.io/defensivepredictor.html">
   <link rel="preload" href="assets/fonts/hack/hack-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css?v=11.0">
@@ -55,7 +55,7 @@
             <span class="mono-label">COMPUTER VISION & TABULAR ML // YOLOV8N // LIGHTGBM // FASTAPI // IN DEVELOPMENT</span>
           </div>
           <h1 class="siris-hero-title">Football Pre-Snap Defensive Predictor (In Development)</h1>
-          <p class="siris-hero-subtitle">End-to-end computer vision (YOLOv8n + PyTorch <code>FieldKeypointNet</code> homography + EasyOCR) and gradient-boosted tabular pipeline (FastAPI + vanilla JS/Canvas UI) on 15,959 modeled Big Data Bowl 2025 plays (16,124 raw; 165 kneels dropped; 370,852 snap-frame tracking rows), predicting defensive shell, 7-class coverage, run/pass, and observational expected EPA play rankings. <em>In development</em> indicates the broadcast vision engine remains active research; the static recorded visualizer is live on GitHub Pages (no live backend).</p>
+          <p class="siris-hero-subtitle">End-to-end computer vision (YOLOv8n + PyTorch <code>FieldKeypointNet</code> homography + EasyOCR) and gradient-boosted tabular pipeline (FastAPI + vanilla JS/Canvas UI) on 15,959 modeled Big Data Bowl 2025 plays (16,124 raw; 165 kneels dropped; 370,852 snap-frame tracking rows; tabular held-out (not broadcast) benchmarks), predicting defensive shell, 7-class coverage, run/pass, and observational expected EPA play rankings. <em>In development</em> indicates the broadcast vision engine remains active research; the static recorded visualizer is live on GitHub Pages (no live backend).</p>
           <div class="project-links" style="margin-top:var(--space-3);">
             <a href="https://dhruvkithany.github.io/NFLDefensivePredictor/" target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Live Recorded Visualizer</span></a>
             <a href="https://github.com/DhruvKithany/NFLDefensivePredictor" target="_blank" rel="noopener noreferrer" class="btn-secondary"><span>GitHub Repository</span></a>
@@ -66,17 +66,17 @@
           <div class="stat-card">
             <span class="stat-value">80.05%</span>
             <span class="stat-label">Man / Zone Accuracy</span>
-            <span class="stat-sub">Up from 73.86% situation-only</span>
+            <span class="stat-sub">Up from 73.86% situation-only · tabular held-out (not broadcast)</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">76.74%</span>
             <span class="stat-label">Run / Pass Accuracy</span>
-            <span class="stat-sub">0.4770 LogLoss (ECE 0.0081 vs 0.6706 base)</span>
+            <span class="stat-sub">0.4770 LogLoss (ECE 0.0081 vs 0.6706 base) · tabular held-out (not broadcast)</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">50.78%</span>
             <span class="stat-label">7-Class Coverage</span>
-            <span class="stat-sub">Up from 38.53% (32.92% base)</span>
+            <span class="stat-sub">Up from 38.53% (32.92% base) · tabular held-out (not broadcast)</span>
           </div>
           <div class="stat-card">
             <span class="stat-value">0.9624</span>
@@ -142,7 +142,7 @@ Phase 1 (Situation LightGBM) ──► Phase 2 (Spatial + Noise/Dropout Aug)
           <div class="sticky-rail">
             <span class="section-index">03 // RESULTS</span>
             <h2 class="section-title">Measured Benchmarks</h2>
-            <p class="rail-desc">Evaluated on held-out test games (15% of 136 games, N=2,532 all plays / N=1,534 dropbacks / N=998 runs).</p>
+            <p class="rail-desc">Evaluated on tabular held-out (not broadcast) test games (15% of 136 games, N=2,532 all plays / N=1,534 dropbacks / N=998 runs).</p>
           </div>
         </aside>
         <div class="content-right" style="max-width: var(--max-w-prose); display:flex; flex-direction:column; gap:var(--space-5);">
@@ -169,13 +169,13 @@ Phase 1 (Situation LightGBM) ──► Phase 2 (Spatial + Noise/Dropout Aug)
           <div class="sticky-rail">
             <span class="section-index">04 // SYSTEM VIEW</span>
             <h2 class="section-title">Recorded Film-Room Visualizer</h2>
-            <p class="rail-desc">Composite capture from the recorded film-room visualizer (static GitHub Pages; local Docker/FastAPI for custom uploads).</p>
+            <p class="rail-desc">Capture from the recorded Pre-Snap Film Room visualizer (static GitHub Pages; local Docker/FastAPI for custom uploads).</p>
           </div>
         </aside>
         <div class="content-right" style="max-width: 780px; display:flex; flex-direction:column; gap:var(--space-4);">
           <figure class="case-study-figure">
-            <img src="assets/images/defensive_predictor.png" alt="Football Pre-Snap Defensive Predictor recorded film-room visualizer composite" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
-            <figcaption class="case-study-figure-caption">Recorded Film-Room Visualizer composite showing aligned player detection, Run/Pass split, Defensive look coverage probabilities, observational Ranked plays expected EPA (Model C RMSE <code>1.3689</code> vs <code>1.3793</code> mean base, not causal treatment effects), Pre-play diagram, and empirical Set A error bands.</figcaption>
+            <img src="assets/images/defensive_predictor.png" alt="PRE-SNAP // FILM ROOM recorded visualizer showing the real FOX TEN @ LV 3rd &amp; 6 pre-snap Frame hero (11v11), horizontal filmstrip with All/Real/Synthetic/Degraded filters, LEAN Cover-2 verdict (Unresolved: Single-High vs Cover-2), and Run/Pass split (92.0% / 8.0%)" style="width:100%; height:auto; border:1px solid var(--border-hairline); display:block;" loading="lazy">
+            <figcaption class="case-study-figure-caption">Recorded Film Room capture showing the real FOX <code>TEN @ LV</code> 3rd &amp; 6 pre-snap Frame hero (<code>11v11</code>, 22 detected), horizontal filmstrip (<code>All</code>/<code>Real</code>/<code>Synthetic</code>/<code>Degraded</code>), <code>LEAN</code> Cover-2 verdict (<code>Unresolved: Single-High vs Cover-2</code>), and <code>Run/Pass</code> split (<code>92.0% / 8.0%</code>). Observational ranked-play expected EPA (Model C RMSE <code>1.3689</code> vs <code>1.3793</code> mean base, not causal), <code>Diagram</code>/<code>Split</code> views, and Set A error bands are in separate views/tabs not shown in this screenshot.</figcaption>
           </figure>
 
           <div class="bench-table-wrap" style="margin-top: var(--space-2);">
